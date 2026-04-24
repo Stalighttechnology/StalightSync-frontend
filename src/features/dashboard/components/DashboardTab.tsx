@@ -281,7 +281,7 @@ const DashboardTab = () => {
         Added p-4 lg:pl-[300px] lg:pr-8 lg:py-8 to offset the sidebar on desktop 
         and provide clean margins on all screen sizes.
       */}
-      <div className='w-full flex flex-col gap-5 pb-10 xl:pb-0 overflow-auto md:overflow-y-none p-4 lg:pl-[300px] lg:pr-8 lg:py-8'>
+      <div className='w-full flex flex-col gap-5'>
         <div>
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 

@@ -279,7 +279,7 @@ export default function CompanyJobApplications() {
             summary: toText(u.summary || sp.summary || ''),
             work_experience: sp.work_experience || u.work_experience || [],
             projects: sp.projects || u.projects || [],
-            skills: (Array.isArray(u.skills) ? u.skills : typeof u.skills === 'string' ? u.skills.split(',').map(s=>s.trim()) : (Array.isArray(sp.skills) ? sp.skills : (sp.skills ? (typeof sp.skills === 'string' ? sp.skills.split(',').map((s:string)=>s.trim()) : []) : []))),
+            skills: (Array.isArray(u.skills) ? u.skills : typeof u.skills === 'string' ? u.skills.split(',').map((s:string)=>s.trim()) : (Array.isArray(sp.skills) ? sp.skills : (sp.skills ? (typeof sp.skills === 'string' ? sp.skills.split(',').map((s:string)=>s.trim()) : []) : []))),
             education: sp.education || u.education || [],
             certifications: sp.certifications || u.certifications || [],
             // keep raw nested objects also available

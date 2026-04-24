@@ -94,7 +94,7 @@ const Login = () => {
       setErrors({
         general:
           error?.response?.data?.error ||
-          'Unable to reach backend. Check that Django is running on localhost:8001.',
+          'Unable to reach backend. Please check your connection and try again.',
       })
     } finally {
       setPending(false)
