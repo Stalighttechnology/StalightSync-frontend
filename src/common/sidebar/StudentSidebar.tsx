@@ -47,7 +47,7 @@ export function AppSidebar({ callBack }: AppSideBar) {
       </div>
 
       {/* Middle Section: Nav items (flex-1 lets it expand, overflow-y-auto lets it scroll if needed) */}
-      <nav className="flex-1 overflow-y-auto w-full px-3 lg:px-4 py-2 flex flex-col gap-2">
+      <nav className="flex-1 w-full px-3 lg:px-4 py-2 flex flex-col gap-2">
         {SidebarItems.map((item, index) => (
           <Link
             key={index}
