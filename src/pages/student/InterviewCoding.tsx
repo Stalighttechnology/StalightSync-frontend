@@ -1,0 +1,677 @@
+"use client"
+
+import { useState, useEffect, useRef } from "react";
+import Editor from '@monaco-editor/react'
+import { apiFetch, authenticatedFetch, executeCode } from '@/lib/api'
+import { useNavigate, useParams } from "react-router-dom";
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import SubmissionSuccessPopup from '@/features/dashboard/components/SubmissionSuccessPopup'
+import { useQueryClient } from "@tanstack/react-query";
+import { QueryKeys } from "@/hooks/react-query/keys";
+
+interface TestCase {
+  input: string;
+  output: string;
+  expectedOutput?: string;
+}
+
+interface CodingChallenge {
+  id: string;
+  title: string;
+  description: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  inputFormat: string;
+  outputFormat: string;
+  constraints: string;
+  sampleTestCases: TestCase[];
+  hiddenTestCases: TestCase[];
+}
+
+interface CodingInterviewData {
+  title: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  experienceLevel: string;
+  numberOfQuestions: number;
+  role: string;
+  challenges: CodingChallenge[];
+}
+
+interface InterviewResults {
+  scores: number[];
+  averageScore: number;
+  passed: boolean;
+  totalScore: number;
+}
+
+export default function CodingInterviewPage({ interviewId: providedInterviewId }: { interviewId?: string }) {
+  const navigate = useNavigate();
+  const params = useParams();
+  const queryClient = useQueryClient();
+  const interviewHistoryRoute = "/dashboard?tab=interview_history";
+  const [interviewData, setInterviewData] = useState<CodingInterviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [interviewId, setInterviewId] = useState<string>("");
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [completionResults, setCompletionResults] = useState<InterviewResults | null>(null);
+  const [showCompletion, setShowCompletion] = useState(false);
+  const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
+  const [questionScores, setQuestionScores] = useState<number[]>([]);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [totalTime, setTotalTime] = useState<number | null>(null);
+  const latestQuestionScoresRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const fetchInterviewData = async () => {
+      try {
+        setLoading(true);
+        const id = providedInterviewId || params.id || '';
+        setInterviewId(id);
+        const response = await authenticatedFetch(`interview/get/${id}/`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to fetch interview data");
+        }
+
+        // Extract the coding interview data from the questions field
+        if (data.questions && Array.isArray(data.questions)) {
+          // Backend returns questions as an array directly, transform to expected structure
+          setInterviewData({
+            title: data.name || "Coding Interview",
+            difficulty: data.difficulty_level || "Medium",
+            experienceLevel: "Intermediate",
+            numberOfQuestions: data.questions.length,
+            role: data.role || "Developer",
+            challenges: data.questions
+          });
+          // compute timer totals based on question types
+          try {
+            const aptitudeCount = (data.questions || []).filter((q:any) => q.type === 'aptitude').length;
+            const codingCount = (data.questions || []).length - aptitudeCount;
+            const totalTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
+
+            // Persist an absolute end timestamp so refresh/resume keeps remaining time
+            try {
+              if (typeof window !== 'undefined') {
+                const timerKey = `interview_timer_${id}`;
+                const stored = window.localStorage.getItem(timerKey);
+                if (stored) {
+                  const endAt = parseInt(stored, 10) || 0;
+                  const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+                  if (remaining > 0) {
+                    setTimeLeft(remaining);
+                    setTotalTime(totalTimeSec);
+                  } else {
+                    const newEnd = Date.now() + totalTimeSec * 1000;
+                    window.localStorage.setItem(timerKey, String(newEnd));
+                    setTimeLeft(totalTimeSec);
+                    setTotalTime(totalTimeSec);
+                  }
+                } else {
+                  const newEnd = Date.now() + totalTimeSec * 1000;
+                  window.localStorage.setItem(timerKey, String(newEnd));
+                  setTimeLeft(totalTimeSec);
+                  setTotalTime(totalTimeSec);
+                }
+              } else {
+                setTimeLeft(totalTimeSec);
+                setTotalTime(totalTimeSec);
+              }
+            } catch (e) {
+              setTimeLeft(totalTimeSec);
+              setTotalTime(totalTimeSec);
+            }
+            // start server session and store sessionId
+            try {
+              const startRes = await apiFetch('/interview/session/start/', {
+                method: 'POST',
+                body: JSON.stringify({ interviewId: id }),
+              });
+              if (startRes.ok) {
+                const startData = await startRes.json();
+                if (startData && startData.sessionId) setSessionId(String(startData.sessionId));
+              }
+            } catch (e) {
+              // ignore start failures for now
+            }
+          } catch (e) {
+            // ignore timer calc errors
+          }
+        } else {
+          throw new Error("Invalid coding interview data structure - questions array not found");
+        }
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInterviewData();
+  }, [providedInterviewId, params.id]);
+
+  const handleInterviewComplete = async (results: InterviewResults) => {
+    try {
+      const challengeSubmissions =
+        (interviewData?.challenges || []).map((challenge, index) => ({
+          problemId: challenge.id || String(index + 1),
+          code,
+          language,
+          status: (results.scores[index] || 0) >= 70 ? 'passed' : 'submitted',
+        })) || []
+
+      const response = await apiFetch('/interview/submit/', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            interviewId: interviewId,
+            totalScore: results.averageScore,
+            sessionId: sessionId,
+            submissions: challengeSubmissions,
+            feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to save interview results");
+      }
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
+        queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
+      ]);
+
+      // Show completion screen with results
+      setCompletionResults(results);
+      setShowCompletion(true);
+      // clear persisted timer key for this interview
+      try {
+        if (typeof window !== 'undefined') {
+          const timerKey = `interview_timer_${interviewId}`;
+          window.localStorage.removeItem(timerKey);
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      navigate(interviewHistoryRoute);
+    } catch (error) {
+      console.error("Error saving interview results:", error);
+      alert("Failed to save interview results. Please try again.");
+    }
+  };
+
+  const timerRef = useRef<any>(null);
+  const hasStartedTimer = useRef(false);
+
+  useEffect(() => {
+    latestQuestionScoresRef.current = questionScores;
+  }, [questionScores]);
+
+  const calculateQuestionScore = (passedCount: number, totalCount: number) => {
+    if (totalCount <= 0) return 0;
+    return Math.round((passedCount / totalCount) * 100);
+  };
+
+  const calculateOverallScore = (scores: number[]) => {
+    if (!scores.length) return 0;
+    const sum = scores.reduce((total, value) => total + (value || 0), 0);
+    return Math.round(sum / scores.length);
+  };
+
+  useEffect(() => {
+    if (timeLeft && timeLeft > 0 && !hasStartedTimer.current) {
+      hasStartedTimer.current = true;
+      timerRef.current = setInterval(() => {
+        setTimeLeft(prev => {
+          if (!prev || prev <= 1) {
+            // finalize interview on timeout
+            if (timerRef.current) {
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+            }
+            // trigger completion if not already
+            const finalScores = latestQuestionScoresRef.current;
+            const overallScore = calculateOverallScore(finalScores);
+            handleInterviewComplete({
+              scores: finalScores,
+              averageScore: overallScore,
+              passed: overallScore >= 70,
+              totalScore: overallScore,
+            });
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => {};
+  }, [timeLeft]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, []);
+
+  const formatTime = (seconds: number | null) => {
+    if (!seconds || seconds <= 0) return "00:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Local editor state (must be declared unconditionally before any early returns)
+  const [language, setLanguage] = useState<'python'|'javascript'>('python')
+  const [code, setCode] = useState<string>('')
+  const [runOutput, setRunOutput] = useState<string>('')
+  const [running, setRunning] = useState(false)
+  const [score, setScore] = useState<number | null>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const [fontSize, setFontSize] = useState<number>(14)
+  const [output, setOutput] = useState<string>('Run the code to see results.')
+  const [testResults, setTestResults] = useState(null as { passed: number; total: number } | null)
+  const [isRunning, setIsRunning] = useState(false)
+  const [allPassed, setAllPassed] = useState(false)
+  const [isCompleted, setIsCompleted] = useState(false)
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const editorRef = useRef<any>(null)
+
+  useEffect(() => {
+    // preload default code if provided
+    if (interviewData && interviewData.challenges && interviewData.challenges[currentChallengeIndex]) {
+      const first = interviewData.challenges[currentChallengeIndex]
+      if ((first as any).defaultCode) setCode((first as any).defaultCode)
+      else {
+        setCode(`# ${first.title}\n# Write your solution here`)
+      }
+    }
+  }, [interviewData, currentChallengeIndex])
+
+  const handleEditorDidMount = (editor: any) => {
+    editorRef.current = editor
+  }
+
+  const handleCodeChange = (val: string | undefined) => {
+    if (val !== undefined) setCode(val)
+  }
+
+  const runCode = async () => {
+    setIsRunning(true)
+    setOutput('Running code...')
+    setTestResults(null)
+
+    const challenge = currentChallenge
+    const sampleTests = challenge.sampleTestCases || []
+    const hiddenTests = challenge.hiddenTestCases || []
+    const allTests = [...sampleTests, ...hiddenTests]
+    if (!allTests.length) {
+      setOutput('No testcases available')
+      setIsRunning(false)
+      return
+    }
+
+    const results: string[] = []
+    let passed = 0
+
+    for (let i = 0; i < allTests.length; i++) {
+      const t = allTests[i]
+      try {
+        const runResult = await executeCode({
+          language,
+          code,
+          input: t.input,
+        })
+
+        if (runResult.stderr) {
+          results.push(`Test ${i + 1}: Error - ${runResult.stderr}`)
+        } else {
+          const actualOutput = (runResult.stdout || '').toString().trim()
+          const expected = (t.output || t.expectedOutput || '').toString().trim()
+          if (actualOutput === expected) {
+            results.push(`Test ${i + 1}: PASSED`)
+            passed++
+          } else {
+            results.push(`Test ${i + 1}: FAILED - Expected: "${expected}", Got: "${actualOutput}"`)
+          }
+        }
+      } catch (err) {
+        results.push(`Test ${i + 1}: Error - ${String(err)}`)
+      }
+    }
+
+    setTestResults({ passed, total: allTests.length })
+    setOutput(results.join('\n'))
+    setAllPassed(passed === allTests.length)
+    setIsRunning(false)
+  }
+
+  const submitCode = async () => {
+    try {
+      const challenge = currentChallenge
+      const sampleTests = challenge.sampleTestCases || []
+      const hiddenTests = challenge.hiddenTestCases || []
+      const allTests = [...sampleTests, ...hiddenTests]
+      const subs = [{ problemId: challenge.id || '1', code, language, status: allPassed ? 'passed' : 'partial' }]
+      const passedCount = testResults?.passed || 0;
+      const totalCount = allTests.length || 0;
+      const questionScore = calculateQuestionScore(passedCount, totalCount);
+      const nextScores = [...questionScores];
+      nextScores[currentChallengeIndex] = questionScore;
+      setQuestionScores(nextScores);
+
+      if (interviewData && currentChallengeIndex < interviewData.challenges.length - 1) {
+        setCurrentChallengeIndex(prev => prev + 1);
+        setCode('');
+        setRunOutput('');
+        setTestResults(null);
+        setAllPassed(false);
+        setIsCompleted(false);
+        setShowSuccessPopup(false);
+        setOutput('Run the code to see results.');
+      } else {
+        const overallScore = calculateOverallScore(nextScores);
+        handleInterviewComplete({
+          scores: nextScores,
+          averageScore: overallScore,
+          passed: overallScore >= 70,
+          totalScore: overallScore,
+        });
+      }
+    } catch (e) {
+      console.error('submit error', e)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
+        <div>Loading interview...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: "2rem" }}>
+        <div style={{ color: "red", padding: "1rem", border: "1px solid red", borderRadius: "4px" }}>
+          <strong>Error!</strong> {error}
+        </div>
+        <button 
+          onClick={() => navigate(interviewHistoryRoute)}
+          style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
+        >
+          Go to Interview History
+        </button>
+      </div>
+    );
+  }
+
+  if (!interviewData) {
+    return (
+      <div style={{ padding: "2rem" }}>
+        <div style={{ color: "orange", padding: "1rem", border: "1px solid orange", borderRadius: "4px" }}>
+          <strong>No Data!</strong> No interview data found.
+        </div>
+        <button 
+          onClick={() => navigate(interviewHistoryRoute)}
+          style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
+        >
+          Go to Interview History
+        </button>
+      </div>
+    );
+  }
+
+  if (currentChallengeIndex >= interviewData.challenges.length) {
+    return (
+      <div style={{ padding: "2rem" }}>
+        <div style={{ color: "green", padding: "1rem", border: "1px solid green", borderRadius: "4px" }}>
+          <strong>Interview Complete!</strong> All questions answered.
+        </div>
+        <button 
+          onClick={() => navigate("/dashboard")}
+          style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
+        >
+          Back to Dashboard
+        </button>
+      </div>
+    );
+  }
+
+  const currentChallenge = interviewData.challenges[currentChallengeIndex];
+
+  const aptitudeCount = interviewData?.challenges ? interviewData.challenges.filter((q:any) => q.type === 'aptitude').length : 0;
+  const codingCount = interviewData?.challenges ? interviewData.challenges.length - aptitudeCount : 0;
+  const aptitudeMinutes = aptitudeCount * 1;
+  const codingMinutes = codingCount * 15;
+
+  if (showCompletion && completionResults) {
+    return (
+      <div style={{ padding: 24 }}>
+        <h2>Interview Complete</h2>
+        <p>Total Score: {completionResults.totalScore} / {interviewData.challenges.length * 100}</p>
+        <p>Average Score: {completionResults.averageScore.toFixed(2)}</p>
+        <p>Status: {completionResults.passed ? 'Passed' : 'Failed'}</p>
+        <button onClick={() => navigate(interviewHistoryRoute)}>Go to Interview History</button>
+      </div>
+    )
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Coding Interview</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">{interviewData.title || 'Interview Session'}</p>
+          </div>
+          <div>
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interview History</Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
+          {/* Left Panel - Challenge Description */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{currentChallenge.title}</h2>
+              {isCompleted && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                  Completed
+                </span>
+              )}
+            </div>
+
+            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${
+              'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700'
+            }`}>
+              { /* Use difficulty if available, otherwise show 'Interview' */ }
+              { (currentChallenge as any).difficulty || 'Interview' }
+            </span>
+
+            <div className="space-y-4 mt-6">
+              <div>
+                <h3 className="font-semibold mb-2">Problem Explanation</h3>
+                <p className="text-gray-700 dark:text-gray-300">{currentChallenge.description}</p>
+                <p className="text-gray-700 dark:text-gray-300 mt-2"><strong>Constraints:</strong> {currentChallenge.constraints}</p>
+              </div>
+
+              <div>
+                <h3 className="font-semibold mb-2">Sample Testcases</h3>
+                <div>
+  <h3 className="font-semibold mb-3">Sample Testcases</h3>
+
+  <div className="space-y-4">
+    {(currentChallenge.sampleTestCases || []).map((t: any, i: number) => (
+
+      <div key={i} className="border rounded-lg bg-white dark:bg-gray-800 shadow-sm">
+
+        {/* INPUT */}
+        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b">
+          Input
+        </div>
+        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
+          {t.input}
+        </div>
+
+        {/* OUTPUT */}
+        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-t">
+          Output
+        </div>
+        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
+          {t.output || t.expectedOutput}
+        </div>
+
+      </div>
+    ))}
+  </div>
+</div>
+              </div>
+
+              {testResults && (
+                <div>
+                  <h3 className="font-semibold mb-2">Test Results</h3>
+                  <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
+                    <div className="text-sm">
+                      <div className="space-y-1">
+                        <p className="text-green-600 dark:text-green-400 font-medium">Passed: {testResults.passed}</p>
+                        <p className="text-red-600 dark:text-red-400 font-medium">Failed: {testResults.total - testResults.passed}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-auto pt-6">
+              <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interviews</Button>
+            </div>
+          </div>
+
+          {/* Right Panel - Code Editor */}
+          <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col ${isFullscreen ? 'fixed inset-0 z-50 bg-white p-4' : ''}`}>
+            {/* Editor Header */}
+            <div className="flex items-center justify-between bg-white dark:bg-gray-800 pb-4 rounded-lg border-b">
+              <div>
+                <h2 className="text-lg font-semibold">Code Editor - Question {currentChallengeIndex + 1} of {interviewData.challenges.length}</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-right mr-4">
+                  <p className="text-xs text-slate-500">Time Remaining</p>
+                  <p className="text-2xl font-bold text-rose-500">{formatTime(timeLeft)}</p>
+                </div>
+                {(language === 'python' || language === 'javascript') && (
+                  <Button variant="outline" size="sm" className="!bg-gray-200 !text-black px-4 py-2 rounded transition hover:!bg-gray-300" onClick={() => setShowHint(!showHint)}>
+                    {showHint ? 'Hide Hint' : 'Show Hint'}
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" className="!bg-gray-200 !text-black px-4 py-2 rounded transition hover:!bg-gray-300" onClick={() => setIsFullscreen(!isFullscreen)}>
+                  {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                </Button>
+              </div>
+            </div>
+
+            {showHint && (
+              <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-3 mt-4">
+                <p className="text-sm text-blue-800 dark:text-blue-200">💡 <strong>Hint : </strong>A solution template has been loaded. Use this as a starting point.</p>
+              </div>
+            )}
+
+            {/* Code Editor */}
+            <div className={`bg-white dark:bg-gray-800 border rounded-lg overflow-hidden mt-4 ${isFullscreen ? 'h-[calc(100vh-120px)]' : ''}`}>
+              <Editor
+                key={`interview-${interviewId}-${language}`}
+                height={isFullscreen ? "100%" : "400px"}
+                language={language}
+                value={code}
+                onChange={handleCodeChange}
+                onMount={handleEditorDidMount}
+                theme="vs-dark"
+                options={{
+                  minimap: { enabled: false },
+                  fontSize,
+                  lineNumbers: 'on',
+                  roundedSelection: false,
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                }}
+              />
+            </div>
+
+            {!isFullscreen && (
+              <>
+                {/* Output / Console Area */}
+                <Card className="mt-4">
+                  <CardHeader>
+                    <CardTitle className="text-sm">Output</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <pre className="bg-black text-white border border-slate-700 p-4 rounded-md text-sm font-mono whitespace-pre-wrap break-words h-[220px] max-h-[220px] overflow-y-auto overflow-x-auto">
+  {output.split('\n').map((line, i) => (
+    <div
+      key={i}
+      className={
+        line.includes('FAILED') || line.includes('Error')
+          ? 'text-red-400'
+          : line.includes('PASSED')
+          ? 'text-green-400'
+          : 'text-white'
+      }
+    >
+      {line}
+    </div>
+  ))}
+</pre>
+                  </CardContent>
+                </Card>
+
+                {/* Bottom Controls */}
+                <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border mt-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button onClick={runCode} disabled={isRunning} className="!bg-blue-600 hover:!bg-blue-700 !text-white px-4 py-2 rounded transition">{isRunning ? 'Running...' : 'Run Code'}</Button>
+                    <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">{isCompleted ? 'Submit Code' : 'Save & Submit'}</Button>
+                    {isCompleted && (
+                      <Button variant="ghost" size="sm" className="!bg-gray-700 !text-white px-4 py-2 rounded transition hover:!bg-gray-800" onClick={() => { setCode(''); setAllPassed(false); setTestResults(null); setOutput('Run the code to see results.'); setIsCompleted(false); setShowSuccessPopup(false); }}>
+                        Clear & Start Over
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => setFontSize(Math.max(10, fontSize - 2))} className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">A-</button>
+                      <span className="text-sm">{fontSize}px</span>
+                      <button onClick={() => setFontSize(Math.min(24, fontSize + 2))} className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">A+</button>
+                    </div>
+
+                    <Select value={language} onValueChange={(v) => setLanguage(v as any)}>
+                      <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="python">Python</SelectItem>
+                        <SelectItem value="javascript">JavaScript</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      {/* Success Popup */}
+      <SubmissionSuccessPopup isOpen={showSuccessPopup} onClose={() => setShowSuccessPopup(false)} />
+    </div>
+  )
+}
+

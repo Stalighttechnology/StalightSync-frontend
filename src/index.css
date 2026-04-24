@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --chart-1: 231 30% 24%;
+  --chart-2: 232 14% 41%;
+  --chart-3: 232 14% 41%;
+  --chart-4: 229 14% 60%;
+  --chart-5: 231 58% 95%;
+  --color-green: #b9ff66;
+  --color-gray: #f3f3f3;
+  --color-dark: #191a23;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --chart-1: #b9ff66;
+  --chart-2: #5a5f7a;
+  --chart-3: #b9ff66;
+  --chart-4: #b9ff66;
+  --chart-5: #b9ff66;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+  width: 100%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    outline-color: var(--ring);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+}
+
+#root {
+  background-color: transparent;
+}
+
+.dark #root {
+  background-color: transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+@layer components {
+  .btn-select {
+    @apply bg-blue-200 text-black px-4 py-2 rounded;
+  }
+
+  .btn-deselect {
+    @apply bg-white text-black px-4 py-2 rounded border;
+  }
+
+  .nav-btn {
+    @apply rounded-full border border-transparent hover:border-black hover:font-semibold text-[16px] leading-6 px-1 md:px-2.5 py-2.5;
+  }
+
+  .blue-head {
+    @apply bg-blue-200 px-2 py-3 rounded-xl;
+  }
+}
+
+.dark .btn-select {
+  background-color: rgb(55 65 81);
+  color: rgb(243 244 246);
+}
+
+.dark .btn-deselect {
+  background-color: rgb(31 41 55);
+  border-color: rgb(75 85 99);
+  color: rgb(229 231 235);
+}
+
+.primary-button {
+  @apply bg-[#CAC5FE] z-50 text-black font-semibold rounded-full hover:opacity-80 px-6 py-2 hover:bg-[#CAC5FE] text-[14px];
+}
+
+.gradient {
+  background: linear-gradient(135deg, #e8e9ea, #e7e9fb);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.bg-linear-to-r {
+  @apply bg-gradient-to-r;
+}
+
+.bg-linear-to-br {
+  @apply bg-gradient-to-br;
+}
+
+.dark .gradient {
+  background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+}
+
+/* Dark mode readability safeguards for legacy hardcoded light classes */
+.dark .bg-white {
+  background-color: rgb(31 41 55) !important;
+}
+
+.dark .text-black,
+.dark .text-gray-900 {
+  color: rgb(243 244 246) !important;
+}
+
+.dark .bg-gray-50,
+.dark .bg-gray-100 {
+  background-color: rgb(55 65 81) !important;
+}
+
+.dark .bg-gray-200 {
+  background-color: rgb(75 85 99) !important;
+}
+
+.dark .border-gray-200,
+.dark .border-gray-300 {
+  border-color: rgb(75 85 99) !important;
+}
+
+/* Dark mode hover safety: prevent light hover backgrounds and dark hover text from becoming invisible */
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-blue-50:hover,
+.dark .hover\:bg-yellow-100:hover,
+.dark .hover\:bg-indigo-100:hover {
+  background-color: rgb(75 85 99) !important;
+}
+
+.dark [class*="hover:bg-[#e7e9fb]"]:hover,
+.dark [class*="hover:bg-[#cfd5f0]"]:hover,
+.dark [class*="hover:bg-blue-200"]:hover {
+  background-color: rgb(75 85 99) !important;
+}
+
+.dark .hover\:text-black:hover,
+.dark .hover\:text-gray-800:hover,
+.dark .hover\:text-gray-900:hover,
+.dark [class*="hover:text-dark"]:hover {
+  color: rgb(243 244 246) !important;
+}

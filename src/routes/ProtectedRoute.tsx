@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { getDefaultRedirectPath, useAuth } from '@/context/AuthContext'
+
+interface ProtectedRouteProps {
+  allowedRole: 'student' | 'admin' | 'batch_admin' | 'company'
+  children: ReactNode
+}
+
+const ProtectedRoute = ({ allowedRole, children }: ProtectedRouteProps) => {
+  const location = useLocation()
+  const { isAuthenticated, isReady, role } = useAuth()
+
+  if (!isReady) return null
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  }
+
+  if (role !== allowedRole) {
+    return <Navigate to={getDefaultRedirectPath(role)} replace />
+  }
+
+  return <>{children}</>
+}
+
+export default ProtectedRoute

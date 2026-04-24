@@ -1,0 +1,165 @@
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+import { clearStoredAuth } from '@/lib/api'
+
+export type AuthRole = 'student' | 'admin' | 'batch_admin' | 'company'
+
+export type AuthUser = {
+  id?: string | number
+  role?: AuthRole | string
+  email?: string
+  name?: string
+  first_name?: string   
+  last_name?: string    
+  image?: string
+}
+
+type LoginResponse = {
+  access: string
+  refresh?: string
+  user: AuthUser
+}
+
+type AuthContextValue = {
+  user: AuthUser | null
+  token: string | null
+  role: string | null
+  isAuthenticated: boolean
+  isReady: boolean
+  signIn: (payload: LoginResponse) => void
+  signOut: () => void
+  refreshAuth: () => void
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+const readStoredUser = () => {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  const rawUser = localStorage.getItem('user_data')
+  if (!rawUser) {
+    return null
+  }
+
+  try {
+    return JSON.parse(rawUser) as AuthUser
+  } catch (error) {
+    console.error('Error parsing stored user data:', error)
+    return null
+  }
+}
+
+const readStoredAuth = () => {
+  if (typeof window === 'undefined') {
+    return {
+      token: null,
+      role: null,
+      user: null,
+    }
+  }
+
+  return {
+    token: localStorage.getItem('token') || localStorage.getItem('access_token'),
+    role: localStorage.getItem('role'),
+    user: readStoredUser(),
+  }
+}
+
+export const getDefaultRedirectPath = (role: string | null | undefined) => {
+  if (role === 'admin') {
+    return '/admin/dashboard'
+  }
+
+  if (role === 'batch_admin') {
+    return '/batch-admin/dashboard'
+  }
+
+  if (role === 'company') {
+    return '/company/jobs'
+  }
+
+  return '/dashboard'   // optional (better than generic /dashboard)
+}
+
+export const persistAuth = ({ access, refresh, user }: LoginResponse) => {
+  localStorage.setItem('token', access)
+  localStorage.setItem('access_token', access)
+
+  if (refresh) {
+    localStorage.setItem('refresh_token', refresh)
+  }
+
+  localStorage.setItem('role', String(user?.role ?? 'student'))
+  localStorage.setItem('user_data', JSON.stringify(user))
+
+  if (user?.id !== undefined && user?.id !== null) {
+    localStorage.setItem('user_id', String(user.id))
+  } else {
+    localStorage.removeItem('user_id')
+  }
+}
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [authState, setAuthState] = useState(() => ({
+    ...readStoredAuth(),
+    isReady: typeof window === 'undefined',
+  }))
+
+  const refreshAuth = () => {
+    setAuthState({
+      ...readStoredAuth(),
+      isReady: true,
+    })
+  }
+
+  useEffect(() => {
+    refreshAuth()
+
+    const handleStorageChange = () => refreshAuth()
+    window.addEventListener('storage', handleStorageChange)
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user: authState.user,
+      token: authState.token,
+      role: authState.role,
+      isAuthenticated: Boolean(authState.token),
+      isReady: authState.isReady,
+      signIn: (payload) => {
+        persistAuth(payload)
+        refreshAuth()
+      },
+      signOut: () => {
+        clearStoredAuth()
+        refreshAuth()
+      },
+      refreshAuth,
+    }),
+    [authState]
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export const useAuth = () => {
+  const context = useContext(AuthContext)
+
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider')
+  }
+
+  return context
+}

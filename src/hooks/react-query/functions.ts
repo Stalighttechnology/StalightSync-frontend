@@ -1,0 +1,82 @@
+import { authenticatedFetch } from "@/lib/api";
+
+type interviewsType = {
+  name: string;
+  id: string;
+  createdAt: string; // ISO string from API
+  role: string;
+  difficultyLevel: string;
+  interviewType: string;
+  isCompleted: boolean | null;
+  feedBack?: string | null;
+  totalScore?: number | null;
+}[];
+
+const normalizeScore = (value: any) => {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+};
+
+const normalizeInterview = (item: any) => ({
+  id: String(item?.id ?? ''),
+  name: item?.name ?? item?.title ?? 'Interview',
+  createdAt: item?.createdAt ?? item?.created_at ?? new Date().toISOString(),
+  role: item?.role ?? 'Candidate',
+  difficultyLevel: item?.difficultyLevel ?? item?.difficulty_level ?? item?.difficulty ?? 'Medium',
+  interviewType: item?.interviewType ?? item?.interview_type ?? 'Interview',
+  createdBy:
+    item?.createdBy && typeof item.createdBy === 'object'
+      ? item.createdBy?.id ?? null
+      : item?.createdBy ?? item?.user ?? null,
+  isCompleted:
+    typeof item?.isCompleted === 'boolean'
+      ? item.isCompleted
+      : typeof item?.is_completed === 'boolean'
+      ? item.is_completed
+      : null,
+  feedBack: item?.feedBack ?? item?.feedback ?? null,
+  totalScore: normalizeScore(item?.totalScore ?? item?.total_score),
+  assignedToCurrentUser:
+    typeof item?.assignedToCurrentUser === 'boolean'
+      ? item.assignedToCurrentUser
+      : false,
+})
+
+const fetchAllInterviews = async (): Promise<interviewsType> => {
+  const candidates = ['/interview/getall/', '/interviews/']
+  let lastStatus: number | null = null
+
+  for (const endpoint of candidates) {
+    const res = await authenticatedFetch(endpoint)
+    lastStatus = res.status
+    if (!res.ok) {
+      continue
+    }
+
+    const data = await res.json()
+    const items = Array.isArray(data) ? data : data?.interviews
+    if (Array.isArray(items)) {
+      return items.map(normalizeInterview).sort((a, b) => {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      })
+    }
+  }
+
+  throw new Error(`Unable to load interviews (last status: ${lastStatus ?? 'unknown'})`)
+}
+
+export const FetchMockInterviews = async () => {
+  // Attend Interview should show both pending and submitted rounds with status.
+  return fetchAllInterviews()
+};
+
+export const FetchInterviewHistory = async () => {
+  const normalized = await fetchAllInterviews()
+  return normalized.filter(
+    (x) => x.isCompleted === true || typeof x.totalScore === 'number' || Boolean(x.feedBack)
+  );
+};

@@ -1,0 +1,447 @@
+'use client'
+
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { createProblemSubmission } from '@/lib/api'
+import { executeQuery } from '@/lib/sql-engine'
+import { sqlSections } from '@/lib/sql-data'
+import { datasets } from '@/lib/sql-datasets'
+const tableSchemas: Record<string, { name: string; type: string }[]> = {
+  customers: [
+    { name: 'customer_id', type: 'INT' },
+    { name: 'customer_name', type: 'VARCHAR' },
+    { name: 'city', type: 'VARCHAR' },
+    { name: 'country', type: 'VARCHAR' },
+    { name: 'contact_name', type: 'VARCHAR' }
+  ],
+
+  employees: [
+    { name: 'employee_id', type: 'INT' },
+    { name: 'employee_name', type: 'VARCHAR' },
+    { name: 'salary', type: 'REAL' },
+    { name: 'department_id', type: 'INT' },
+    { name: 'manager_id', type: 'INT' }
+  ],
+
+  products: [
+    { name: 'product_id', type: 'INT' },
+    { name: 'product_name', type: 'VARCHAR' },
+    { name: 'price', type: 'REAL' },
+    { name: 'category_id', type: 'INT' }
+  ],
+
+  orders: [
+    { name: 'order_id', type: 'INT' },
+    { name: 'customer_id', type: 'INT' },
+    { name: 'order_date', type: 'TEXT' },
+    { name: 'employee_id', type: 'INT' }
+  ],
+
+  departments: [
+    { name: 'department_id', type: 'INT' },
+    { name: 'department_name', type: 'VARCHAR' }
+  ],
+
+  categories: [
+    { name: 'category_id', type: 'INT' },
+    { name: 'category_name', type: 'VARCHAR' }
+  ],
+
+  order_details: [
+    { name: 'order_id', type: 'INT' },
+    { name: 'product_id', type: 'INT' },
+    { name: 'quantity', type: 'INT' }
+  ]
+}
+export default function SqlProblemPage() {
+  const navigate = useNavigate()
+  const params = useParams()
+  const [searchParams] = useSearchParams()
+
+  const sectionId = params.section as string
+  const problemId = searchParams.get('problem')
+
+  const section = sqlSections.find(s => s.id === sectionId)
+  const problem = section?.problems.find(
+    p => p.id === Number(problemId)
+  )
+  useEffect(() => {
+    console.log("Section ID:", sectionId)
+    console.log("Problem ID:", problemId)
+    console.log("Problem Object:", problem)
+    console.log("Tables:", problem?.tables)
+  }, [problem])
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState<any>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [showHint, setShowHint] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [ranOnce, setRanOnce] = useState(false)
+  const [submissionModal, setSubmissionModal] = useState<{
+    open: boolean
+    status: 'passed' | 'failed' | 'no_tests' | 'error'
+    title: string
+    message?: string
+  }>({
+    open: false,
+    status: 'no_tests',
+    title: ''
+  })
+
+  if (!section || !problem) {
+    return <div className="p-8">Problem not found</div>
+  }
+
+  // RUN QUERY
+ const handleRun = async () => {
+  setError(null)
+  setLoading(true)
+  setRanOnce(true)
+
+  try {
+    const setupStatements = datasets[problem.dataset as string] || []
+
+    const res = await executeQuery(query, setupStatements)
+
+    setResult(res)
+  } catch (err: any) {
+    setError(err.message)
+    setResult(null)
+  }
+
+  setLoading(false)
+}
+
+  // SUBMIT (Compare Results)
+ const normalize = (rows: any[][]) => {
+  return rows.map(row => row.map(cell => String(cell)))
+}
+
+const handleSubmit = async () => {
+  setError(null)
+  setLoading(true)
+  setSubmissionModal(prev => ({ ...prev, open: false }))
+
+  try {
+    const setupStatements = datasets[problem.dataset as string] || []
+    const res = await executeQuery(query, setupStatements)
+
+    setResult(res)
+
+    if (!problem.testCases || problem.testCases.length === 0) {
+      setSubmissionModal({
+        open: true,
+        status: 'no_tests',
+        title: 'No test cases configured',
+        message: 'This problem does not have judge test cases yet.'
+      })
+      setLoading(false)
+      return
+    }
+
+    let allPassed = true
+
+    for (const test of problem.testCases) {
+      let actual = normalize(res.values)
+      let expected = normalize(test.expectedResult)
+
+      if (problem.ignoreOrder) {
+        actual = [...actual].sort((a, b) =>
+          JSON.stringify(a).localeCompare(JSON.stringify(b))
+        )
+        expected = [...expected].sort((a, b) =>
+          JSON.stringify(a).localeCompare(JSON.stringify(b))
+        )
+      }
+
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        allPassed = false
+        break
+      }
+    }
+
+    if (allPassed) {
+      await createProblemSubmission({
+        problemType: 'sql',
+        topic: sectionId,
+        problemId: String(problem.id),
+        language: 'sql',
+        code: query,
+        status: 'passed',
+      })
+
+      setSubmissionModal({
+        open: true,
+        status: 'passed',
+        title: 'Accepted',
+        message: 'All test cases passed.'
+      })
+    } else {
+      setSubmissionModal({
+        open: true,
+        status: 'failed',
+        title: 'Wrong Answer',
+        message: 'Some test cases failed.'
+      })
+    }
+
+  } catch (err: any) {
+    setError(err.message)
+    setSubmissionModal({
+      open: true,
+      status: 'error',
+      title: 'Execution Error',
+      message: err?.message || 'Something went wrong while executing your query.'
+    })
+  }
+
+  setLoading(false)
+}
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        {/* LEFT PANEL - PROBLEM DESCRIPTION */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col">
+
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">
+            {problem.title}
+          </h1>
+
+          <span className={`inline-block px-3 py-1 text-xs rounded-full mb-4 ${
+            problem.difficulty === 'Easy'
+              ? 'bg-green-100 text-green-700'
+              : problem.difficulty === 'Medium'
+              ? 'bg-yellow-100 text-yellow-700'
+              : 'bg-red-100 text-red-700'
+          }`}>
+            {problem.difficulty}
+          </span>
+
+          
+          {/* HINT */}
+          <Button
+            variant="outline"
+            onClick={() => setShowHint(!showHint)}
+            className="mb-3"
+          >
+            {showHint ? 'Hide Hint' : 'Show Hint'}
+          </Button>
+
+          {showHint && (
+            <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3 text-sm text-yellow-700 mb-4">
+              {problem.hint || 'No hint available'}
+            </div>
+          )}
+{/* AVAILABLE TABLES */}
+<div className="mt-6">
+  <h3 className="font-semibold text-gray-700 mb-2">
+    Available Tables
+  </h3>
+
+  <div className="flex flex-wrap gap-2">
+  {problem.tables && problem.tables.length > 0 ? (
+  problem.tables.map((table) => (
+    <span
+      key={table}
+      className="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-md"
+    >
+      {table}
+    </span>
+  ))
+) : (
+  <span className="text-sm text-gray-500">
+    No table information available.
+  </span>
+)}
+  </div>
+</div>
+
+{/* TABLE STRUCTURE */}
+<div className="mt-6">
+  <h3 className="font-semibold text-gray-700 mb-2">
+    Table Structure
+  </h3>
+
+  {problem.tables?.map((table) => (
+    <div
+      key={table}
+      className="border rounded-lg overflow-hidden text-sm mb-4"
+    >
+      <div className="bg-gray-50 px-4 py-2 font-medium border-b">
+        {table}
+      </div>
+
+      <table className="w-full text-left">
+        <thead className="bg-gray-100">
+          <tr>
+            <th className="p-2">Column</th>
+            <th className="p-2">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tableSchemas[table]?.map((col, i) => (
+            <tr key={i} className="border-t">
+              <td className="p-2">{col.name}</td>
+              <td className="p-2 text-gray-500">
+                {col.type}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ))}
+</div>
+          <div className="mt-auto">
+            <Button
+              variant="outline"
+              className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700"
+              onClick={() =>
+                navigate(`/learn-practice/sql/${sectionId}`)
+              }
+            >
+              ← Back to Problems
+            </Button>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL - SQL EDITOR */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col">
+
+          <h2 className="text-lg font-semibold text-gray-800 mb-2">
+            Write Your SQL Query
+          </h2>
+
+          <textarea
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Write your SQL query here..."
+            className="flex-1 w-full border rounded-lg p-3 font-mono text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+
+          <div className="flex gap-3 mt-4">
+            <Button
+              onClick={handleRun}
+              disabled={loading}
+              className="!bg-blue-600 hover:!bg-blue-700 !text-white"
+            >
+              Run
+            </Button>
+
+            <Button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="!bg-green-600 hover:!bg-green-700 !text-white"
+            >
+              Submit
+            </Button>
+          </div>
+
+          {/* ERROR */}
+          {error && (
+            <div className="mt-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          {/* RUN FEEDBACK (when there are no rows) */}
+{ranOnce &&
+  !loading &&
+  !error &&
+  result &&
+  result.values &&
+  result.values.length === 0 && (
+    <div className="mt-4 border rounded-lg p-3 text-sm bg-gray-50 text-gray-700">
+      Query executed. No results to display.
+    </div>
+)}
+          {/* RESULT TABLE */}
+          {result && result.values && result.values.length > 0 && (
+            <div className="mt-4 overflow-x-auto border rounded-lg">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-gray-100">
+                  <tr>
+                    {result.columns.map((col: string) => (
+                      <th key={col} className="p-2">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.values.map((row: any[], i: number) => (
+                    <tr key={i} className="border-t">
+                      {row.map((cell, j) => (
+                        <td key={j} className="p-2">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+        </div>
+
+      </div>
+
+      {/* SUBMISSION RESULT MODAL */}
+      {submissionModal.open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() =>
+              setSubmissionModal(prev => ({ ...prev, open: false }))
+            }
+          />
+          <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl border p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${
+                    submissionModal.status === 'passed'
+                      ? 'bg-green-100 text-green-700'
+                      : submissionModal.status === 'failed'
+                      ? 'bg-red-100 text-red-700'
+                      : submissionModal.status === 'error'
+                      ? 'bg-orange-100 text-orange-700'
+                      : 'bg-gray-100 text-gray-700'
+                  }`}
+                >
+                  {submissionModal.status === 'passed'
+                    ? '✅'
+                    : submissionModal.status === 'failed'
+                    ? '❌'
+                    : submissionModal.status === 'error'
+                    ? '⚠️'
+                    : 'ℹ️'}{' '}
+                  {submissionModal.title}
+                </div>
+                {submissionModal.message && (
+                  <div className="mt-3 text-sm text-gray-700">
+                    {submissionModal.message}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSubmissionModal(prev => ({ ...prev, open: false }))
+                }
+                className="text-gray-500 hover:text-gray-800 text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,405 @@
+"use client";
+
+import React, { useState } from 'react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { toast } from 'sonner'
+import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2 } from 'lucide-react'
+import { authenticatedFetch } from '@/lib/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { QueryKeys } from '@/hooks/react-query/keys'
+
+interface AptitudeQuestion {
+  question: string
+  options: {
+    A: string
+    B: string
+    C: string
+    D: string
+    E: string
+  }
+  correctAnswer: string
+}
+
+const AptitudeInterviewForm = () => {
+  const queryClient = useQueryClient()
+  const [step, setStep] = useState<'setup' | 'questions'>('setup')
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+
+  const [assignmentName, setAssignmentName] = useState('')
+  const [numQuestions, setNumQuestions] = useState('5')
+  const [difficultyLevel, setDifficultyLevel] = useState<'Easy' | 'Medium' | 'Hard'>('Medium')
+
+  const [questions, setQuestions] = useState<AptitudeQuestion[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGenerating, setIsGenerating] = useState(false)
+
+  const handleSetup = () => {
+    if (!assignmentName.trim()) {
+      toast.error('Please enter an assignment name')
+      return
+    }
+
+    const count = Math.min(10, Math.max(1, parseInt(numQuestions, 10) || 1))
+
+    const initialQuestions: AptitudeQuestion[] = Array.from({ length: count }, () => ({
+      question: '',
+      options: { A: '', B: '', C: '', D: '', E: '' },
+      correctAnswer: 'A',
+    }))
+
+    setQuestions(initialQuestions)
+    setStep('questions')
+    setCurrentQuestionIndex(0)
+  }
+
+  // ========================
+  // 🔥 AI GENERATION FEATURE
+  // ========================
+  const handleGenerateWithAI = async () => {
+    if (!assignmentName.trim()) {
+      toast.error('Please enter an assignment name first')
+      return
+    }
+
+    setIsGenerating(true)
+    
+    try {
+      const response = await authenticatedFetch('/ai/generate-questions/', {
+        method: 'POST',
+        body: JSON.stringify({
+          assignmentName,
+          count: parseInt(numQuestions, 10),
+          difficulty: difficultyLevel,
+          interviewType: 'Aptitude'
+        }),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to generate questions')
+      }
+
+      const data = await response.json()
+      
+      if (!data.questions || !Array.isArray(data.questions)) {
+        throw new Error('Invalid response format')
+      }
+
+      // Transform AI response to match our form structure
+      const generatedQuestions: AptitudeQuestion[] = data.questions.map((q: any) => {
+        // Convert options array to object with A, B, C, D, E keys
+        const optionsObj: AptitudeQuestion['options'] = {
+          A: q.options[0] || '',
+          B: q.options[1] || '',
+          C: q.options[2] || '',
+          D: q.options[3] || '',
+          E: '' // We don't use E in AI generation, but keep it for form compatibility
+        }
+
+        return {
+          question: q.question || '',
+          options: optionsObj,
+          correctAnswer: q.correctAnswer || 'A'
+        }
+      })
+
+      setQuestions(generatedQuestions)
+      setStep('questions')
+      setCurrentQuestionIndex(0)
+      
+      toast.success(`Successfully generated ${generatedQuestions.length} questions!`, {
+        description: 'You can review and edit them before submitting.'
+      })
+
+    } catch (err: any) {
+      console.error('AI Generation Error:', err)
+      toast.error('Failed to generate questions', {
+        description: err.message || 'Please try again or create questions manually.'
+      })
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const updateQuestion = (field: keyof AptitudeQuestion, value: any) => {
+    const updated = [...questions]
+    ;(updated[currentQuestionIndex] as any)[field] = value
+    setQuestions(updated)
+  }
+
+  const updateOption = (key: keyof AptitudeQuestion['options'], value: string) => {
+    const updated = [...questions]
+    updated[currentQuestionIndex].options[key] = value
+    setQuestions(updated)
+  }
+
+  const validateCurrentQuestion = () => {
+    const q = questions[currentQuestionIndex]
+
+    if (!q.question.trim()) {
+      toast.error('Question is required')
+      return false
+    }
+
+    const hasOptions = Object.values(q.options).some(opt => opt.trim())
+    if (!hasOptions) {
+      toast.error('At least one option required')
+      return false
+    }
+
+    return true
+  }
+
+  const handleNext = () => {
+    if (!validateCurrentQuestion()) return
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1)
+    }
+  }
+
+  const handlePrevious = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1)
+    }
+  }
+
+  const handleSubmit = async () => {
+    if (!validateCurrentQuestion()) return
+
+    setIsSubmitting(true)
+
+    try {
+      const payload = {
+        name: assignmentName,
+        description: `Aptitude test with ${questions.length} questions`,
+        role: 'Aptitude',
+        difficultyLevel,
+        interviewType: 'Aptitude Round',
+        questions: questions.map((q, index) => ({
+          id: (index + 1).toString(),
+          question: q.question,
+          options: Object.values(q.options),
+          correctAnswer: q.correctAnswer,
+          difficulty: difficultyLevel,
+          type: 'aptitude'
+        }))
+      }
+
+      const response = await authenticatedFetch('interview/create/', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+
+      if (!response.ok) throw new Error('Failed')
+
+      toast.success('Aptitude Interview Created')
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] })
+
+      setStep('setup')
+      setAssignmentName('')
+      setNumQuestions('5')
+      setDifficultyLevel('Medium')
+      setQuestions([])
+      setCurrentQuestionIndex(0)
+
+    } catch (err) {
+      toast.error('Error creating aptitude interview')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  // ================= SETUP STEP =================
+  if (step === 'setup') {
+    return (
+      <div className='relative w-full'>
+        <Card className="max-w-3xl mx-auto p-6">
+          <CardHeader>
+            <CardTitle>Assignment Setup</CardTitle>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Assignment Name</Label>
+              <Input value={assignmentName} onChange={(e) => setAssignmentName(e.target.value)} />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2">
+                <Label className='text-base font-semibold text-gray-900 dark:text-white'>
+                  Number of Questions (Max 10)
+                </Label>
+
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={numQuestions}
+                  onChange={(e) => {
+                    let value = parseInt(e.target.value || "1", 10)
+
+                    if (value > 10) {
+                      toast.error("Maximum 10 questions allowed")
+                      value = 10
+                    }
+
+                    if (value < 1) value = 1
+
+                    setNumQuestions(String(value))
+                  }}
+                  className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                  placeholder="Enter number (1-10)"
+                />
+
+                <p className="text-sm text-gray-500">
+                  You can create up to 10 questions
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label className='text-base font-semibold text-gray-900 dark:text-white'>
+                  Difficulty Level
+                </Label>
+                <Select value={difficultyLevel} onValueChange={(value) => setDifficultyLevel(value as 'Easy' | 'Medium' | 'Hard')}>
+                  <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="Easy">Easy</SelectItem>
+                      <SelectItem value="Medium">Medium</SelectItem>
+                      <SelectItem value="Hard">Hard</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* ======================== */}
+            {/* 🔥 ACTION BUTTONS        */}
+            {/* ======================== */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+              <Button 
+                onClick={handleSetup}
+                className="flex-1"
+                variant="outline"
+              >
+                Create Manually →
+              </Button>
+
+              <Button 
+                onClick={handleGenerateWithAI}
+                disabled={isGenerating || !assignmentName.trim()}
+                className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Generate with AI
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {isGenerating && (
+              <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <p className="text-sm text-blue-800 dark:text-blue-200">
+                  🤖 AI is generating {numQuestions} {difficultyLevel.toLowerCase()} level questions...
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // ================= QUESTIONS STEP =================
+  const currentQuestion = questions[currentQuestionIndex]
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+
+  return (
+    <div className='relative w-full'>
+      <Card className="max-w-4xl mx-auto p-6">
+        <CardHeader>
+          <CardTitle>{assignmentName}</CardTitle>
+          <p>Question {currentQuestionIndex + 1} / {questions.length}</p>
+
+          <div className="w-full bg-gray-200 h-2 mt-2">
+            <div style={{ width: `${progress}%` }} className="bg-blue-600 h-2"></div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          <div>
+            <Label>Question</Label>
+            <Input
+              value={currentQuestion.question}
+              onChange={(e) => updateQuestion('question', e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {Object.entries(currentQuestion.options).map(([key, val]) => (
+              <div key={key}>
+                <Label>Option {key}</Label>
+                <Input
+                  value={val}
+                  onChange={(e) => updateOption(key as any, e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <Label>Correct Answer</Label>
+            <Select
+              value={currentQuestion.correctAnswer}
+              onValueChange={(val) => updateQuestion('correctAnswer', val)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {['A', 'B', 'C', 'D', 'E'].map(opt => (
+                    <SelectItem key={opt} value={opt}>
+                      Option {opt}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex justify-between mt-6">
+            <Button onClick={handlePrevious} disabled={currentQuestionIndex === 0}>
+              <ChevronLeft /> Prev
+            </Button>
+
+            {currentQuestionIndex === questions.length - 1 ? (
+              <Button onClick={handleSubmit} disabled={isSubmitting}>
+                Submit
+              </Button>
+            ) : (
+              <Button onClick={handleNext}>
+                Next <ChevronRight />
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default AptitudeInterviewForm

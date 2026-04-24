@@ -1,0 +1,759 @@
+// =============================================================================
+// OnboardingRequests.tsx - Admin Onboarding Requests Management Page
+// =============================================================================
+// ✅ FIXED: Logo preview and MOU view/download functionality
+// =============================================================================
+
+import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { 
+  CheckCircle, 
+  XCircle, 
+  Building2, 
+  Mail, 
+  Phone, 
+  Globe, 
+  MapPin, 
+  User,
+  FileText,
+  Download,
+  Eye,
+  Image as ImageIcon,
+  Loader2,
+  Search,
+  Filter,
+  Calendar,
+  Eye as ViewIcon
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { API } from '@/lib/api';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+// Main page component
+const OnboardingRequests: React.FC = () => {
+  const [requests, setRequests] = useState<OnboardingRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedRequest, setSelectedRequest] = useState<OnboardingRequest | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0 });
+
+  useEffect(() => {
+    fetchRequests();
+  }, [page, statusFilter, search]);
+
+  const fetchRequests = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams({
+        page: page.toString(),
+        page_size: pageSize.toString(),
+        ...(statusFilter !== 'all' && { status: statusFilter }),
+        ...(search && { search }),
+      });
+
+      const response = await API.get(`/admin/onboarding-requests/?${params}`);
+      setRequests(response.data.requests || []);
+      setTotalPages(response.data.total_pages || 1);
+      setCounts(response.data.counts || { all: 0, pending: 0, approved: 0, rejected: 0 });
+    } catch (error: any) {
+      toast.error('Failed to load onboarding requests');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApprove = () => {
+    fetchRequests();
+    setIsDialogOpen(false);
+    setSelectedRequest(null);
+  };
+
+  const handleReject = () => {
+    fetchRequests();
+    setIsDialogOpen(false);
+    setSelectedRequest(null);
+  };
+
+  const openApprovalDialog = (request: OnboardingRequest) => {
+    setSelectedRequest(request);
+    setIsDialogOpen(true);
+  };
+
+  return (
+    <div className="w-full space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Onboarding Requests</h2>
+        <p className="text-gray-600 dark:text-gray-300">Review and manage company onboarding requests</p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-4">
+        {[
+          { label: "All Requests", value: counts.all, color: "text-blue-600", bg: "bg-blue-100 dark:bg-blue-900" },
+          { label: "Pending", value: counts.pending, color: "text-yellow-600", bg: "bg-yellow-100 dark:bg-yellow-900" },
+          { label: "Approved", value: counts.approved, color: "text-green-600", bg: "bg-green-100 dark:bg-green-900" },
+          { label: "Rejected", value: counts.rejected, color: "text-red-600", bg: "bg-red-100 dark:bg-red-900" },
+        ].map(({ label, value, color, bg }) => (
+          <Card key={label}>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 ${bg} rounded-lg`}>
+                  <Building2 className={`w-5 h-5 ${color}`} />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">{label}</p>
+                  <p className="text-xl font-bold text-gray-900 dark:text-white">{loading ? "–" : value}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="w-5 h-5" />
+            Filters
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by company name or email..."
+                  className="pl-9"
+                />
+              </div>
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Requests List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Requests ({counts.all})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          ) : requests.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <Building2 className="w-10 h-10 mx-auto mb-2 opacity-40" />
+              <p className="font-medium">No onboarding requests found</p>
+              <p className="text-sm">Try adjusting your filters</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {requests.map((request) => (
+                <div
+                  key={request.id}
+                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                          {request.company_name}
+                        </h3>
+                        <Badge
+                          variant={
+                            request.status === 'pending' ? 'secondary' :
+                            request.status === 'approved' ? 'default' :
+                            'destructive'
+                          }
+                        >
+                          {request.status_display}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <div className="flex items-center gap-2">
+                          <Mail className="w-4 h-4" />
+                          {request.email}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-4 h-4" />
+                          {request.phone}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4" />
+                          {request.contact_person_name}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(request.created_at).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2 ml-4">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openApprovalDialog(request)}
+                        className="gap-2"
+                      >
+                        <ViewIcon className="w-4 h-4" />
+                        Review
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex justify-center gap-2 mt-6">
+              <Button
+                variant="outline"
+                onClick={() => setPage(Math.max(1, page - 1))}
+                disabled={page === 1}
+              >
+                Previous
+              </Button>
+              <span className="flex items-center px-3">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                onClick={() => setPage(Math.min(totalPages, page + 1))}
+                disabled={page === totalPages}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Approval Dialog */}
+      {selectedRequest && (
+        <AdminOnboardingApproval
+          request={selectedRequest}
+          isOpen={isDialogOpen}
+          onClose={() => {
+            setIsDialogOpen(false);
+            setSelectedRequest(null);
+          }}
+          onApproved={handleApprove}
+          onRejected={handleReject}
+        />
+      )}
+    </div>
+  );
+};
+
+export default OnboardingRequests;
+interface OnboardingRequest {
+  id: number;
+  company_name: string;
+  email: string;
+  phone: string;
+  website?: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  logo?: string;
+  logo_url?: string;  // ✅ Absolute URL from backend
+  mou?: string;
+  mou_url?: string;   // ✅ Absolute URL from backend
+  contact_person_name: string;
+  contact_person_email: string;
+  contact_person_phone: string;
+  contact_person_designation: string;
+  status: 'pending' | 'approved' | 'rejected';
+  status_display: string;
+  remarks?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const toAbsoluteAssetUrl = (url?: string) => {
+  if (!url) return undefined;
+  if (/^https?:\/\//i.test(url)) return url;
+
+  const apiBase = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+  const origin = apiBase.replace(/\/api\/?$/, '');
+  return `${origin}${url.startsWith('/') ? url : `/${url}`}`;
+};
+
+interface AdminOnboardingApprovalProps {
+  request: OnboardingRequest;
+  isOpen: boolean;
+  onClose: () => void;
+  onApproved: () => void;
+  onRejected: () => void;
+}
+
+const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
+  request,
+  isOpen,
+  onClose,
+  onApproved,
+  onRejected
+}) => {
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isApproving, setIsApproving] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [remarks, setRemarks] = useState('');
+  const logoUrl = toAbsoluteAssetUrl(request.logo_url);
+  const mouUrl = toAbsoluteAssetUrl(request.mou_url);
+
+  // ✅ Handle logo view in full size
+  const handleViewLogo = () => {
+    if (logoUrl) {
+      window.open(logoUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  // ✅ Handle MOU view in new tab
+  const handleViewMOU = () => {
+    if (mouUrl) {
+      window.open(mouUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  // ✅ Handle MOU download
+  const handleDownloadMOU = () => {
+    if (mouUrl) {
+      const link = document.createElement('a');
+      link.href = mouUrl;
+      link.download = `MOU_${request.company_name}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success('MOU download started');
+    }
+  };
+
+  // Handle approval
+  const handleApprove = async () => {
+    setIsApproving(true);
+    try {
+      await API.post(`/admin/onboarding-requests/${request.id}/approve/`);
+      toast.success('Company onboarding approved successfully!');
+      onApproved();
+      onClose();
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || 'Failed to approve onboarding');
+    } finally {
+      setIsApproving(false);
+    }
+  };
+
+  // Handle rejection
+  const handleReject = async () => {
+    if (!remarks.trim()) {
+      toast.error('Please provide remarks for rejection');
+      return;
+    }
+
+    setIsRejecting(true);
+    try {
+      await API.post(`/admin/onboarding-requests/${request.id}/reject/`, {
+        remarks
+      });
+      toast.success('Company onboarding rejected');
+      onRejected();
+      onClose();
+      setShowRejectDialog(false);
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || 'Failed to reject onboarding');
+    } finally {
+      setIsRejecting(false);
+    }
+  };
+
+  // Handle deletion
+  const handleDeleteRequest = async () => {
+    if (!request?.id) return;
+    setIsDeleting(true);
+    try {
+      await API.delete(`/company/onboarding/${request.id}/`);
+      toast.success('Request deleted successfully');
+      // Refresh list in parent and close dialog
+      try { onApproved(); } catch (e) {}
+      try { onClose(); } catch (e) {}
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || 'Failed to delete onboarding request');
+    } finally {
+      setIsDeleting(false);
+      setIsDeleteConfirmOpen(false);
+    }
+  };
+
+  return (
+    <>
+      {/* Main Approval Dialog */}
+      <Dialog open={isOpen && !showRejectDialog} onOpenChange={onClose}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 px-6 pt-6">
+              <Building2 className="h-5 w-5" />
+              Review Onboarding Request
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="max-h-[calc(90vh-72px)] overflow-y-auto px-6 pb-6">
+          <div className="space-y-6">
+            {/* Status Badge */}
+            <div className="flex items-center justify-between">
+              <Badge 
+                variant={
+                  request.status === 'pending' ? 'secondary' :
+                  request.status === 'approved' ? 'default' :
+                  'destructive'
+                }
+              >
+                {request.status_display}
+              </Badge>
+              <span className="text-sm text-muted-foreground">
+                Submitted: {new Date(request.created_at).toLocaleDateString()}
+              </span>
+            </div>
+
+            {/* ✅ LOGO PREVIEW SECTION */}
+            <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <ImageIcon className="h-4 w-4" />
+                Company Logo
+              </h3>
+              {logoUrl ? (
+                <div className="space-y-3">
+                  {/* Logo Preview */}
+                  <div className="flex items-center gap-4">
+                    <div className="w-32 h-32 border-2 border-dashed rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center">
+                      <img
+                        src={logoUrl}
+                        alt={`${request.company_name} logo`}
+                        className="max-w-full max-h-full object-contain"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Logo uploaded successfully
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleViewLogo}
+                        className="gap-2"
+                      >
+                        <Eye className="h-4 w-4" />
+                        View Full Size
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No logo uploaded</p>
+              )}
+            </div>
+
+            {/* ✅ MOU SECTION */}
+            <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Memorandum of Understanding (MOU)
+              </h3>
+              {mouUrl ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    MOU document uploaded
+                  </p>
+                  <div className="flex gap-2">
+                    {/* View Button */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleViewMOU}
+                      className="gap-2"
+                    >
+                      <Eye className="h-4 w-4" />
+                      View MOU
+                    </Button>
+                    {/* Download Button */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadMOU}
+                      className="gap-2"
+                    >
+                      <Download className="h-4 w-4" />
+                      Download MOU
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No MOU uploaded</p>
+              )}
+            </div>
+
+            {/* Company Details */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <h3 className="font-semibold mb-3">Company Information</h3>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Building2 className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm font-medium">{request.company_name}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Mail className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm">{request.email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Phone className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm">{request.phone}</p>
+                    </div>
+                  </div>
+                  {request.website && (
+                    <div className="flex items-start gap-2">
+                      <Globe className="h-4 w-4 mt-1 text-muted-foreground" />
+                      <div>
+                        <a 
+                          href={request.website} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:underline"
+                        >
+                          {request.website}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2">
+                    <MapPin className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm">
+                        {request.address}, {request.city}, {request.state} - {request.pincode}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-semibold mb-3">Contact Person</h3>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <User className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm font-medium">{request.contact_person_name}</p>
+                      <p className="text-xs text-muted-foreground">{request.contact_person_designation}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Mail className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm">{request.contact_person_email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Phone className="h-4 w-4 mt-1 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm">{request.contact_person_phone}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            {request.status === 'pending' && (
+              <div className="sticky bottom-0 flex flex-col gap-3 border-t bg-background/95 pt-4 pb-1 backdrop-blur sm:flex-row">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  className="flex-1 !border-slate-300 !bg-white !text-slate-900 hover:!bg-slate-100 dark:!border-slate-600 dark:!bg-slate-900 dark:!text-slate-100 dark:hover:!bg-slate-800"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleApprove}
+                  disabled={isApproving}
+                  className="flex-1 !border !border-green-700 !bg-green-600 !text-white hover:!bg-green-700"
+                >
+                  {isApproving ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Approving...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="mr-2 h-4 w-4" />
+                      Approve Onboarding
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setShowRejectDialog(true)}
+                  variant="destructive"
+                  className="flex-1 !bg-red-600 !text-white hover:!bg-red-700"
+                >
+                  <XCircle className="mr-2 h-4 w-4" />
+                  Reject
+                </Button>
+              </div>
+            )}
+
+            {/* Remarks (if rejected) */}
+            {request.status === 'rejected' && request.remarks && (
+              <div className="border rounded-lg p-4 bg-red-50 dark:bg-red-950">
+                <h3 className="font-semibold mb-2 text-red-900 dark:text-red-100">
+                  Rejection Remarks
+                </h3>
+                <p className="text-sm text-red-800 dark:text-red-200">
+                  {request.remarks}
+                </p>
+              </div>
+            )}
+            {/* Dialog Footer Buttons: Cancel + Delete Request */}
+            <DialogFooter className="flex justify-end gap-2 mt-4">
+  {(request?.status === 'approved' || request?.status === 'rejected') && (
+  <>
+    <Button variant="outline" onClick={onClose}>
+      Cancel
+    </Button>
+
+    <Button
+      variant="destructive"
+      onClick={() => setIsDeleteConfirmOpen(true)}
+    >
+      Delete Request
+    </Button>
+  </>
+)}
+</DialogFooter>
+          </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rejection Dialog */}
+      <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject Onboarding Request</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium mb-2 block">
+                Reason for Rejection *
+              </label>
+              <Textarea
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Provide detailed remarks for rejection..."
+                rows={4}
+                className="resize-none"
+              />
+            </div>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                onClick={() => setShowRejectDialog(false)}
+                variant="outline"
+                className="flex-1 !border-slate-300 !bg-white !text-slate-900 hover:!bg-slate-100 dark:!border-slate-600 dark:!bg-slate-900 dark:!text-slate-100 dark:hover:!bg-slate-800"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleReject}
+                disabled={isRejecting || !remarks.trim()}
+                variant="destructive"
+                className="flex-1 !bg-red-600 !text-white hover:!bg-red-700"
+              >
+                {isRejecting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Rejecting...
+                  </>
+                ) : (
+                  'Confirm Rejection'
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Request</DialogTitle>
+            <DialogDescription>Are you sure you want to delete this onboarding request?</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setIsDeleteConfirmOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleDeleteRequest} disabled={isDeleting}>
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

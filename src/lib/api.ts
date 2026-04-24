@@ -1,0 +1,375 @@
+const pendingRequests = new Map<string, Promise<Response>>();
+
+export async function authenticatedFetch(url: string, options: RequestInit = {}) {
+  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+  const storedToken =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('token') || localStorage.getItem('access_token')
+      : null;
+  const cookieToken =
+    typeof document !== 'undefined'
+      ? document.cookie
+          .split('; ')
+          .find((row) => row.startsWith('access_token='))
+          ?.split('=')[1]
+      : null;
+  const accessToken = storedToken || cookieToken;
+
+  const headers: Record<string, string> = {
+    ...(options.headers as Record<string, string>),
+    'Content-Type': 'application/json',
+  };
+
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+
+  // Normalize url and compute full request URL so we can deduplicate identical concurrent requests
+  const isAbsolute = /^https?:\/\//i.test(url);
+  let normalizedUrl = url;
+  if (!isAbsolute) {
+    normalizedUrl = String(url).replace(/^\/+/, '');
+    if (normalizedUrl.startsWith('api/')) {
+      normalizedUrl = normalizedUrl.replace(/^api\//, '');
+    }
+  }
+
+  const method = (options.method || 'GET').toString().toUpperCase();
+  const fullUrl = isAbsolute
+    ? String(url)
+    : `${apiBaseUrl.replace(/\/+$/, '')}/${normalizedUrl}`;
+
+  const dedupeKey = `${method} ${fullUrl} ${options.body ?? ''}`;
+  if (pendingRequests.has(dedupeKey)) {
+    return pendingRequests.get(dedupeKey)!.then((r) => r.clone());
+  }
+
+  console.log(`[authenticatedFetch] Fetching: ${method} ${fullUrl}`);
+
+  const fetchPromise = fetch(fullUrl, {
+    ...options,
+    credentials: 'include',
+    headers,
+  });
+
+  // Keep the original promise so other callers can clone the resolved Response
+  pendingRequests.set(dedupeKey, fetchPromise);
+  // Ensure map cleanup when request settles
+  fetchPromise.finally(() => pendingRequests.delete(dedupeKey));
+
+  const res = await fetchPromise;
+  console.log(`[authenticatedFetch] Response status: ${res.status} ${res.statusText}`);
+  return res;
+}
+
+// For calling API routes
+export async function apiFetch(url: string, options: RequestInit = {}) {
+  return authenticatedFetch(url, options);
+}
+
+function parseStoredUserValue(rawUser: string | null | undefined) {
+  if (!rawUser) {
+    return null;
+  }
+
+  const candidates = [rawUser];
+  try {
+    const decoded = decodeURIComponent(rawUser);
+    if (decoded !== rawUser) {
+      candidates.push(decoded);
+    }
+  } catch {
+    // The value may already be plain JSON.
+  }
+
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // Try the next representation.
+    }
+  }
+
+  return null;
+}
+
+export async function getCurrentUser() {
+  const rawUser =
+    (typeof window !== 'undefined' && localStorage.getItem('user_data')) ||
+    (typeof document !== 'undefined'
+      ? document.cookie
+          .split('; ')
+          .find((row) => row.startsWith('user_data='))
+          ?.split('=')[1]
+      : null);
+
+  if (!rawUser) {
+    return null;
+  }
+
+  try {
+    const parsedUser = parseStoredUserValue(rawUser);
+    if (parsedUser) {
+      return parsedUser;
+    }
+
+    throw new Error('Unable to parse stored user payload');
+  } catch (error) {
+    console.error('Error parsing user data:', error);
+    return null;
+  }
+}
+
+export const API = {
+  post: async (url: string, data?: any) => {
+    const res = await authenticatedFetch(url, {
+      method: 'POST',
+      body: data !== undefined ? JSON.stringify(data) : undefined,
+    });
+    const payload = await parseApiBody(res);
+
+    if (!res.ok) {
+      throw createApiError(payload, res.status);
+    }
+
+    return { data: payload, status: res.status };
+  },
+
+  delete: async (url: string, data?: any) => {
+    const res = await authenticatedFetch(url, {
+      method: 'DELETE',
+      body: data !== undefined ? JSON.stringify(data) : undefined,
+    });
+    const payload = await parseApiBody(res);
+
+    if (!res.ok) {
+      throw createApiError(payload, res.status);
+    }
+
+    return { data: payload, status: res.status };
+  },
+
+  get: async (url: string) => {
+    const res = await authenticatedFetch(url);
+    const payload = await parseApiBody(res);
+
+    if (!res.ok) {
+      throw createApiError(payload, res.status);
+    }
+
+    return { data: payload, status: res.status };
+  },
+};
+
+export function clearStoredAuth() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('token');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('user_data');
+  }
+
+  document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  document.cookie = 'user_data=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+}
+
+export type SupportedExecutionLanguage = 'python' | 'javascript' | 'java' | 'cpp' | 'c' | 'csharp';
+
+export async function executeCode(data: { code: string; language: string; input: string }) {
+  const res = await authenticatedFetch('/code-execute/', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  const payload = await res.json().catch(() => ({} as any));
+
+  if (!res.ok) {
+    return {
+      stdout: '',
+      stderr: payload?.error || `Execution failed with status ${res.status}`,
+      exitCode: res.status,
+    };
+  }
+
+  // Backend returns { run: { stdout, stderr, exitCode } }.
+  // Normalize to the flat shape expected by coding interview pages.
+  if (payload?.run) {
+    return {
+      stdout: String(payload.run.stdout ?? ''),
+      stderr: String(payload.run.stderr ?? ''),
+      exitCode:
+        typeof payload.run.exitCode === 'number'
+          ? payload.run.exitCode
+          : undefined,
+    };
+  }
+
+  return {
+    stdout: String(payload?.stdout ?? ''),
+    stderr: String(payload?.stderr ?? payload?.error ?? ''),
+    exitCode: typeof payload?.exitCode === 'number' ? payload.exitCode : undefined,
+  };
+}
+
+export async function fetchCurrentUserProblemSubmissions() {
+  const res = await authenticatedFetch('/problem-submissions/');
+  const payload = await res.json();
+  if (!Array.isArray(payload)) {
+    return [];
+  }
+
+  return payload.map((item: any) => {
+    const rawProblemId = String(item?.problem_id ?? '');
+    const parts = rawProblemId.split('-');
+    const problemType = parts[0] || '';
+    const problemId = parts.length > 1 ? parts[parts.length - 1] : '';
+    const topic = parts.length > 2 ? parts.slice(1, -1).join('-') : '';
+
+    return {
+      ...item,
+      problemType,
+      topic,
+      problemId,
+    };
+  });
+}
+
+// Simple in-memory cached wrapper to avoid repeated sequential network calls
+// across multiple components. Returns the same pending Promise to callers
+// when a request is in-flight, and caches results for `CACHE_TTL_MS`.
+const _problemSubmissionsCache: {
+  promise?: Promise<any[]>
+  data?: any[]
+  ts?: number
+} = {}
+
+const CACHE_TTL_MS = 30 * 1000 // 30 seconds
+
+export function fetchCurrentUserProblemSubmissionsCached(opts: { forceRefresh?: boolean } = {}) {
+  const { forceRefresh = false } = opts
+  const now = Date.now()
+
+  if (!forceRefresh && _problemSubmissionsCache.data && (now - (_problemSubmissionsCache.ts || 0) < CACHE_TTL_MS)) {
+    return Promise.resolve(_problemSubmissionsCache.data)
+  }
+
+  if (!forceRefresh && _problemSubmissionsCache.promise) {
+    return _problemSubmissionsCache.promise
+  }
+
+  const p = (async () => {
+    try {
+      const data = await fetchCurrentUserProblemSubmissions()
+      _problemSubmissionsCache.data = data
+      _problemSubmissionsCache.ts = Date.now()
+      return data
+    } finally {
+      // clear in-flight promise reference once settled
+      _problemSubmissionsCache.promise = undefined
+    }
+  })()
+
+  _problemSubmissionsCache.promise = p
+  return p
+}
+
+export async function fetchCurrentUserInterviewStats() {
+  const res = await authenticatedFetch('/user/stats/');
+  return res.json();
+}
+
+export async function fetchCurrentUserInterviews() {
+  const res = await authenticatedFetch('/interview/getall/');
+  const payload = await res.json();
+  const items = Array.isArray(payload) ? payload : payload?.interviews;
+
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
+  return items.map((item: any) => ({
+    id: String(item?.id ?? ''),
+    name: item?.name ?? item?.title ?? 'Interview',
+    createdAt: item?.createdAt ?? item?.created_at ?? new Date().toISOString(),
+    role: item?.role ?? 'Candidate',
+    difficultyLevel: item?.difficultyLevel ?? item?.difficulty_level ?? item?.difficulty ?? 'Medium',
+    interviewType: item?.interviewType ?? item?.interview_type ?? 'Interview',
+    createdBy:
+      item?.createdBy && typeof item.createdBy === 'object'
+        ? item.createdBy?.id ?? null
+        : item?.createdBy ?? item?.user ?? null,
+    isCompleted:
+      typeof item?.isCompleted === 'boolean'
+        ? item.isCompleted
+        : typeof item?.is_completed === 'boolean'
+        ? item.is_completed
+        : null,
+    feedBack: item?.feedBack ?? item?.feedback ?? null,
+    totalScore: (() => {
+      const raw = item?.totalScore ?? item?.total_score;
+      if (raw === null || raw === undefined || raw === '') return null;
+      const numeric = Number(raw);
+      return Number.isFinite(numeric) ? numeric : null;
+    })(),
+    assignedToCurrentUser:
+      typeof item?.assignedToCurrentUser === 'boolean'
+        ? item.assignedToCurrentUser
+        : false,
+  }));
+}
+
+export async function createProblemSubmission(data: any) {
+  const currentUser =
+    (typeof window !== 'undefined'
+      ? parseStoredUserValue(localStorage.getItem('user_data'))
+      : null) || null;
+
+  const normalizedPayload =
+    data?.problemType && data?.topic && data?.problemId !== undefined
+      ? {
+          user: currentUser?.id,
+          problem_id: `${data.problemType}-${data.topic}-${data.problemId}`,
+          code: data.code ?? '',
+          language: data.language ?? 'python',
+          status: data.status ?? 'submitted',
+        }
+      : data;
+
+  const res = await authenticatedFetch('/problem-submissions/', {
+    method: 'POST',
+    body: JSON.stringify(normalizedPayload),
+  });
+  const payload = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(payload?.error || payload?.detail || 'Failed to save submission');
+  }
+
+  return payload;
+}
+
+export async function fetchProblemSubmissions(problemId?: string) {
+  const url = problemId ? `/problem-submissions/?problem=${problemId}` : '/problem-submissions/';
+  const res = await authenticatedFetch(url);
+  return res.json();
+}
+
+async function parseApiBody(response: Response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function createApiError(payload: any, status: number) {
+  const error: Error & { response?: { data: any; status: number } } = new Error(
+    payload?.error || payload?.detail || 'Request failed'
+  );
+  error.response = {
+    data: payload,
+    status,
+  };
+  return error;
+}
