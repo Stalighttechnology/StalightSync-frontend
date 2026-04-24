@@ -277,10 +277,6 @@ const DashboardTab = () => {
 
   return (
     <Suspense fallback={<Loader />}>
-      {/* FIX APPLIED HERE:
-        Added p-4 lg:pl-[300px] lg:pr-8 lg:py-8 to offset the sidebar on desktop 
-        and provide clean margins on all screen sizes.
-      */}
        <div className='w-full flex flex-col gap-5'>
         <div>
           <DashboardTabHeader 
@@ -301,10 +297,49 @@ const DashboardTab = () => {
         </div>
 
         {/* Motivational Quote Section */}
-        <div className="bg-linear-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-2xl p-6 border border-blue-100 dark:border-blue-800/50">
-          <div>
-            <h3 className="font-semibold text-gray-800 dark:text-white mb-2">Keep Pushing Forward!</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-300 italic">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#f8f9ff] to-[#f3f5ff] dark:from-indigo-950/20 dark:to-purple-950/20 rounded-2xl p-5 border border-indigo-50 dark:border-indigo-800/30 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] transition-all duration-300 hover:shadow-md hover:-translate-y-1 group flex items-center gap-5 min-h-[90px]">
+          
+          {/* Background Mountain Graphic */}
+          <div className="absolute right-0 bottom-0 h-full w-[70%] sm:w-[400px] pointer-events-none select-none z-0">
+            <svg viewBox="0 0 400 100" className="absolute right-0 bottom-0 h-full w-full object-cover object-right-bottom opacity-100 dark:opacity-50" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="mountainFade" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="transparent" />
+                  <stop offset="20%" stopColor="#e0e7ff" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#c7d2fe" stopOpacity="0.9" />
+                </linearGradient>
+                <linearGradient id="mountainFadeFront" x1="0%" y1="0%" x2="100%" y2="0%">
+                   <stop offset="0%" stopColor="transparent" />
+                   <stop offset="30%" stopColor="#c7d2fe" stopOpacity="0.7" />
+                   <stop offset="100%" stopColor="#a5b4fc" stopOpacity="1" />
+                </linearGradient>
+              </defs>
+              
+              {/* Back Peak (Lowered) */}
+              <path d="M140,100 L250,55 L360,100 Z" fill="url(#mountainFade)" />
+              {/* Middle Peak (Lowered) */}
+              <path d="M210,100 L295,65 L380,100 Z" fill="url(#mountainFade)" />
+              {/* Front Peak with Flag (Lowered & corrected) */}
+              <path d="M280,100 L340,45 L400,100 Z" fill="url(#mountainFadeFront)" />
+              
+              {/* Flag Pole (Adjusted to new peak) */}
+              <line x1="340" y1="45" x2="340" y2="25" stroke="#818cf8" strokeWidth="2.5" />
+              {/* Flag (Adjusted to new pole height) */}
+              <path d="M340,25 L355,30 L340,35 Z" fill="#6366f1" />
+            </svg>
+          </div>
+
+          {/* Quote Icon */}
+          <div className="relative z-10 flex-shrink-0 w-12 h-12 bg-[#ebefff] dark:bg-indigo-900/60 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-indigo-700 dark:text-indigo-400">
+              <path d="M9.983 3V11H5.483C5.483 13.761 7.722 16 10.483 16V20C5.513 20 1.483 15.971 1.483 11V3H9.983ZM20.983 3V11H16.483C16.483 13.761 18.722 16 21.483 16V20C16.513 20 12.483 15.971 12.483 11V3H20.983Z" fill="currentColor"/>
+            </svg>
+          </div>
+
+          {/* Text Content */}
+          <div className="relative z-10 flex-1 pr-16 sm:pr-40">
+            <h3 className="text-base font-semibold text-[#1e293b] dark:text-white mb-1">Keep Pushing Forward!</h3>
+            <p className="text-sm text-[#64748b] dark:text-slate-400 italic">
               {motivationalQuote || "Loading..."}
             </p>
           </div>
@@ -492,4 +527,4 @@ const DashboardTab = () => {
   )
 }
 
-export default DashboardTab
+export default DashboardTab 
