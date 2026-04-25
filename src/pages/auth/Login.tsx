@@ -106,27 +106,23 @@ const Login = () => {
   }
 
   return (
-    <article className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex items-center gap-5 flex-col justify-center h-full px-4">
-      <section className="flex flex-col gap-3 items-center justify-center w-full max-w-md pb-3">
+    <article className="bg-[#F5F6FA] flex items-center gap-6 flex-col justify-center min-h-screen px-4 py-6">
+      <section className="flex flex-col gap-4 items-center justify-center w-full max-w-md">
         <div className="flex items-center flex-col font-bold justify-center">
           <Link to="/">
-            <h3 className="text-3xl hover:bg-blue-200 dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2.5 font-semibold flex items-center">
-              <span className="font-bold text-4xl">NeuroSync</span>
+            <h3 className="text-3xl hover:shadow-md hover:scale-[1.02] border border-gray-200 rounded-xl px-6 py-3 font-semibold flex items-center bg-white transition-all duration-200">
+              <span className="font-bold text-4xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">NeuroSync</span>
             </h3>
           </Link>
         </div>
-        <div className="text-center flex flex-col gap-1">
-          <h2 className=" font-semibold text-xl md:text-2xl">{header}</h2>
-          <p className="text-sm md:text-[16px]">{subheader}</p>
-          {isFromOnboarding && formData.email && (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-medium animate-pulse">✓ Your credentials have been pre-filled</p>
-          )}
-        </div>
-        <div className="flex flex-row items-center justify-center w-full text-center">
+        
+        <div className="flex flex-row items-center justify-center w-full text-center gap-2">
           <Link to="/signup" className="flex-1">
             <div
-              className={`w-full border-none py-2 rounded-tl-3xl rounded-br-2xl-2xl font-semibold  ${
-                isSignUpSelected ? 'btn-select' : 'btn-deselect'
+              className={`w-full py-2.5 rounded-md font-semibold transition-all duration-200 ${
+                isSignUpSelected 
+                  ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white shadow-sm' 
+                  : 'bg-white text-gray-700 border border-gray-200 hover:shadow-md hover:scale-[1.02]'
               }`}
             >
               Sign up
@@ -135,8 +131,10 @@ const Login = () => {
 
           <Link to="/login" className="flex-1">
             <div
-              className={`w-full border-none py-2 rounded-br-3xl font-semibold  ${
-                !isSignUpSelected ? 'btn-select' : 'btn-deselect'
+              className={`w-full py-2.5 rounded-md font-semibold transition-all duration-200 ${
+                !isSignUpSelected 
+                  ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white shadow-sm' 
+                  : 'bg-white text-gray-700 border border-gray-200 hover:shadow-md hover:scale-[1.02]'
               }`}
             >
               Log in
@@ -146,77 +144,79 @@ const Login = () => {
       </section>
 
       <div className="w-full max-w-md">
-        <div className="flex gap-3 flex-col">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">{header}</h2>
+            <p className="text-sm text-gray-500">{subheader}</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {formItems.map((item) => {
               const fieldName = item.name.replace(/ /g, '').toLowerCase()
               return (
-                <section key={fieldName} className="flex flex-col gap-1">
+                <section key={fieldName} className="flex flex-col gap-2">
                   <label
-                    className="text-sm md:text-[16px]"
+                    className="text-sm font-medium text-gray-700"
                     htmlFor={fieldName}
                   >
                     {item.name}
                   </label>
                   {fieldName === 'password' ? (
-  <div className="relative">
-    <input
-      type={showPassword ? 'text' : 'password'}
-      name={fieldName}
-      id={fieldName}
-      placeholder={item.placeHolder}
-      required
-      value={formData[fieldName as keyof typeof formData]}
-      onChange={handleChange}
-      className="w-full rounded-tl-2xl border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 py-5 px-3 pr-10"
-    />
-
-    {/* 👁 Eye Icon */}
-    <button
-      type="button"
-      onClick={() => {
-        setShowPassword(true)
-
-        // ⏳ auto hide after 2 seconds
-        setTimeout(() => {
-          setShowPassword(false)
-        }, 2000)
-      }}
-      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-    >
-      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-    </button>
-  </div>
-) : (
-  <input
-    type={item.type}
-    name={fieldName}
-    id={fieldName}
-    placeholder={item.placeHolder}
-    required
-    value={formData[fieldName as keyof typeof formData]}
-    onChange={handleChange}
-    className="rounded-tl-2xl border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 py-5 px-3"
-  />
-)}
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        name={fieldName}
+                        id={fieldName}
+                        placeholder={item.placeHolder}
+                        required
+                        value={formData[fieldName as keyof typeof formData]}
+                        onChange={handleChange}
+                        className="w-full rounded-md border border-gray-200 bg-white py-2.5 px-3 pr-10 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:border-[#7C3AED] transition-all duration-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowPassword(true)
+                          setTimeout(() => {
+                            setShowPassword(false)
+                          }, 2000)
+                        }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      type={item.type}
+                      name={fieldName}
+                      id={fieldName}
+                      placeholder={item.placeHolder}
+                      required
+                      value={formData[fieldName as keyof typeof formData]}
+                      onChange={handleChange}
+                      className="rounded-md border border-gray-200 bg-white py-2.5 px-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:border-[#7C3AED] transition-all duration-200"
+                    />
+                  )}
                   {errors[fieldName] && <p className="text-sm text-red-600">{errors[fieldName]}</p>}
                 </section>
               )
             })}
-            {errors.general && <span className=" text-center text-sm text-red-600">{errors.general}</span>}
-            {success && <p className="text-center text-green-600">Login successful! Redirecting...</p>}
+            {errors.general && <span className="text-center text-sm text-red-600 bg-red-50 py-2 px-3 rounded-md">{errors.general}</span>}
+            {success && <p className="text-center text-green-700 bg-green-50 py-2 px-3 rounded-md">Login successful! Redirecting...</p>}
             <button
               type="submit"
-              className="!bg-[#1d243c] hover:!bg-black !text-white py-2.5 text-md font-semibold rounded-4xl cursor-pointer transition ease-in-out duration-500"
+              disabled={pending}
+              className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white py-2.5 text-sm font-semibold rounded-md hover:shadow-md hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {pending ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
 
-          <p className="text-center opacity-80">
-            Don&apos;t have account?
-            <Link to="/signup" className="flex-1 text-center">
-              <span className="font-semibold opacity-100"> Sign up</span>
+          <p className="text-center text-sm text-gray-600 mt-6">
+            Don&apos;t have account?{' '}
+            <Link to="/signup" className="font-semibold text-[#7C3AED] hover:text-[#8B5CF6] transition-colors duration-200">
+              Sign up
             </Link>
           </p>
         </div>

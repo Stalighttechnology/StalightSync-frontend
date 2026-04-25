@@ -43,18 +43,24 @@ const CompanyNavbarWrapper = () => {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="visible pt-10 lg:hidden px-4">
-        <div className="flex justify-between items-center">
-          <Menu
+      <div className="visible pt-6 lg:hidden px-4">
+        <div className="flex justify-between items-center bg-white rounded-xl border border-gray-200 shadow-sm px-4 py-3">
+          <button
             onClick={handleMenuSelect}
-            className="w-6 h-6 cursor-pointer"
-          />
+            className="text-gray-500 hover:text-gray-700 p-1.5 rounded-md hover:bg-gray-100 transition-all duration-200"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          
           <Link to="/company/jobs">
-            <h3 className="text-lg hover:bg-[#bec8ff] dark:hover:bg-gray-700 border border-black dark:border-gray-600 rounded-3xl px-3 py-2 font-semibold flex items-center">
-              NeuroSync Company
+            <h3 className="text-base font-semibold flex items-center gap-2">
+              <span className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">
+                NeuroSync
+              </span>
             </h3>
           </Link>
-          <div className="flex items-center gap-2.5">
+          
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <SignOutButton />
           </div>

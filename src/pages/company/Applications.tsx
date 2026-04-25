@@ -39,10 +39,10 @@ interface Application {
 }
 
 const STATUS_CONFIG = {
-  applied:     { label: "Applied",     classes: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-700"  },
-  shortlisted: { label: "Shortlisted", classes: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border-blue-200 dark:border-blue-700"        },
-  rejected:    { label: "Rejected",    classes: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300 border-red-200 dark:border-red-700"              },
-  selected:    { label: "Selected",    classes: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 border-green-200 dark:border-green-700"  },
+  applied:     { label: "Applied",     classes: "bg-amber-50 text-amber-700 border border-amber-200"   },
+  shortlisted: { label: "Shortlisted", classes: "bg-violet-50 text-violet-700 border border-violet-200" },
+  rejected:    { label: "Rejected",    classes: "bg-red-50 text-red-600 border border-red-200"          },
+  selected:    { label: "Selected",    classes: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
 } as const;
 
 function ProfileModal({
@@ -62,11 +62,11 @@ function ProfileModal({
   }) => {
     if (!value) return null;
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-          <Icon className="w-3.5 h-3.5" /> {label}
+          <Icon className="w-3.5 h-3.5 text-violet-400" /> {label}
         </p>
-        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+        <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
           {value}
         </p>
       </div>
@@ -75,45 +75,50 @@ function ProfileModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold">
-              {app.student_name[0]?.toUpperCase() || "?"}
-            </div>
-            {app.student_name}
-          </DialogTitle>
-          <DialogDescription className="flex items-center gap-1">
-            <Mail className="w-3.5 h-3.5" /> {app.student_email}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border-0 shadow-2xl p-0">
+        <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-6 rounded-t-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3 text-white">
+              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-bold text-lg border border-white/30">
+                {app.student_name[0]?.toUpperCase() || "?"}
+              </div>
+              <div>
+                <p className="text-white font-semibold text-lg">{app.student_name}</p>
+                <p className="text-violet-200 text-sm flex items-center gap-1 mt-0.5">
+                  <Mail className="w-3 h-3" /> {app.student_email}
+                </p>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+        </div>
 
-        <div className="space-y-5 mt-2">
+        <div className="p-6 space-y-5">
           {skills.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                <Code2 className="w-3.5 h-3.5" /> Skills & Technologies
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-3">
+                <Code2 className="w-3.5 h-3.5 text-violet-400" /> Skills & Technologies
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {skills.map((s) => (
-                  <Badge
+                  <span
                     key={s}
-                    className="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-700"
+                    className="bg-violet-50 text-violet-700 border border-violet-200 text-xs px-2.5 py-1 rounded-md font-medium"
                   >
                     {s}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </div>
           )}
+          <div className="h-px bg-gray-100" />
           <Section label="Summary"         value={app.student_summary}          icon={BookOpen}      />
-          <div className="h-px bg-gray-200 dark:bg-gray-700" />
+          <div className="h-px bg-gray-100" />
           <Section label="Education"       value={app.student_education}        icon={GraduationCap} />
-          <div className="h-px bg-gray-200 dark:bg-gray-700" />
+          <div className="h-px bg-gray-100" />
           <Section label="Work Experience" value={app.student_work_experience}  icon={Briefcase}     />
-          <div className="h-px bg-gray-200 dark:bg-gray-700" />
+          <div className="h-px bg-gray-100" />
           <Section label="Projects"        value={app.student_projects}         icon={Code2}         />
-          <div className="h-px bg-gray-200 dark:bg-gray-700" />
+          <div className="h-px bg-gray-100" />
           <Section label="Certifications"  value={app.student_certifications}   icon={Award}         />
         </div>
       </DialogContent>
@@ -176,207 +181,201 @@ export default function CompanyApplicationsPage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="max-w-7xl mx-auto px-6 py-6">
       <div className="w-full space-y-6">
-        {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Applicants</h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            Students who applied to your company
-          </p>
-        </div>
-        {applications.length > 0 && (
-          <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-700 px-4 py-2 text-base">
-            {applications.length} applicant{applications.length !== 1 ? "s" : ""}
-          </Badge>
-        )}
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {(
-          [
-            { key: "applied",     label: "Applied",     bg: "bg-amber-100 dark:bg-amber-900",  color: "text-amber-600 dark:text-amber-400",  icon: Send        },
-            { key: "shortlisted", label: "Shortlisted", bg: "bg-blue-100 dark:bg-blue-900",    color: "text-blue-600 dark:text-blue-400",    icon: Star        },
-            { key: "selected",    label: "Selected",    bg: "bg-green-100 dark:bg-green-900",  color: "text-green-600 dark:text-green-400",  icon: CheckCircle2 },
-            { key: "rejected",    label: "Rejected",    bg: "bg-red-100 dark:bg-red-900",      color: "text-red-600 dark:text-red-400",      icon: XCircle     },
-          ] as const
-        ).map(({ key, label, bg, color, icon: Icon }) => (
-          <Card
-            key={key}
-            className={`cursor-pointer transition-all border-2 ${
-              statusFilter === key ? "border-blue-500 dark:border-blue-400" : "border-transparent"
-            }`}
-            onClick={() => setStatusFilter(statusFilter === key ? "all" : key)}
-          >
-            <CardContent className="p-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Applicants</h2>
+            <p className="text-gray-500 text-sm mt-0.5">Students who applied to your company</p>
+          </div>
+          {applications.length > 0 && (
+            <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg">
+              {applications.length} applicant{applications.length !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {(
+            [
+              { key: "applied",     label: "Applied",     bg: "bg-amber-50",   iconBg: "bg-amber-100",   color: "text-amber-600",   icon: Send         },
+              { key: "shortlisted", label: "Shortlisted", bg: "bg-violet-50",  iconBg: "bg-violet-100",  color: "text-violet-600",  icon: Star         },
+              { key: "selected",    label: "Selected",    bg: "bg-emerald-50", iconBg: "bg-emerald-100", color: "text-emerald-600", icon: CheckCircle2 },
+              { key: "rejected",    label: "Rejected",    bg: "bg-red-50",     iconBg: "bg-red-100",     color: "text-red-500",     icon: XCircle      },
+            ] as const
+          ).map(({ key, label, bg, iconBg, color, icon: Icon }) => (
+            <div
+              key={key}
+              className={`relative bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-5 hover:shadow-xl hover:-translate-y-1 ${
+                statusFilter === key
+                  ? "border-violet-500 shadow-md shadow-violet-100"
+                  : "border-gray-200"
+              }`}
+              onClick={() => setStatusFilter(statusFilter === key ? "all" : key)}
+            >
               <div className="flex items-center gap-4">
-                <div className={`p-3 ${bg} rounded-lg`}>
-                  <Icon className={`w-6 h-6 ${color}`} />
+                <div className={`p-3 ${iconBg} rounded-xl`}>
+                  <Icon className={`w-5 h-5 ${color}`} />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {counts[key]}
-                  </p>
+                  <p className="text-sm text-gray-500 font-medium">{label}</p>
+                  <p className="text-2xl font-bold text-gray-900">{counts[key]}</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name, email, or skills…"
-          className="pl-9"
-        />
-      </div>
-
-      {/* Applicants List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Candidate List</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex justify-center items-center h-32">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-              <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">
-                {applications.length === 0
-                  ? "No applications yet"
-                  : "No candidates match your search"}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filtered.map((app) => {
-                const cfg = STATUS_CONFIG[app.status];
-                const isUpdating = updating === app.id;
-                const skills =
-                  app.student_skills?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+          ))}
+        </div>
 
-                return (
-                  <div
-                    key={app.id}
-                    className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                  >
-                    {/* Left */}
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                        <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                          {app.student_name[0]?.toUpperCase() || "?"}
-                        </span>
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, email, or skills…"
+            className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+          />
+        </div>
+
+        {/* Applicants List */}
+        <Card className="bg-white rounded-xl border border-gray-200 shadow-sm">
+          <CardHeader className="pb-3 border-b border-gray-100">
+            <CardTitle className="text-base font-semibold text-gray-900">Candidate List</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {loading ? (
+              <div className="flex justify-center items-center h-36">
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-16 text-gray-400">
+                <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                <p className="font-semibold text-gray-500">
+                  {applications.length === 0 ? "No applications yet" : "No candidates match your search"}
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-50">
+                {filtered.map((app) => {
+                  const cfg = STATUS_CONFIG[app.status];
+                  const isUpdating = updating === app.id;
+                  const skills =
+                    app.student_skills?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+
+                  return (
+                    <div
+                      key={app.id}
+                      className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors duration-150"
+                    >
+                      {/* Left */}
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                          <span className="text-sm font-semibold text-white">
+                            {app.student_name[0]?.toUpperCase() || "?"}
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-900 text-sm">{app.student_name}</p>
+                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                            <Mail className="w-3 h-3" />
+                            <span className="truncate">{app.student_email}</span>
+                          </p>
+                          {skills.length > 0 && (
+                            <div className="hidden sm:flex flex-wrap gap-1 mt-1.5">
+                              {skills.slice(0, 3).map((s) => (
+                                <span key={s} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">
+                                  {s}
+                                </span>
+                              ))}
+                              {skills.length > 3 && (
+                                <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">
+                                  +{skills.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {app.student_name}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                          <Mail className="w-3 h-3" />
-                          <span className="truncate">{app.student_email}</span>
-                        </p>
-                        {skills.length > 0 && (
-                          <div className="hidden sm:flex flex-wrap gap-1 mt-1">
-                            {skills.slice(0, 3).map((s) => (
-                              <Badge key={s} variant="secondary" className="text-xs">
-                                {s}
-                              </Badge>
-                            ))}
-                            {skills.length > 3 && (
-                              <Badge variant="secondary" className="text-xs">
-                                +{skills.length - 3}
-                              </Badge>
+
+                      {/* Right: status + actions */}
+                      <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                        <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.classes}`}>
+                          {cfg.label}
+                        </span>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs gap-1.5 border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-violet-700 hover:border-violet-300 transition-all duration-200 hidden sm:flex rounded-lg"
+                          onClick={() => setProfileApp(app)}
+                        >
+                          <Eye className="w-3.5 h-3.5" /> Profile
+                        </Button>
+
+                        {/* Shortlist */}
+                        {app.status === "applied" && (
+                          <Button
+                            size="sm"
+                            className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.03] hover:shadow-md text-white h-8 text-xs gap-1.5 rounded-lg transition-all duration-200"
+                            disabled={isUpdating}
+                            onClick={() => updateStatus(app.id, "shortlisted")}
+                          >
+                            {isUpdating ? (
+                              <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Star className="w-3.5 h-3.5" />
                             )}
-                          </div>
+                            Shortlist
+                          </Button>
+                        )}
+
+                        {/* Select */}
+                        {app.status === "shortlisted" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-xs gap-1.5 border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:scale-[1.03] transition-all duration-200 rounded-lg"
+                            disabled={isUpdating}
+                            onClick={() => updateStatus(app.id, "selected")}
+                          >
+                            {isUpdating ? (
+                              <div className="w-3 h-3 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            )}
+                            Select
+                          </Button>
+                        )}
+
+                        {/* Reject */}
+                        {(app.status === "applied" || app.status === "shortlisted") && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-red-500 border-red-200 hover:bg-red-50 hover:scale-[1.03] transition-all duration-200 h-8 text-xs gap-1.5 rounded-lg"
+                            disabled={isUpdating}
+                            onClick={() => updateStatus(app.id, "rejected")}
+                          >
+                            <XCircle className="w-3.5 h-3.5" /> Reject
+                          </Button>
+                        )}
+
+                        {app.status === "selected" && (
+                          <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-2.5 py-1 rounded-md font-medium">
+                            <CheckCircle2 className="w-3 h-3" /> Selected
+                          </span>
                         )}
                       </div>
                     </div>
-
-                    {/* Right: status + actions */}
-                    <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                      <Badge className={`border text-xs ${cfg.classes}`}>
-                        {cfg.label}
-                      </Badge>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 text-xs gap-1 hidden sm:flex"
-                        onClick={() => setProfileApp(app)}
-                      >
-                        <Eye className="w-3.5 h-3.5" /> Profile
-                      </Button>
-
-                      {/* Shortlist */}
-                      {app.status === "applied" && (
-                        <Button
-                          size="sm"
-                          className="bg-blue-600 hover:bg-blue-700 text-white h-8 text-xs gap-1"
-                          disabled={isUpdating}
-                          onClick={() => updateStatus(app.id, "shortlisted")}
-                        >
-                          {isUpdating ? (
-                            <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <Star className="w-3.5 h-3.5" />
-                          )}
-                          Shortlist
-                        </Button>
-                      )}
-
-                      {/* Select */}
-                      {app.status === "shortlisted" && (
-                        <Button
-  size="sm"
-  variant="outline"
-  className="h-8 text-xs gap-1 border-green-600 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
-  disabled={isUpdating}
-  onClick={() => updateStatus(app.id, "selected")}
->
-  {isUpdating ? (
-    <div className="w-3 h-3 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
-  ) : (
-    <CheckCircle2 className="w-3.5 h-3.5" />
-  )}
-  Select
-</Button>
-                      )}
-
-                      {/* Reject */}
-                      {(app.status === "applied" || app.status === "shortlisted") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20 h-8 text-xs gap-1"
-                          disabled={isUpdating}
-                          onClick={() => updateStatus(app.id, "rejected")}
-                        >
-                          <XCircle className="w-3.5 h-3.5" /> Reject
-                        </Button>
-                      )}
-
-                      {app.status === "selected" && (
-                        <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 border border-green-200 dark:border-green-700 text-xs gap-1">
-                          <CheckCircle2 className="w-3 h-3" /> Selected
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Profile Modal */}
         {profileApp && (

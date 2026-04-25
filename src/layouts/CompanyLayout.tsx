@@ -7,7 +7,7 @@ import CompanyNavbarWrapper from "@/common/navbar/CompanyNavbarWrapper";
 
 export default function CompanyLayout() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-[#F5F6FA]">
       {/* Navbar (mobile top bar + desktop fixed sidebar) */}
       <CompanyNavbarWrapper />
 
