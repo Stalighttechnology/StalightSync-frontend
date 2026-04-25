@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8001/api";
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
 interface FormState {
   company_name: string; website: string; description: string;
@@ -71,7 +71,6 @@ const handleSubmit = async (e: React.FormEvent) => {
   setSubmitting(true);
 
   try {
-    // ✅ PHONE VALIDATION (ADD THIS BLOCK)
     if (!isValidPhone(form.phone)) {
       toast.error("Enter a valid company phone number");
       setSubmitting(false);
@@ -84,26 +83,24 @@ const handleSubmit = async (e: React.FormEvent) => {
       return;
     }
 
-      // ✅ DESCRIPTION, LOGO, MOU VALIDATION
-      if (!form.description || !form.description.trim()) {
-        toast.error("Description is required");
-        setSubmitting(false);
-        return;
-      }
+    if (!form.description || !form.description.trim()) {
+      toast.error("Description is required");
+      setSubmitting(false);
+      return;
+    }
 
-      if (!form.logo) {
-        toast.error("Company logo is required");
-        setSubmitting(false);
-        return;
-      }
+    if (!form.logo) {
+      toast.error("Company logo is required");
+      setSubmitting(false);
+      return;
+    }
 
-      if (!form.mou) {
-        toast.error("MOU document is required");
-        setSubmitting(false);
-        return;
-      }
+    if (!form.mou) {
+      toast.error("MOU document is required");
+      setSubmitting(false);
+      return;
+    }
 
-    // ✅ EXISTING CODE (unchanged)
     const fd = new FormData();
     fd.append("company_name", form.company_name);
     fd.append("email", form.email);
@@ -139,6 +136,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     setSubmitting(false);
   }
 };
+
   const handleCheck = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!statusEmail.trim()) return;
@@ -161,40 +159,39 @@ const handleSubmit = async (e: React.FormEvent) => {
     toast.success(`${label} copied!`);
   };
 
-  // Minimal local Dialog primitives so we don't need external UI imports
   const Dialog = ({ open, onOpenChange, children }: any) => {
-    return open ? <div className="fixed inset-0 z-50 flex items-center justify-center">{children}</div> : null
+    return open ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm duration-200">{children}</div> : null
   }
   const DialogContent = ({ children }: any) => (
-    <div className="relative bg-white dark:bg-gray-900 rounded-lg p-6 max-w-lg w-full shadow-lg">{children}</div>
+    <div className="relative bg-white dark:bg-gray-900 rounded-lg p-6 max-w-lg w-full shadow-xl duration-200">{children}</div>
   )
   const DialogHeader = ({ children }: any) => <div className="mb-4">{children}</div>
-  const DialogTitle = ({ children }: any) => <h3 className="text-lg font-semibold mb-2">{children}</h3>
-  const DialogDescription = ({ children }: any) => <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{children}</p>
+  const DialogTitle = ({ children }: any) => <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{children}</h3>
+  const DialogDescription = ({ children }: any) => <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{children}</p>
   const DialogFooter = ({ children }: any) => <div className="flex justify-end gap-2">{children}</div>
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 p-6">
+    <div className="min-h-screen bg-white dark:bg-gray-950 p-6">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-700 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <Building2 className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Company Onboarding</h1>
-            <p className="text-gray-600 dark:text-gray-300 mt-2">Register your company to access the recruitment platform</p>
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">Company Onboarding</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">Register your company to access the recruitment platform</p>
           </div>
         </div>
 
         {/* Tabs */}
-        <Card className="border-0 shadow-md">
+        <Card className="border border-gray-200 dark:border-gray-800 shadow-sm">
           <CardContent className="p-2">
             <div className="grid grid-cols-2 gap-2">
               {(["form", "status"] as const).map(v => (
                 <Button key={v} variant={view === v ? "default" : "ghost"}
                   onClick={() => { setView(v); if (v === "form") setStatusData(null); }}
-                  className={`h-12 ${view === v ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}`}>
+                  className={`h-12 transition-all duration-200 ${view === v ? "bg-purple-600 hover:bg-purple-700 text-white shadow-md" : "text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                   {v === "form" ? "Submit New Request" : "Check Status"}
                 </Button>
               ))}
@@ -204,11 +201,11 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         {/* ── FORM ── */}
         {view === "form" && (
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-gray-200 dark:border-gray-800 shadow-lg hover:shadow-xl transition-shadow duration-300">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                  <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg transition-colors duration-200">
+                  <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 Company Onboarding Request
               </CardTitle>
@@ -219,125 +216,125 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                 {/* Company Info */}
                 <section className="space-y-4">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider flex items-center gap-2">
                     <Building2 className="w-4 h-4" /> Company Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Company Name *</Label>
-                      <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Acme Corporation" />
+                      <Label className="text-gray-900 dark:text-white">Company Name *</Label>
+                      <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Acme Corporation" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Website</Label>
+                      <Label className="text-gray-900 dark:text-white">Website</Label>
                       <div className="relative">
                         <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9" value={form.website} onChange={e => set("website", e.target.value)} placeholder="https://company.com" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="https://company.com" />
                       </div>
                     </div>
                     <div className="md:col-span-2 space-y-2">
-                      <Label>Description *</Label>
+                      <Label className="text-gray-900 dark:text-white">Description *</Label>
                       <Textarea required rows={4} value={form.description}
                         onChange={e => set("description", e.target.value)}
-                        placeholder="Briefly describe your company and hiring needs" className="resize-none" />
+                        placeholder="Briefly describe your company and hiring needs" className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Company Email *</Label>
+                      <Label className="text-gray-900 dark:text-white">Company Email *</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="contact@company.com" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="contact@company.com" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label>Company Phone *</Label>
+                      <Label className="text-gray-900 dark:text-white">Company Phone *</Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+91 9876543210" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+91 9876543210" />
                       </div>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Address *</Label>
+                    <Label className="text-gray-900 dark:text-white">Address *</Label>
                     <Textarea required rows={3} value={form.address}
                       onChange={e => set("address", e.target.value)}
-                      placeholder="Enter company address" className="resize-none" />
+                      placeholder="Enter company address" className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label>City *</Label>
-                      <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Bengaluru" />
+                      <Label className="text-gray-900 dark:text-white">City *</Label>
+                      <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Bengaluru" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
-                      <Label>State *</Label>
-                      <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Karnataka" />
+                      <Label className="text-gray-900 dark:text-white">State *</Label>
+                      <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Karnataka" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Pincode *</Label>
-                      <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="560001" />
+                      <Label className="text-gray-900 dark:text-white">Pincode *</Label>
+                      <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="560001" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Company Logo</Label>
-                    <label className="flex items-center gap-2 cursor-pointer border border-dashed border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                    <Label className="text-gray-900 dark:text-white">Company Logo</Label>
+                    <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900 hover:border-purple-400 transition-all duration-200">
                       <Upload className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-500">{form.logo ? form.logo.name : "Upload logo (PNG/JPG)"}</span>
+                      <span className="text-sm text-gray-600 dark:text-gray-400">{form.logo ? form.logo.name : "Upload logo (PNG/JPG)"}</span>
                       <input type="file" accept="image/*" className="hidden" onChange={e => set("logo", e.target.files?.[0] || null)} />
                     </label>
                   </div>
                 </section>
 
-                <div className="h-px bg-gray-200 dark:bg-gray-700" />
+                <div className="h-px bg-gray-200 dark:bg-gray-800" />
 
                 {/* Contact */}
                 <section className="space-y-4">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider flex items-center gap-2">
                     <User className="w-4 h-4" /> Contact Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label>Contact Person *</Label>
-                      <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="HR Manager Name" />
+                      <Label className="text-gray-900 dark:text-white">Contact Person *</Label>
+                      <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="HR Manager Name" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Official Email *</Label>
+                      <Label className="text-gray-900 dark:text-white">Official Email *</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9" required type="email" value={form.contact_person_email}
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.contact_person_email}
                           onChange={e => set("contact_person_email", e.target.value)} placeholder="hr@company.com" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label>Phone *</Label>
+                      <Label className="text-gray-900 dark:text-white">Phone *</Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9" required type="tel" value={form.contact_person_phone}
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.contact_person_phone}
                           onChange={e => set("contact_person_phone", e.target.value)} placeholder="+91 9876543210" />
                       </div>
                     </div>
                     <div className="space-y-2 md:col-span-3">
-                      <Label>Designation *</Label>
+                      <Label className="text-gray-900 dark:text-white">Designation *</Label>
                       <Input required value={form.contact_person_designation}
                         onChange={e => set("contact_person_designation", e.target.value)}
-                        placeholder="HR Manager" />
+                        placeholder="HR Manager" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                   </div>
                 </section>
 
-                <div className="h-px bg-gray-200 dark:bg-gray-700" />
+                <div className="h-px bg-gray-200 dark:bg-gray-800" />
 
                 {/* MOU */}
                 <section className="space-y-4">
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider flex items-center gap-2">
                     <FileText className="w-4 h-4" /> Verification Documents
                   </h3>
                   <div className="space-y-2">
-                    <Label>MOU / Agreement Document</Label>
-                    <label className="flex items-center gap-3 cursor-pointer border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-lg px-4 py-6 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors">
-                      <Upload className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                    <Label className="text-gray-900 dark:text-white">MOU / Agreement Document</Label>
+                    <label className="flex items-center gap-3 cursor-pointer border-2 border-dashed border-purple-300 dark:border-purple-900 rounded-lg px-4 py-6 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-500 transition-all duration-200">
+                      <Upload className="w-5 h-5 text-purple-500 flex-shrink-0" />
                       <div>
-                        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                        <p className="text-sm font-medium text-purple-700 dark:text-purple-400">
                           {form.mou ? form.mou.name : "Click to upload MOU/Agreement"}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
                       </div>
                       <input type="file" accept=".pdf,.doc,.docx" className="hidden"
                         onChange={e => set("mou", e.target.files?.[0] || null)} />
@@ -346,7 +343,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </section>
 
                 <Button type="submit" disabled={submitting}
-                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center justify-center gap-2">
+                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-purple-700 hover:shadow-lg text-white font-semibold flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105">
                   {submitting
                     ? <><Loader2 className="w-5 h-5 animate-spin" /> Submitting...</>
                     : <><ChevronRight className="w-5 h-5" /> Submit Onboarding Request</>}
@@ -360,11 +357,11 @@ const handleSubmit = async (e: React.FormEvent) => {
         {view === "status" && (
           <div className="space-y-6">
             {!statusData && (
-              <Card className="border-0 shadow-lg">
+              <Card className="border border-gray-200 dark:border-gray-800 shadow-lg hover:shadow-xl transition-shadow duration-300">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                      <Mail className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg transition-colors duration-200">
+                      <Mail className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                     </div>
                     Check Application Status
                   </CardTitle>
@@ -372,13 +369,13 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <CardContent>
                   <form onSubmit={handleCheck} className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Email Address</Label>
+                      <Label className="text-gray-900 dark:text-white">Email Address</Label>
                       <Input type="email" value={statusEmail}
                         onChange={e => setStatusEmail(e.target.value)}
-                        placeholder="hr@company.com" required />
+                        placeholder="hr@company.com" required className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <Button type="submit" disabled={checking}
-                      className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                      className="w-full h-12 bg-gradient-to-r from-purple-600 to-purple-700 hover:shadow-lg text-white font-semibold transition-all duration-200">
                       {checking ? <><Loader2 className="w-5 h-5 animate-spin mr-2" />Checking...</> : "Check Status"}
                     </Button>
                   </form>
@@ -387,26 +384,26 @@ const handleSubmit = async (e: React.FormEvent) => {
             )}
 
             {statusData && (
-              <Card className="border-0 shadow-lg overflow-hidden">
-                <div className={`h-2 w-full ${statusData.status === "approved" ? "bg-emerald-500" : statusData.status === "rejected" ? "bg-red-500" : "bg-amber-500"}`} />
+              <Card className="border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                <div className={`h-2 w-full transition-colors duration-300 ${statusData.status === "approved" ? "bg-emerald-500" : statusData.status === "rejected" ? "bg-red-500" : "bg-amber-500"}`} />
                 <CardContent className="p-6 space-y-6">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
-                      <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-xl">
-                        <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                      <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-xl transition-colors duration-200">
+                        <Building2 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                       </div>
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 dark:text-white">{statusData.company_name}</h3>
-                        <p className="text-sm text-gray-500 mt-1">{statusData.contact_email || statusData.email}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{statusData.contact_email || statusData.email}</p>
                       </div>
                     </div>
                     <StatusBadge status={statusData.status} />
                   </div>
 
-                  <div className="h-px bg-gray-200 dark:bg-gray-700" />
+                  <div className="h-px bg-gray-200 dark:bg-gray-800" />
 
                   {statusData.status === "pending" && (
-                    <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 p-4">
+                    <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 p-4 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-start gap-3">
                         <div className="p-2 bg-amber-100 dark:bg-amber-800 rounded-lg"><Clock className="w-5 h-5 text-amber-600" /></div>
                         <div>
@@ -418,7 +415,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   )}
 
                   {statusData.status === "rejected" && (
-                    <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 p-4">
+                    <div className="rounded-xl bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 p-4 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-start gap-3">
                         <div className="p-2 bg-red-100 dark:bg-red-800 rounded-lg"><XCircle className="w-5 h-5 text-red-600" /></div>
                         <div>
@@ -430,7 +427,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   )}
 
                   {statusData.status === "approved" && statusData.generated_password && (
-                    <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border-2 border-emerald-200 dark:border-emerald-800 p-6 space-y-4">
+                    <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border-2 border-emerald-200 dark:border-emerald-800 p-6 space-y-4 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-600 rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
                         <div>
@@ -443,20 +440,20 @@ const handleSubmit = async (e: React.FormEvent) => {
                           { label: "Email",    value: statusData.email },
                           { label: "Password", value: statusData.generated_password, isPass: true },
                         ].map(({ label, value, isPass }) => (
-                          <div key={label} className="flex items-center justify-between rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4">
+                          <div key={label} className="flex items-center justify-between rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-all duration-200">
                             <div className="flex-1">
-                              <p className="text-xs text-gray-500">{label}</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
                               <p className="font-mono text-sm font-semibold text-gray-900 dark:text-white mt-1">
                                 {isPass ? (showPass ? value : "••••••••••••") : value}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 ml-2">
                               {isPass && (
-                                <Button variant="ghost" size="sm" onClick={() => setShowPass(!showPass)}>
+                                <Button variant="ghost" size="sm" onClick={() => setShowPass(!showPass)} className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
                                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </Button>
                               )}
-                              <Button variant="ghost" size="sm" onClick={() => copy(value!, label)}>
+                              <Button variant="ghost" size="sm" onClick={() => copy(value!, label)} className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
                                 <Copy className="w-4 h-4" />
                               </Button>
                             </div>
@@ -471,11 +468,11 @@ const handleSubmit = async (e: React.FormEvent) => {
                         },
                         replace: false
                       })}
-                        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2">
+                        className="w-full h-12 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:shadow-lg text-white font-semibold flex items-center justify-center gap-2 transition-all duration-200 hover:scale-105">
                         <ChevronRight className="w-5 h-5" /> Proceed to Login
                       </Button>
                       <div className="mt-3">
-                        <Button variant="destructive" onClick={() => setIsDeleteDialogOpen(true)} className="w-full h-12">
+                        <Button variant="destructive" onClick={() => setIsDeleteDialogOpen(true)} className="w-full h-12 hover:shadow-md transition-all duration-200">
                           Delete Request
                         </Button>
                       </div>
@@ -494,6 +491,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                         <Button
                           variant="outline"
                           onClick={() => setIsDeleteDialogOpen(false)}
+                          className="transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                         >
                           Cancel
                         </Button>
@@ -523,6 +521,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                               setDeleting(false)
                             }
                           }}
+                          className="transition-all duration-200 hover:shadow-md"
                         >
                           {deleting ? "Deleting..." : "Delete"}
                         </Button>
@@ -531,7 +530,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </Dialog>
 
                   <Button variant="ghost" onClick={() => { setStatusData(null); setStatusEmail(""); }}
-                    className="flex items-center gap-2">
+                    className="flex items-center gap-2 transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800">
                     <ArrowLeft className="w-4 h-4" /> Check Another Email
                   </Button>
                 </CardContent>
@@ -540,11 +539,11 @@ const handleSubmit = async (e: React.FormEvent) => {
           </div>
         )}
 
-        <Card className="border-0 shadow-md bg-gray-50 dark:bg-gray-800/50">
+        <Card className="border border-gray-200 dark:border-gray-800 shadow-sm bg-gray-50 dark:bg-gray-900/50 hover:shadow-md transition-all duration-200">
           <CardContent className="p-4 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Already have an account?{" "}
-              <button onClick={() => navigate("/login")} className="text-blue-600 font-semibold underline underline-offset-2">
+              <button onClick={() => navigate("/login")} className="text-purple-600 dark:text-purple-400 font-semibold underline underline-offset-2 hover:text-purple-700 dark:hover:text-purple-300 transition-colors duration-200">
                 Log in here
               </button>
             </p>

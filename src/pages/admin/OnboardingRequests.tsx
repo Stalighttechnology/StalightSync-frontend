@@ -312,7 +312,7 @@ const toAbsoluteAssetUrl = (url?: string) => {
   if (!url) return undefined;
   if (/^https?:\/\//i.test(url)) return url;
 
-  const apiBase = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+  const apiBase = (import.meta as any)?.env?.VITE_API_URL || '/api';
   const origin = apiBase.replace(/\/api\/?$/, '');
   return `${origin}${url.startsWith('/') ? url : `/${url}`}`;
 };

@@ -10,29 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Users,
-  Search,
-  Star,
-  XCircle,
-  CheckCircle2,
-  Mail,
-  Calendar,
-  Send,
-  Eye,
-  Briefcase,
-  Loader2,
-  GraduationCap,
-  Award,
-  User,
+  Users, Search, Star, XCircle, CheckCircle2,
+  Mail, Calendar, Send, Eye, Briefcase,
+  Loader2, GraduationCap, Award, User,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogDescription,
+  DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -109,56 +94,38 @@ interface StudentProfile {
   resume_url?: string | null;
   tenth_percentage?: string | number | null;
   twelfth_percentage?: string | number | null;
-  batch?: {
-    id: string | number;
-    name: string;
-  } | string | number | null;
+  batch?: { id: string | number; name: string } | string | number | null;
   batch_name?: string | null;
 }
 
 const STATUS_CFG = {
-  applied: { label: "Applied", cls: "bg-amber-100 text-amber-700 border-amber-200" },
-  shortlisted: { label: "Shortlisted", cls: "bg-blue-100 text-blue-700 border-blue-200" },
-  rejected: { label: "Rejected", cls: "bg-red-100 text-red-700 border-red-200" },
-  selected: { label: "Selected", cls: "bg-green-100 text-green-700 border-green-200" },
+  applied:     { label: "Applied",     cls: "bg-amber-50 text-amber-700 border border-amber-200"     },
+  shortlisted: { label: "Shortlisted", cls: "bg-violet-50 text-violet-700 border border-violet-200"  },
+  rejected:    { label: "Rejected",    cls: "bg-red-50 text-red-600 border border-red-200"            },
+  selected:    { label: "Selected",    cls: "bg-emerald-50 text-emerald-700 border border-emerald-200"},
 } as const;
 
 const getDisplayName = (profile: StudentProfile | null, fallbackName?: string) =>
   profile?.name ||
   `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() ||
   profile?.username ||
-  fallbackName ||
-  "Student";
+  fallbackName || "Student";
 
 const normalizeBatch = (profile: StudentProfile | null) => {
-  if (!profile?.batch) {
-    return null;
-  }
-
-  if (typeof profile.batch === "object") {
-    return profile.batch.name;
-  }
-
+  if (!profile?.batch) return null;
+  if (typeof profile.batch === "object") return profile.batch.name;
   return profile.batch_name || String(profile.batch);
 };
 
 const normalizeSkills = (profile: StudentProfile | null, fallbackSkills?: string | null) => {
-  if (Array.isArray(profile?.skills)) {
-    return profile.skills.filter(Boolean) as string[];
-  }
-
-  if (typeof profile?.skills === "string" && profile.skills.trim()) {
-    return profile.skills.split(",").map((skill: string) => skill.trim()).filter(Boolean);
-  }
-
-  return (
-    fallbackSkills?.split(",").map((skill: string) => skill.trim()).filter(Boolean) || []
-  );
+  if (Array.isArray(profile?.skills)) return profile.skills.filter(Boolean) as string[];
+  if (typeof profile?.skills === "string" && profile.skills.trim())
+    return profile.skills.split(",").map((s: string) => s.trim()).filter(Boolean);
+  return fallbackSkills?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
 };
 
 const buildProfileFromApplication = (app: Application): StudentProfile => {
   const nestedStudent = app.student && typeof app.student === "object" ? app.student : null;
-
   return {
     name: app.student_name || nestedStudent?.student_name || null,
     email: app.student_email || nestedStudent?.email,
@@ -182,13 +149,12 @@ const buildProfileFromApplication = (app: Application): StudentProfile => {
 
 const renderField = (data: any) => {
   if (!data) return null;
-
   if (Array.isArray(data)) {
     return (
       <div className="space-y-3">
         {data.map((item: any, index: number) => (
-          <div key={index} className="rounded-lg border p-4">
-            <pre className="text-sm whitespace-pre-wrap font-sans">
+          <div key={index} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+            <pre className="text-sm whitespace-pre-wrap font-sans text-gray-700">
               {JSON.stringify(item, null, 2)}
             </pre>
           </div>
@@ -196,10 +162,9 @@ const renderField = (data: any) => {
       </div>
     );
   }
-
   return (
-    <div className="rounded-lg border p-4">
-      <p className="text-sm whitespace-pre-wrap">{String(data)}</p>
+    <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+      <p className="text-sm whitespace-pre-wrap text-gray-700 leading-relaxed">{String(data)}</p>
     </div>
   );
 };
@@ -226,12 +191,7 @@ export default function CompanyJobApplications() {
   const [profileDetails, setProfileDetails] = useState<StudentProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [interviewApp, setInterviewApp] = useState<Application | null>(null);
-  const [interviewForm, setInterviewForm] = useState({
-    date: "",
-    time: "",
-    location: "",
-    message: "",
-  });
+  const [interviewForm, setInterviewForm] = useState({ date: "", time: "", location: "", message: "" });
   const [sendingInterview, setSendingInterview] = useState(false);
 
   const fetchData = () => {
@@ -245,9 +205,7 @@ export default function CompanyJobApplications() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
   const handleViewProfile = (app: Application) => {
     setProfileApp(app);
@@ -257,42 +215,31 @@ export default function CompanyJobApplications() {
     API.get(`/company/job-applications/${app.id}/student-profile/`)
       .then((res) => {
         const raw = res.data || {};
-
-        // If backend returned merged shape { user, student_profile, application }
         if (raw.user || raw.student_profile) {
           const u = raw.user || {};
           const sp = raw.student_profile || {};
-
           const toText = (v: any) => {
-            if (!v && v !== 0) return '';
-            if (Array.isArray(v)) return v.join('\n\n');
-            if (typeof v === 'object') return JSON.stringify(v, null, 2);
+            if (!v && v !== 0) return "";
+            if (Array.isArray(v)) return v.join("\n\n");
+            if (typeof v === "object") return JSON.stringify(v, null, 2);
             return String(v);
           };
-
           const merged = {
-            // basic
-            student_name: (u.first_name || u.name || u.username || '') + (u.last_name ? ` ${u.last_name}` : ''),
-            student_email: u.email || u.username || '',
-
-            // rich profile fields (normalize arrays/objects to display values)
-            summary: toText(u.summary || sp.summary || ''),
+            student_name: (u.first_name || u.name || u.username || "") + (u.last_name ? ` ${u.last_name}` : ""),
+            student_email: u.email || u.username || "",
+            summary: toText(u.summary || sp.summary || ""),
             work_experience: sp.work_experience || u.work_experience || [],
             projects: sp.projects || u.projects || [],
-            skills: (Array.isArray(u.skills) ? u.skills : typeof u.skills === 'string' ? u.skills.split(',').map(s=>s.trim()) : (Array.isArray(sp.skills) ? sp.skills : (sp.skills ? (typeof sp.skills === 'string' ? sp.skills.split(',').map((s:string)=>s.trim()) : []) : []))),
+            skills: (Array.isArray(u.skills) ? u.skills : typeof u.skills === "string" ? u.skills.split(",").map((s: string) => s.trim()) : (Array.isArray(sp.skills) ? sp.skills : (sp.skills ? (typeof sp.skills === "string" ? sp.skills.split(",").map((s: string) => s.trim()) : []) : []))),
             education: sp.education || u.education || [],
             certifications: sp.certifications || u.certifications || [],
-            // keep raw nested objects also available
             user: u,
             student_profile: sp,
             application: raw.application || null,
           };
-
           setProfileDetails((prev) => ({ ...prev, ...merged }));
           return;
         }
-
-        // Fallback: merge as received
         setProfileDetails((prev) => ({ ...prev, ...raw }));
       })
       .catch((error) => {
@@ -331,13 +278,7 @@ export default function CompanyJobApplications() {
       setApps((prev) =>
         prev.map((a) =>
           a.id === interviewApp.id
-            ? {
-                ...a,
-                interview_date: interviewForm.date,
-                interview_time: interviewForm.time,
-                interview_location: interviewForm.location,
-                interview_message: interviewForm.message,
-              }
+            ? { ...a, interview_date: interviewForm.date, interview_time: interviewForm.time, interview_location: interviewForm.location, interview_message: interviewForm.message }
             : a
         )
       );
@@ -351,24 +292,18 @@ export default function CompanyJobApplications() {
   };
 
   const filtered = apps.filter((a) => {
-    const matchSearch =
-      !search ||
-      a.student_name.toLowerCase().includes(search.toLowerCase()) ||
-      a.student_email.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || a.student_name.toLowerCase().includes(search.toLowerCase()) || a.student_email.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || a.status === statusFilter;
     const matchJob = jobFilter === "all" || String(a.job) === jobFilter;
     return matchSearch && matchStatus && matchJob;
   });
 
   const counts = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
-  apps.forEach((a) => {
-    counts[a.status] = (counts[a.status] || 0) + 1;
-  });
+  apps.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
 
   const profileSkills = normalizeSkills(profileDetails, profileApp?.student_skills);
   const displayName = getDisplayName(profileDetails, profileApp?.student_name);
   const batchName = normalizeBatch(profileDetails);
-  const memberSince = profileDetails?.createdAt || profileDetails?.created_at;
   const hasRichProfileData =
     Boolean(profileDetails?.summary) ||
     (Array.isArray(profileDetails?.education) && profileDetails.education.length > 0) ||
@@ -378,427 +313,443 @@ export default function CompanyJobApplications() {
     (Array.isArray(profileDetails?.certifications) && profileDetails.certifications.length > 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="max-w-7xl mx-auto px-6 py-6">
       <div className="w-full space-y-6">
+
+        {/* Header */}
         <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Job Applications</h2>
-          <p className="text-gray-600 dark:text-gray-300">All applicants across your job postings</p>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Job Applications</h2>
+            <p className="text-gray-500 text-sm mt-0.5">All applicants across your job postings</p>
+          </div>
+          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg">
+            {apps.length} total
+          </span>
         </div>
-        <Badge className="bg-blue-100 text-blue-700 border border-blue-200 px-4 py-2 text-base">
-          {apps.length} total
-        </Badge>
-      </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {([
-          { key: "applied", label: "Applied", bg: "bg-amber-100 dark:bg-amber-900", icon: Send, color: "text-amber-600" },
-          { key: "shortlisted", label: "Shortlisted", bg: "bg-blue-100 dark:bg-blue-900", icon: Star, color: "text-blue-600" },
-          { key: "selected", label: "Selected", bg: "bg-green-100 dark:bg-green-900", icon: CheckCircle2, color: "text-green-600" },
-          { key: "rejected", label: "Rejected", bg: "bg-red-100 dark:bg-red-900", icon: XCircle, color: "text-red-600" },
-        ] as const).map(({ key, label, bg, icon: Icon, color }) => (
-          <Card
-            key={key}
-            className={`cursor-pointer transition-all border-2 ${statusFilter === key ? "border-blue-500" : "border-transparent"}`}
-            onClick={() => setStatusFilter(statusFilter === key ? "all" : key)}
-          >
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className={`p-2.5 ${bg} rounded-lg`}>
-                <Icon className={`w-5 h-5 ${color}`} />
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {([
+            { key: "applied",     label: "Applied",     iconBg: "bg-amber-100",   icon: Send,        color: "text-amber-600"   },
+            { key: "shortlisted", label: "Shortlisted", iconBg: "bg-violet-100",  icon: Star,        color: "text-violet-600"  },
+            { key: "selected",    label: "Selected",    iconBg: "bg-emerald-100", icon: CheckCircle2,color: "text-emerald-600" },
+            { key: "rejected",    label: "Rejected",    iconBg: "bg-red-100",     icon: XCircle,     color: "text-red-500"     },
+          ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
+            <div
+              key={key}
+              className={`bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-5 hover:shadow-xl hover:-translate-y-1 ${
+                statusFilter === key ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200"
+              }`}
+              onClick={() => setStatusFilter(statusFilter === key ? "all" : key)}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`p-3 ${iconBg} rounded-xl`}>
+                  <Icon className={`w-5 h-5 ${color}`} />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 font-medium">{label}</p>
+                  <p className="text-2xl font-bold text-gray-900">{counts[key]}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-gray-500">{label}</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white">{counts[key]}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="flex gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search applicants..."
-            className="pl-9"
-          />
-        </div>
-        <select
-          value={jobFilter}
-          onChange={(e) => setJobFilter(e.target.value)}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-        >
-          <option value="all">All Jobs</option>
-          {jobs.map((j) => (
-            <option key={j.id} value={String(j.id)}>
-              {j.title}
-            </option>
+            </div>
           ))}
-        </select>
-      </div>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Applicants</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex justify-center items-center h-32">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">{apps.length === 0 ? "No applications yet" : "No applicants match your filters"}</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filtered.map((app) => {
-                const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
-                const isUpd = updating === app.id;
-                const skills = app.student_skills?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+        {/* Filters */}
+        <div className="flex gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-48">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search applicants..."
+              className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+            />
+          </div>
+          <select
+            value={jobFilter}
+            onChange={(e) => setJobFilter(e.target.value)}
+            className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+          >
+            <option value="all">All Jobs</option>
+            {jobs.map((j) => (
+              <option key={j.id} value={String(j.id)}>{j.title}</option>
+            ))}
+          </select>
+        </div>
 
-                return (
-                  <div
-                    key={app.id}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                            {app.student_name[0]?.toUpperCase() || "?"}
-                          </span>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-gray-900 dark:text-white">{app.student_name}</p>
-                          <p className="text-sm text-gray-500 flex items-center gap-1">
-                            <Mail className="w-3 h-3" />
-                            {app.student_email}
-                          </p>
-                          <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                            <Briefcase className="w-3 h-3" />
-                            {app.job_title}
-                          </p>
-                          {app.interview_date && (
-                            <p className="text-xs text-green-600 flex items-center gap-1 mt-0.5">
-                              <Calendar className="w-3 h-3" />
-                              {app.interview_date} · {app.interview_time} · {app.interview_location}
+        {/* Applicants List */}
+        <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <CardHeader className="pb-3 border-b border-gray-100 px-5">
+            <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+              <Users className="w-4 h-4 text-violet-500" />
+              Applicants
+              {filtered.length > 0 && (
+                <span className="ml-auto text-xs font-medium text-gray-400">{filtered.length} results</span>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {loading ? (
+              <div className="flex justify-center items-center h-36">
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-16 text-gray-400">
+                <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                <p className="font-semibold text-gray-500">
+                  {apps.length === 0 ? "No applications yet" : "No applicants match your filters"}
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-50">
+                {filtered.map((app) => {
+                  const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
+                  const isUpd = updating === app.id;
+                  const skills = app.student_skills?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+
+                  return (
+                    <div
+                      key={app.id}
+                      className="px-5 py-4 hover:bg-gray-50 transition-colors duration-150"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        {/* Left */}
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                            <span className="text-sm font-semibold text-white">
+                              {app.student_name[0]?.toUpperCase() || "?"}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-gray-900 text-sm">{app.student_name}</p>
+                            <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                              <Mail className="w-3 h-3" />{app.student_email}
                             </p>
-                          )}
-                          {skills.slice(0, 3).length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {skills.slice(0, 3).map((s: string) => (
-                                <Badge key={s} variant="secondary" className="text-xs">
-                                  {s}
-                                </Badge>
-                              ))}
-                              {skills.length > 3 && (
-                                <Badge variant="secondary" className="text-xs">
-                                  +{skills.length - 3}
-                                </Badge>
-                              )}
-                            </div>
-                          )}
+                            <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                              <Briefcase className="w-3 h-3" />{app.job_title}
+                            </p>
+                            {app.interview_date && (
+                              <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5">
+                                <Calendar className="w-3 h-3" />
+                                {app.interview_date} · {app.interview_time} · {app.interview_location}
+                              </p>
+                            )}
+                            {skills.slice(0, 3).length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-1.5">
+                                {skills.slice(0, 3).map((s: string) => (
+                                  <span key={s} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">{s}</span>
+                                ))}
+                                {skills.length > 3 && (
+                                  <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">+{skills.length - 3}</span>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <Badge className={`border text-xs ${cfg.cls}`}>{cfg.label}</Badge>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs gap-1"
-                          onClick={() => handleViewProfile(app)}
-                        >
-                          <Eye className="w-3 h-3" /> View
-                        </Button>
-                        {app.status === "applied" && (
-                          <Button
-                            size="sm"
-                            className="bg-blue-600 hover:bg-blue-700 text-white h-7 text-xs gap-1"
-                            disabled={isUpd}
-                            onClick={() => updateStatus(app.id, "shortlisted")}
-                          >
-                            <Star className="w-3 h-3" /> Shortlist
-                          </Button>
-                        )}
-                        {app.status === "shortlisted" && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs gap-1 border-green-600 text-green-600 hover:bg-green-50"
-                              disabled={isUpd}
-                              onClick={() => updateStatus(app.id, "selected")}
-                            >
-                              <CheckCircle2 className="w-3 h-3" /> Select
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs gap-1"
-                              onClick={() => {
-                                setInterviewApp(app);
-                                setInterviewForm({
-                                  date: normalizeDateForInput(app.interview_date),
-                                  time: normalizeTimeForInput(app.interview_time),
-                                  location: app.interview_location || "",
-                                  message: app.interview_message || "",
-                                });
-                              }}
-                            >
-                              <Calendar className="w-3 h-3" /> Interview
-                            </Button>
-                          </>
-                        )}
-                        {(app.status === "applied" || app.status === "shortlisted") && (
+                        {/* Right */}
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
+
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs text-red-600 border-red-200 hover:bg-red-50 gap-1"
-                            disabled={isUpd}
-                            onClick={() => updateStatus(app.id, "rejected")}
+                            className="h-7 text-xs gap-1 rounded-lg border-gray-200 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-300 transition-all duration-200"
+                            onClick={() => handleViewProfile(app)}
                           >
-                            <XCircle className="w-3 h-3" /> Reject
+                            <Eye className="w-3 h-3" /> View
                           </Button>
-                        )}
+
+                          {app.status === "applied" && (
+                            <Button
+                              size="sm"
+                              className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.03] hover:shadow-sm text-white h-7 text-xs gap-1 rounded-lg transition-all duration-200"
+                              disabled={isUpd}
+                              onClick={() => updateStatus(app.id, "shortlisted")}
+                            >
+                              <Star className="w-3 h-3" /> Shortlist
+                            </Button>
+                          )}
+
+                          {app.status === "shortlisted" && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-xs gap-1 rounded-lg border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:scale-[1.03] transition-all duration-200"
+                                disabled={isUpd}
+                                onClick={() => updateStatus(app.id, "selected")}
+                              >
+                                <CheckCircle2 className="w-3 h-3" /> Select
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-xs gap-1 rounded-lg border-gray-200 hover:bg-gray-50 transition-all duration-200"
+                                onClick={() => {
+                                  setInterviewApp(app);
+                                  setInterviewForm({
+                                    date: normalizeDateForInput(app.interview_date),
+                                    time: normalizeTimeForInput(app.interview_time),
+                                    location: app.interview_location || "",
+                                    message: app.interview_message || "",
+                                  });
+                                }}
+                              >
+                                <Calendar className="w-3 h-3" /> Interview
+                              </Button>
+                            </>
+                          )}
+
+                          {(app.status === "applied" || app.status === "shortlisted") && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-xs text-red-500 border-red-200 hover:bg-red-50 hover:scale-[1.03] transition-all duration-200 gap-1 rounded-lg"
+                              disabled={isUpd}
+                              onClick={() => updateStatus(app.id, "rejected")}
+                            >
+                              <XCircle className="w-3 h-3" /> Reject
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Profile Dialog */}
+        <Dialog open={Boolean(profileApp)} onOpenChange={(open) => !open && closeProfileDialog()}>
+          <DialogContent className="sm:max-w-3xl h-[90vh] flex flex-col rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
+            <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-6 flex-shrink-0">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-3 text-white">
+                  {profileDetails?.image ? (
+                    <img src={profileDetails.image} alt={displayName} className="w-12 h-12 rounded-xl object-cover border-2 border-white/30" />
+                  ) : (
+                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/30">
+                      <span className="text-white font-bold text-lg">{displayName.charAt(0).toUpperCase()}</span>
+                    </div>
+                  )}
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-white font-semibold text-lg">{displayName}</span>
+                      <span className="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full border border-white/30">Student</span>
+                    </div>
+                    <p className="text-violet-200 text-sm mt-0.5">{profileDetails?.email || profileApp?.student_email}</p>
                   </div>
-                );
-              })}
+                </DialogTitle>
+                <DialogDescription className="text-violet-200/80 text-xs mt-1">Complete student profile</DialogDescription>
+              </DialogHeader>
             </div>
-          )}
-        </CardContent>
-      </Card>
 
-      <Dialog open={Boolean(profileApp)} onOpenChange={(open) => !open && closeProfileDialog()}>
-        <DialogContent className="sm:max-w-3xl h-[90vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
-              {profileDetails?.image ? (
-                <img
-                  src={profileDetails.image}
-                  alt={displayName}
-                  className="w-12 h-12 rounded-full object-cover"
-                />
+            <ScrollArea className="flex-1 px-6 py-5">
+              {profileLoading ? (
+                <div className="flex justify-center items-center py-16">
+                  <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                </div>
               ) : (
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold text-lg">
-                    {displayName.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <div>
-                <div className="flex items-center gap-2">
-                  {displayName}
-                  <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                    Student
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground font-normal">
-                  {profileDetails?.email || profileApp?.student_email}
-                </p>
-              </div>
-            </DialogTitle>
-            <DialogDescription>Complete student profile</DialogDescription>
-          </DialogHeader>
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                      <User className="h-3.5 w-3.5 text-violet-500" /> Basic Information
+                    </h3>
+                    {batchName && (
+                      <div className="rounded-xl bg-violet-50 border border-violet-100 p-4">
+                        <p className="text-xs text-violet-500 font-semibold uppercase tracking-wider">Batch</p>
+                        <p className="font-semibold text-gray-900 mt-1">{batchName}</p>
+                      </div>
+                    )}
+                  </div>
 
-          <ScrollArea className="flex-1 pr-4">
-            {profileLoading ? (
-              <div className="flex justify-center items-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <User className="h-4 w-4" />
-                    Basic Information
-                  </h3>
-                  {batchName && (
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900 w-full">
-                      <p className="text-xs text-muted-foreground">Batch</p>
-                      <p className="font-medium">{batchName}</p>
+                  <Separator className="bg-gray-100" />
+
+                  {profileDetails?.summary && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <User className="h-3.5 w-3.5 text-violet-500" /> About
+                        </h3>
+                        <div className="rounded-xl bg-gray-50 border border-gray-100 p-4">
+                          <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{profileDetails.summary}</p>
+                        </div>
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {profileDetails?.education && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <GraduationCap className="h-3.5 w-3.5 text-violet-500" /> Education
+                        </h3>
+                        {renderField(profileDetails.education)}
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {profileDetails?.work_experience && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <Briefcase className="h-3.5 w-3.5 text-violet-500" /> Work Experience
+                        </h3>
+                        {renderField(profileDetails.work_experience)}
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {profileSkills.length > 0 && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <Award className="h-3.5 w-3.5 text-violet-500" /> Skills
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {profileSkills.map((skill, index) => (
+                            <span key={`${skill}-${index}`} className="bg-violet-50 text-violet-700 border border-violet-200 text-xs px-2.5 py-1 rounded-md font-medium">
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {profileDetails?.projects && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <Briefcase className="h-3.5 w-3.5 text-violet-500" /> Projects
+                        </h3>
+                        {renderField(profileDetails.projects)}
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {profileDetails?.certifications && (
+                    <>
+                      <div className="space-y-3">
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                          <Award className="h-3.5 w-3.5 text-violet-500" /> Certifications
+                        </h3>
+                        {renderField(profileDetails.certifications)}
+                      </div>
+                      <Separator className="bg-gray-100" />
+                    </>
+                  )}
+
+                  {!hasRichProfileData && (
+                    <div className="text-center py-12 text-gray-400">
+                      <User className="h-12 w-12 mx-auto mb-3 opacity-20" />
+                      <p className="text-sm">This student hasn't completed their profile yet.</p>
                     </div>
                   )}
                 </div>
+              )}
+            </ScrollArea>
 
-                <Separator />
-
-                {profileDetails?.summary && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        About
-                      </h3>
-                      <div className="rounded-lg border p-4">
-                        <p className="text-sm whitespace-pre-wrap">{profileDetails.summary}</p>
-                      </div>
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {profileDetails?.education && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <GraduationCap className="h-4 w-4" />
-                        Education
-                      </h3>
-                      {renderField(profileDetails.education)}
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {profileDetails?.work_experience && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <Briefcase className="h-4 w-4" />
-                        Work Experience
-                      </h3>
-                      {renderField(profileDetails.work_experience)}
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {profileSkills.length > 0 && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <Award className="h-4 w-4" />
-                        Skills
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {profileSkills.map((skill, index) => (
-                          <Badge key={`${skill}-${index}`} variant="secondary">
-                            {skill}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {profileDetails?.projects && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <Briefcase className="h-4 w-4" />
-                        Projects
-                      </h3>
-                      {renderField(profileDetails.projects)}
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {profileDetails?.certifications && (
-                  <>
-                    <div className="space-y-3">
-                      <h3 className="font-semibold flex items-center gap-2">
-                        <Award className="h-4 w-4" />
-                        Certifications
-                      </h3>
-                      {renderField(profileDetails.certifications)}
-                    </div>
-                    <Separator />
-                  </>
-                )}
-
-                {!hasRichProfileData && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <User className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                    <p>This student hasn't completed their profile yet.</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </ScrollArea>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={closeProfileDialog}>
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {interviewApp && (
-        <Dialog open onOpenChange={() => setInterviewApp(null)}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-500" /> Schedule Interview
-              </DialogTitle>
-              <DialogDescription>For {interviewApp.student_name}</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={sendInterview} className="space-y-4 mt-2">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs uppercase text-gray-500">Date *</Label>
-                  <Input
-                    type="date"
-                    required
-                    value={interviewForm.date}
-                    onChange={(e) => setInterviewForm((p) => ({ ...p, date: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs uppercase text-gray-500">Time *</Label>
-                  <Input
-                    type="time"
-                    required
-                    value={interviewForm.time}
-                    onChange={(e) => setInterviewForm((p) => ({ ...p, time: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase text-gray-500">Location / Mode *</Label>
-                <Input
-                  required
-                  value={interviewForm.location}
-                  placeholder="Google Meet / Office"
-                  onChange={(e) => setInterviewForm((p) => ({ ...p, location: e.target.value }))}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase text-gray-500">Message</Label>
-                <Textarea
-                  rows={3}
-                  value={interviewForm.message}
-                  className="resize-none"
-                  placeholder="Additional instructions..."
-                  onChange={(e) => setInterviewForm((p) => ({ ...p, message: e.target.value }))}
-                />
-              </div>
-              <div className="flex gap-3">
-                <Button type="button" variant="outline" className="flex-1" onClick={() => setInterviewApp(null)}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={sendingInterview}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white gap-2"
-                >
-                  {sendingInterview ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  Send Details
-                </Button>
-              </div>
-            </form>
+            <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
+              <Button
+                variant="outline"
+                onClick={closeProfileDialog}
+                className="h-10 px-6 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
+              >
+                Close
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
-      )}
+
+        {/* Interview Dialog */}
+        {interviewApp && (
+          <Dialog open onOpenChange={() => setInterviewApp(null)}>
+            <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+              <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-white">
+                    <Calendar className="w-5 h-5" /> Schedule Interview
+                  </DialogTitle>
+                  <DialogDescription className="text-violet-200 text-sm mt-0.5">
+                    For {interviewApp.student_name}
+                  </DialogDescription>
+                </DialogHeader>
+              </div>
+              <form onSubmit={sendInterview} className="p-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date *</Label>
+                    <Input
+                      type="date"
+                      required
+                      value={interviewForm.date}
+                      onChange={(e) => setInterviewForm((p) => ({ ...p, date: e.target.value }))}
+                      className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Time *</Label>
+                    <Input
+                      type="time"
+                      required
+                      value={interviewForm.time}
+                      onChange={(e) => setInterviewForm((p) => ({ ...p, time: e.target.value }))}
+                      className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Location / Mode *</Label>
+                  <Input
+                    required
+                    value={interviewForm.location}
+                    placeholder="Google Meet / Office"
+                    onChange={(e) => setInterviewForm((p) => ({ ...p, location: e.target.value }))}
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Message</Label>
+                  <Textarea
+                    rows={3}
+                    value={interviewForm.message}
+                    className="resize-none rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                    placeholder="Additional instructions..."
+                    onChange={(e) => setInterviewForm((p) => ({ ...p, message: e.target.value }))}
+                  />
+                </div>
+                <div className="flex gap-3 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 h-10 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
+                    onClick={() => setInterviewApp(null)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={sendingInterview}
+                    className="flex-1 h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.02] hover:shadow-md text-white rounded-xl gap-2 transition-all duration-200"
+                  >
+                    {sendingInterview ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    Send Details
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     </div>
   );
