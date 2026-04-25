@@ -2,7 +2,6 @@
 
 import React from 'react'
 
-
 type DashboardHeaderProps = {
     completedInterViews: number,
     totalInterViews: number,
@@ -10,14 +9,14 @@ type DashboardHeaderProps = {
     completionPercentage?: number
 }
 
-
 const DashboardTabHeader = (props: DashboardHeaderProps) => {
     // Use the passed completionPercentage or default to 0
     const completionPercentage = props.completionPercentage ?? 0;
     
     return (
-      <div className='flex gap-6 flex-col items-center md:items-start pt-12 md:pt-16 lg:pt-20 px-4 lg:px-0'>
-        <h2 className='text-4xl z-10 text-gray-900 dark:text-white mb-4'>Welcome in, <span className='font-semibold text-gray-900 dark:text-white'>{props.userName || 'User'}</span></h2>
+      <div className='flex gap-6 flex-col items-center md:items-start px-4 lg:px-0'>
+        {/* The Welcome text has been removed from here */}
+        
         <div className='flex w-full items-center md:flex-row flex-col gap-10 md:items-start justify-between mt-6'>
 
                 <div className="flex justify-between items-center flex-col md:flex-row gap-2">
@@ -58,22 +57,18 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
 
 
                 <div className='flex flex-wrap sm:flex-row justify-around items-center z-10 gap-12'>
-                    {/* <div className='flex relative items-center md:items-end justify-end flex-col'>
-                        <span className='text-5xl md:text-6xl'>04</span>
-                        <h2 className='text-sm'>Live Interviews</h2>
-                    </div> */}
-                    <div className='flex  gap-0  items-center sm:items-end justify-end flex-col'>
-                        <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.totalInterViews == 0 ? "00" : props.totalInterViews}</span>
-                        <h2 className='text-sm text-gray-600 dark:text-gray-300'>Interviews </h2>
-                    </div>
-                    <div className='flex  items-center sm:items-end justify-end flex-col'>
-                        <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.completedInterViews == 0 ? "00" : props.completedInterViews}</span>
-                        <h2 className='text-sm text-gray-600 dark:text-gray-300'>Completed Interviews </h2>
-                    </div>
+                  <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
+                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.totalInterViews == 0 ? "00" : props.totalInterViews}</span>
+                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Interviews</h2>
+                  </div>
+                  <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
+                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.completedInterViews == 0 ? "00" : props.completedInterViews}</span>
+                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Completed Interviews</h2>
+                  </div>
                 </div>
             </div>
         </div>
     )
 }
 
-export default DashboardTabHeader
+export default DashboardTabHeader;

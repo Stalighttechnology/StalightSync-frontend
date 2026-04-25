@@ -34,7 +34,7 @@ const StudentDashboard = () => {
   }
 
   return (
-    <Tabs value={activeTab} onValueChange={handleTabChange} className="max-h-screen w-full">
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
       <TabsContent value="dashboard">
         <DashboardTab />
       </TabsContent>

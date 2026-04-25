@@ -30,9 +30,9 @@ export function InterviewProgressChart({ completedInterviews, inProgressIntervie
     ]
 
     return (
-        <Card className="flex z-10 min-w-2xs flex-col gap-0  flex-1 h-[380px] bg-white/60 dark:bg-gray-800/60 rounded-4xl border-gray-200 dark:border-gray-700">
+        <Card className="flex z-10 min-w-2xs flex-col gap-0 flex-1 h-[380px] rounded-4xl border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl">
             <CardHeader className="items-center pb-0">
-                <CardTitle className="text-gray-900 dark:text-white">Interview Progress Summary</CardTitle>
+                <CardTitle className="student-heading text-gray-900 dark:text-white">Interview Progress Summary</CardTitle>
             </CardHeader>
             <CardContent className="flex items-center justify-center p-5">
                 <ChartContainer

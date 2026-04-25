@@ -34,7 +34,7 @@ export function AppSidebar({ callBack }: { callBack: (value: boolean) => void })
                             key={item.key}
                             to={item.href}
                             onClick={() => callBack(false)}
-                            className="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors"
+                            className="admin-mobile-link block px-4 py-2 rounded-md transition-colors"
                         >
                             {item.value}
                         </Link>

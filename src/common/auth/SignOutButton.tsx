@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 
-export function SignOutButton() {
+export function SignOutButton({ className = "", ...props }: any) {
   const navigate = useNavigate()
   const { signOut } = useAuth()
 
@@ -16,8 +16,9 @@ export function SignOutButton() {
   return (
     <Button
       onClick={handleLogout}
-      variant="destructive"
-      className="!bg-[#1d243c] hover:!bg-black !text-white"
+      variant="default"
+      className={className}
+      {...props}
     >
       Sign out
     </Button>

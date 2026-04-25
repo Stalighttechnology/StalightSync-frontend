@@ -9,17 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:shadow-md hover:scale-105",
+          "bg-[#5236B4] text-white hover:bg-[#ADA6DD] hover:text-[#5236B4] hover:shadow-md hover:scale-105",
         destructive:
-          "bg-red-600 text-white hover:bg-red-700 hover:shadow-md hover:scale-105",
+          "bg-[#DC8557] text-white hover:bg-[#515464] hover:shadow-md hover:scale-105",
         outline:
-          "border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 hover:shadow-sm focus-visible:ring-purple-500",
+          "border border-[#ADA6DD] bg-[#FAFAFC] text-[#5236B4] hover:bg-[#ADA6DD] hover:text-[#5236B4] hover:shadow-sm focus-visible:ring-[#5236B4]",
         secondary:
-          "bg-gray-200 text-gray-900 hover:bg-gray-300 hover:shadow-sm",
+          "bg-[#ADA6DD] text-[#5236B4] hover:bg-[#5236B4] hover:text-white hover:shadow-sm",
         ghost:
-          "bg-transparent text-gray-700 hover:bg-gray-100",
+          "bg-transparent text-[#515464] hover:bg-[#ADA6DD] hover:text-[#5236B4]",
         link:
-          "text-purple-600 underline-offset-4 hover:underline",
+          "text-[#5236B4] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

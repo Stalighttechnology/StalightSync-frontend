@@ -23,7 +23,7 @@ const DashboardNavBar = () => {
                 {/* ✅ ICON ADDED */}
                 <Building2 className="w-5 h-5" />
                 
-                NeuroSync Student
+                  NeuroSync
               </h3>
             </Link>
 

@@ -43,7 +43,7 @@ const AdminDashboardNavBar = () => {
                     <Link to="/admin/dashboard">
                         <h3 className="text-2xl font-semibold flex items-center gap-2">
                             <Briefcase className="w-5 h-5" />
-                            NeuroSync Admin
+                            NeuroSync 
                         </h3>
                     </Link>
                 </div>
@@ -53,13 +53,7 @@ const AdminDashboardNavBar = () => {
                         <NavLink
                             key={item.href}
                             to={item.href}
-                            className={({ isActive }) =>
-                                `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                                    isActive
-                                        ? 'bg-[#1d243c] text-white'
-                                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'
-                                }`
-                            }
+                            className={({ isActive }) => `admin-link ${isActive ? 'active' : ''}`}
                         >
                             <item.icon className="w-4 h-4" />
                             {item.label}

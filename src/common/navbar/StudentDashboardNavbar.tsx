@@ -1,29 +1,55 @@
 "use client";
 
-import React from 'react'
-import { Link, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { SignOutButton } from '@/common/auth/SignOutButton';
 
+interface DashboardNavBarProps {
+    userName?: string;
+}
 
-const DashboardNavBar = () => {
-    const { pathname } = useLocation();
-    const isProfilePage = pathname === '/profile';
+const DashboardNavBar = (props: DashboardNavBarProps) => {
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        const userData = localStorage.getItem('user_data')
+        if (userData) {
+            try {
+                setUser(JSON.parse(userData))
+            } catch (error) {
+                console.error('Error parsing user data:', error)
+            }
+        }
+    }, [])
+
+    // ✅ THE FIX: Grab the name from local storage first. If it's not there, try props. If that fails, default to 'User'.
+    const displayName = user?.name ? user.name.split(' ')[0] : (props.userName || 'User');
 
     return (
-        <div className='pt-10 pb-5 hidden lg:flex flex-row justify-between z-10'>
-            <Link to={"/"}>
-                <h3 className='text-3xl hover:bg-[#bec8ff] dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2.5 font-semibold flex items-center'>NeuroSync</h3>
-            </Link>
-            <div className='flex flex-row items-center gap-2.5'>
-                <ThemeToggle />
-                <div className='ml-2'>
-                    <SignOutButton />
+        <div className='w-full px-4 sm:px-6 md:px-8 py-4'>
+            <div className='flex items-center justify-between gap-4'>
+
+
+                {/* Center: Welcome Message */}
+                <div className='flex flex-1 items-center justify-start'>
+                    <h2 className='student-heading text-2xl lg:text-3xl z-10 text-[#515464] m-0'>
+                        Welcome in, <span className='text-[#5236B4]'>{displayName}</span>
+                    </h2>
+                </div>
+                
+                {/* Right: Theme Toggle & Profile Icon as Link */}
+                <div className='flex items-center gap-2 lg:gap-4 flex-shrink-0'>
+                    <ThemeToggle />
+                    <Link to="/dashboard?tab=complete_profile" className="ml-2">
+                        <div className="w-10 h-10 rounded-full bg-[#5236B4] text-white flex items-center justify-center font-bold text-base lg:text-lg hover:ring-2 hover:ring-[#ADA6DD] hover:bg-[#ADA6DD] hover:text-[#5236B4] transition-all duration-200 cursor-pointer">
+                            {displayName.charAt(0).toUpperCase()}
+                        </div>
+                    </Link>
                 </div>
             </div>
         </div>
     )
 }
 
-export default DashboardNavBar
-
+export default DashboardNavBar;

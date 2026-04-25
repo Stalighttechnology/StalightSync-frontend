@@ -25,10 +25,10 @@ const chartConfig = {
 
 export function SkillsPerformanceChart({ ChartData }: any) {
     return (
-        <Card className="flex flex-col flex-1 h-[360px] bg-white/60 dark:bg-gray-800/60 rounded-4xl border-gray-200 dark:border-gray-700">
+        <Card className="flex flex-col flex-1 h-[360px] rounded-4xl border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl">
             
             <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">
+                <CardTitle className="student-heading text-gray-900 dark:text-white">
                     Skills Performance
                 </CardTitle>
             </CardHeader>

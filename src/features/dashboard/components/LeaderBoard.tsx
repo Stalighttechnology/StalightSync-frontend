@@ -107,10 +107,10 @@ setLeaderboardData(
   const items = getItemsFromLeaderboardData();
 
   return (
-    <Card className="flex z-10 flex-col min-w-2xs min-h-[380px] h-full bg-white/60 dark:bg-gray-800/60 rounded-4xl select-none border-gray-200 dark:border-gray-700">
+    <Card className="flex z-10 flex-col min-w-2xs min-h-[380px] h-full rounded-4xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl">
       <React.Fragment>
         <CardHeader className="items-center pb-0">
-          <CardTitle className="text-gray-900 dark:text-white">Leader Boards</CardTitle>
+          <CardTitle className="student-heading text-gray-900 dark:text-white">Leader Boards</CardTitle>
         </CardHeader>
         <CardContent className="items-center flex justify-center flex-col px-8">
           {items.length > 0 ? (

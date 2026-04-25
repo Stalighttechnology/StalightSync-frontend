@@ -43,7 +43,7 @@ const BatchAdminNavBar = () => {
                     <Link to="/batch-admin/dashboard">
                         <h3 className="text-2xl font-semibold flex items-center gap-2">
                             <LayoutDashboard className="w-5 h-5" />
-                            NeuroSync Batch Admin
+                            NeuroSync
                         </h3>
                     </Link>
                 </div>
