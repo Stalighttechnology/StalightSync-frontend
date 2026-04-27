@@ -17,14 +17,14 @@ const batchAdminSideNavItems = [
 export function BatchAdminSidebar({ callBack }: { callBack: (value: boolean) => void }) {
     return (
         <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex lg:hidden">
-            <div className="w-64 bg-white dark:bg-gray-900 h-full p-4 shadow-lg">
+            <div className="w-64 h-full p-4 shadow-lg" style={{ backgroundColor: 'var(--admin-card-bg)', color: 'var(--admin-text-primary)' }}>
                 <div className="flex justify-between items-center mb-6">
-                    <Link to="/" className="text-xl font-bold hover:text-blue-600">
+                    <Link to="/" className="text-xl font-bold batch-admin-mobile-link">
                         NeuroSync Batch Admin
                     </Link>
                     <button
                         onClick={() => callBack(false)}
-                        className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                        className="text-gray-500 hover:text-gray-700"
                     >
                         ✕
                     </button>
@@ -36,7 +36,7 @@ export function BatchAdminSidebar({ callBack }: { callBack: (value: boolean) => 
                             key={item.key}
                             to={item.href}
                             onClick={() => callBack(false)}
-                            className="block px-0 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors"
+                            className="block px-0 py-2 rounded-md transition-colors batch-admin-mobile-link"
                         >
                             {item.value}
                         </Link>

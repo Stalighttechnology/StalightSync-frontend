@@ -152,6 +152,75 @@ button {
     --admin-text: #515464;
   }
 
+  /* Batch Admin specific theme (limited to batch-admin pages/layout) */
+  .batch-admin-theme {
+    --admin-primary: #6C3EF4; /* primary */
+    --admin-primary-hover: #5A32D6; /* primary hover */
+    --admin-bg: #F5F6FA; /* page background */
+    --admin-card-bg: #FFFFFF; /* card background */
+    --admin-text-primary: #1F2937; /* primary text */
+    --admin-text-secondary: #6B7280; /* secondary text */
+    --admin-border: #E5E7EB; /* borders */
+    --admin-accent: #6C3EF4;
+  }
+
+  .batch-admin-theme .batch-admin-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    border-radius: .375rem;
+    color: var(--admin-text-primary);
+    transition: background-color .12s ease, color .12s ease;
+  }
+
+  .batch-admin-theme .batch-admin-link:hover {
+    background-color: var(--admin-primary-hover);
+    color: #ffffff;
+  }
+
+  .batch-admin-theme .batch-admin-link.active {
+    background-color: var(--admin-primary);
+    color: #ffffff;
+  }
+
+  .batch-admin-theme .batch-admin-mobile-link {
+    color: var(--admin-text-primary);
+    padding: .35rem .5rem;
+    border-radius: .375rem;
+    transition: background-color .12s ease, color .12s ease;
+  }
+
+  .batch-admin-theme .batch-admin-mobile-link:hover {
+    background-color: var(--admin-primary-hover);
+    color: #fff;
+  }
+
+  .batch-admin-theme header {
+    background-color: var(--admin-card-bg);
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-primary);
+  }
+
+  .batch-admin-theme a,
+  .batch-admin-theme p,
+  .batch-admin-theme span,
+  .batch-admin-theme li {
+    color: var(--admin-text-primary);
+  }
+  
+  /* Batch-admin specific button overrides (scoped) */
+  .batch-admin-theme .primary-button {
+    background-color: var(--admin-primary) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+  }
+
+  .batch-admin-theme .primary-button:hover {
+    background-color: var(--admin-primary-hover) !important;
+    opacity: 1;
+  }
+
   .admin-link {
     display: flex;
     align-items: center;

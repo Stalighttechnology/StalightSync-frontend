@@ -79,11 +79,21 @@ const AptitudeInterviewForm = () => {
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
+        // If server responded 401, show a clear session-expired message
+        if (response.status === 401) {
+          toast.error('Session expired — please sign in again')
+          // Optionally: redirect to sign-in
+          // window.location.href = '/auth/login'
+          setIsGenerating(false)
+          return
+        }
+
+        const errorData = await response.json().catch(() => ({} as any))
         throw new Error(errorData.error || 'Failed to generate questions')
       }
 
       const data = await response.json()
+      console.debug('AI generate-questions response:', data)
       
       if (!data.questions || !Array.isArray(data.questions)) {
         throw new Error('Invalid response format')
@@ -91,19 +101,39 @@ const AptitudeInterviewForm = () => {
 
       // Transform AI response to match our form structure
       const generatedQuestions: AptitudeQuestion[] = data.questions.map((q: any) => {
-        // Convert options array to object with A, B, C, D, E keys
+        // Normalize options: AI may return an array, an object, or undefined
+        let optsArray: string[] = []
+        if (Array.isArray(q.options)) {
+          optsArray = q.options
+        } else if (q.options && typeof q.options === 'object') {
+          // If it's an object with numeric keys or A/B keys, try to extract values
+          optsArray = Object.values(q.options).map((v: any) => (typeof v === 'string' ? v : String(v)))
+        }
+
+        // Ensure we have at least 4 entries to avoid reading undefined indexes
+        while (optsArray.length < 4) optsArray.push('')
+
         const optionsObj: AptitudeQuestion['options'] = {
-          A: q.options[0] || '',
-          B: q.options[1] || '',
-          C: q.options[2] || '',
-          D: q.options[3] || '',
-          E: '' // We don't use E in AI generation, but keep it for form compatibility
+          A: optsArray[0] || '',
+          B: optsArray[1] || '',
+          C: optsArray[2] || '',
+          D: optsArray[3] || '',
+          E: '' // Keep E for form compatibility
+        }
+
+        // Normalize correctAnswer: could be an index (0..3) or letter
+        let correct = 'A'
+        if (typeof q.correctAnswer === 'string') {
+          correct = q.correctAnswer.trim().toUpperCase().slice(0,1)
+        } else if (typeof q.correctAnswer === 'number') {
+          const map = ['A','B','C','D']
+          correct = map[q.correctAnswer] || 'A'
         }
 
         return {
           question: q.question || '',
           options: optionsObj,
-          correctAnswer: q.correctAnswer || 'A'
+          correctAnswer: ['A','B','C','D','E'].includes(correct) ? correct : 'A'
         }
       })
 
@@ -324,6 +354,24 @@ const AptitudeInterviewForm = () => {
   }
 
   // ================= QUESTIONS STEP =================
+  if (questions.length === 0) {
+    return (
+      <div className="relative w-full">
+        <Card className="max-w-3xl mx-auto p-6">
+          <CardHeader>
+            <CardTitle>No Questions</CardTitle>
+            <p>There are no questions to display. Please create questions manually or generate with AI.</p>
+          </CardHeader>
+          <CardContent>
+            <div className="flex justify-end">
+              <Button onClick={() => setStep('setup')}>Back to Setup</Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   const currentQuestion = questions[currentQuestionIndex]
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100
 

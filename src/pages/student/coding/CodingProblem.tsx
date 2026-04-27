@@ -3347,7 +3347,7 @@ export default function CodingProblemPage() {
   const nextProblem = currentProblemIndex >= 0 ? topicProblems[currentProblemIndex + 1] : null
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950">
+    <div className="min-h-screen bg-gradient-to-br  to-indigo-100 dark:from-gray-900 dark:to-gray-950">
       {/* Header Banner for Completed Problems */}
       {problem?.solved && (
         <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 border-b border-purple-200 dark:border-purple-700 px-4 py-4">
@@ -3375,9 +3375,9 @@ export default function CodingProblemPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Panel - Problem Description */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{problem.title}</h2>
                 {isCompleted && (

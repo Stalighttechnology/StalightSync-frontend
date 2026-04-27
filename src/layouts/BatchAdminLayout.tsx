@@ -8,16 +8,16 @@ import { Link } from 'react-router-dom'
 
 const BatchAdminLayout = () => {
   return (
-    <div className="admin-theme bg-white dark:bg-gray-900 min-h-screen w-full flex">
+    <div className="batch-admin-theme min-h-screen w-full flex" style={{ backgroundColor: 'var(--admin-bg)' }}>
 
       {/* Left Sidebar + mobile handlers */}
       <BatchAdminNavbarWrapper />
 
       {/* Top Navbar (fixed, to the right of the sidebar on large screens) */}
-      <header className="fixed top-0 left-0 lg:left-64 right-0 h-20 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center px-4 sm:px-6 md:px-8">
+      <header className="fixed top-0 left-0 lg:left-64 right-0 h-20 z-40 flex items-center px-4 sm:px-6 md:px-8">
         <div className="w-full flex items-center justify-between">
           <div>
-            <Link to="/batch-admin/dashboard" className="text-lg md:text-xl font-semibold student-heading text-[#1d243c] dark:text-white">
+            <Link to="/batch-admin/dashboard" className="text-lg md:text-xl font-semibold student-heading" style={{ color: 'var(--admin-text-primary)' }}>
               Welcome Batch Admin!
             </Link>
           </div>

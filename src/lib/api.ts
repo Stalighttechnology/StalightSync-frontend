@@ -59,6 +59,64 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
 
   const res = await fetchPromise;
   console.log(`[authenticatedFetch] Response status: ${res.status} ${res.statusText}`);
+
+  // If unauthorized, attempt a single refresh + retry (avoid infinite loops)
+  if (res.status === 401 && !(options as any)?._retry) {
+    try {
+      // Try to refresh tokens via the refresh endpoint. This endpoint is expected
+      // to set cookies or return new tokens. Adjust path if your backend uses
+      // a different refresh path.
+      const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`;
+      console.log('[authenticatedFetch] Attempting token refresh');
+
+      const refreshRes = await fetch(refreshUrl, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (refreshRes.ok) {
+        const refreshPayload = await refreshRes.json().catch(() => null);
+        console.log('[authenticatedFetch] Refresh response:', refreshPayload);
+
+        // Normalize common token response shapes and persist access token if provided
+        const newAccess = refreshPayload?.access || refreshPayload?.access_token || refreshPayload?.token || null;
+        if (newAccess && typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('access_token', String(newAccess));
+            localStorage.setItem('token', String(newAccess));
+          } catch (e) {
+            console.warn('Failed to persist refreshed access token', e);
+          }
+        }
+
+        // Retry original request with a marker to avoid recursion
+        const retryOptions = { ...(options || {}), _retry: true } as any;
+        // ensure Authorization header uses updated token
+        const storedTokenAfterRefresh = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || localStorage.getItem('token')) : null;
+        if (storedTokenAfterRefresh) {
+          retryOptions.headers = { ...(retryOptions.headers || {}), Authorization: `Bearer ${storedTokenAfterRefresh}` };
+        }
+
+        const retryRes = await fetch(fullUrl, {
+          ...retryOptions,
+          credentials: 'include',
+          headers: retryOptions.headers,
+        });
+
+        console.log(`[authenticatedFetch] Retry response status: ${retryRes.status} ${retryRes.statusText}`);
+        return retryRes;
+      }
+    } catch (e) {
+      console.error('[authenticatedFetch] Token refresh failed', e);
+    }
+
+    // If refresh failed, clear stored auth to force re-login
+    try {
+      clearStoredAuth();
+    } catch (e) {}
+  }
+
   return res;
 }
 

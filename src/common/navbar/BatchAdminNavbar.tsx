@@ -37,7 +37,7 @@ const BatchAdminNavBar = () => {
     }, []);
 
     return (
-        <div className="hidden lg:flex lg:w-64 fixed left-0 top-0 bottom-0 flex-col border-r border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-gray-900/60 z-30">
+        <div className="hidden lg:flex lg:w-64 fixed left-0 top-0 bottom-0 flex-col z-30" style={{ backgroundColor: 'var(--admin-card-bg)', borderRight: '1px solid var(--admin-border)' }}>
             <div className="flex flex-col h-full px-4 py-6 gap-6">
                 <div>
                     <Link to="/batch-admin/dashboard">
@@ -48,18 +48,12 @@ const BatchAdminNavBar = () => {
                     </Link>
                 </div>
 
-                <nav className="flex flex-col gap-1">
+                <nav className="flex flex-col gap-1 batch-admin-nav">
                     {NAV_LINKS.map((item) => (
                         <NavLink
                             key={item.href}
                             to={item.href}
-                            className={({ isActive }) =>
-                                `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                                    isActive
-                                        ? 'bg-[#1d243c] text-white'
-                                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'
-                                }`
-                            }
+                            className={({ isActive }) => `batch-admin-link flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'active' : ''}`}
                         >
                             <item.icon className="w-4 h-4" />
                             {item.label}

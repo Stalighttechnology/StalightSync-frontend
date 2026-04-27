@@ -44,7 +44,7 @@ const BatchAdminNavBarContainer = () => {
                 <div className="flex justify-between items-center">
                     <Menu onClick={handleMenuSelect} className="w-6 h-6 cursor-pointer" />
                     <Link to="/">
-                        <h3 className='text-lg hover:bg-[#bec8ff] dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2 font-semibold flex items-center'>NeuroSync Batch Admin</h3>
+                        <h3 className='text-lg rounded-3xl px-3 py-2 font-semibold flex items-center batch-admin-mobile-link' style={{ backgroundColor: 'transparent', border: '1px solid var(--admin-border)' }}>NeuroSync Batch Admin</h3>
                     </Link>
                     <div className='flex flex-row items-center gap-2.5'>
                         <ThemeToggle />

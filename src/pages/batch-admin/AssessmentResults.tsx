@@ -273,8 +273,8 @@ const AssessmentResultsTab = () => {
         <Card className="border-l-4 border-l-blue-500 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/50 rounded-xl">
-                <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
+                <img src={`/images/${encodeURIComponent('total students.png')}`} alt="Total Students" className="h-16 w-16 object-contain rounded-md shadow-md" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Students</p>
@@ -287,8 +287,8 @@ const AssessmentResultsTab = () => {
         <Card className="border-l-4 border-l-green-500 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-green-100 dark:bg-green-900/50 rounded-xl">
-                <BarChart3 className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
+                <img src={`/images/${encodeURIComponent('Total Batches.png')}`} alt="Total Batches" className="h-16 w-16 object-contain rounded-md shadow-md" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Batches</p>
@@ -301,8 +301,8 @@ const AssessmentResultsTab = () => {
         <Card className="border-l-4 border-l-yellow-500 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-yellow-100 dark:bg-yellow-900/50 rounded-xl">
-                <Target className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
+              <div className="p-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
+                <img src={`/images/${encodeURIComponent('Average Score.png')}`} alt="Average Score" className="h-16 w-16 object-contain rounded-md shadow-md" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Average Score</p>
@@ -315,8 +315,8 @@ const AssessmentResultsTab = () => {
         <Card className="border-l-4 border-l-purple-500 shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-purple-100 dark:bg-purple-900/50 rounded-xl">
-                <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+              <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
+                <img src={`/images/${encodeURIComponent('completion rate.png')}`} alt="Completion Rate" className="h-16 w-16 object-contain rounded-md shadow-md" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Completion Rate</p>

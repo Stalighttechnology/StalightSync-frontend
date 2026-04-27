@@ -36,7 +36,8 @@ export function AppSidebar({ callBack }: AppSideBar) {
   return (
     <div className="w-full h-full flex flex-col">
       {/* Logo at Top (only one, larger, good looking) */}
-      <div className="flex items-center justify-center h-24 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex items-center justify-center h-24 border-b border-gray-200 dark:border-gray-700 gap-3">
+        <img src={`/images/${encodeURIComponent('neurostudentcap.png')}`} alt="NeuroSync logo" className="w-12 h-12 object-contain" />
         <span className="text-3xl font-extrabold tracking-tight text-[#1d243c] dark:text-white select-none">NeuroSync</span>
       </div>
       {/* Navigation Items */}

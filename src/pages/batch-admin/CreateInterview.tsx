@@ -6,7 +6,7 @@ import AptitudeInterviewForm from '@/forms/AptitudeForm'
 import CodingInterviewForm from '@/forms/CodingForm'
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mic, Code, Brain } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 const CreateInterviewTab = () => {
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -15,36 +15,33 @@ const CreateInterviewTab = () => {
     {
       id: 'live-voice',
       title: 'Live Voice Interview',
-      description: 'Interactive voice-based technical interviews',
-      icon: Mic,
-      color: 'bg-blue-500'
+      description: 'Interactive voice-based technical interviews with real-time feedback.',
+      icon: 'Live Voice Interview.png',
     },
     {
       id: 'coding',
       title: 'Coding Interview',
-      description: 'Programming challenges and coding assessments',
-      icon: Code,
-      color: '!bg-[#1d243c]'
+      description: 'Programming challenges, data structures, and algorithmic assessments.',
+      icon: 'Coding Interview.png',
     },
     {
       id: 'aptitude',
       title: 'Aptitude Interview',
-      description: 'Logical reasoning and aptitude tests',
-      icon: Brain,
-      color: 'bg-purple-500'
+      description: 'Logical reasoning, quantitative, and analytical aptitude tests.',
+      icon: 'aptitude.png',
     }
   ];
 
   if (selectedType === 'live-voice') {
     return (
-      <div className="flex items-center bg-white/60 dark:bg-gray-800/60 z-10 p-5 rounded-4xl flex-1 w-full justify-center">
-        <div className="w-full max-w-4xl">
+      <div className="flex flex-col bg-[#F5F6FA] dark:bg-gray-950 min-h-full p-6 lg:p-8 flex-1 w-full font-sans antialiased">
+        <div className="w-full max-w-4xl mx-auto">
           <Button
             onClick={() => setSelectedType(null)}
             variant="outline"
-            className="mb-4"
+            className="mb-6 h-10 px-4 rounded-lg border-[#E5E7EB] dark:border-gray-800 text-[#6B7280] hover:text-[#1F2937] dark:hover:text-white bg-[#FFFFFF] dark:bg-gray-900 shadow-sm hover:bg-[#F5F6FA] dark:hover:bg-gray-800 transition-colors"
           >
-            ← Back to Interview Types
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Interview Types
           </Button>
           <CreateInterviewForm interviewType="Live Voice Interview" />
         </div>
@@ -54,14 +51,14 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'coding') {
     return (
-      <div className="flex items-center bg-white/60 dark:bg-gray-800/60 z-10 p-5 rounded-4xl flex-1 w-full justify-center">
-        <div className="w-full max-w-6xl">
+      <div className="flex flex-col bg-[#F5F6FA] dark:bg-gray-950 min-h-full p-6 lg:p-8 flex-1 w-full font-sans antialiased">
+        <div className="w-full max-w-6xl mx-auto">
           <Button
             onClick={() => setSelectedType(null)}
             variant="outline"
-            className="mb-4"
+            className="mb-6 h-10 px-4 rounded-lg border-[#E5E7EB] dark:border-gray-800 text-[#6B7280] hover:text-[#1F2937] dark:hover:text-white bg-[#FFFFFF] dark:bg-gray-900 shadow-sm hover:bg-[#F5F6FA] dark:hover:bg-gray-800 transition-colors"
           >
-            ← Back to Interview Types
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Interview Types
           </Button>
           <CodingInterviewForm />
         </div>
@@ -71,14 +68,14 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'aptitude') {
     return (
-      <div className="flex items-center bg-white/60 dark:bg-gray-800/60 z-10 p-5 rounded-4xl flex-1 w-full justify-center">
-        <div className="w-full max-w-6xl">
+      <div className="flex flex-col bg-[#F5F6FA] dark:bg-gray-950 min-h-full p-6 lg:p-8 flex-1 w-full font-sans antialiased">
+        <div className="w-full max-w-6xl mx-auto">
           <Button
             onClick={() => setSelectedType(null)}
             variant="outline"
-            className="mb-4"
+            className="mb-6 h-10 px-4 rounded-lg border-[#E5E7EB] dark:border-gray-800 text-[#6B7280] hover:text-[#1F2937] dark:hover:text-white bg-[#FFFFFF] dark:bg-gray-900 shadow-sm hover:bg-[#F5F6FA] dark:hover:bg-gray-800 transition-colors"
           >
-            ← Back to Interview Types
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Interview Types
           </Button>
           <AptitudeInterviewForm />
         </div>
@@ -87,61 +84,68 @@ const CreateInterviewTab = () => {
   }
 
   return (
-    <div className="flex items-center bg-white/60 dark:bg-gray-800/60 z-10 p-5 rounded-4xl flex-1 w-full justify-center">
-      <div className="w-full max-w-4xl">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+    <div className="flex flex-col bg-[#F5F6FA] dark:bg-gray-950 min-h-full p-6 lg:p-10 flex-1 w-full items-center font-sans antialiased">
+      <div className="w-full max-w-5xl mt-4">
+        
+        {/* Header Section */}
+        <div className="text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-semibold text-[#1F2937] dark:text-white mb-3 tracking-tight">
             Create Interview
           </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Choose the type of interview you want to create
+          <p className="text-base text-[#6B7280] dark:text-gray-400">
+            Choose the format of the assessment you want to setup.
           </p>
         </div>
 
+        {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {interviewTypes.map((type) => {
             const IconComponent = type.icon;
             return (
               <Card
                 key={type.id}
-                className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105 border-2 hover:border-blue-300 dark:hover:border-blue-600"
+                className="group flex flex-col bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-2xl shadow-sm hover:shadow-md hover:border-[#6C3EF4]/40 transition-all duration-300"
               >
-                <CardHeader className="text-center pb-4">
-                  <div className={`w-16 h-16 ${type.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
-                    <IconComponent className="w-8 h-8 !text-white stroke-[2.5]" />
+                <CardContent className="p-8 flex flex-col flex-grow text-center">
+                  
+                  {/* Icon Container */}
+                  <div className="w-22 h-22 rounded-xl bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 flex items-center justify-center mx-auto mb-6 group-hover:scale-105 transition-transform duration-300">
+                    <img src={`/images/${encodeURIComponent(type.icon)}`} alt={type.title} className="w-16 h-16 object-contain" />
                   </div>
-                  <CardTitle className="text-lg">{type.title}</CardTitle>
-                  <CardDescription>{type.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="text-center">
-                  <Button
-                    onClick={() => {
-                      if (type.id === 'live-voice') {
-                        setSelectedType('live-voice');
-                      } else if (type.id === 'aptitude') {
-                        setSelectedType('aptitude');
-                      } else if (type.id === 'coding') {
-                        setSelectedType('coding');
-                      }
-                    }}
-                    className={`w-full ${
-                      type.id === 'live-voice' || type.id === 'aptitude' || type.id === 'coding'
-                        ? 'bg-blue-600 hover:bg-blue-700'
-                        : 'bg-gray-400 cursor-not-allowed'
-                    }`}
-                    disabled={false}
-                  >
-                    Create Interview
-                  </Button>
+                  
+                  {/* Text Content */}
+                  <div className="mb-8">
+                    <h3 className="text-xl font-semibold text-[#1F2937] dark:text-white mb-2 tracking-tight">
+                      {type.title}
+                    </h3>
+                    <p className="text-sm text-[#6B7280] dark:text-gray-400 leading-relaxed">
+                      {type.description}
+                    </p>
+                  </div>
+                  
+                  {/* Action Button - Pushed to bottom via mt-auto */}
+                  <div className="mt-auto pt-4 w-full">
+                    <Button
+                      onClick={() => {
+                        if (type.id === 'live-voice') setSelectedType('live-voice');
+                        else if (type.id === 'aptitude') setSelectedType('aptitude');
+                        else if (type.id === 'coding') setSelectedType('coding');
+                      }}
+                      className="w-full h-11 rounded-xl text-sm font-medium tracking-wide bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-700 text-[#1F2937] dark:text-white hover:bg-[#6C3EF4] hover:text-[#FFFFFF] hover:border-[#6C3EF4] shadow-sm transition-all duration-300"
+                    >
+                      Select Format
+                    </Button>
+                  </div>
+
                 </CardContent>
               </Card>
             );
           })}
         </div>
+
       </div>
     </div>
   );
 }
 
 export default CreateInterviewTab
-

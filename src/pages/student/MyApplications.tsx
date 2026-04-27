@@ -3,12 +3,12 @@
 
 import { useEffect, useState } from "react";
 import { API } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Briefcase, Building2, MapPin, DollarSign, Calendar, Clock, CheckCircle2,
-  Star, XCircle, Send, Mail, Phone, MessageSquare, TrendingUp, Target,
-  Award, AlertCircle
+  Star, XCircle, Send, MessageSquare, TrendingUp, Target, Award, AlertCircle,
+  ChevronRight
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,42 +37,34 @@ const STATUS_CFG = {
   applied: {
     label: "Applied",
     icon: Send,
-    cls: "!bg-amber-100 !text-amber-700 !border-amber-200 dark:!bg-amber-900 dark:!text-amber-300 dark:!border-amber-700",
-    iconColor: "!text-amber-700 dark:!text-amber-300",
-    cardBg: "bg-amber-50 dark:bg-amber-900/20",
-    cardBorder: "border-amber-200 dark:border-amber-800",
+    badgeCls: "bg-amber-50 text-amber-700 border-amber-200/60 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
+    iconCls: "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
     message: "Application under review. You'll be notified of any updates.",
-    progressBg: "bg-amber-600",
+    progressBg: "bg-amber-500",
   },
   shortlisted: {
     label: "Shortlisted",
     icon: Star,
-    cls: "!bg-blue-100 !text-blue-700 !border-blue-200 dark:!bg-blue-900 dark:!text-blue-300 dark:!border-blue-700",
-    iconColor: "!text-blue-700 dark:!text-blue-300",
-    cardBg: "bg-blue-50 dark:bg-blue-900/20",
-    cardBorder: "border-blue-200 dark:border-blue-800",
+    badgeCls: "bg-blue-50 text-blue-700 border-blue-200/60 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20",
+    iconCls: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
     message: "You've been shortlisted! Prepare for the next round.",
-    progressBg: "bg-blue-600",
+    progressBg: "bg-blue-500",
   },
   selected: {
     label: "Selected",
     icon: CheckCircle2,
-    cls: "!bg-green-100 !text-green-700 !border-green-200 dark:!bg-green-900 dark:!text-green-300 dark:!border-green-700",
-    iconColor: "!text-green-700 dark:!text-green-300",
-    cardBg: "bg-green-50 dark:bg-green-900/20",
-    cardBorder: "border-green-200 dark:border-green-800",
+    badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200/60 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+    iconCls: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400",
     message: "Congratulations! You have been selected for this role.",
-    progressBg: "bg-green-600",
+    progressBg: "bg-emerald-500",
   },
   rejected: {
     label: "Rejected",
     icon: XCircle,
-    cls: "!bg-red-100 !text-red-700 !border-red-200 dark:!bg-red-900 dark:!text-red-300 dark:!border-red-700",
-    iconColor: "!text-red-700 dark:!text-red-300",
-    cardBg: "bg-red-50 dark:bg-red-900/20",
-    cardBorder: "border-red-200 dark:border-red-800",
+    badgeCls: "bg-rose-50 text-rose-700 border-rose-200/60 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20",
+    iconCls: "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400",
     message: "Application not selected. Keep applying to other opportunities!",
-    progressBg: "bg-red-600",
+    progressBg: "bg-rose-500",
   },
 } as const;
 
@@ -83,7 +75,7 @@ const formatInterviewDate = (value: string | null) => {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime())
     ? value
-    : parsed.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+    : parsed.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -95,35 +87,30 @@ function StatusTimeline({ status }: { status: Application["status"] }) {
   const currentIndex = STATUS_ORDER.indexOf(normalizedStatus);
 
   return (
-    <div className="flex items-center justify-between w-full max-w-md mx-auto">
+    <div className="flex items-center w-full max-w-md mx-auto sm:mx-0 sm:ml-auto py-2">
       {STATUS_ORDER.map((s, idx) => {
         const Icon = STATUS_CFG[s].icon;
         const isActive = idx <= currentIndex;
         const isCurrent = s === normalizedStatus;
 
         return (
-          <div key={s} className="flex items-center flex-1">
-            <div className="flex flex-col items-center">
+          <div key={s} className="flex items-center flex-1 last:flex-none">
+            <div className="flex flex-col items-center relative z-10 group cursor-default">
               <div
-  className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
-    isActive
-  ? `${STATUS_CFG[s].progressBg} border-transparent ${s === "selected" ? "!bg-green-600" : ""}`
-      : "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700"
-  } ${isCurrent ? "ring-4 ring-blue-200 dark:ring-blue-800" : ""}`}
->
-  <Icon
-  className={`w-5 h-5 ${
-    isActive
-      ? `!${STATUS_CFG[s].iconColor}`
-      : "text-gray-400 dark:text-gray-500"
-  }`}
-/>
-</div>
-              <p
-                className={`text-xs mt-1.5 font-medium ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 ${
                   isActive
-                    ? "text-gray-900 dark:text-white"
-                    : "text-gray-500 dark:text-gray-400"
+                    ? `${STATUS_CFG[s].progressBg} shadow-sm border-transparent`
+                    : "bg-[#F5F6FA] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700"
+                } ${isCurrent ? "ring-4 ring-blue-50 dark:ring-blue-900/20" : ""}`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-[#9CA3AF] dark:text-gray-500"}`}
+                  strokeWidth={isActive ? 2.5 : 2}
+                />
+              </div>
+              <p
+                className={`absolute top-9 text-[10px] font-semibold tracking-wide uppercase whitespace-nowrap transition-colors ${
+                  isActive ? "text-[#1F2937] dark:text-gray-200" : "text-[#9CA3AF] dark:text-gray-500"
                 }`}
               >
                 {STATUS_CFG[s].label}
@@ -131,8 +118,8 @@ function StatusTimeline({ status }: { status: Application["status"] }) {
             </div>
             {idx < STATUS_ORDER.length - 1 && (
               <div
-                className={`flex-1 h-0.5 mx-2 ${
-                  idx < currentIndex ? STATUS_CFG[s].progressBg : "bg-gray-300 dark:bg-gray-700"
+                className={`flex-1 h-[2px] mx-1.5 rounded-full transition-colors duration-300 ${
+                  idx < currentIndex ? STATUS_CFG[s].progressBg : "bg-[#E5E7EB] dark:bg-gray-800"
                 }`}
               />
             )}
@@ -164,234 +151,236 @@ export default function StudentMyApplications() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto w-full space-y-6 px-4">
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">My Applications</h2>
-        <p className="text-gray-600 dark:text-gray-300">
-          Track the status of your job applications
-        </p>
-      </div>
+    <div className="w-full min-h-screen bg-[#F9FAFB] dark:bg-gray-950 font-sans antialiased pb-16">
+      <div className="max-w-6xl mx-auto w-full space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
+        
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] dark:text-white">My Applications</h2>
+            <p className="text-sm font-medium text-[#6B7280] dark:text-gray-400">
+              Track and manage the status of your job applications.
+            </p>
+          </div>
+        </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {(
-          Object.entries(STATUS_CFG) as [
-            keyof typeof STATUS_CFG,
-            (typeof STATUS_CFG)[keyof typeof STATUS_CFG]
-          ][]
-        ).map(([key, cfg]) => {
-          const Icon = cfg.icon;
-          return (
-            <Card key={key}>
-              <CardContent className="p-4 flex items-center gap-3">
-                <div className={`p-2.5 rounded-lg ${cfg.cardBg} border ${cfg.cardBorder}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">{cfg.label}</p>
-                  <p className="text-xl font-bold text-gray-900 dark:text-white">{counts[key]}</p>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+        {/* Dashboard Grid - Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
+          {(
+            Object.entries(STATUS_CFG) as [
+              keyof typeof STATUS_CFG,
+              (typeof STATUS_CFG)[keyof typeof STATUS_CFG]
+            ][]
+          ).map(([key, cfg]) => {
+            const Icon = cfg.icon;
+            return (
+              <Card key={key} className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
+                <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+                  <div className={`p-3 rounded-xl flex-shrink-0 ${cfg.iconCls}`}>
+                    <Icon className="w-5 h-5" strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">{cfg.label}</p>
+                    <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts[key]}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-2 border-blue-200 dark:border-blue-800">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-              <Target className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Success Rate</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {apps.length > 0
-                  ? Math.round(((counts.selected + counts.shortlisted) / apps.length) * 100)
-                  : 0}
-                %
+        {/* Performance Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg">
+                  <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                </div>
+                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">Success Rate</p>
+              </div>
+              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
+                {apps.length > 0 ? Math.round(((counts.selected + counts.shortlisted) / apps.length) * 100) : 0}%
               </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-2 border-purple-200 dark:border-purple-800">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">In Progress</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            </CardContent>
+          </Card>
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg">
+                  <TrendingUp className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                </div>
+                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">In Progress</p>
+              </div>
+              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
                 {counts.applied + counts.shortlisted}
               </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-2 border-green-200 dark:border-green-800">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-              <Award className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Offers</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            </CardContent>
+          </Card>
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-emerald-50 dark:bg-emerald-900/20 p-2 rounded-lg">
+                  <Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">Offers Received</p>
+              </div>
+              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
                 {counts.selected}
               </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      {/* Applications */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Application History</CardTitle>
-        </CardHeader>
-        <CardContent>
+        {/* Applications List */}
+        <div className="space-y-4 pt-4 animate-in fade-in slide-in-from-bottom-7 duration-700">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-[#1F2937] dark:text-white">Application History</h3>
+          </div>
+          
           {loading ? (
-            <div className="flex justify-center items-center h-32">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+            <div className="flex justify-center items-center h-48 border border-[#E5E7EB] dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900 shadow-sm">
+              <div className="flex flex-col items-center gap-3">
+                <div className="animate-spin w-6 h-6 border-2 border-[#6C3EF4] border-t-transparent rounded-full" />
+                <span className="text-sm font-semibold text-[#6B7280]">Loading your applications...</span>
+              </div>
             </div>
           ) : apps.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Briefcase className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">No applications yet</p>
-              <p className="text-sm mt-1">Browse jobs and apply to get started</p>
-            </div>
+            <Card className="border border-dashed border-[#E5E7EB] dark:border-gray-800 bg-transparent shadow-none rounded-xl">
+              <CardContent className="py-16 text-center flex flex-col items-center">
+                <div className="w-14 h-14 bg-white dark:bg-gray-800 rounded-2xl border border-[#E5E7EB] dark:border-gray-700 flex items-center justify-center mb-4 shadow-sm">
+                  <Briefcase className="w-6 h-6 text-[#6B7280]" />
+                </div>
+                <h3 className="text-lg font-bold text-[#1F2937] dark:text-white mb-1">No applications yet</h3>
+                <p className="text-[#6B7280] text-sm font-medium">Browse the job board and apply to get started.</p>
+              </CardContent>
+            </Card>
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-5">
               {apps.map((app) => {
                 const cfg = STATUS_CFG[app.status];
                 const Icon = cfg.icon;
-                const hasInterview =
-                  app.status === "shortlisted" || app.status === "selected";
 
                 return (
-                  <div
+                  <Card
                     key={app.id}
-                    className={`border-2 ${cfg.cardBorder} rounded-xl p-5 ${cfg.cardBg} space-y-4 transition-all hover:shadow-md`}
+                    className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-sm rounded-2xl hover:shadow-md hover:border-[#6C3EF4]/30 transition-all duration-300 overflow-hidden group"
                   >
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0 flex-1">
-                        <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex-shrink-0 shadow-md">
-                          <Building2 className="w-6 h-6 text-white" />
+                    <CardContent className="p-0">
+                      
+                      {/* Main Application Info Row */}
+                      <div className="p-5 sm:p-6 flex flex-col lg:flex-row gap-6 justify-between lg:items-center">
+                        <div className="flex items-start gap-4">
+                          <div className="p-3.5 bg-[#F9FAFB] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 rounded-xl flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                            <Building2 className="w-6 h-6 text-[#4B5563] dark:text-gray-300" strokeWidth={1.5} />
+                          </div>
+                          <div className="min-w-0 flex flex-col justify-center">
+                            <h3 className="text-[17px] font-bold tracking-tight text-[#1F2937] dark:text-white truncate">
+                              {app.job_title}
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-2.5 mt-1.5 text-sm font-medium text-[#6B7280] dark:text-gray-400">
+                              <span className="text-[#4B5563] dark:text-gray-300">{app.company_name}</span>
+                              <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
+                              <span className="flex items-center gap-1.5">
+                                <Calendar className="w-3.5 h-3.5" />
+                                {new Date(app.applied_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                              </span>
+                            </div>
+                            
+                            {/* Mobile Badge View */}
+                            <div className="mt-3 lg:hidden">
+                              <Badge className={`border px-2.5 py-1 text-[11px] font-bold tracking-wide shadow-none flex items-center gap-1.5 w-fit ${cfg.badgeCls}`}>
+                                <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                {cfg.label}
+                              </Badge>
+                            </div>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                            {app.job_title}
-                          </h3>
-                          <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                            {app.company_name}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            Applied{" "}
-                            {new Date(app.applied_at).toLocaleDateString("en-US", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </p>
-                        </div>
-                      </div>
-                      <Badge className={`border text-xs flex items-center gap-1 flex-shrink-0 ${cfg.cls}`}>
-                        <Icon className={`w-3 h-3 ${cfg.iconColor}`} />
-                        {cfg.label}
-                      </Badge>
-                    </div>
 
-                    {/* Timeline for non-rejected */}
-                    {app.status !== "rejected" && (
-                      <div className="py-4">
-                        <StatusTimeline status={app.status} />
-                      </div>
-                    )}
-
-                    {/* Interview Details */}
-                    {app.interview_date && (
-                      <div className="rounded-lg bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-800 p-4 space-y-3">
-                        <div className="flex items-center gap-2">
-                          <div className="p-2 bg-green-600 rounded-lg">
-                            <Calendar className="w-4 h-4 text-white" />
-                          </div>
-                          <p className="text-sm font-bold text-green-800 dark:text-green-200">
-                            Interview Scheduled
-                          </p>
+                        {/* Desktop Right Side: Badge & Timeline */}
+                        <div className="hidden lg:flex flex-col items-end gap-5 w-full max-w-[340px]">
+                          <Badge className={`border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase shadow-none flex items-center gap-1.5 ${cfg.badgeCls}`}>
+                            <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
+                            {cfg.label}
+                          </Badge>
+                          {app.status !== "rejected" && (
+                            <div className="w-full pb-4">
+                              <StatusTimeline status={app.status} />
+                            </div>
+                          )}
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-green-200 dark:border-green-800">
-                            <Calendar className="w-4 h-4 text-green-600 dark:text-green-400" />
-                            <div>
-                              <p className="text-xs text-gray-500">Date</p>
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                {formatInterviewDate(app.interview_date)}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-green-200 dark:border-green-800">
-                            <Clock className="w-4 h-4 text-green-600 dark:text-green-400" />
-                            <div>
-                              <p className="text-xs text-gray-500">Time</p>
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                {app.interview_time}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-green-200 dark:border-green-800">
-                            <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
-                            <div>
-                              <p className="text-xs text-gray-500">Location</p>
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                                {app.interview_location}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        {app.interview_message && (
-                          <div className="flex items-start gap-2 bg-white dark:bg-gray-800 rounded-lg p-3 border border-green-200 dark:border-green-800">
-                            <MessageSquare className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                            <div>
-                              <p className="text-xs text-gray-500 mb-1">Additional Instructions</p>
-                              <p className="text-sm text-gray-800 dark:text-gray-200">
-                                {app.interview_message}
-                              </p>
-                            </div>
-                          </div>
-                        )}
                       </div>
-                    )}
 
-                    {/* Status Messages */}
-                    {!app.interview_date && (
-                      <div className={`rounded-lg border-2 ${cfg.cardBorder} p-3 flex items-start gap-2`}>
-                        <AlertCircle className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
-                          app.status === "selected"
-                            ? "text-green-600 dark:text-green-400"
-                            : app.status === "rejected"
-                            ? "text-red-600 dark:text-red-400"
-                            : "text-gray-600 dark:text-gray-400"
-                        }`} />
-                        <p className={`text-sm ${
-                          app.status === "selected"
-                            ? "text-green-700 dark:text-green-300 font-medium"
-                            : app.status === "rejected"
-                            ? "text-red-700 dark:text-red-300"
-                            : "text-gray-700 dark:text-gray-300"
-                        }`}>
-                          {cfg.message}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                      {/* Mobile Timeline View */}
+                      {app.status !== "rejected" && (
+                        <div className="px-5 pb-6 lg:hidden border-b border-[#E5E7EB] dark:border-gray-800/60">
+                          <StatusTimeline status={app.status} />
+                        </div>
+                      )}
+
+                      {/* Interview Details or Alert Box */}
+                      {(app.interview_date || app.status === "rejected") && (
+                        <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
+                          {app.interview_date ? (
+                            <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
+                              <div className="flex items-center gap-2 mb-3.5">
+                                <Calendar className="w-4 h-4 text-[#6C3EF4] dark:text-[#8D6BFF]" />
+                                <h4 className="text-sm font-bold text-[#1F2937] dark:text-gray-100">
+                                  Interview Details
+                                </h4>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Date</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
+                                    {formatInterviewDate(app.interview_date)}
+                                  </p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Time</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
+                                    {app.interview_time}
+                                  </p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Location / Link</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1 truncate">
+                                    {app.interview_location}
+                                  </p>
+                                </div>
+                              </div>
+                              
+                              {app.interview_message && (
+                                <div className="flex items-start gap-3 bg-blue-50/80 dark:bg-blue-900/20 rounded-lg p-3.5 mt-3 border border-blue-100 dark:border-blue-800/50">
+                                  <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                                  <div>
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 mb-1">Recruiter Note</p>
+                                    <p className="text-sm font-medium text-blue-900 dark:text-blue-200 leading-relaxed">
+                                      {app.interview_message}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="rounded-xl border border-rose-200/60 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-900/10 p-4 flex items-start gap-3">
+                              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                              <p className="text-sm font-medium text-rose-700 dark:text-rose-300">
+                                {cfg.message}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                    </CardContent>
+                  </Card>
                 );
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
