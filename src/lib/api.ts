@@ -1,7 +1,7 @@
 const pendingRequests = new Map<string, Promise<Response>>();
 
 export async function authenticatedFetch(url: string, options: RequestInit = {}) {
-  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8000/api';
   const storedToken =
     typeof window !== 'undefined'
       ? localStorage.getItem('token') || localStorage.getItem('access_token')
