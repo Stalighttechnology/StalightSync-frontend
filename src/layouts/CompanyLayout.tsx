@@ -13,7 +13,8 @@ export default function CompanyLayout() {
 
       {/* Page content offset by sidebar width on desktop */}
       <div>
-        <div className="px-4 py-6 lg:px-8 lg:py-8">
+        {/* Add top padding so content does not go under the fixed desktop topbar (h-16) */}
+        <div className="px-4 pb-6 pt-16 lg:px-8 lg:pb-8 lg:pt-16">
           <Outlet />
         </div>
       </div>

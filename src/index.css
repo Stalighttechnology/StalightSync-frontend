@@ -333,3 +333,14 @@ button {
 .dark [class*="hover:text-dark"]:hover {
   color: rgb(243 244 246) !important;
 }
+
+/* Student layout helpers for sidebar animation */
+@media (min-width: 1024px) {
+  .student-sidebar {
+    will-change: transform;
+  }
+
+  .student-sidebar, header, .student-main {
+    transition: transform .28s ease, left .28s ease, margin-left .28s ease;
+  }
+}

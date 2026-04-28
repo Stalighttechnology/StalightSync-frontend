@@ -115,126 +115,131 @@ const LearnPracticeSection = () => {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'Easy': return 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-800/30'
-      case 'Medium': return 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-700 hover:bg-yellow-100 dark:hover:bg-yellow-800/30'
-      case 'Hard': return 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-800/30'
-      default: return 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600'
+      case 'Easy': return 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+      case 'Medium': return 'bg-amber-50 text-amber-700 border border-amber-100'
+      case 'Hard': return 'bg-rose-50 text-rose-700 border border-rose-100'
+      default: return 'bg-[#F5F6FA] text-[#6B7280] border border-[#E5E7EB]'
     }
   }
 
   return (
-    <div className='w-full flex flex-col gap-6 pb-10 xl:pb-0'>
-      {/* Header Section */}
-      <div className="bg-white/60 dark:bg-gray-800/60 rounded-4xl p-8 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Coding Practice</h1>
-          <p className="text-gray-600 dark:text-gray-300 text-lg">Master algorithms and data structures through structured practice</p>
+    <div className="w-full min-h-screen bg-[#F5F6FA] font-sans selection:bg-[#6C3EF4]/20 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 pb-10">
+        
+        {/* ================= HEADER SECTION ================= */}
+        <div className="bg-[#FFFFFF] rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] shadow-sm flex flex-col lg:flex-row gap-8 items-start lg:items-center justify-between">
+          
+          <div className="flex-1 w-full">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2937] tracking-tight mb-2">
+              Coding Practice
+            </h1>
+            <p className="text-[#6B7280] text-base font-medium mb-6">
+              Master algorithms and data structures through structured practice.
+            </p>
+
+            <div className="max-w-xl bg-[#F5F6FA] p-5 rounded-xl border border-[#E5E7EB]">
+              <div className="flex justify-between items-center mb-3">
+                <span className="text-sm font-semibold text-[#1F2937] uppercase tracking-wider">
+                  Overall Progress
+                </span>
+                <span className="text-lg font-bold text-[#6C3EF4]">
+                  {overallProgress}%
+                </span>
+              </div>
+              <div className="w-full bg-[#E5E7EB] rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="h-full bg-[#6C3EF4] rounded-full transition-all duration-1000 ease-out"
+                  style={{ width: `${overallProgress}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Stats Cards */}
+          <div className="flex gap-4 w-full lg:w-auto">
+            <div className="flex-1 lg:flex-none min-w-[140px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl p-6 shadow-sm flex flex-col items-center justify-center">
+              <p className="text-3xl font-extrabold text-[#1F2937] mb-1">{totalSolved}</p>
+              <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-center">Problems Solved</p>
+            </div>
+            <div className="flex-1 lg:flex-none min-w-[140px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl p-6 shadow-sm flex flex-col items-center justify-center">
+              <p className="text-3xl font-extrabold text-[#1F2937] mb-1">{totalProblems}</p>
+              <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-center">Total Problems</p>
+            </div>
+          </div>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 group">
-            <CardContent className="p-6">
-              <div className="text-center group-hover:scale-105 transition-transform duration-200">
-                <p className="text-3xl font-bold text-gray-800 dark:text-white mb-1">{totalSolved}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Problems Solved</p>
-              </div>
-            </CardContent>
-          </Card>
+        {/* ================= TOPICS GRID ================= */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {codingTopics.map((topic, index) => {
+            const percentage = Math.round((topic.solved / topic.total) * 100)
+            const isCompleted = percentage === 100
+            const isStarted = topic.solved > 0
 
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 group">
-            <CardContent className="p-6">
-              <div className="text-center group-hover:scale-105 transition-transform duration-200">
-                <p className="text-3xl font-bold text-gray-800 dark:text-white mb-1">{totalProblems}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Total Problems</p>
-              </div>
-            </CardContent>
-          </Card>
+            return (
+              <Card
+                key={index}
+                className="group bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col h-full overflow-hidden"
+              >
+                {/* HEADER */}
+                <CardHeader className="flex-grow p-6">
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <CardTitle className="text-lg font-bold text-[#1F2937] leading-tight group-hover:text-[#6C3EF4] transition-colors">
+                      {topic.name}
+                    </CardTitle>
+                    <span className={`px-2.5 py-1 text-[10px] uppercase tracking-widest font-bold rounded-md whitespace-nowrap ${getDifficultyColor(topic.difficulty)}`}>
+                      {topic.difficulty}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#6B7280] font-medium leading-relaxed">
+                    {topic.description}
+                  </p>
+                </CardHeader>
 
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 group">
-            <CardContent className="p-6">
-              <div className="text-center group-hover:scale-105 transition-transform duration-200">
-                <p className="text-3xl font-bold text-gray-800 dark:text-white mb-1">{overallProgress}%</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Overall Progress</p>
-              </div>
-            </CardContent>
-          </Card>
+                {/* FOOTER */}
+                <CardContent className="p-6 pt-0 mt-auto">
+                  <div className="mb-6">
+                    <div className="flex justify-between items-end mb-2">
+                      <span className="text-xl font-bold text-[#1F2937]">
+                        {percentage}%
+                      </span>
+                      <span className="text-sm font-semibold text-[#6B7280]">
+                        {topic.solved} / {topic.total}
+                      </span>
+                    </div>
+
+                    <div className="w-full bg-[#F5F6FA] rounded-full h-1.5 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${
+                          isCompleted ? 'bg-emerald-500' : 'bg-[#6C3EF4]'
+                        }`}
+                        style={{ width: `${percentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={() => handlePracticeClick(topic.name)}
+                    className="w-full py-5 rounded-xl font-semibold !text-white hover:!text-white active:!text-white focus:!text-white bg-[#6C3EF4] hover:bg-[#5A32D6] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4] focus:ring-offset-2 transition-all shadow-sm"
+                  >
+                    {isCompleted ? 'Review Problems' : isStarted ? 'Continue Practice' : 'Start Practice'}
+                  </Button>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
-      </div>
 
-      {/* Topics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {codingTopics.map((topic, index) => {
-          const percentage = Math.round((topic.solved / topic.total) * 100)
-          const isCompleted = percentage === 100
-          const isStarted = topic.solved > 0
-
-          return (
-            <Card
-              key={index}
-              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-600 hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
-            >
-              <CardHeader className="pb-4">
-                <div className="flex items-start justify-between mb-2">
-                  <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-200 leading-tight group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">
-                    {topic.name}
-                  </CardTitle>
-                  <span className={`px-3 py-1 text-xs font-medium rounded-md border transition-all duration-200 ${getDifficultyColor(topic.difficulty)}`}>
-                    {topic.difficulty}
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{topic.description}</p>
-              </CardHeader>
-
-              <CardContent className="pt-0">
-                <div className="mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{percentage}% Complete</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{topic.solved}/{topic.total} solved</span>
-                  </div>
-                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-500 ease-out ${
-                        isCompleted ? 'bg-green-500' :
-                        isStarted ? 'bg-blue-500' :
-                        'bg-gray-300 dark:bg-gray-600'
-                      }`}
-                      style={{ width: `${percentage}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <Button
-                  size="sm"
-                  onClick={() => handlePracticeClick(topic.name)}
-                  className={`w-full font-medium transition-all duration-200 ${
-                    isCompleted
-                      ? '!bg-green-600 hover:!bg-green-700 !text-white hover:shadow-md'
-                      : isStarted
-                      ? '!bg-blue-600 hover:!bg-blue-700 !text-white hover:shadow-md'
-                      : '!bg-gray-600 hover:!bg-gray-700 !text-white hover:shadow-md'
-                  }`}
-                >
-                  {isCompleted ? 'Review Problems' : isStarted ? 'Continue Practice' : 'Start Practice'}
-                </Button>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
-
-      {/* Footer */}
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-4xl p-6 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
-        <div className="text-center">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-2">Practice Guidelines</h3>
-          <p className="text-gray-600 dark:text-gray-400 text-sm max-w-2xl mx-auto">
+        {/* ================= FOOTER ================= */}
+        <div className="bg-[#FFFFFF] rounded-2xl p-8 border border-[#E5E7EB] text-center shadow-sm mt-4">
+          <h3 className="text-lg font-bold text-[#1F2937] mb-2">Practice Guidelines</h3>
+          <p className="text-[#6B7280] text-sm font-medium max-w-2xl mx-auto">
             Focus on understanding core concepts before moving to complex problems. Regular practice builds strong algorithmic thinking skills.
           </p>
         </div>
+
       </div>
     </div>
   )
 }
 
 export default LearnPracticeSection
-

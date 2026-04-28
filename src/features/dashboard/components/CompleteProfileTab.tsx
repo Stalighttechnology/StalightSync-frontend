@@ -8,9 +8,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RadialBar, RadialBarChart } from "recharts"
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { SignOutButton } from '@/common/auth/SignOutButton'
-import { User, Briefcase, Code, GraduationCap, Award, FileText, Lock, Mail, Shield } from 'lucide-react'
+import { ChartConfig, ChartContainer } from "@/components/ui/chart"
+import { 
+  User, Briefcase, Code, GraduationCap, Award, FileText, Lock, 
+  Shield, CheckCircle2, ChevronRight, Edit3, Save, Sparkles, Activity 
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { apiFetch, getCurrentUser, fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from '@/lib/api'
 
@@ -24,7 +26,6 @@ interface ProfileData {
   batch?: string
 }
 
-// Add interface for score data
 interface ScoreData {
   score: number;
   maxScore: number;
@@ -71,7 +72,6 @@ const CompleteProfileTab = () => {
     certifications: '',
     batch: ''
   })
-  // Add state for score data
   const [scoreData, setScoreData] = useState<ScoreData | null>(null)
   const [codingPerformancePct, setCodingPerformancePct] = useState<number | null>(null)
   const [interviewPerformancePct, setInterviewPerformancePct] = useState<number | null>(null)
@@ -127,7 +127,7 @@ const CompleteProfileTab = () => {
         body: JSON.stringify(profileData)
       })
       if (response.ok) {
-        loadProfile() // Reload to show updated data
+        loadProfile() 
         return true
       } else {
         toast.error('Failed to save profile')
@@ -159,7 +159,6 @@ const CompleteProfileTab = () => {
       if (response.ok) {
         const data = await response.json()
         setFormData(data.structuredProfile)
-        // Automatically save the parsed profile
         await saveProfile(data.structuredProfile)
         toast.success('Profile structured and saved successfully!')
       } else {
@@ -174,9 +173,9 @@ const CompleteProfileTab = () => {
   }
 
   useEffect(() => {
-  loadProfile()
-  loadUserData()   // 🔥 ADD THIS LINE
-}, [])
+    loadProfile()
+    loadUserData()
+  }, [])
 
   const loadProfile = async () => {
     try {
@@ -195,9 +194,7 @@ const CompleteProfileTab = () => {
             batch: data.profile.batch || ''
           }
 
-          setFormData({
-            ...normalizedProfile
-          })
+          setFormData({ ...normalizedProfile })
 
           const currentUser = await getCurrentUser()
           setUserData({
@@ -206,7 +203,6 @@ const CompleteProfileTab = () => {
             role: currentUser?.role || data.profile.role,
           })
 
-          // Fetch batch details if student has a batch assigned
           if (currentUser?.batch?.id) {
             try {
               const batchRes = await apiFetch(`/batches/${currentUser.batch.id}/`)
@@ -219,13 +215,11 @@ const CompleteProfileTab = () => {
             }
           }
 
-          // Use coding_performance from profile API when available
           try {
             const perf = data.coding_performance
             if (perf && typeof perf.overall_pct === 'number') {
               setCodingPerformancePct(perf.overall_pct)
             } else {
-              // Fallback: try fetching submissions (legacy)
               const subs = await fetchCurrentUserProblemSubmissions()
               const allSubs = Array.isArray(subs) ? subs : []
 
@@ -288,7 +282,6 @@ const CompleteProfileTab = () => {
         inProgress: interviewStatsResult.in_progress
       })
 
-      // Compute coding/sql practice percentages from combined problem_submissions
       try {
         const allSubs = Array.isArray(payload?.problem_submissions) ? payload.problem_submissions : []
 
@@ -325,28 +318,27 @@ const CompleteProfileTab = () => {
         setCodingPerformancePct(null)
       }
 
-      // Compute interview performance from combined interviews
       try {
         const feedbacks = Array.isArray(payload?.feedback) ? payload.feedback : []
 
-const parsed = feedbacks.map((f: any) => {
-  try {
-    return JSON.parse(f.feedback)
-  } catch {
-    return null
-  }
-}).filter(Boolean)
+        const parsed = feedbacks.map((f: any) => {
+          try {
+            return JSON.parse(f.feedback)
+          } catch {
+            return null
+          }
+        }).filter(Boolean)
 
-const scores = parsed
-  .filter((f: any) => f.status === "completed")
-  .map((f: any) => f.score || 0)
+        const scores = parsed
+          .filter((f: any) => f.status === "completed")
+          .map((f: any) => f.score || 0)
 
-const interviewAvg =
-  scores.length > 0
-    ? Math.round(scores.reduce((a: number, b: number) => a + b, 0) / scores.length)
-    : 0
+        const interviewAvg =
+          scores.length > 0
+            ? Math.round(scores.reduce((a: number, b: number) => a + b, 0) / scores.length)
+            : 0
 
-setInterviewPerformancePct(interviewAvg)
+        setInterviewPerformancePct(interviewAvg)
       } catch (e) {
         console.error('Error computing interview average', e)
         setInterviewPerformancePct(null)
@@ -374,142 +366,6 @@ setInterviewPerformancePct(interviewAvg)
     }
   }
 
-  if (loading) {
-    return <div>Loading profile...</div>
-  }
-
-  // If Admin or Batch Admin, show simplified profile
-  if (userData?.role === 'admin' || userData?.role === 'batch_admin') {
-    return (
-      <div className='w-full max-w-4xl mx-auto flex flex-col gap-8 pb-10 xl:pb-0'>
-        {/* Header Section */}
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-8 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
-                <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                  {userData.name || userData.username}
-                </h1>
-                <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                  <Badge variant="secondary" className="capitalize">
-                    {userData.role.replace('_', ' ')}
-                  </Badge>
-                  <span>•</span>
-                  <span>{userData.email}</span>
-                </div>
-              </div>
-            </div>
-            <SignOutButton />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Basic Information */}
-          <Card className="shadow-sm border border-gray-200 dark:border-gray-700">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-600" />
-                Account Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-1">
-                <Label className="text-gray-500">Username</Label>
-                <p className="font-medium text-gray-900 dark:text-white">{userData.username}</p>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-gray-500">Email Address</Label>
-                <p className="font-medium text-gray-900 dark:text-white">{userData.email}</p>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-gray-500">Role</Label>
-                <p className="font-medium text-gray-900 dark:text-white capitalize">
-                  {userData.role.replace('_', ' ')}
-                </p>
-              </div>
-              {(userData.batchName || userData.batch) && (
-                <div className="space-y-1">
-                  <Label className="text-gray-500">Assigned Batch</Label>
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {userData.batchName || userData.batch}
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Password Change */}
-          <Card className="shadow-sm border border-gray-200 dark:border-gray-700">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-orange-600" />
-                Security
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handlePasswordChange} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="oldPassword">Current Password</Label>
-                  <Input
-                    id="oldPassword"
-                    type="password"
-                    value={passwords.oldPassword}
-                    onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="newPassword">New Password</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={passwords.newPassword}
-                    onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    value={passwords.confirmPassword}
-                    onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                <div className="pt-2">
-                  <Button
-                    type="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2"
-                    disabled={changingPassword}
-                  >
-                    {changingPassword ? 'Updating...' : 'Update Password'}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    )
-  }
-
-  const profileFields = ['summary', 'workExperience', 'projects', 'skills', 'education', 'certifications', 'batch']
-  const hasData = profileFields.some(field => formData[field as keyof ProfileData] && typeof formData[field as keyof ProfileData] === 'string' && (formData[field as keyof ProfileData] as string).trim() !== '')
-
-  // Calculate profile completion percentage
-  const filledFields = profileFields.filter(field => formData[field as keyof ProfileData] && typeof formData[field as keyof ProfileData] === 'string' && (formData[field as keyof ProfileData] as string).trim() !== '').length
-  const totalFields = 6
-  const progressPercentage = Math.round((filledFields / totalFields) * 100)
-
-  // Add function to calculate resume score
   const calculateResumeScore = async () => {
     if (!hasData) {
       toast.error('Please complete your profile first')
@@ -541,26 +397,160 @@ setInterviewPerformancePct(interviewAvg)
     }
   }
 
-  if (!isEditing && hasData) {
-    // View mode - Professional structured design
+  if (loading) {
     return (
-      <div className='w-full flex flex-col gap-8 pb-10 xl:pb-0'>
-        {/* Header Section */}
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-8 shadow-sm">
-          <div className="flex items-center justify-between">
+      <div className="w-full flex justify-center items-center h-64 bg-[#F5F6FA] rounded-xl">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6C3EF4]"></div>
+      </div>
+    )
+  }
+
+  const profileFields = ['summary', 'workExperience', 'projects', 'skills', 'education', 'certifications', 'batch']
+  const hasData = profileFields.some(field => formData[field as keyof ProfileData] && typeof formData[field as keyof ProfileData] === 'string' && (formData[field as keyof ProfileData] as string).trim() !== '')
+
+  const filledFields = profileFields.filter(field => formData[field as keyof ProfileData] && typeof formData[field as keyof ProfileData] === 'string' && (formData[field as keyof ProfileData] as string).trim() !== '').length
+  const totalFields = 7 
+  const progressPercentage = Math.round((filledFields / totalFields) * 100)
+
+  // ---------------------------------------------------------------------------
+  // ADMIN VIEW
+  // ---------------------------------------------------------------------------
+  if (userData?.role === 'admin' || userData?.role === 'batch_admin') {
+    return (
+      <div className='w-full max-w-5xl mx-auto flex flex-col gap-6 p-4 md:p-8 bg-white min-h-screen rounded-xl'>
+        <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-6 md:p-8 shadow-sm">
+          <div className="flex items-center gap-5">
+            <div className="w-16 h-16 bg-[#F5F6FA] rounded-full flex items-center justify-center border border-[#E5E7EB]">
+              <Shield className="w-8 h-8 text-[#6C3EF4]" />
+            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                Profile Dashboard
+              <h1 className="text-3xl font-bold text-[#1F2937]">
+                {userData.name || userData.username}
               </h1>
-              <p className="text-gray-600 dark:text-gray-400 text-lg mt-2">AI-powered analysis and insights for your career growth</p>
+              <div className="flex items-center gap-3 mt-2 text-[#6B7280] font-medium">
+                <Badge variant="outline" className="capitalize text-[#6C3EF4] border-[#6C3EF4] bg-[#FFFFFF]">
+                  {userData.role.replace('_', ' ')}
+                </Badge>
+                <span className="text-[#E5E7EB]">•</span>
+                <span>{userData.email}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
+            <CardHeader className="pb-4 border-b border-[#F5F6FA]">
+              <CardTitle className="flex items-center gap-2 text-lg text-[#1F2937]">
+                <User className="w-5 h-5 text-[#6C3EF4]" />
+                Account Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5 pt-6">
+              <div>
+                <Label className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Username</Label>
+                <p className="font-medium text-[#1F2937] mt-1">{userData.username}</p>
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Email Address</Label>
+                <p className="font-medium text-[#1F2937] mt-1">{userData.email}</p>
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Role</Label>
+                <p className="font-medium text-[#1F2937] capitalize mt-1">
+                  {userData.role.replace('_', ' ')}
+                </p>
+              </div>
+              {(userData.batchName || userData.batch) && (
+                <div>
+                  <Label className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Assigned Batch</Label>
+                  <p className="font-medium text-[#1F2937] mt-1">
+                    {userData.batchName || userData.batch}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
+            <CardHeader className="pb-4 border-b border-[#F5F6FA]">
+              <CardTitle className="flex items-center gap-2 text-lg text-[#1F2937]">
+                <Lock className="w-5 h-5 text-[#6C3EF4]" />
+                Security Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <form onSubmit={handlePasswordChange} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[#1F2937]" htmlFor="admin-oldPassword">Current Password</Label>
+                  <Input
+                    id="admin-oldPassword"
+                    type="password"
+                    value={passwords.oldPassword}
+                    onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF]"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[#1F2937]" htmlFor="admin-newPassword">New Password</Label>
+                  <Input
+                    id="admin-newPassword"
+                    type="password"
+                    value={passwords.newPassword}
+                    onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF]"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[#1F2937]" htmlFor="admin-confirmPassword">Confirm New Password</Label>
+                  <Input
+                    id="admin-confirmPassword"
+                    type="password"
+                    value={passwords.confirmPassword}
+                    onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF]"
+                    required
+                  />
+                </div>
+                <div className="pt-4">
+                  <Button
+                    type="submit"
+                    className="w-full bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
+                    disabled={changingPassword}
+                  >
+                    <Lock className="w-4 h-4" />
+                    {changingPassword ? 'Updating...' : 'Update Password'}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  // ---------------------------------------------------------------------------
+  // READ VIEW
+  // ---------------------------------------------------------------------------
+  if (!isEditing && hasData) {
+    return (
+      <div className='w-full max-w-6xl mx-auto flex flex-col gap-6 p-4 md:p-8 bg-white min-h-screen rounded-xl'>
+        {/* Header Section */}
+        <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-6 md:p-8 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-[#1F2937]">Profile Dashboard</h1>
+              <p className="text-[#6B7280] text-base mt-2">Manage your professional identity and track your growth.</p>
             </div>
             <div className="flex items-center gap-3">
-              
               <Button
                 onClick={() => setIsEditing(true)}
-                className='bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white'
+                className='bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium rounded-lg px-6 py-2.5 transition-all shadow-sm flex items-center gap-2'
               >
-                Edit Profile
+                <Edit3 className="w-4 h-4" /> Edit Profile
               </Button>
             </div>
           </div>
@@ -568,51 +558,51 @@ setInterviewPerformancePct(interviewAvg)
 
         {/* Batch Information Card */}
         {batchDetails && (
-          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-200 dark:border-indigo-800 shadow-sm">
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
             <CardContent className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-4 flex-1">
-                  <div className="p-3 bg-indigo-100 dark:bg-indigo-900/40 rounded-lg shrink-0">
-                    <GraduationCap className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                  <div className="p-3 bg-[#F5F6FA] rounded-xl shrink-0 border border-[#E5E7EB]">
+                    <GraduationCap className="w-6 h-6 text-[#6C3EF4]" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
+                    <h3 className="text-xl font-bold text-[#1F2937] mb-1">
                       {batchDetails.name}
                     </h3>
                     {batchDetails.description && (
-                      <p className="text-gray-700 dark:text-gray-300 text-sm mb-3">
+                      <p className="text-[#6B7280] text-sm mb-4 leading-relaxed">
                         {batchDetails.description}
                       </p>
                     )}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {batchDetails.start_date && (
-                        <div className="bg-white dark:bg-gray-800 p-2 rounded-lg">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">Start Date</p>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        <div className="bg-[#F5F6FA] p-3 rounded-xl border border-[#E5E7EB]">
+                          <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-1">Start Date</p>
+                          <p className="text-sm font-semibold text-[#1F2937]">
                             {new Date(batchDetails.start_date).toLocaleDateString()}
                           </p>
                         </div>
                       )}
                       {batchDetails.end_date && (
-                        <div className="bg-white dark:bg-gray-800 p-2 rounded-lg">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">End Date</p>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        <div className="bg-[#F5F6FA] p-3 rounded-xl border border-[#E5E7EB]">
+                          <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-1">End Date</p>
+                          <p className="text-sm font-semibold text-[#1F2937]">
                             {new Date(batchDetails.end_date).toLocaleDateString()}
                           </p>
                         </div>
                       )}
                       {batchDetails.instructor && (
-                        <div className="bg-white dark:bg-gray-800 p-2 rounded-lg">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">Instructor</p>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        <div className="bg-[#F5F6FA] p-3 rounded-xl border border-[#E5E7EB]">
+                          <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-1">Instructor</p>
+                          <p className="text-sm font-semibold text-[#1F2937]">
                             {batchDetails.instructor}
                           </p>
                         </div>
                       )}
                       {batchDetails.batch_size && (
-                        <div className="bg-white dark:bg-gray-800 p-2 rounded-lg">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">Batch Size</p>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        <div className="bg-[#F5F6FA] p-3 rounded-xl border border-[#E5E7EB]">
+                          <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-1">Batch Size</p>
+                          <p className="text-sm font-semibold text-[#1F2937]">
                             {batchDetails.batch_size} students
                           </p>
                         </div>
@@ -625,761 +615,630 @@ setInterviewPerformancePct(interviewAvg)
           </Card>
         )}
 
-        {/* Stats Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Profile Completion */}
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-200">
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl hover:shadow-md transition-shadow">
             <CardContent className="p-6">
-              <div className="text-center">
-                <p className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{progressPercentage}%</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Profile Completion</p>
-                <div className="mt-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-blue-600 dark:bg-blue-500 h-2 rounded-full transition-all duration-500"
-                    style={{ width: `${progressPercentage}%` }}
-                  ></div>
+              <p className="text-sm font-medium text-[#6B7280] uppercase tracking-wider mb-2">Profile Health</p>
+              <div className="flex items-end gap-2 mb-3">
+                <span className="text-3xl font-bold text-[#1F2937]">{progressPercentage}%</span>
+              </div>
+              <div className="bg-[#F5F6FA] rounded-full h-2 w-full overflow-hidden border border-[#E5E7EB]">
+                <div
+                  className="bg-[#6C3EF4] h-full rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-[#6B7280] uppercase tracking-wider mb-2">Interviews</p>
+                  <span className="text-3xl font-bold text-[#1F2937]">{interviewStats.total}</span>
+                </div>
+                <div className="p-2.5 bg-[#F5F6FA] rounded-xl text-[#6C3EF4] border border-[#E5E7EB]">
+                  <Briefcase className="w-5 h-5" />
                 </div>
               </div>
+              <p className="text-sm text-[#6B7280] mt-3 font-medium">Total Conducted</p>
             </CardContent>
           </Card>
 
-          {/* Total Interviews */}
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-200">
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl hover:shadow-md transition-shadow">
             <CardContent className="p-6">
-              <div className="text-center">
-                <p className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{interviewStats.total}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Total Interviews</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Interview Performance */}
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="text-center">
-                <p className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-2">{interviewPerformancePct ?? 0}%</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Interview Performance</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Coding Performance (SQL + Coding average) */}
-          <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="text-center">
-                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">{codingPerformancePct ?? 0}%</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Coding Performance</p>
-                <div className="mt-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-emerald-500 dark:bg-emerald-400 h-2 rounded-full transition-all duration-500"
-                    style={{ width: `${codingPerformancePct ?? 0}%` }}
-                  ></div>
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-[#6B7280] uppercase tracking-wider mb-2">Interview Perf</p>
+                  <span className="text-3xl font-bold text-[#1F2937]">{interviewPerformancePct ?? 0}%</span>
+                </div>
+                <div className="p-2.5 bg-[#F5F6FA] rounded-xl text-[#6C3EF4] border border-[#E5E7EB]">
+                  <CheckCircle2 className="w-5 h-5" />
                 </div>
               </div>
+              <p className="text-sm text-[#6B7280] mt-3 font-medium">Average Score</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-[#6B7280] uppercase tracking-wider mb-2">Coding Perf</p>
+                  <span className="text-3xl font-bold text-[#1F2937]">{codingPerformancePct ?? 0}%</span>
+                </div>
+                <div className="p-2.5 bg-[#F5F6FA] rounded-xl text-[#6C3EF4] border border-[#E5E7EB]">
+                  <Code className="w-5 h-5" />
+                </div>
+              </div>
+              <p className="text-sm text-[#6B7280] mt-3 font-medium">Average Success</p>
             </CardContent>
           </Card>
         </div>
-
 
         {/* Resume Score Section */}
-        <div className="grid grid-cols-1 gap-8">
-          {/* Resume Score Card */}
-          {scoreData ? (
-            <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl text-gray-900 dark:text-white">Resume Score</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="text-center">
-                    <p className="text-4xl font-bold text-gray-900 dark:text-white">{scoreData.score}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">out of {scoreData.maxScore}</p>
-                  </div>
-                  <div className="flex-1 ml-6">
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mb-2">
-                      <div
-                        className="bg-blue-600 dark:bg-blue-500 h-4 rounded-full transition-all duration-1000 ease-out"
-                        style={{ width: `${(scoreData.score / scoreData.maxScore) * 100}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 text-center">Professional Score</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
-                    <p className="text-lg font-bold text-gray-900 dark:text-white">{scoreData.strengths.length}</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Strengths</p>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
-                    <p className="text-lg font-bold text-gray-900 dark:text-white">{scoreData.weaknesses.length}</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Improvements</p>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
-                    <p className="text-lg font-bold text-gray-900 dark:text-white">{scoreData.recommendations.length}</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400">Recommendations</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl text-gray-900 dark:text-white">Resume Analysis</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center py-8">
-                <div className="mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Get AI-Powered Resume Score</h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">Receive detailed analysis and personalized recommendations to improve your resume</p>
-                </div>
-                <Button
-                  onClick={calculateResumeScore}
-                  disabled={isScoring}
-                  className='bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white'
-                >
-                  {isScoring ? 'Analyzing...' : 'Analyze Resume'}
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-
-        </div>
-
-        {/* Score Details Modal */}
-        {scoreData && (
-          <Card className='shadow-sm'>
-            <CardHeader>
-              <div className='flex justify-between items-center'>
-                <CardTitle className='text-xl'>Resume Analysis</CardTitle>
-                <Button
-                  variant='outline'
-                  onClick={() => setScoreData(null)}
-                >
-                  Close Analysis
-                </Button>
-              </div>
+        {scoreData ? (
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
+            <CardHeader className="pb-0 pt-6 px-8 flex flex-row items-center justify-between">
+              <CardTitle className="text-xl text-[#1F2937]">Resume Strength Analysis</CardTitle>
+              <Button variant="ghost" onClick={() => setScoreData(null)} className="text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F5F6FA] font-medium border border-transparent hover:border-[#E5E7EB] rounded-lg">
+                Close Detailed View
+              </Button>
             </CardHeader>
-            <CardContent>
-              <div className='mb-6'>
-                <h3 className='text-lg font-semibold mb-2'>Overall Score: {scoreData.score}/{scoreData.maxScore}</h3>
-                <p className='text-gray-700 dark:text-gray-300'>{scoreData.analysis}</p>
+            <CardContent className="p-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-8 border-b border-[#F5F6FA] pb-8">
+                <div className="text-center md:text-left flex-shrink-0">
+                  <p className="text-5xl font-extrabold text-[#6C3EF4]">{scoreData.score}</p>
+                  <p className="text-sm font-medium text-[#6B7280] uppercase tracking-wider mt-1">out of {scoreData.maxScore}</p>
+                </div>
+                <div className="flex-1 w-full">
+                  <div className="w-full bg-[#F5F6FA] rounded-full h-3 mb-3 border border-[#E5E7EB]">
+                    <div
+                      className="bg-[#6C3EF4] h-full rounded-full transition-all duration-1000 ease-out"
+                      style={{ width: `${(scoreData.score / scoreData.maxScore) * 100}%` }}
+                    />
+                  </div>
+                  <p className="text-[#1F2937] text-sm leading-relaxed">{scoreData.analysis}</p>
+                </div>
               </div>
 
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                <div>
-                  <h4 className='font-semibold mb-2 text-green-700 dark:text-green-400'>Strengths</h4>
-                  <ul className='list-disc pl-5 space-y-1'>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div className="bg-[#F5F6FA] p-6 rounded-xl border border-[#E5E7EB]">
+                  <h4 className="font-bold text-[#1F2937] flex items-center gap-2 mb-4">
+                    <span className="w-2 h-2 rounded-full bg-[#6C3EF4]" />
+                    Key Strengths
+                  </h4>
+                  <ul className="space-y-2">
                     {scoreData.strengths.map((strength, index) => (
-                      <li key={index} className='text-gray-700 dark:text-gray-300'>{strength}</li>
+                      <li key={index} className="text-[#6B7280] text-sm flex items-start gap-2">
+                        <ChevronRight className="w-4 h-4 mt-0.5 text-[#6C3EF4] flex-shrink-0" />
+                        <span>{strength}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <h4 className='font-semibold mb-2 text-yellow-700 dark:text-yellow-400'>Areas for Improvement</h4>
-                  <ul className='list-disc pl-5 space-y-1'>
+                <div className="bg-[#FFFFFF] p-6 rounded-xl border border-[#E5E7EB] shadow-sm">
+                  <h4 className="font-bold text-[#1F2937] flex items-center gap-2 mb-4">
+                    <span className="w-2 h-2 rounded-full bg-[#1F2937]" />
+                    Areas to Improve
+                  </h4>
+                  <ul className="space-y-2">
                     {scoreData.weaknesses.map((weakness, index) => (
-                      <li key={index} className='text-gray-700 dark:text-gray-300'>{weakness}</li>
+                      <li key={index} className="text-[#6B7280] text-sm flex items-start gap-2">
+                        <ChevronRight className="w-4 h-4 mt-0.5 text-[#1F2937] flex-shrink-0" />
+                        <span>{weakness}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
               </div>
 
-              <div className='mt-6'>
-                <h4 className='font-semibold mb-2 text-blue-700 dark:text-blue-400'>Recommendations</h4>
-                <ul className='list-disc pl-5 space-y-1'>
+              <div>
+                <h4 className="font-bold text-[#1F2937] mb-4">Actionable Recommendations</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {scoreData.recommendations.map((recommendation, index) => (
-                    <li key={index} className='text-gray-700 dark:text-gray-300'>{recommendation}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className='mt-6'>
-                <h4 className='font-semibold mb-3'>Section Scores</h4>
-                <div className='grid grid-cols-1 md:grid-cols-3 gap-3'>
-                  {Object.entries(scoreData.sections).map(([section, data]) => (
-                    <Card key={section} className='p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600'>
-                      <div className='flex justify-between items-center'>
-                        <span className='font-medium capitalize text-gray-900 dark:text-white'>{section}</span>
-                        <span className='text-sm text-gray-600 dark:text-gray-400'>{data.score}/{data.maxScore}</span>
-                      </div>
-                      <p className='text-xs text-gray-600 dark:text-gray-400 mt-1'>{data.feedback}</p>
-                    </Card>
+                    <div key={index} className="p-4 border border-[#E5E7EB] rounded-xl bg-[#FFFFFF] shadow-sm text-sm text-[#6B7280] leading-relaxed">
+                      {recommendation}
+                    </div>
                   ))}
                 </div>
               </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
+            <CardContent className="flex flex-col md:flex-row items-center justify-between p-8 gap-6">
+              <div>
+                <h3 className="text-xl font-bold text-[#1F2937]">AI Resume Analysis</h3>
+                <p className="text-[#6B7280] text-sm mt-2 max-w-lg leading-relaxed">
+                  Evaluate your profile against industry standards. Get a detailed score, strength analysis, and personalized recommendations to improve your visibility.
+                </p>
+              </div>
+              <Button
+                onClick={calculateResumeScore}
+                disabled={isScoring}
+                className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium px-8 py-2.5 rounded-lg transition-all shadow-sm flex items-center gap-2 whitespace-nowrap"
+              >
+                <Activity className="w-4 h-4" />
+                {isScoring ? 'Analyzing Profile...' : 'Run Analysis'}
+              </Button>
             </CardContent>
           </Card>
         )}
 
         {/* Structured Profile Display */}
-        <div className='space-y-8'>
-          <Card className='shadow-lg bg-linear-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-0'>
-            <CardHeader className='text-center pb-2'>
-              <CardTitle className='text-3xl text-gray-800 dark:text-white flex items-center justify-center gap-3'>
-                <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                Your Professional Profile
-              </CardTitle>
-              <p className='text-gray-600 dark:text-gray-400 mt-2'>A comprehensive view of your career journey and expertise</p>
-            </CardHeader>
-          </Card>
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold text-[#1F2937] px-2 pt-4">Professional Details</h2>
 
-          {/* Professional Summary Section */}
           {formData.summary && (
-            <Card className='shadow-md border-l-4 border-blue-500 bg-linear-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-blue-800 dark:text-blue-400 flex items-center gap-2'>
-                  <User className="w-5 h-5" />
-                  Professional Summary
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                  <User className="w-5 h-5 text-[#6C3EF4]" />
+                  Summary
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className='bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-blue-100 dark:border-blue-800'>
-                  <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-base'>{formData.summary}</p>
-                </div>
+              <CardContent className="p-6">
+                <p className="text-[#6B7280] whitespace-pre-line leading-relaxed text-sm md:text-base">{formData.summary}</p>
               </CardContent>
             </Card>
           )}
 
-          {/* Work Experience Section */}
           {formData.workExperience && (
-            <Card className='shadow-md border-l-4 border-green-500 bg-linear-to-r from-green-50 to-white dark:from-green-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-green-800 dark:text-green-400 flex items-center gap-2'>
-                  <Briefcase className="w-5 h-5" />
-                  Work Experience
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                  <Briefcase className="w-5 h-5 text-[#6C3EF4]" />
+                  Experience
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className='space-y-4'>
-                  {formData.workExperience.split('\n\n').filter(exp => exp.trim()).map((experience, index) => (
-                    <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-5 shadow-sm border border-green-100 dark:border-green-800 hover:shadow-md transition-shadow duration-200'>
-                      <div className='flex items-start gap-3'>
-                        <div className='shrink-0 w-3 h-3 rounded-full bg-green-500 dark:bg-green-400 mt-2'></div>
-                        <div className='flex-1'>
-                          <div className='whitespace-pre-line text-gray-700 dark:text-gray-300 leading-relaxed'>{experience.trim()}</div>
-                        </div>
-                      </div>
+              <CardContent className="p-6 space-y-6">
+                {formData.workExperience.split('\n\n').filter(exp => exp.trim()).map((experience, index) => (
+                  <div key={index} className="pb-6 border-b border-[#F5F6FA] last:border-0 last:pb-0">
+                    <div className="whitespace-pre-line text-[#1F2937] leading-relaxed">
+                      {experience.trim().split('\n').map((line, i) => (
+                        i === 0 ? <strong key={i} className="block text-lg mb-1">{line}</strong> : 
+                        i === 1 ? <span key={i} className="block text-sm text-[#6C3EF4] font-medium mb-3">{line}</span> :
+                        <span key={i} className="block text-[#6B7280] text-sm mb-1">{line}</span>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </CardContent>
             </Card>
           )}
 
-          {/* Projects Section */}
           {formData.projects && (
-            <Card className='shadow-md border-l-4 border-purple-500 bg-linear-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-purple-800 dark:text-purple-400 flex items-center gap-2'>
-                  <Code className="w-5 h-5" />
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                  <Code className="w-5 h-5 text-[#6C3EF4]" />
                   Projects
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className='grid gap-4'>
-                  {formData.projects.split('\n\n').filter(project => project.trim()).map((project, index) => {
-                    const lines = project.trim().split('\n');
-                    const title = lines[0] || 'Untitled Project';
-                    const description = lines.slice(1).join('\n').trim();
+              <CardContent className="p-6 grid gap-6 grid-cols-1 lg:grid-cols-2">
+                {formData.projects.split('\n\n').filter(project => project.trim()).map((project, index) => {
+                  const lines = project.trim().split('\n');
+                  const title = lines[0] || 'Untitled';
+                  const description = lines.slice(1).join('\n').trim();
 
-                    return (
-                      <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-purple-100 dark:border-purple-800 hover:shadow-lg transition-all duration-300'>
-                        <div className='flex items-start gap-3 mb-3'>
-                          <div className='shrink-0 w-4 h-4 rounded-full bg-purple-500 dark:bg-purple-400 mt-1'></div>
-                          <h4 className='text-lg font-bold text-gray-800 dark:text-white leading-tight'>{title}</h4>
-                        </div>
-                        {description && (
-                          <div className='ml-7'>
-                            <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-sm'>{description}</p>
-                          </div>
-                        )}
-                        <div className='ml-7 mt-3 flex flex-wrap gap-2'>
-                          <span className='inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-700'>
-                            <Code className="w-3 h-3 mr-1" />
-                            Project
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Skills Section */}
-          {formData.skills && (
-            <Card className='shadow-md border-l-4 border-yellow-500 bg-linear-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-yellow-800 dark:text-yellow-400 flex items-center gap-2'>
-                  <Award className="w-5 h-5" />
-                  Technical Skills
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-yellow-100 dark:border-yellow-800'>
-                  <div className='flex flex-wrap gap-3'>
-                    {formData.skills.split(',').filter(skill => skill.trim()).map((skill, index) => (
-                      <span key={index} className='inline-flex items-center px-4 py-2 bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300 rounded-full text-sm font-medium border border-yellow-200 dark:border-yellow-700 hover:bg-yellow-200 dark:hover:bg-yellow-800/50 transition-colors duration-200'>
-                        {skill.trim()}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Education Section */}
-          {formData.education && (
-            <Card className='shadow-md border-l-4 border-red-500 bg-linear-to-r from-red-50 to-white dark:from-red-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-red-800 dark:text-red-400 flex items-center gap-2'>
-                  <GraduationCap className="w-5 h-5" />
-                  Education
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='space-y-4'>
-                  {formData.education.split('\n\n').filter(edu => edu.trim()).map((education, index) => (
-                    <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-5 shadow-sm border border-red-100 dark:border-red-800 hover:shadow-md transition-shadow duration-200'>
-                      <div className='flex items-start gap-3'>
-                        <div className='shrink-0 w-3 h-3 rounded-full bg-red-500 dark:bg-red-400 mt-2'></div>
-                        <div className='flex-1'>
-                          <div className='whitespace-pre-line text-gray-700 dark:text-gray-300 leading-relaxed'>{education.trim()}</div>
-                        </div>
-                      </div>
+                  return (
+                    <div key={index} className="p-5 border border-[#E5E7EB] rounded-xl bg-[#F5F6FA] hover:shadow-sm transition-shadow">
+                      <h4 className="text-base font-bold text-[#1F2937] mb-2">{title}</h4>
+                      {description && (
+                        <p className="text-[#6B7280] whitespace-pre-line text-sm leading-relaxed">{description}</p>
+                      )}
                     </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          )}
+
+          {formData.skills && (
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#6C3EF4]" />
+                  Skills
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="flex flex-wrap gap-2.5">
+                  {formData.skills.split(',').filter(skill => skill.trim()).map((skill, index) => (
+                    <span key={index} className="px-4 py-1.5 bg-[#F5F6FA] text-[#1F2937] rounded-full text-sm font-medium border border-[#E5E7EB] shadow-sm hover:border-[#6C3EF4] transition-colors cursor-default">
+                      {skill.trim()}
+                    </span>
                   ))}
                 </div>
               </CardContent>
             </Card>
           )}
 
-          {/* Certifications Section */}
-          {formData.certifications && (
-            <Card className='shadow-md border-l-4 border-indigo-500 bg-linear-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-indigo-800 dark:text-indigo-400 flex items-center gap-2'>
-                  <Award className="w-5 h-5" />
-                  Certifications
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {formData.education && (
+              <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+                <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                  <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-[#6C3EF4]" />
+                    Education
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-5">
+                  {formData.education.split('\n\n').filter(edu => edu.trim()).map((education, index) => (
+                    <div key={index} className="whitespace-pre-line text-[#6B7280] text-sm leading-relaxed">
+                      {education.trim().split('\n').map((line, i) => (
+                        i === 0 ? <strong key={i} className="block text-[#1F2937] text-base mb-1">{line}</strong> : <span key={i} className="block">{line}</span>
+                      ))}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+
+            {formData.certifications && (
+              <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+                <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                  <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-[#6C3EF4]" />
+                    Certifications
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <ul className="space-y-4">
+                    {formData.certifications.split('\n').filter(cert => cert.trim()).map((certification, index) => (
+                      <li key={index} className="flex items-start gap-3 text-sm text-[#6B7280] bg-[#F5F6FA] p-3 rounded-xl border border-[#E5E7EB]">
+                        <CheckCircle2 className="w-4 h-4 text-[#6C3EF4] mt-0.5 flex-shrink-0" />
+                        <span className="font-medium text-[#1F2937]">{certification.trim()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {formData.batch && !batchDetails && (
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-lg text-[#1F2937] flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-[#6C3EF4]" />
+                  Batch
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-indigo-100 dark:border-indigo-800'>
-                  <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                    {formData.certifications.split('\n').filter(cert => cert.trim()).map((certification, index) => (
-                      <div key={index} className='flex items-center p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 transition-colors duration-200'>
-                        <div className='mr-3 text-indigo-600 dark:text-indigo-400'>
-                          <svg xmlns='http://www.w3.org/2000/svg' className='h-5 w-5' viewBox='0 0 20 20' fill='currentColor'>
-                            <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clipRule='evenodd' />
-                          </svg>
-                        </div>
-                        <span className='text-gray-700 dark:text-gray-300 font-medium'>{certification.trim()}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <CardContent className="p-6">
+                <p className="text-[#6B7280] whitespace-pre-line leading-relaxed text-sm bg-[#F5F6FA] p-4 rounded-xl border border-[#E5E7EB]">
+                  {userData?.batch_name || formData.batch}
+                </p>
               </CardContent>
             </Card>
           )}
 
-          {/* Batch Information Section */}
-          {formData.batch && (
-            <Card className='shadow-md border-l-4 border-indigo-600 bg-linear-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800'>
-              <CardHeader className='pb-3'>
-                <CardTitle className='text-xl text-indigo-800 dark:text-indigo-400 flex items-center gap-2'>
-                  <GraduationCap className="w-5 h-5" />
-                  Batch Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className='bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-indigo-100 dark:border-indigo-800'>
-                  <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-base'>
-  {userData?.batch_name || formData.batch}
-</p>
+          {/* Change Password - Read View */}
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6 rounded-t-2xl">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#6C3EF4]" />
+                Change Password
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <form onSubmit={handlePasswordChange} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="view-oldPassword">Current Password</Label>
+                    <Input
+                      id="view-oldPassword"
+                      type="password"
+                      value={passwords.oldPassword}
+                      onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                      placeholder="••••••••"
+                      className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF] shadow-sm"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="view-newPassword">New Password</Label>
+                    <Input
+                      id="view-newPassword"
+                      type="password"
+                      value={passwords.newPassword}
+                      onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+                      placeholder="••••••••"
+                      className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF] shadow-sm"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="view-confirmPassword">Confirm New Password</Label>
+                    <Input
+                      id="view-confirmPassword"
+                      type="password"
+                      value={passwords.confirmPassword}
+                      onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                      placeholder="••••••••"
+                      className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] bg-[#FFFFFF] shadow-sm"
+                      required
+                    />
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-          {/* Change Password */}
-        <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lock className="w-5 h-5 text-orange-600" />
-              Change Password
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="view-oldPassword">Current Password</Label>
-                  <Input
-                    id="view-oldPassword"
-                    type="password"
-                    value={passwords.oldPassword}
-                    onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
+                <div className="pt-2 flex justify-end">
+                  <Button
+                    type="submit"
+                    className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium rounded-lg transition-all flex items-center gap-2 px-6 shadow-sm w-full md:w-auto"
+                    disabled={changingPassword}
+                  >
+                    <Lock className="w-4 h-4" />
+                    {changingPassword ? 'Updating...' : 'Update Password'}
+                  </Button>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="view-newPassword">New Password</Label>
-                  <Input
-                    id="view-newPassword"
-                    type="password"
-                    value={passwords.newPassword}
-                    onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="view-confirmPassword">Confirm New Password</Label>
-                  <Input
-                    id="view-confirmPassword"
-                    type="password"
-                    value={passwords.confirmPassword}
-                    onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-              </div>
-              <Button
-                type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-                disabled={changingPassword}
-              >
-                {changingPassword ? 'Updating...' : 'Update Password'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
     )
   }
 
-  // Edit mode or no data
+  // ---------------------------------------------------------------------------
+  // EDIT / ONBOARDING VIEW
+  // ---------------------------------------------------------------------------
   return (
-    <div className='w-full max-w-7xl mx-auto flex flex-col gap-8 pb-10 xl:pb-0'>
-      {/* Header Section */}
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-8 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              {hasData ? 'Edit Your Profile' : 'Complete Your Profile'}
+    <div className='w-full max-w-5xl mx-auto flex flex-col gap-6 p-4 md:p-8 bg-white min-h-screen rounded-xl'>
+      <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-6 md:p-8 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold text-[#1F2937]">
+              {hasData ? 'Update Profile' : 'Setup Profile'}
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 text-lg mt-2">Add your details to personalize your interview experience.</p>
+            <p className="text-[#6B7280] text-base mt-2">Fill in your professional details to unlock personalized insights.</p>
           </div>
-          <SignOutButton />
+          <div className="hidden md:flex items-center justify-center">
+            <img src={`/images/${encodeURIComponent('studentcap.png')}`} alt="student cap" className="w-24 h-24 md:w-24 md:h-24 object-contain" />
+          </div>
         </div>
       </div>
 
-      {/* Stats hidden while editing - they appear only in view mode */}
-
-      {/* AI Parsing Section */}
-      <Card className='border-2 border-blue-200 bg-linear-to-br from-blue-50 to-white shadow-sm'>
-        <CardHeader>
-          <CardTitle className='text-xl text-blue-900 flex items-center gap-2'>
-            <FileText className="w-5 h-5" />
-            AI-Powered Profile Parsing
+      <Card className='bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl'>
+        <CardHeader className="border-b border-[#F5F6FA] pb-4">
+          <CardTitle className='text-lg text-[#1F2937] flex items-center gap-2'>
+            <FileText className="w-5 h-5 text-[#6C3EF4]" />
+            Smart Import
           </CardTitle>
         </CardHeader>
-        <CardContent className='space-y-4'>
-          <div>
-            <Label htmlFor='rawProfile' className="text-gray-700 dark:text-gray-300 font-medium">Paste your complete profile or resume text here</Label>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">The AI will automatically extract and structure your information</p>
-            <Textarea
-              id='rawProfile'
-              value={rawProfileText}
-              onChange={(e) => setRawProfileText(e.target.value)}
-              placeholder='Paste your resume text, LinkedIn profile, or any professional information here...'
-              rows={8}
-              className='mt-2 border-gray-300 dark:border-gray-600 focus:border-blue-500 dark:focus:border-blue-400'
-            />
-          </div>
-          <Button
-            onClick={handleAIParsing}
-            disabled={isParsing || !rawProfileText.trim()}
-            className='bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white'
-          >
-            {isParsing ? 'Parsing...' : 'Parse with AI ✨'}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Batch Information */}
-      <Card className="border border-gray-200 shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <GraduationCap className="w-5 h-5 text-indigo-600" />
-            Batch Information
-          </CardTitle>
-          <p className="text-sm text-gray-600">Add details about your assigned batch or training program</p>
-        </CardHeader>
-        <CardContent>
+        <CardContent className='pt-6'>
+          <Label htmlFor='rawProfile' className="text-sm font-semibold text-[#1F2937] mb-2 block uppercase tracking-wider">Paste Resume or LinkedIn Text</Label>
           <Textarea
-            id='batch'
-            name='batch'
-            value={formData.batch || ''}
-            onChange={handleChange}
-            placeholder={`Example:
-Batch Name: AI & Data Science Bootcamp 2024
-Duration: Jan 2024 - Jun 2024
-Instructor: Dr. Sarah Johnson
-Batch Size: 30 students
-Description: Comprehensive training in AI, ML, and Data Science with hands-on projects`}
-            rows={6}
-            className="border-gray-300 focus:border-indigo-500"
+            id='rawProfile'
+            value={rawProfileText}
+            onChange={(e) => setRawProfileText(e.target.value)}
+            placeholder='Paste your raw resume text here. Our system will automatically categorize it into the right fields below...'
+            rows={5}
+            className='bg-[#F5F6FA] border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] resize-y rounded-xl mb-4 shadow-sm'
           />
+          <div className="flex justify-end">
+            <Button
+              onClick={handleAIParsing}
+              disabled={isParsing || !rawProfileText.trim()}
+              className='bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium px-6 py-2.5 rounded-lg transition-all shadow-sm flex items-center gap-2'
+            >
+              <Sparkles className="w-4 h-4" />
+              {isParsing ? 'Processing Details...' : 'Auto-Fill Fields'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
-      {/* Manual Entry Form */}
-      <div className="space-y-6">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Manual Profile Entry</h2>
-          <p className="text-gray-600">Fill in your details manually or use AI parsing above</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className='space-y-6'>
-          {/* Professional Summary */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <User className="w-5 h-5 text-blue-600" />
-                Professional Summary
+      <form onSubmit={handleSubmit} className='space-y-6'>
+        <div className="grid grid-cols-1 gap-6">
+          
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-[#6C3EF4]" /> Batch Information
               </CardTitle>
-              <p className="text-sm text-gray-600">Write a compelling summary highlighting your key strengths and career goals</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <Textarea
-                id='summary'
+                name='batch'
+                value={formData.batch || ''}
+                onChange={handleChange}
+                placeholder="Example: AI & Data Science Bootcamp 2024"
+                rows={3}
+                className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
+              />
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <User className="w-4 h-4 text-[#6C3EF4]" /> Professional Summary
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <Textarea
                 name='summary'
                 value={formData.summary || ''}
                 onChange={handleChange}
-                placeholder='Example: Results-driven Full-Stack Developer with 3+ years of experience building scalable web applications. Expertise in React, Node.js, and cloud technologies. Passionate about creating user-centric solutions that drive business growth.'
+                placeholder='A brief overview of your career, goals, and key highlights.'
                 rows={4}
-                className="border-gray-300 focus:border-blue-500"
+                className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
               />
             </CardContent>
           </Card>
 
-          {/* Work Experience */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Briefcase className="w-5 h-5 text-green-600" />
-                Work Experience
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#6C3EF4]" /> Work Experience
               </CardTitle>
-              <p className="text-sm text-gray-600">List your work experience with company names, positions, dates, and key responsibilities. Separate each experience with a blank line.</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <Textarea
-                id='workExperience'
                 name='workExperience'
                 value={formData.workExperience || ''}
                 onChange={handleChange}
-                placeholder={`Example:
-Senior Full-Stack Developer at TechCorp
-Jan 2023 - Present
-• Led development of microservices architecture serving 100K+ users
-• Implemented CI/CD pipelines reducing deployment time by 60%
-• Mentored junior developers and conducted code reviews
-
-Full-Stack Developer at StartupXYZ
-Jun 2020 - Dec 2022
-• Built responsive web applications using React and Node.js
-• Integrated third-party APIs and payment systems
-• Collaborated with design team to improve UX/UI`}
-                rows={8}
-                className="border-gray-300 focus:border-green-500"
+                placeholder="Job Title at Company\nJan 2020 - Present\n• Responsibility one\n• Responsibility two\n\n(Separate roles with a blank line)"
+                rows={6}
+                className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
               />
             </CardContent>
           </Card>
 
-          {/* Projects */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Code className="w-5 h-5 text-purple-600" />
-                Projects
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <Code className="w-4 h-4 text-[#6C3EF4]" /> Projects
               </CardTitle>
-              <p className="text-sm text-gray-600">Describe your key projects with titles, technologies used, and your contributions. Separate each project with a blank line.</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <Textarea
-                id='projects'
                 name='projects'
                 value={formData.projects || ''}
                 onChange={handleChange}
-                placeholder={`Example:
-E-Commerce Platform
-• Built a full-stack e-commerce solution using React, Node.js, and PostgreSQL
-• Implemented real-time inventory management and payment processing
-• Deployed on AWS with 99.9% uptime and handled 10K+ daily transactions
-
-AI Chat Application
-• Developed an AI-powered chatbot using Python, TensorFlow, and WebSockets
-• Integrated natural language processing for conversational interfaces
-• Reduced customer support tickets by 40% through automated responses`}
-                rows={8}
-                className="border-gray-300 focus:border-purple-500"
+                placeholder="Project Name\n• Key feature or accomplishment\n• Tech stack used\n\n(Separate projects with a blank line)"
+                rows={6}
+                className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
               />
             </CardContent>
           </Card>
 
-          {/* Skills */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Award className="w-5 h-5 text-yellow-600" />
-                Skills
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#6C3EF4]" /> Skills
               </CardTitle>
-              <p className="text-sm text-gray-600">List your technical skills, programming languages, frameworks, and tools. Separate with commas.</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <Textarea
-                id='skills'
                 name='skills'
                 value={formData.skills || ''}
                 onChange={handleChange}
-                placeholder='Example: JavaScript, React, Node.js, Python, Django, PostgreSQL, AWS, Docker, Git, Agile, Scrum'
-                rows={4}
-                className="border-gray-300 focus:border-yellow-500"
+                placeholder='React, TypeScript, Node.js, Python, AWS (Separate with commas)'
+                rows={3}
+                className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
               />
             </CardContent>
           </Card>
 
-          {/* Education */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <GraduationCap className="w-5 h-5 text-red-600" />
-                Education
-              </CardTitle>
-              <p className="text-sm text-gray-600">List your educational background with degrees, institutions, and graduation dates. Separate each entry with a blank line.</p>
-            </CardHeader>
-            <CardContent>
-              <Textarea
-                id='education'
-                name='education'
-                value={formData.education || ''}
-                onChange={handleChange}
-                placeholder={`Example:
-Master of Computer Science
-Stanford University, 2020
-• GPA: 3.8/4.0
-• Relevant Coursework: Data Structures, Algorithms, Machine Learning
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-[#6C3EF4]" /> Education
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <Textarea
+                  name='education'
+                  value={formData.education || ''}
+                  onChange={handleChange}
+                  placeholder="Degree Name\nUniversity Name, Year\n• Relevant detail"
+                  rows={5}
+                  className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
+                />
+              </CardContent>
+            </Card>
 
-Bachelor of Engineering in Computer Science
-MIT, 2018
-• GPA: 3.7/4.0
-• Capstone Project: AI-Powered Healthcare System`}
-                rows={6}
-                className="border-gray-300 focus:border-red-500"
-              />
-            </CardContent>
-          </Card>
+            <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+                <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#6C3EF4]" /> Certifications
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <Textarea
+                  name='certifications'
+                  value={formData.certifications || ''}
+                  onChange={handleChange}
+                  placeholder="AWS Solutions Architect (2023)\nScrum Master (2022)\n\n(One per line)"
+                  rows={5}
+                  className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm"
+                />
+              </CardContent>
+            </Card>
+          </div>
 
-          {/* Certifications */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Award className="w-5 h-5 text-indigo-600" />
-                Certifications
-              </CardTitle>
-              <p className="text-sm text-gray-600">List your professional certifications with issuing organizations and dates obtained. One certification per line.</p>
-            </CardHeader>
-            <CardContent>
-              <Textarea
-                id='certifications'
-                name='certifications'
-                value={formData.certifications || ''}
-                onChange={handleChange}
-                placeholder={`Example:
-AWS Certified Solutions Architect - Amazon Web Services (2023)
-Google Cloud Professional Developer - Google Cloud (2022)
-Certified Scrum Master - Scrum Alliance (2021)
-React Developer Certification - Meta (2020)`}
-                rows={6}
-                className="border-gray-300 focus:border-indigo-500"
-              />
-            </CardContent>
-          </Card>
-
-          {/* Change Password */}
-          <Card className="border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Lock className="w-5 h-5 text-orange-600" />
-                Change Password
+          <Card className="bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-[#F5F6FA] border-b border-[#E5E7EB] py-4 px-6">
+              <CardTitle className="text-base text-[#1F2937] flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#6C3EF4]" /> Change Password
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <form onSubmit={handlePasswordChange} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="edit-oldPassword">Current Password</Label>
-                    <Input
-                      id="edit-oldPassword"
-                      type="password"
-                      value={passwords.oldPassword}
-                      onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="edit-newPassword">New Password</Label>
-                    <Input
-                      id="edit-newPassword"
-                      type="password"
-                      value={passwords.newPassword}
-                      onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="edit-confirmPassword">Confirm New Password</Label>
-                    <Input
-                      id="edit-confirmPassword"
-                      type="password"
-                      value={passwords.confirmPassword}
-                      onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="edit-oldPassword">Current Password</Label>
+                  <Input
+                    id="edit-oldPassword"
+                    type="password"
+                    value={passwords.oldPassword}
+                    onChange={(e) => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm bg-[#FFFFFF]"
+                  />
                 </div>
+                <div className="space-y-2">
+                  <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="edit-newPassword">New Password</Label>
+                  <Input
+                    id="edit-newPassword"
+                    type="password"
+                    value={passwords.newPassword}
+                    onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm bg-[#FFFFFF]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[#1F2937] font-semibold text-xs uppercase tracking-wider" htmlFor="edit-confirmPassword">Confirm New Password</Label>
+                  <Input
+                    id="edit-confirmPassword"
+                    type="password"
+                    value={passwords.confirmPassword}
+                    onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                    placeholder="••••••••"
+                    className="border-[#E5E7EB] focus-visible:ring-[#6C3EF4] text-[#1F2937] shadow-sm bg-[#FFFFFF]"
+                  />
+                </div>
+              </div>
+              <div className="pt-4 flex justify-end">
                 <Button
-                  type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-                  disabled={changingPassword}
+                  type="button"
+                  onClick={handlePasswordChange}
+                  className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium rounded-lg transition-all flex items-center gap-2 px-6 shadow-sm w-full md:w-auto"
+                  disabled={changingPassword || !passwords.oldPassword || !passwords.newPassword}
                 >
+                  <Lock className="w-4 h-4" />
                   {changingPassword ? 'Updating...' : 'Update Password'}
                 </Button>
-              </form>
+              </div>
             </CardContent>
           </Card>
+        </div>
 
-          {/* Action Buttons */}
-          <div className='flex gap-4 justify-center pt-6'>
-            <Button type='submit' className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2">
-              Save Profile
+        <div className="bg-[#FFFFFF] p-6 border border-[#E5E7EB] rounded-2xl shadow-md flex items-center justify-end gap-4 sticky bottom-6 z-10">
+          {hasData && (
+            <Button 
+              type='button' 
+              variant='outline' 
+              onClick={() => setIsEditing(false)} 
+              className="px-6 py-2.5 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:text-[#1F2937] hover:bg-[#F5F6FA] transition-all font-medium"
+            >
+              Cancel
             </Button>
-            {hasData && (
-              <Button type='button' variant='outline' onClick={() => setIsEditing(false)} className="px-8 py-2">
-                Cancel
-              </Button>
-            )}
-          </div>
-        </form>
-      </div>
+          )}
+          <Button 
+            type='submit' 
+            className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white font-medium px-8 py-2.5 rounded-lg transition-all shadow-sm flex items-center gap-2"
+          >
+            <Save className="w-4 h-4" />
+            Save Profile
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

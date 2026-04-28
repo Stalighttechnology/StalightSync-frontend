@@ -11,5 +11,15 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    proxy: {
+      // Proxy /api requests to the backend (Django) running on localhost:8000
+      // This makes fetch('/api/company/onboarding/') work during local development.
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path,
+      },
+    },
   },
 })

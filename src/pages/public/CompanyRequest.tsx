@@ -123,10 +123,23 @@ const handleSubmit = async (e: React.FormEvent) => {
       body: fd
     });
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(Object.values(data).flat().join(", ") || "Submission failed");
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch (parseErr) {
+      console.warn('Non-JSON response from onboarding POST', parseErr);
+    }
 
-    setStatusData(data.request || null);
+    if (!res.ok) {
+      const msg = data && (Object.values(data).flat().join(', ') || data.error) ? Object.values(data).flat().join(', ') || data.error : `${res.status} ${res.statusText}`;
+      console.error('Onboarding submit failed:', res.status, res.statusText, data);
+      if (res.status === 404) {
+        throw new Error('Endpoint not found (404). Please check the server URL or contact admin.');
+      }
+      throw new Error(msg || 'Submission failed');
+    }
+
+    setStatusData(data?.request || null);
     setView("status");
     toast.success("Request submitted!");
 
@@ -142,9 +155,21 @@ const handleSubmit = async (e: React.FormEvent) => {
     if (!statusEmail.trim()) return;
     setChecking(true);
     try {
-      const res  = await fetch(`${API_BASE}/company/onboarding/status/${encodeURIComponent(statusEmail.trim())}/`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Not found");
+      const url = `${API_BASE}/company/onboarding/status/${encodeURIComponent(statusEmail.trim())}/`;
+      const res  = await fetch(url);
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        console.warn('Non-JSON response from onboarding status', parseErr);
+      }
+
+      if (!res.ok) {
+        console.error('Status check failed', res.status, res.statusText, data);
+        if (res.status === 404) throw new Error('No onboarding request found for this email (404)');
+        throw new Error((data && (data.error || JSON.stringify(data))) || `${res.status} ${res.statusText}`);
+      }
+
       setStatusData(data);
       setView("status");
     } catch (err: any) {
@@ -503,12 +528,20 @@ const handleSubmit = async (e: React.FormEvent) => {
                             try {
                               setDeleting(true)
 
-                              const res = await fetch(
-                                `${API_BASE}/company/onboarding/${statusData?.id}/`,
-                                { method: "DELETE" }
-                              )
+                              const delUrl = `${API_BASE}/company/onboarding/${statusData?.id}/`;
+                              const res = await fetch(delUrl, { method: "DELETE" })
 
-                              if (!res.ok) throw new Error("Delete failed")
+                              if (!res.ok) {
+                                let errText = `${res.status} ${res.statusText}`;
+                                try {
+                                  const payload = await res.json();
+                                  errText = payload.error || JSON.stringify(payload);
+                                } catch {
+                                  // ignore parse error
+                                }
+                                console.error('Delete request failed', res.status, res.statusText);
+                                throw new Error(errText || 'Delete failed');
+                              }
 
                               toast.success("Request deleted successfully")
                               setStatusData(null)

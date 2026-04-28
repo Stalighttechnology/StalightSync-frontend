@@ -4,8 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 import CompanyNavbar from "./CompanyNavbar";
+import CompanyTopbar from "./CompanyTopbar";
 import { CompanySidebar } from "@/common/sidebar/CompanySidebar";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SignOutButton } from "@/common/auth/SignOutButton";
 
 const CompanyNavbarWrapper = () => {
@@ -61,7 +61,6 @@ const CompanyNavbarWrapper = () => {
           </Link>
           
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <SignOutButton />
           </div>
         </div>
@@ -76,6 +75,7 @@ const CompanyNavbarWrapper = () => {
 
       {/* Desktop navbar */}
       <CompanyNavbar />
+      <CompanyTopbar />
     </>
   );
 };
