@@ -8,7 +8,7 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
       : null;
   const cookieToken =
     typeof document !== 'undefined'
-      ? document.cookie
+      ? document.cookie 
           .split('; ')
           .find((row) => row.startsWith('access_token='))
           ?.split('=')[1]
