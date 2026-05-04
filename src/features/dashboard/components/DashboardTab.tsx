@@ -385,139 +385,172 @@ const DashboardTab = () => {
           </div>
         )}
 
-        {/* Submission Streak Section */}
-        <div className="bg-gradient-to-br from-gray-50 to-green-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-gray-800 dark:text-white text-lg">Submission Streak</h3>
-            <div className="text-xs text-gray-600 dark:text-gray-300 bg-gray-200/60 dark:bg-gray-700/60 px-2 py-1 rounded-full backdrop-blur-sm">
-              This year
+        {/* Improved Submission Streak Section */}
+        <div className="bg-white dark:bg-[#0f172a] rounded-2xl p-6 md:p-8 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden group">
+          {/* Decorative background glow */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none transition-opacity duration-700 group-hover:bg-emerald-500/10"></div>
+          
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 relative z-10">
+            <div>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <svg className="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+                Submission Activity
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Track your consistency and practice history</p>
+            </div>
+            <div className="text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 rounded-full border border-emerald-100 dark:border-emerald-800/50 shadow-sm w-fit">
+              Current Year
             </div>
           </div>
           
-          {/* Streak Stats */}
-          <div className="flex gap-8 mb-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-1">{streakData.currentStreak}</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300 font-medium">Current streak</div>
+          {/* Enhanced Streak Stats Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 relative z-10">
+            {/* Current Streak Card */}
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-gray-800/80 dark:to-gray-800/40 p-5 rounded-2xl border border-orange-100 dark:border-gray-700/60 flex items-center gap-5 transition-transform hover:scale-[1.02] duration-300">
+              <div className="w-14 h-14 rounded-full bg-white dark:bg-gray-900 shadow-sm flex items-center justify-center">
+                <span className="text-2xl animate-pulse">🔥</span>
+              </div>
+              <div>
+                <div className="text-3xl font-extrabold text-orange-600 dark:text-orange-400 leading-tight">{streakData.currentStreak}</div>
+                <div className="text-xs font-bold text-orange-800/50 dark:text-orange-300/60 uppercase tracking-wider mt-0.5">Current Streak</div>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">{streakData.longestStreak}</div>
-              <div className="text-sm text-gray-600 dark:text-gray-300 font-medium">Longest streak</div>
-            </div>
-          </div>
-          
-          {/* Contribution Calendar */}
-          <div className="space-y-3">
-            {/* Month labels */}
-            <div className="relative text-xs text-gray-500 dark:text-gray-400 mb-2 h-4 overflow-hidden">
-              {(() => {
-                const currentYear = new Date().getFullYear();
-                const startDate = new Date(currentYear, 0, 1);
-                const endDate = new Date(currentYear, 11, 31);
-                const totalDays = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-                
-                const months: { name: string; position: number }[] = [];
-                
-                // Generate all 12 months of the current year
-                for (let month = 0; month < 12; month++) {
-                  const monthDate = new Date(currentYear, month, 1);
-                  const daysFromStart = Math.floor((monthDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-                  const weekNumber = Math.floor(daysFromStart / 7);
-                  const positionPercent = (weekNumber / 52) * 100;
-                  
-                  months.push({
-                    name: monthDate.toLocaleDateString('en-US', { month: 'short' }),
-                    position: positionPercent
-                  });
-                }
-                
-                return months.map((month, index) => (
-                  <span 
-                    key={`${month.name}-${index}`} 
-                    className="absolute text-center font-medium text-gray-500 dark:text-gray-400"
-                    style={{ 
-                      left: `${month.position}%`,
-                      transform: 'translateX(-50%)'
-                    }}
-                  >
-                    {month.name}
-                  </span>
-                ));
-              })()}
-            </div>
-            
-            {/* Calendar Grid */}
-            <div className="grid grid-cols-53 gap-1">
-              {(() => {
-                const currentYear = new Date().getFullYear();
-                const startDate = new Date(currentYear, 0, 1);
-                const endDate = new Date(currentYear, 11, 31);
-                const totalDays = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-                
-                const days = [];
-                for (let dow = 0; dow < 7; dow++) {
-                  for (let w = 0; w < 53; w++) {
-                    const d = w * 7 + dow;
-                    if (d < totalDays) {
-                      days.push(d);
-                    }
-                  }
-                }
-                
-                return days.map((d) => {
-                  const date = new Date(startDate);
-                  date.setDate(startDate.getDate() + d);
-                  const dateStr = date.toISOString().split('T')[0];
-                  const submissionCount = streakData.submissionCounts[dateStr] || 0;
-                  
-                  let bgColor = "#e5e7eb"; // default gray
 
-                  if (submissionCount > 0) {
-                    if (submissionCount === 1) bgColor = "#bbf7d0";
-                    else if (submissionCount === 2) bgColor = "#86efac";
-                    else if (submissionCount === 3) bgColor = "#4ade80";
-                    else bgColor = "#22c55e";
-                  }
+            {/* Longest Streak Card */}
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-gray-800/80 dark:to-gray-800/40 p-5 rounded-2xl border border-emerald-100 dark:border-gray-700/60 flex items-center gap-5 transition-transform hover:scale-[1.02] duration-300">
+              <div className="w-14 h-14 rounded-full bg-white dark:bg-gray-900 shadow-sm flex items-center justify-center">
+                <span className="text-2xl">🏆</span>
+              </div>
+              <div>
+                <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight">{streakData.longestStreak}</div>
+                <div className="text-xs font-bold text-emerald-800/50 dark:text-emerald-300/60 uppercase tracking-wider mt-0.5">Longest Streak</div>
+              </div>
+            </div>
+          </div>
+          
+          {/* GitHub-style Contribution Calendar */}
+          <div className="bg-gray-50/50 dark:bg-gray-900/50 rounded-xl p-5 md:p-6 border border-gray-100 dark:border-gray-800 overflow-hidden relative z-10">
+            <div className="overflow-x-auto pb-4 custom-scrollbar">
+              <div className="min-w-[750px] pr-4">
+                
+                {/* Month labels */}
+                <div className="relative text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-2 h-4 w-full">
+                  {(() => {
+                    const currentYear = new Date().getFullYear();
+                    const startDate = new Date(currentYear, 0, 1);
+                    const endDate = new Date(currentYear, 11, 31);
+                    
+                    const months: { name: string; position: number }[] = [];
+                    
+                    for (let month = 0; month < 12; month++) {
+                      const monthDate = new Date(currentYear, month, 1);
+                      const daysFromStart = Math.floor((monthDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+                      const weekNumber = Math.floor(daysFromStart / 7);
+                      const positionPercent = (weekNumber / 53) * 100;
+                      
+                      months.push({
+                        name: monthDate.toLocaleDateString('en-US', { month: 'short' }),
+                        position: positionPercent
+                      });
+                    }
+                    
+                    return months.map((month, index) => (
+                      <span 
+                        key={`${month.name}-${index}`} 
+                        className="absolute text-center"
+                        style={{ 
+                          left: `${month.position}%`,
+                        }}
+                      >
+                        {month.name}
+                      </span>
+                    ));
+                  })()}
+                </div>
+                
+                {/* Calendar Grid Container */}
+                <div className="flex gap-2">
                   
-                  return (
-                    <div
-                      key={d}
-                      style={{ backgroundColor: bgColor }}
-                      className="w-3 h-3 rounded-sm transition-all duration-200 cursor-pointer border border-gray-300/50 dark:border-gray-600/50 hover:scale-110"
-                      title={`${date.toLocaleDateString()}: ${submissionCount} submission${submissionCount !== 1 ? 's' : ''}`}
-                    />
-                  );
-                });
-              })()}
+                  {/* Day of Week Labels */}
+                  <div className="flex flex-col justify-between text-[10px] text-gray-400 dark:text-gray-500 font-medium py-1">
+                    <span></span>
+                    <span>Mon</span>
+                    <span></span>
+                    <span>Wed</span>
+                    <span></span>
+                    <span>Fri</span>
+                    <span></span>
+                  </div>
+
+                  {/* Grid squares mapping exactly as original logic but customized styling */}
+                  <div className="grid gap-[3px] flex-1" style={{ gridTemplateColumns: 'repeat(53, minmax(0, 1fr))' }}>
+                    {(() => {
+                      const currentYear = new Date().getFullYear();
+                      const startDate = new Date(currentYear, 0, 1);
+                      const endDate = new Date(currentYear, 11, 31);
+                      const totalDays = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                      
+                      const days = [];
+                      for (let dow = 0; dow < 7; dow++) {
+                        for (let w = 0; w < 53; w++) {
+                          const d = w * 7 + dow;
+                          if (d < totalDays) {
+                            days.push({ id: d, valid: true });
+                          } else {
+                            days.push({ id: d, valid: false });
+                          }
+                        }
+                      }
+                      
+                      return days.map((dayItem) => {
+                        if (!dayItem.valid) {
+                          return <div key={`empty-${dayItem.id}`} className="w-full aspect-square"></div>;
+                        }
+
+                        const d = dayItem.id;
+                        const date = new Date(startDate);
+                        date.setDate(startDate.getDate() + d);
+                        const dateStr = date.toISOString().split('T')[0];
+                        const submissionCount = streakData.submissionCounts[dateStr] || 0;
+                        
+                        // Dynamic styling based on activity intensity
+                        let boxClass = "bg-gray-100 dark:bg-gray-800 border-gray-200/50 dark:border-gray-700/50"; 
+                        
+                        if (submissionCount > 0) {
+                          if (submissionCount === 1) boxClass = "bg-emerald-200 dark:bg-emerald-900/60 border-emerald-300/30 dark:border-emerald-800/30";
+                          else if (submissionCount === 2) boxClass = "bg-emerald-400 dark:bg-emerald-700/80 border-emerald-500/30 dark:border-emerald-600/30";
+                          else if (submissionCount === 3) boxClass = "bg-emerald-500 dark:bg-emerald-500 border-emerald-600/30 dark:border-emerald-400/30";
+                          else boxClass = "bg-emerald-600 dark:bg-emerald-400 border-emerald-700/30 dark:border-emerald-300/30 shadow-[0_0_8px_rgba(16,185,129,0.4)]";
+                        }
+                        
+                        return (
+                          <div
+                            key={d}
+                            className={`w-full aspect-square rounded-[3px] border transition-all duration-300 cursor-pointer hover:scale-125 hover:z-10 hover:ring-2 hover:ring-emerald-400/50 hover:ring-offset-1 dark:hover:ring-offset-gray-900 ${boxClass}`}
+                            title={`${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}\n${submissionCount} submission${submissionCount !== 1 ? 's' : ''}`}
+                          />
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+              </div>
             </div>
             
-            {/* Legend */}
-            <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+            {/* Elegant Legend */}
+            <div className="flex items-center justify-end text-[11px] font-medium text-gray-500 dark:text-gray-400 mt-5 pt-3 border-t border-gray-200/60 dark:border-gray-700/50">
               <div className="flex items-center gap-2">
-                <span className="text-gray-500 dark:text-gray-400">Less</span>
-                <div className="flex gap-1">
-                  <div
-                    className="w-3 h-3 rounded-sm border border-gray-300/50 dark:border-gray-600/50"
-                    style={{ backgroundColor: "#e5e7eb" }}
-                  ></div>
-                  <div
-                    className="w-3 h-3 rounded-sm border border-gray-300/50 dark:border-gray-600/50"
-                    style={{ backgroundColor: "#bbf7d0" }}
-                  ></div>
-                  <div
-                    className="w-3 h-3 rounded-sm border border-gray-300/50 dark:border-gray-600/50"
-                    style={{ backgroundColor: "#86efac" }}
-                  ></div>
-                  <div
-                    className="w-3 h-3 rounded-sm border border-gray-300/50 dark:border-gray-600/50"
-                    style={{ backgroundColor: "#4ade80" }}
-                  ></div>
-                  <div
-                    className="w-3 h-3 rounded-sm border border-gray-300/50 dark:border-gray-600/50"
-                    style={{ backgroundColor: "#22c55e" }}
-                  ></div>
+                <span>Less</span>
+                <div className="flex gap-1.5">
+                  <div className="w-3 h-3 rounded-[2px] bg-gray-100 dark:bg-gray-800 border border-gray-200/50 dark:border-gray-700/50"></div>
+                  <div className="w-3 h-3 rounded-[2px] bg-emerald-200 dark:bg-emerald-900/60 border border-emerald-300/30 dark:border-emerald-800/30"></div>
+                  <div className="w-3 h-3 rounded-[2px] bg-emerald-400 dark:bg-emerald-700/80 border border-emerald-500/30 dark:border-emerald-600/30"></div>
+                  <div className="w-3 h-3 rounded-[2px] bg-emerald-500 dark:bg-emerald-500 border border-emerald-600/30 dark:border-emerald-400/30"></div>
+                  <div className="w-3 h-3 rounded-[2px] bg-emerald-600 dark:bg-emerald-400 border border-emerald-700/30 dark:border-emerald-300/30"></div>
                 </div>
-                <span className="text-gray-500 dark:text-gray-400">More</span>
+                <span>More</span>
               </div>
             </div>
           </div>
@@ -527,4 +560,4 @@ const DashboardTab = () => {
   )
 }
 
-export default DashboardTab 
+export default DashboardTab
