@@ -1,4 +1,4 @@
-import CompleteProfileTab from '@/components/student/dashboard/CompleteProfileTab'
+import { CompleteProfileTab } from '@/components/student/StudentDashoard'
 
 const Profile = () => {
   return (
