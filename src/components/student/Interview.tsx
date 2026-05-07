@@ -6,7 +6,7 @@ import { authenticatedFetch } from '@/lib/api';
 import CodingInterview from '@/components/student/interview/CodingInterview';
 import ChatInterview from '@/components/student/interview/ChatInterview';
 import AptitudeInterview from '@/components/student/interview/AptitudeInterview';
-import VoiceInterview from '@/components/student/interview/VoiceInterview';
+import Interview from '@/components/student/interview/interview';
 
 const InterviewPage = () => {
   const { id } = useParams();
@@ -21,6 +21,12 @@ const InterviewPage = () => {
           throw new Error('Interview id is required');
         }
 
+        if (id === 'mock-session') {
+          setData({ id: 'mock-session', name: 'Mock Interview', interview_type: 'voice' });
+          setLoading(false);
+          return;
+        }
+
         const response = await authenticatedFetch(`interview/get/${id}/`);
         const responseData = await response.json();
 
@@ -31,7 +37,11 @@ const InterviewPage = () => {
         setData(responseData);
       } catch (err) {
         console.error('Error loading interview:', err);
-        setError(err instanceof Error ? err.message : 'Unknown error');
+        if (err instanceof Error && err.message.includes('Unauthorized')) {
+          setError('Your session has expired. Please log in again.');
+        } else {
+          setError(err instanceof Error ? err.message : 'Unknown error');
+        }
       } finally {
         setLoading(false);
       }
@@ -68,8 +78,15 @@ const InterviewPage = () => {
     return <ChatInterview interviewId={id} />;
   }
 
-  // Default to VoiceInterview if it's a mock session or similar
-  return <VoiceInterview InterViewData={data} startInterview={true} />;
+  // Default to the new consolidated Interview component
+  return <Interview interviewData={{
+    id: id!,
+    name: data?.name || 'Interview Session',
+    difficulty: data?.difficultyLevel || data?.difficulty || 'Medium',
+    role: data?.role || 'Candidate',
+    duration: 30,
+    interviewType: normalizedType
+  }} />;
 };
 
 export default InterviewPage;

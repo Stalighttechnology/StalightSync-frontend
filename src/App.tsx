@@ -1,14 +1,16 @@
 import type { ReactElement } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, Outlet } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import Login from '@/components/auth/Login'
 import Signup from '@/components/auth/Signup'
 import ProtectedRoute from './routes/ProtectedRoute'
-import StudentDashboard from '@/components/student/StudentDashoard'
-import Profile from '@/components/student/Profile'
+import StudentDashboard from '@/components/student/Dashboard'
+import CompleteProfile from '@/components/student/CompleteProfile'
 import Home from '@/components/common/Home'
 import { StudentLayout, AdminLayout, BatchAdminLayout, CompanyLayout } from '@/components/common/Layouts'
 import LearnPractice from '@/components/student/LearnPractice'
+import AttendInterview from '@/components/student/AttendInterview'
+import InterviewHistory from '@/components/student/InterviewHistory'
 import CodingPractice from '@/components/student/CodingPractice'
 import TopicPractice from '@/components/student/TopicPractice'
 import SqlPractice from '@/components/student/SqlPractice'
@@ -73,7 +75,9 @@ function App(): ReactElement {
           }
         >
           <Route path="/dashboard" element={<StudentDashboard />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/attend-interview" element={<AttendInterview />} />
+          <Route path="/interview-history" element={<InterviewHistory />} />
+          <Route path="/profile" element={<CompleteProfile />} />
           <Route path="/learn-practice" element={<LearnPractice />} />
           <Route path="/learn-practice/coding" element={<CodingPractice />} />
           <Route path="/learn-practice/sql" element={<SqlPractice />} />
@@ -81,17 +85,28 @@ function App(): ReactElement {
           <Route path="/learn-practice/sql/:section/problem" element={<SqlSectionProblem />} />
           <Route path="/learn-practice/:topic" element={<TopicPractice />} />
           <Route path="/learn-practice/mock-interview" element={<MockInterview />} />
-          <Route path="/interview/:id" element={<Interview />} />
-          <Route path="/interview/:id/coding" element={<InterviewCoding />} />
-          <Route path="/interview/:id/aptitude" element={<InterviewAptitude />} />
-          <Route path="/interview/:id/gemini" element={<InterviewGemini />} />
           <Route path="/coding-problem/:topic/:id" element={<CodingProblem />} />
           <Route path="/sql-problem/:topic/:id" element={<SqlProblem />} />
           <Route path="/learn-practice/mock-interview/report/:id" element={<MockInterviewReport />} />
           <Route path="/student/companies" element={<StudentCompanies />} />
-          <Route path="/student/applications" element={<StudentMyApplications />} />
           <Route path="/student/jobs" element={<StudentJobs />} />
           <Route path="/student/my-applications" element={<StudentMyApplications />} />
+        </Route>
+
+        {/* Full-screen Interview Routes (Outside StudentLayout to hide sidebar) */}
+        <Route
+          element={
+            <ProtectedRoute allowedRole="student">
+              <div className="bg-[#F8FAFC] dark:bg-gray-950 min-h-screen">
+                <Outlet />
+              </div>
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/interview/:id" element={<Interview />} />
+          <Route path="/interview/:id/coding" element={<InterviewCoding />} />
+          <Route path="/interview/:id/aptitude" element={<InterviewAptitude />} />
+          <Route path="/interview/:id/gemini" element={<InterviewGemini />} />
         </Route>
         <Route
           path="/admin"

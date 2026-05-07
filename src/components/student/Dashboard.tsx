@@ -1,33 +1,24 @@
 "use client";
 
-import React, { Fragment, Suspense, useEffect, useMemo, useState } from "react";
-import {
-  Activity, Briefcase, CheckCircle2, Code, GraduationCap,
-  Search, TrendingUp, Trophy, Sparkles
-} from "lucide-react";
+import React, { Suspense, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Pie, PieChart, Cell, ResponsiveContainer, Legend,
-  Tooltip as RechartsTooltip, Radar, RadarChart, PolarGrid,
-  PolarAngleAxis, RadarChart as RadarChartType
-} from "recharts";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, RadarChart, PolarGrid, PolarAngleAxis, Radar } from "recharts";
 import { apiFetch, getCurrentUser } from "@/lib/api";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import Loader from "@/components/ui/loader";
+import { Zap, Clock, AlertCircle, TrendingUp, CheckCircle } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
 // ─────────────────────────────────────────────────────────────────────────────
 
-type DashboardHeaderProps = {
+interface DashboardHeaderProps {
   completedInterViews: number;
   totalInterViews: number;
   userName?: string;
   completionPercentage?: number;
-};
+}
 
 type LeaderboardUser = {
   id: string;
@@ -37,260 +28,671 @@ type LeaderboardUser = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// COMPONENTS: HEADER
+// SUB-COMPONENTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const DashboardHeader = ({ completedInterViews, totalInterViews, userName, completionPercentage = 0 }: DashboardHeaderProps) => {
-  return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-        <div className="space-y-1 text-center md:text-left">
-          <h1 className="text-3xl font-bold text-gray-900">Welcome back, {userName || "Student"}!</h1>
-          <p className="text-gray-500">Here's what's happening with your interview preparation today.</p>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-6 md:gap-12">
-          <div className="flex flex-col items-center">
-            <span className="text-4xl font-bold text-[#6C3EF4]">{totalInterViews.toString().padStart(2, '0')}</span>
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Interviews</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-4xl font-bold text-emerald-500">{completedInterViews.toString().padStart(2, '0')}</span>
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Completed</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <div className="relative w-16 h-16 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90">
-                <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-gray-100" />
-                <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" fill="transparent"
-                  strokeDasharray={175.9}
-                  strokeDashoffset={175.9 - (175.9 * completionPercentage) / 100}
-                  className="text-[#6C3EF4] transition-all duration-1000"
-                />
-              </svg>
-              <span className="absolute text-sm font-bold">{completionPercentage}%</span>
+const DashboardTabHeader = (props: DashboardHeaderProps) => {
+    const completionPercentage = props.completionPercentage ?? 0;
+    
+    return (
+      <div className='flex gap-6 flex-col items-center md:items-start px-4 lg:px-0'>
+        <div className='flex w-full items-center md:flex-row flex-col gap-10 md:items-start justify-between mt-6'>
+            <div className="flex justify-between items-center flex-col md:flex-row gap-2">
+                <div className="flex z-10 gap-2 w-full flex-row md:flex-col justify-between items-center md:items-start">
+                    <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
+                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#5a5f7a] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
+                        <div
+                            className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
+                            style={{ width: `${completionPercentage}%` }}
+                        >
+                            <div className="w-full h-full bg-gradient-to-r from-blue-500 to-indigo-600 relative">
+                                <div className="absolute inset-0 bg-[repeating-linear-gradient(
+                                    45deg,
+                                    rgba(255,255,255,0.15) 0px,
+                                    rgba(255,255,255,0.15) 6px,
+                                    transparent 6px,
+                                    transparent 12px
+                                )] animate-stripes"></div>
+                            </div>
+                        </div>
+                        <div className="relative text-xl p-3 pl-5 text-white font-semibold drop-shadow-md">
+                            {completionPercentage}%
+                        </div>
+                    </div>
+                </div>
             </div>
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Success</span>
-          </div>
+
+            <div className='flex flex-wrap sm:flex-row justify-around items-center z-10 gap-12'>
+                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
+                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.totalInterViews === 0 ? "00" : props.totalInterViews}</span>
+                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Interviews</h2>
+                </div>
+                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
+                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.completedInterViews === 0 ? "00" : props.completedInterViews}</span>
+                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Completed</h2>
+                </div>
+            </div>
         </div>
       </div>
-    </div>
-  );
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// COMPONENTS: CHARTS
-// ─────────────────────────────────────────────────────────────────────────────
-
-function ProgressChart({ completed, inProgress }: { completed: number, inProgress: number }) {
-  const data = [
-    { name: "Completed", value: completed, color: "#10b981" },
-    { name: "In Progress", value: inProgress, color: "#6366f1" },
-  ];
-
-  if (completed === 0 && inProgress === 0) {
-    data.push({ name: "No Data", value: 1, color: "#f3f4f6" });
-  }
-
-  return (
-    <Card className="rounded-2xl border-gray-200 shadow-sm overflow-hidden h-full">
-      <CardHeader className="border-b border-gray-50 pb-4"><CardTitle className="text-lg">Interview Status</CardTitle></CardHeader>
-      <CardContent className="p-6 h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={data} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none" cornerRadius={6}>
-              {data.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-            </Pie>
-            <RechartsTooltip />
-            <Legend verticalAlign="bottom" height={36} />
-          </PieChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
-  );
+    )
 }
 
-function SkillsRadar({ chartData }: { chartData: any[] }) {
-  const mockData = [
+function InterviewProgressChart({ completedInterviews, inProgressInterviews }: { 
+    completedInterviews: number, 
+    inProgressInterviews: number 
+}) {
+    const hasData = completedInterviews > 0 || inProgressInterviews > 0;
+    const data = hasData ? [
+        { name: "Completed", value: completedInterviews, color: "#10b981" },
+        { name: "In Progress", value: inProgressInterviews, color: "#818cf8" },
+    ] : [
+        { name: "No Interviews", value: 1, color: "#e2e8f0" }
+    ];
+
+    return (
+        <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
+            <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
+                <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">
+                    Interview Progress Summary
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
+                <div className="w-full h-[240px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                            <Pie
+                                data={data}
+                                cx="50%"
+                                cy="50%"
+                                innerRadius={75}
+                                outerRadius={95}
+                                paddingAngle={hasData ? 5 : 0}
+                                dataKey="value"
+                                stroke="none"
+                                cornerRadius={6}
+                            >
+                                {data.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                ))}
+                            </Pie>
+                            {hasData && <RechartsTooltip 
+                                cursor={{fill: 'transparent'}}
+                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                            />}
+                            <Legend 
+                                verticalAlign="bottom" 
+                                height={36}
+                                iconType="circle"
+                                formatter={(value) => <span className="text-sm font-medium text-gray-600 dark:text-gray-300 ml-1">{value}</span>}
+                            />
+                        </PieChart>
+                    </ResponsiveContainer>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
+const MOCK_DATA = [
     { type: "Problem Solving", value: 65 },
     { type: "System Design", value: 45 },
     { type: "Communication", value: 80 },
     { type: "Technical", value: 60 },
     { type: "Behavioral", value: 75 },
-  ];
+    { type: "Time Mgt", value: 50 },
+]
 
-  const displayData = chartData.length > 0 ? chartData : mockData;
+function SkillsPerformanceChart({ ChartData }: any) {
+    const hasData = ChartData && Array.isArray(ChartData) && ChartData.length > 2;
+    const dataToUse = hasData ? ChartData : MOCK_DATA;
+
+    return (
+        <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden relative">
+            <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
+                <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100 flex justify-between items-center">
+                    Skills Performance
+                    {!hasData && <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded uppercase tracking-wider">Demo Data</span>}
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
+                <div className="w-full h-[240px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={dataToUse}>
+                            <PolarGrid stroke="#e2e8f0" strokeDasharray="3 3" />
+                            <PolarAngleAxis 
+                                dataKey="type" 
+                                tick={{ fill: '#64748b', fontSize: 11 }}
+                            />
+                            <Radar
+                                name="Score"
+                                dataKey="value"
+                                stroke="#8b5cf6"
+                                strokeWidth={2}
+                                fill="#8b5cf6"
+                                fillOpacity={0.4}
+                            />
+                            <RechartsTooltip 
+                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                            />
+                        </RadarChart>
+                    </ResponsiveContainer>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
+function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
+  const [visibleIndex, setVisibleIndex] = useState(-1);
+  const [leaderboardData, setLeaderboardData] = useState<LeaderboardUser[]>([]);
+
+  useEffect(() => {
+    const delays = [300, 600, 900];
+    delays.forEach((delay, i) => {
+      setTimeout(() => {
+        setVisibleIndex(i);
+      }, delay);
+    });
+    fetchLeaderboardData();
+  }, []);
+
+  const fetchLeaderboardData = async () => {
+    try {
+      const response = await apiFetch('/leaderboard/');
+      const data = await response.json();
+      const students = (data || [])
+        .filter((u: any) => (u.role || '').toLowerCase() === 'student')
+        .sort((a: any, b: any) =>
+          ((b.total_score || 0) / (b.interview_count || 1)) -
+          ((a.total_score || 0) / (a.interview_count || 1))
+        );
+
+      setLeaderboardData(
+        students.slice(0, 3).map((u: any) => {
+          const avgScore = (u.total_score || 0) / (u.interview_count || 1);
+          return {
+            id: String(u.id ?? ''),
+            name: u.name ?? u.first_name ?? u.username ?? null,
+            image: u.image ?? null,
+            totalScore: Math.round(avgScore)
+          };
+        })
+      );
+    } catch (error) {
+      console.error('Error fetching leaderboard data:', error);
+      setLeaderboardData([]);
+    }
+  };
+
+  const items = leaderboardData.map((user, index) => {
+    let imagepath = '';
+    let bg = '#e7e9fb';
+    let z = 'z-0';
+    let offset = '';
+    
+    switch (index) {
+      case 0: imagepath = 'gold-medal.png'; bg = '#1d243c'; z = 'z-30'; break;
+      case 1: imagepath = 'silver-medal.png'; bg = '#5a5f7a'; z = 'z-20'; offset = '-mt-4'; break;
+      case 2: imagepath = 'bronze-medal.png'; bg = '#898da5'; z = 'z-10'; offset = '-mt-5'; break;
+    }
+
+    return {
+      id: user.id,
+      label: user.name || 'Anonymous',
+      score: user.totalScore,
+      image: user.image,
+      bg,
+      z,
+      offset,
+      imagepath
+    };
+  });
 
   return (
-    <Card className="rounded-2xl border-gray-200 shadow-sm overflow-hidden h-full">
-      <CardHeader className="border-b border-gray-50 pb-4 flex flex-row items-center justify-between">
-        <CardTitle className="text-lg">Skills Analysis</CardTitle>
-        {chartData.length === 0 && <Badge variant="secondary" className="text-[10px] uppercase">Demo Data</Badge>}
-      </CardHeader>
-      <CardContent className="p-6 h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="70%" data={displayData}>
-            <PolarGrid stroke="#e5e7eb" />
-            <PolarAngleAxis dataKey="type" tick={{ fill: '#6b7280', fontSize: 11 }} />
-            <Radar name="Score" dataKey="value" stroke="#6C3EF4" fill="#6C3EF4" fillOpacity={0.4} />
-            <RechartsTooltip />
-          </RadarChart>
-        </ResponsiveContainer>
-      </CardContent>
+    <Card className="flex z-10 flex-col min-w-2xs min-h-[380px] h-full rounded-4xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl">
+        <CardHeader className="items-center pb-0">
+          <CardTitle className="text-gray-900 dark:text-white">Leader Boards</CardTitle>
+        </CardHeader>
+        <CardContent className="items-center flex justify-center flex-col px-8">
+          {items.length > 0 ? (
+            items.map((item, index) => (
+              <div
+                key={`${item.id}-${index}`}
+                className={`relative ${item.z} p-6 flex items-end flex-row rounded-4xl text-white text-xl transition-all duration-500 ease-out transform
+                  ${item.offset}
+                  ${visibleIndex >= index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
+                `}
+                style={{ backgroundColor: item.bg }}
+              >
+                <div className="w-10 h-10 mr-3 rounded-full overflow-hidden">
+                  {item.image ? (
+                    <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="bg-gray-200 dark:bg-gray-600 rounded-full w-full h-full flex items-center justify-center text-xs">?</div>
+                  )}
+                </div>
+                <span className="p-2">{item.label}</span>
+                <span className="p-2 font-bold">{item.score}%</span>
+                <img src={`/${item.imagepath}`} className='self-end w-[50px] h-[50px]' alt="medal" />
+              </div>
+            ))
+          ) : (
+            <div className="text-center text-gray-500 dark:text-gray-400">No data available</div>
+          )}
+        </CardContent>
     </Card>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// COMPONENTS: LEADERBOARD
+// PLACEMENT STATUS COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Leaderboard() {
-  const [data, setData] = useState<LeaderboardUser[]>([]);
+interface PlacementStatusProps {
+  status?: 'applied' | 'Placement Status' | 'offer_received' | 'rejected' | 'not_applied';
+  companyName?: string;
+  position?: string;
+  appliedDate?: string;
+  userName?: string;
+}
 
-  useEffect(() => {
-    apiFetch('/leaderboard/')
-      .then(res => res.json())
-      .then(json => {
-        const students = (json || [])
-          .filter((u: any) => (u.role || '').toLowerCase() === 'student')
-          .sort((a: any, b: any) => ((b.total_score || 0) / (b.interview_count || 1)) - ((a.total_score || 0) / (a.interview_count || 1)))
-          .slice(0, 3)
-          .map((u: any) => ({
-            id: String(u.id),
-            name: u.name || u.first_name || u.username || 'Student',
-            image: u.image,
-            totalScore: Math.round((u.total_score || 0) / (u.interview_count || 1))
-          }));
-        setData(students);
-      })
-      .catch(console.error);
-  }, []);
+const PlacementStatus = ({
+  status = 'not_applied',
+  companyName = 'Your Target Company',
+  position = 'Software Engineer',
+  appliedDate = new Date().toLocaleDateString(),
+}: PlacementStatusProps) => {
+  const [showCodeReview, setShowCodeReview] = useState(false);
+  const [submittedCode, setSubmittedCode] = useState('');
+
+  const getStatusConfig = (stat: string) => {
+    switch (stat) {
+      case 'applied':
+        return {
+          icon: Clock,
+          color: 'bg-blue-100',
+          textColor: 'text-blue-700',
+          bgColor: 'bg-blue-50',
+          label: 'Application Submitted',
+          message: 'Your application is being reviewed',
+        };
+      case 'Placement Status':
+        return {
+          icon: AlertCircle,
+          color: 'bg-yellow-100',
+          textColor: 'text-yellow-700',
+          bgColor: 'bg-yellow-50',
+          label: 'Placement Status',
+          message: 'Waiting for recruiter feedback',
+        };
+      case 'offer_received':
+        return {
+          icon: CheckCircle,
+          color: 'bg-green-100',
+          textColor: 'text-green-700',
+          bgColor: 'bg-green-50',
+          label: 'Offer Received! 🎉',
+          message: 'Congratulations! You received an offer',
+        };
+      case 'rejected':
+        return {
+          icon: AlertCircle,
+          color: 'bg-red-100',
+          textColor: 'text-red-700',
+          bgColor: 'bg-red-50',
+          label: 'Application Status',
+          message: 'Keep practicing and apply again!',
+        };
+      default:
+        return {
+          icon: TrendingUp,
+          color: 'bg-gray-100',
+          textColor: 'text-gray-700',
+          bgColor: 'bg-gray-50',
+          label: 'Ready to Apply',
+          message: 'Complete your preparation and apply to companies',
+        };
+    }
+  };
+
+  const config = getStatusConfig(status);
+  const Icon = config.icon;
 
   return (
-    <Card className="rounded-2xl border-gray-200 shadow-sm overflow-hidden h-full">
-      <CardHeader className="border-b border-gray-50 pb-4"><CardTitle className="text-lg">Top Performers</CardTitle></CardHeader>
-      <CardContent className="p-6 space-y-4">
-        {data.length > 0 ? data.map((user, i) => (
-          <div key={user.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-xl border border-gray-100">
-            <div className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center font-bold text-gray-400">
-              {i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"}
+    <div className="w-full">
+      <div className={`rounded-2xl p-6 border border-gray-200 dark:border-gray-700 ${config.bgColor} dark:bg-gray-800/60 shadow-sm`}>
+        <div className="flex items-start justify-between">
+          <div className="flex items-start gap-4 flex-1">
+            <div className={`p-3 rounded-full ${config.color} dark:bg-gray-700`}>
+              <Icon className={`w-6 h-6 ${config.textColor} dark:text-gray-300`} />
             </div>
             <div className="flex-1">
-              <p className="font-bold text-gray-900">{user.name}</p>
-              <p className="text-xs text-gray-500">Average Score: {user.totalScore}%</p>
+              <h3 className={`font-semibold text-lg ${config.textColor} dark:text-white`}>
+                {config.label}
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{config.message}</p>
+              {status !== 'not_applied' && (
+                <div className="mt-3 space-y-1">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <span className="font-medium">Position:</span> {position} at {companyName}
+                  </p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <span className="font-medium">Applied:</span> {appliedDate}
+                  </p>
+                </div>
+              )}
             </div>
-            <div className="text-[#6C3EF4] font-black">{user.totalScore}%</div>
           </div>
-        )) : (
-          <div className="h-full flex flex-col items-center justify-center text-gray-400 py-10">
-            <Trophy className="w-12 h-12 mb-2 opacity-20" />
-            <p className="text-sm">No leaderboard data</p>
+          {status === 'offer_received' && (
+            <div className="text-4xl animate-bounce">✨</div>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          {status !== 'not_applied' && (
+            <>
+              <button
+                onClick={() => setShowCodeReview(!showCodeReview)}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                {showCodeReview ? 'Hide' : 'Review'} Submitted Code
+              </button>
+              <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors">
+                View Interview Feedback
+              </button>
+            </>
+          )}
+          {status === 'offer_received' && (
+            <button className="px-4 py-2 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-colors">
+              Accept Offer
+            </button>
+          )}
+          {status === 'not_applied' && (
+            <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors">
+              Start Interview Now
+            </button>
+          )}
+        </div>
+      </div>
+
+      {showCodeReview && status !== 'not_applied' && (
+        <div className="mt-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm p-6">
+          <div className="mb-4">
+            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Previously Submitted Code</h4>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+              Review your submitted code and make improvements if needed
+            </p>
           </div>
-        )}
-      </CardContent>
-    </Card>
-  );
+
+          <div className="bg-slate-950 rounded-lg p-4 mb-4 min-h-56 font-mono text-sm">
+            <pre className="text-slate-100 overflow-x-auto">
+{`// Your submitted code
+function solution(arr) {
+  // Write your solution here
+  return arr.map(x => x * 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN DASHBOARD PAGE
-// ─────────────────────────────────────────────────────────────────────────────
+// Test cases passed: 8/10
+console.log(solution([1, 2, 3])); // [2, 4, 6]`}
+            </pre>
+          </div>
 
-const Dashboard = () => {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [quote, setQuote] = useState("");
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
+            <h5 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Feedback from Interviewer:</h5>
+            <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-2">
+              <li>✓ Good logic and approach</li>
+              <li>→ Could optimize time complexity from O(n²) to O(n)</li>
+              <li>→ Add more edge case handling</li>
+            </ul>
+          </div>
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const res = await apiFetch('/dashboard/');
-        if (res.ok) {
-          const payload = await res.json();
-          setData(payload);
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Submit Improved Code:
+            </label>
+            <textarea
+              value={submittedCode}
+              onChange={(e) => setSubmittedCode(e.target.value)}
+              placeholder="Paste your improved code here..."
+              className="w-full h-40 p-3 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            />
+          </div>
 
-    // Motivational quote
-    const quotes = [
-      "Success is not final, failure is not fatal: it is the courage to continue that counts.",
-      "Your limitation—it's only your imagination.",
-      "Push yourself, because no one else is going to do it for you.",
-      "Great things never come from comfort zones."
-    ];
-    setQuote(quotes[Math.floor(Math.random() * quotes.length)]);
-  }, []);
+          <div className="flex gap-3">
+            <button className="px-4 py-2 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-colors">
+              Submit Improved Code
+            </button>
+            <button
+              onClick={() => setShowCodeReview(false)}
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
 
-  if (loading) return <div className="flex items-center justify-center min-h-[400px]"><Loader /></div>;
-
-  const feedbacks = Array.isArray(data?.feedback) ? data.feedback : [];
-  const parsedFeedback = feedbacks.map((f: any) => {
-    try { return JSON.parse(f.feedback); } catch { return null; }
-  }).filter(Boolean);
-
-  const completed = parsedFeedback.filter((f: any) => f.status === "completed").length;
-  const total = data?.interviews?.length || 0;
-  const inProgress = total - completed;
-
-  const avgScore = parsedFeedback.length > 0
-    ? Math.round(parsedFeedback.reduce((s: number, f: any) => s + (f.score || 0), 0) / parsedFeedback.length)
-    : 0;
-
-  return (
-    <div className="w-full max-w-6xl mx-auto flex flex-col gap-8 p-4 md:p-8 bg-white min-h-screen rounded-xl">
-      <DashboardHeader
-        userName={data?.user?.name}
-        completedInterViews={completed}
-        totalInterViews={total}
-        completionPercentage={avgScore}
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <ProgressChart completed={completed} inProgress={inProgress} />
-        <SkillsRadar chartData={[]} />
-        <Leaderboard />
-      </div>
-
-      <Card className="bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] text-white rounded-2xl border-none shadow-xl p-8 overflow-hidden relative">
-        <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10">
-          <Sparkles className="w-64 h-64" />
+          {submittedCode && (
+            <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-center gap-3">
+              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <div>
+                <p className="font-medium text-green-900 dark:text-green-100">Successfully Completed!</p>
+                <p className="text-sm text-green-800 dark:text-green-200">Your code has been saved and submitted for review.</p>
+              </div>
+            </div>
+          )}
         </div>
-        <div className="relative z-10 flex items-center gap-6">
-          <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center shrink-0">
-            <TrendingUp className="w-8 h-8 text-white" />
-          </div>
-          <div>
-            <h3 className="text-xl font-bold mb-1">Today's Motivation</h3>
-            <p className="text-indigo-100 italic">"{quote}"</p>
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <Card className="rounded-2xl border-gray-200 shadow-sm p-8 flex items-center justify-between">
-          <div>
-            <h3 className="text-xl font-bold mb-2">Practice Coding</h3>
-            <p className="text-gray-500 text-sm">Challenge yourself with algorithm and logic problems.</p>
-          </div>
-          <Button variant="outline" className="border-[#6C3EF4] text-[#6C3EF4] hover:bg-indigo-50 px-6 rounded-xl">Go to Practice</Button>
-        </Card>
-        <Card className="rounded-2xl border-gray-200 shadow-sm p-8 flex items-center justify-between">
-          <div>
-            <h3 className="text-xl font-bold mb-2">Recent Applications</h3>
-            <p className="text-gray-500 text-sm">Check the status of your job applications.</p>
-          </div>
-          <Button variant="outline" className="border-[#6C3EF4] text-[#6C3EF4] hover:bg-indigo-50 px-6 rounded-xl">View Apps</Button>
-        </Card>
-      </div>
+      )}
     </div>
   );
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI-GENERATED CONTENT FUNCTIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function generateMotivationalQuote() {
+  try {
+    const { text } = await generateText({
+      model: google("gemini-2.0-flash-001"),
+      prompt: `Generate a short, inspiring motivational quote about perseverance, success, or personal growth. Format: "Quote text" - Author Name`
+    });
+    return text.trim();
+  } catch (error) {
+    return '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill';
+  }
+}
+
+async function generateSkillTips(weakSkills: string[]) {
+  if (weakSkills.length === 0) return null;
+  try {
+    const { text } = await generateText({
+      model: google("gemini-2.0-flash-001"),
+      prompt: `Generate 2-3 specific, actionable tips for improving these interview skills: ${weakSkills.join(', ')}. Return ONLY a valid JSON array of strings.`
+    });
+    let cleanText = text.trim();
+    const jsonMatch = cleanText.match(/\[[\s\S]*\]/);
+    if (jsonMatch) cleanText = jsonMatch[0];
+    const parsed = JSON.parse(cleanText);
+    return Array.isArray(parsed) ? parsed.slice(0, 3) : null;
+  } catch (error) {
+    return ['Practice explains your thought process out loud', 'Use the STAR method for behavioral questions'];
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MAIN DASHBOARD
+// ─────────────────────────────────────────────────────────────────────────────
+
+const Dashboard = () => {
+  const [Data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [motivationalQuote, setMotivationalQuote] = useState<string>("");
+  const [skillTips, setSkillTips] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const currentUser = await getCurrentUser();
+        if (!currentUser?.id) {
+          setData(null);
+          setLoading(false);
+          return;
+        }
+
+        const res = await apiFetch('/dashboard/');
+        if (res.ok) {
+          const bundle = await res.json();
+          setData({
+            user: { ...currentUser, ...bundle.user, name: bundle.user?.name || currentUser?.name || 'User' },
+            interviews: bundle.interviews || [],
+            feedBack: bundle.feedback || [],
+            problemSubmissions: bundle.problem_submissions || [],
+            stats: bundle.user_stats || {},
+            leaderboard: bundle.leaderboard || [],
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      }
+      setLoading(false);
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (Data) {
+      generateMotivationalQuote().then(setMotivationalQuote);
+      const weakSkills = getWeakestSkills();
+      if (weakSkills.length > 0) {
+        generateSkillTips(weakSkills).then(tips => setSkillTips(tips || []));
+      }
+    }
+  }, [Data]);
+
+  const getWeakestSkills = () => {
+    if (!Data?.feedBack) return [];
+    const parsed = Data.feedBack.map((f: any) => {
+      try { return JSON.parse(f.feedback); } catch { return {}; }
+    });
+    return parsed
+      .map((f: any, i: number) => ({ type: `Interview ${i + 1}`, value: f.score || 0 }))
+      .filter((s: any) => s.value < 50)
+      .sort((a: any, b: any) => a.value - b.value)
+      .map((s: any) => s.type)
+      .slice(0, 3);
+  };
+
+  const calculateStreakData = () => {
+    if (!Data?.problemSubmissions) return { currentStreak: 0, longestStreak: 0, submissionCounts: {} };
+    const dates = Data.problemSubmissions
+      .map((s: any) => new Date(s.submitted_at || s.created_at))
+      .filter((d: Date) => !isNaN(d.getTime()));
+
+    const counts: { [key: string]: number } = {};
+    dates.forEach((d: Date) => {
+      const s = d.toISOString().split('T')[0];
+      counts[s] = (counts[s] || 0) + 1;
+    });
+
+    const uniqueDays = Object.keys(counts).sort();
+    let currentStreak = 0;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    let check = new Date(today);
+
+    for (let i = uniqueDays.length - 1; i >= 0; i--) {
+        const d = new Date(uniqueDays[i]);
+        d.setHours(0,0,0,0);
+        if (d.getTime() === check.getTime()) {
+            currentStreak++;
+            check.setDate(check.getDate() - 1);
+        } else if (d < check) break;
+    }
+
+    return { currentStreak, longestStreak: uniqueDays.length > 0 ? uniqueDays.length : 0, submissionCounts: counts };
+  };
+
+  if (loading) return <Loader />;
+
+  const parsedFeedback = Data?.feedBack?.map((f: any) => {
+    try { return JSON.parse(f.feedback); } catch { return {}; }
+  }) || [];
+  
+  const totalInterViews = Data?.interviews?.length || 0;
+  const completedInterViews = parsedFeedback.filter((f: any) => f.status === "completed").length;
+  const inProgressInterViews = totalInterViews - completedInterViews;
+  const completionPercentage = parsedFeedback.length > 0 ? Math.round(parsedFeedback.reduce((sum: number, f: any) => sum + (f.score || 0), 0) / parsedFeedback.length) : 0;
+  const weakestSkills = getWeakestSkills();
+
+  return (
+    <>
+      <Suspense fallback={<Loader />}>
+        <div className='w-full flex flex-col gap-8 p-4 md:p-8 max-w-7xl mx-auto'>
+          <DashboardTabHeader 
+            completedInterViews={completedInterViews} 
+            totalInterViews={totalInterViews} 
+            userName={Data?.user?.name ?? ''}
+            completionPercentage={completionPercentage}
+          />
+
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+            <InterviewProgressChart 
+              completedInterviews={completedInterViews}
+              inProgressInterviews={inProgressInterViews} 
+            />
+            <SkillsPerformanceChart ChartData={parsedFeedback.map((f: any, i: number) => ({ type: `Interview ${i+1}`, value: f.score || 0 }))} />
+            <LeaderBoard />
+          </div>
+
+          {/* Motivational Quote Section */}
+          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 flex items-center gap-6 shadow-sm">
+            <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm shrink-0">
+              <Zap className="w-6 h-6 text-indigo-600" />
+            </div>
+            <div>
+              <h3 className="font-bold text-gray-900 dark:text-white">Daily Inspiration</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 italic mt-1">{motivationalQuote || "Keep pushing forward, you're doing great!"}</p>
+            </div>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Skills Tips */}
+              {weakestSkills.length > 0 && (
+                  <Card className="p-6 rounded-2xl bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/30">
+                      <h3 className="font-bold text-emerald-800 dark:text-emerald-400 mb-4">Personalized Tips</h3>
+                      <ul className="space-y-3">
+                          {skillTips.map((tip, i) => (
+                              <li key={i} className="flex gap-3 text-sm text-emerald-900 dark:text-emerald-300">
+                                  <span className="shrink-0 w-5 h-5 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center text-[10px] font-bold">
+                                      {i + 1}
+                                  </span>
+                                  {tip}
+                              </li>
+                          ))}
+                      </ul>
+                  </Card>
+              )}
+
+              {/* Placement Status */}
+              <PlacementStatus 
+                  status="not_applied"
+                  companyName="NeuroSync Partner"
+                  position="Software Engineer Intern"
+              />
+          </div>
+        </div>
+      </Suspense>
+      <style>{`
+        @keyframes stripes {
+          from { background-position: 40px 0; }
+          to { background-position: 0 0; }
+        }
+        .animate-stripes {
+          animation: stripes 1s linear infinite;
+          background-size: 40px 40px;
+        }
+      `}</style>
+    </>
+  )
+}
 
 export default Dashboard;

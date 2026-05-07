@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import InterviewCall from '@/components/student/interview/interview-call'
+import Interview from '@/components/student/interview/interview'
 import { authenticatedFetch } from '@/lib/api'
 
 const topics = ['Java', 'Python', 'SQL', 'System Design', 'Softskills', 'PowerBI']
@@ -107,7 +107,7 @@ export default function MockInterviewPage() {
   if (isRunning && interviewData) {
     return (
       <div className="p-6">
-        <InterviewCall InterViewData={interviewData} startInterview={true} />
+        <Interview interviewData={interviewData} />
       </div>
     )
   }

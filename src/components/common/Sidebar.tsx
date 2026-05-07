@@ -54,13 +54,13 @@ const COMPANY_NAV = [
 ];
 
 const STUDENT_NAV = [
-  { value: "Dashboard", to: "/dashboard?tab=dashboard", icon: LayoutDashboard },
-  { value: "Attend Interview", to: "/dashboard?tab=attend_interview", icon: Calendar },
-  { value: "Learn & Practice", to: "/dashboard?tab=learn_practice", icon: BookOpen },
-  { value: "Interview History", to: "/dashboard?tab=interview_history", icon: Activity },
-  { value: "Jobs", to: "/dashboard?tab=jobs", icon: Briefcase },
-  { value: "Applications", to: "/dashboard?tab=applications", icon: Code2 },
-  { value: "Profile", to: "/dashboard?tab=complete_profile", icon: LayoutDashboard },
+  { value: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+  { value: "Attend Interview", to: "/attend-interview", icon: Calendar },
+  { value: "Learn & Practice", to: "/learn-practice", icon: BookOpen },
+  { value: "Interview History", to: "/interview-history", icon: Activity },
+  { value: "Jobs", to: "/student/jobs", icon: Briefcase },
+  { value: "Applications", to: "/student/my-applications", icon: Code2 },
+  { value: "Profile", to: "/profile", icon: LayoutDashboard },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
