@@ -43,10 +43,10 @@ import AdminJobsDashboard from "@/components/admin/AdminJobsDashboard";
 import AssignBatchesToJobs from "@/components/admin/AssignBatchesToJobs";
 import CompanyRequests from "@/components/admin/OnboardingRequests";
 import AssignCompanyCandidates from "@/components/admin/AssignBatchesToJobs";
-import StudentCompanies       from "@/components/student/StudentCompanies";
+import StudentCompanies from "@/components/student/StudentCompanies";
 import CompanyApplicationsPage from "@/components/company/Applications";
-import CompanyInterviews       from "@/components/company/Interviews";
-import CompanyProcess          from "@/components/admin/CompanyProcess";
+import CompanyInterviews from "@/components/company/Interviews";
+import CompanyProcess from "@/components/admin/CompanyProcess";
 import CompanyJobs from "@/components/company/Jobs";
 import CompanyJobApplications from "@/components/company/JobApplications";
 import StudentJobs from "@/components/student/Jobs";
@@ -55,7 +55,7 @@ import AdminJobs from "@/components/admin/AdminJobsDashboard";
 import AdminApplications from "@/components/admin/AdminApplications";
 import AdminPipeline from "@/components/admin/AdminPipeline";
 import BatchAdminRecruitment from "@/components/batch-admin/BatchAdminRecruitment";
- 
+
 function App(): ReactElement {
   return (
     <>
@@ -107,8 +107,8 @@ function App(): ReactElement {
           <Route path="batch-management" element={<AdminBatchManagement />} />
           <Route path="manage-interviews" element={<AdminManageInterviews />} />
           <Route path="onboarding-requests" element={<OnboardingRequests />} />
-          <Route path="jobs-dashboard"      element={<AdminJobsDashboard />} />
-          <Route path="assign-batches"      element={<AssignBatchesToJobs />} />
+          <Route path="jobs-dashboard" element={<AdminJobsDashboard />} />
+          <Route path="assign-batches" element={<AssignBatchesToJobs />} />
           <Route path="profile" element={<AdminProfile />} />
           <Route path="company-requests" element={<CompanyRequests />} />
           <Route path="assign-candidates" element={<AssignCompanyCandidates />} />
@@ -133,21 +133,21 @@ function App(): ReactElement {
           <Route path="recruitment" element={<BatchAdminRecruitment />} />
         </Route>
         <Route
-  path="/company"
-  element={
-    <ProtectedRoute allowedRole="company">
-      <CompanyLayout />
-    </ProtectedRoute>
-  }
->
-  <Route index element={<Navigate to="jobs" replace />} />
-  <Route path="dashboard" element={<CompanyDashboard />} />
-  <Route path="candidates" element={<CompanyCandidates />} />
-  <Route path="jobs" element={<CompanyJobs />} />
-  <Route path="job-applications" element={<CompanyJobApplications />} />  
-  <Route path="applications" element={<CompanyApplicationsPage />} />
-  <Route path="interviews" element={<CompanyInterviews />} />
-</Route>
+          path="/company"
+          element={
+            <ProtectedRoute allowedRole="company">
+              <CompanyLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="jobs" replace />} />
+          <Route path="dashboard" element={<CompanyDashboard />} />
+          <Route path="candidates" element={<CompanyCandidates />} />
+          <Route path="jobs" element={<CompanyJobs />} />
+          <Route path="job-applications" element={<CompanyJobApplications />} />
+          <Route path="applications" element={<CompanyApplicationsPage />} />
+          <Route path="interviews" element={<CompanyInterviews />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toaster />
@@ -155,4 +155,4 @@ function App(): ReactElement {
   )
 }
 
-export default App
+export default App;

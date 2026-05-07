@@ -1,15 +1,17 @@
 "use client";
 
 import React, { Fragment, Suspense, useEffect, useMemo, useState } from "react";
-import { 
-  Activity, Briefcase, CheckCircle2, Code, GraduationCap, 
-  Search, TrendingUp, Trophy 
+import {
+  Activity, Briefcase, CheckCircle2, Code, GraduationCap,
+  Search, TrendingUp, Trophy, Sparkles
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Pie, PieChart, Cell, ResponsiveContainer, Legend, 
-  Tooltip as RechartsTooltip, Radar, RadarChart, PolarGrid, 
-  PolarAngleAxis, RadarChart as RadarChartType 
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Pie, PieChart, Cell, ResponsiveContainer, Legend,
+  Tooltip as RechartsTooltip, Radar, RadarChart, PolarGrid,
+  PolarAngleAxis, RadarChart as RadarChartType
 } from "recharts";
 import { apiFetch, getCurrentUser } from "@/lib/api";
 import { generateText } from "ai";
@@ -46,7 +48,7 @@ const DashboardHeader = ({ completedInterViews, totalInterViews, userName, compl
           <h1 className="text-3xl font-bold text-gray-900">Welcome back, {userName || "Student"}!</h1>
           <p className="text-gray-500">Here's what's happening with your interview preparation today.</p>
         </div>
-        
+
         <div className="flex flex-wrap justify-center gap-6 md:gap-12">
           <div className="flex flex-col items-center">
             <span className="text-4xl font-bold text-[#6C3EF4]">{totalInterViews.toString().padStart(2, '0')}</span>
@@ -60,10 +62,10 @@ const DashboardHeader = ({ completedInterViews, totalInterViews, userName, compl
             <div className="relative w-16 h-16 flex items-center justify-center">
               <svg className="w-full h-full transform -rotate-90">
                 <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-gray-100" />
-                <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" fill="transparent" 
-                  strokeDasharray={175.9} 
-                  strokeDashoffset={175.9 - (175.9 * completionPercentage) / 100} 
-                  className="text-[#6C3EF4] transition-all duration-1000" 
+                <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="4" fill="transparent"
+                  strokeDasharray={175.9}
+                  strokeDashoffset={175.9 - (175.9 * completionPercentage) / 100}
+                  className="text-[#6C3EF4] transition-all duration-1000"
                 />
               </svg>
               <span className="absolute text-sm font-bold">{completionPercentage}%</span>
@@ -116,7 +118,7 @@ function SkillsRadar({ chartData }: { chartData: any[] }) {
     { type: "Technical", value: 60 },
     { type: "Behavioral", value: 75 },
   ];
-  
+
   const displayData = chartData.length > 0 ? chartData : mockData;
 
   return (
@@ -236,18 +238,18 @@ const Dashboard = () => {
   const completed = parsedFeedback.filter((f: any) => f.status === "completed").length;
   const total = data?.interviews?.length || 0;
   const inProgress = total - completed;
-  
+
   const avgScore = parsedFeedback.length > 0
     ? Math.round(parsedFeedback.reduce((s: number, f: any) => s + (f.score || 0), 0) / parsedFeedback.length)
     : 0;
 
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col gap-8 p-4 md:p-8 bg-white min-h-screen rounded-xl">
-      <DashboardHeader 
-        userName={data?.user?.name} 
-        completedInterViews={completed} 
-        totalInterViews={total} 
-        completionPercentage={avgScore} 
+      <DashboardHeader
+        userName={data?.user?.name}
+        completedInterViews={completed}
+        totalInterViews={total}
+        completionPercentage={avgScore}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

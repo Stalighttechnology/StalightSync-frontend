@@ -20,6 +20,7 @@ interface ConfirmationDialogProps {
   confirmText?: string
   cancelText?: string
   isLoading?: boolean
+  variant?: 'danger' | 'info' | 'warning'
 }
 
 const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
@@ -28,27 +29,29 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   onConfirm,
   title,
   description,
-  confirmText = 'Delete',
+  confirmText = 'Confirm',
   cancelText = 'Cancel',
   isLoading = false,
+  variant = 'danger'
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className="rounded-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={onClose} disabled={isLoading} className="rounded-xl">
             {cancelText}
           </Button>
           <Button
-            variant="destructive"
+            variant={variant === 'danger' ? 'destructive' : 'default'}
             onClick={onConfirm}
             disabled={isLoading}
+            className="rounded-xl"
           >
-            {isLoading ? 'Deleting...' : confirmText}
+            {isLoading ? 'Processing...' : confirmText}
           </Button>
         </DialogFooter>
       </DialogContent>

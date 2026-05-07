@@ -6,19 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Brain, Timer, ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 import { apiFetch, authenticatedFetch } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { QueryKeys } from "@/hooks/react-query/keys";
-import { toast } from "sonner";
-import InterviewLayout from "./InterviewLayout";
 
-export default function AptitudeInterview({ interviewId: providedInterviewId }: { interviewId?: string }) {
+export default function AptitudeInterviewPage({ interviewId: providedInterviewId }: { interviewId?: string }) {
   const navigate = useNavigate();
   const params = useParams();
   const queryClient = useQueryClient();
   const interviewHistoryRoute = '/dashboard?tab=interview_history';
-  
   const [interviewData, setInterviewData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [interviewId, setInterviewId] = useState<string | null>(null);
@@ -28,13 +25,19 @@ export default function AptitudeInterview({ interviewId: providedInterviewId }: 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(0);
-  const [totalTime, setTotalTime] = useState<number>(0);
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [totalTime, setTotalTime] = useState<number | null>(null);
+  const timerRef = useRef<number | null>(null);
 
-  const timerRef = useRef<any>(null);
+  const formatTime = (seconds: number | null) => {
+    if (!seconds || seconds <= 0) return '00:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   useEffect(() => {
+    let mounted = true;
     const fetchInterview = async () => {
       try {
         setLoading(true);
@@ -42,25 +45,18 @@ export default function AptitudeInterview({ interviewId: providedInterviewId }: 
         const res = await authenticatedFetch(`interview/get/${id}/`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fetch interview');
-        
+        // unify questions
         const questions = data.questions && Array.isArray(data.questions) ? data.questions : (data.questions?.questions || []);
-        setInterviewData({ ...data, questions });
-        
-        const totalSec = questions.length * 60;
-        setTotalTime(totalSec);
-
-        const timerKey = `aptitude_timer_${id}`;
-        const stored = localStorage.getItem(timerKey);
-        if (stored) {
-          const endAt = parseInt(stored, 10) || 0;
-          const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-          setTimeLeft(remaining > 0 ? remaining : totalSec);
-        } else {
-          const newEnd = Date.now() + totalSec * 1000;
-          localStorage.setItem(timerKey, String(newEnd));
-          setTimeLeft(totalSec);
+        if (mounted) setInterviewData({ ...data, questions });
+        // set timer based on question counts (1 min per aptitude question)
+        const fetchedQuestions = data.questions && Array.isArray(data.questions) ? data.questions : (data.questions?.questions || []);
+        let aptCount = fetchedQuestions.filter((q: any) => q.type === 'aptitude').length;
+        // If no explicit type flags found, assume all questions are aptitude
+        if (aptCount === 0 && fetchedQuestions.length > 0) {
+          aptCount = fetchedQuestions.length;
         }
 
+        // start server session for this aptitude interview (store sessionId)
         try {
           const startRes = await apiFetch('/interview/session/start/', {
             method: 'POST',
@@ -68,168 +64,280 @@ export default function AptitudeInterview({ interviewId: providedInterviewId }: 
           });
           if (startRes.ok) {
             const startData = await startRes.json();
-            if (startData && startData.sessionId) setSessionId(String(startData.sessionId));
+            if (startData && startData.sessionId) {
+              setSessionId(String(startData.sessionId));
+            }
           }
-        } catch (e) {}
-        
-        setInterviewId(id);
-      } catch (err: any) {
-        setError(err.message);
+          setInterviewId(String(id));
+        } catch (e) {
+          // ignore network/start failures for now; UI will continue with local timer
+        }
+        const totalSec = aptCount * 60; // 1 minute per aptitude question
+        if (mounted) {
+          setTotalTime(totalSec);
+          // persist end timestamp so refresh resumes remaining time
+          try {
+            if (typeof window !== 'undefined') {
+              const timerKey = `aptitude_timer_${id}`;
+              const stored = window.localStorage.getItem(timerKey);
+              if (stored) {
+                const endAt = parseInt(stored, 10) || 0;
+                const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+                if (remaining > 0) {
+                  setTimeLeft(remaining);
+                } else {
+                  const newEnd = Date.now() + totalSec * 1000;
+                  window.localStorage.setItem(timerKey, String(newEnd));
+                  setTimeLeft(totalSec);
+                }
+              } else {
+                const newEnd = Date.now() + totalSec * 1000;
+                window.localStorage.setItem(timerKey, String(newEnd));
+                setTimeLeft(totalSec);
+              }
+            } else {
+              setTimeLeft(totalSec);
+            }
+          } catch (e) {
+            setTimeLeft(totalSec);
+          }
+        }
+      } catch (e: any) {
+        setError(e.message);
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
-
     fetchInterview();
-  }, [providedInterviewId, params.id]);
+    return () => { mounted = false; };
+  }, []);
 
+  // start countdown
   useEffect(() => {
-    if (timeLeft > 0 && !submitted) {
-      timerRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            handleSubmit();
-            return 0;
+    if (timeLeft === null || timeLeft <= 0) return;
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    timerRef.current = window.setInterval(() => {
+      setTimeLeft(prev => {
+        if (!prev || prev <= 1) {
+          if (timerRef.current) {
+            window.clearInterval(timerRef.current);
+            timerRef.current = null;
           }
-          setElapsedTime(e => e + 1);
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(timerRef.current);
-  }, [timeLeft, submitted]);
+          // auto-submit when time ends
+          submit();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
 
-  const handleSubmit = async () => {
-    if (submitted) return;
+    return () => {
+      if (timerRef.current) {
+        window.clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [timeLeft]);
+
+  if (loading) return <div className="flex items-center justify-center min-h-screen">Loading aptitude interview...</div>;
+  if (error) return <div className="flex items-center justify-center min-h-screen text-red-500">Error: {error}</div>;
+  if (!interviewData) return <div className="flex items-center justify-center min-h-screen">No interview data</div>;
+
+  const questions: any[] = interviewData.questions || [];
+  const q = questions[current];
+  const progress = ((current + 1) / Math.max(questions.length, 1)) * 100;
+
+  const getQuestionKey = (question: any, index: number) => {
+    return String(
+      question?.id ??
+      question?.questionId ??
+      question?.question_id ??
+      `question-${index}`
+    );
+  };
+
+  const selectOption = (questionKey: string, optionKey: string) => {
+    setAnswers(prev => ({ ...prev, [questionKey]: optionKey }));
+  };
+
+  const next = () => { if (current < questions.length - 1) setCurrent(current + 1); };
+  const prev = () => { if (current > 0) setCurrent(current - 1); };
+
+  const submit = async () => {
+    const scorableQuestions = questions
+      .map((question, index) => ({ question, index }))
+      .filter(({ question }) => question?.options && question?.correctAnswer !== undefined);
+
+    let earnedScore = 0;
+    const perQuestionWeight = scorableQuestions.length ? 100 / scorableQuestions.length : 0;
+
+    scorableQuestions.forEach(({ question, index }) => {
+      const userKey = answers[getQuestionKey(question, index)];
+      if (!userKey) return;
+      const normalizedUserKey = String(userKey).trim().toUpperCase();
+      const normalizedCorrectAnswer = String(question.correctAnswer).trim().toUpperCase();
+
+      if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
+        if (normalizedUserKey === normalizedCorrectAnswer) {
+          earnedScore += perQuestionWeight;
+        }
+        return;
+      }
+
+      if (Array.isArray(question.options) && /^[A-Z]$/.test(normalizedCorrectAnswer)) {
+        if (normalizedUserKey === normalizedCorrectAnswer) {
+          earnedScore += perQuestionWeight;
+        }
+        return;
+      }
+
+      let selectedText = '';
+      if (question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
+        selectedText = question.options[userKey] || '';
+      } else if (Array.isArray(question.options)) {
+        const idx = (userKey || '').charCodeAt(0) - 65;
+        selectedText = question.options[idx] || '';
+      }
+
+      const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+      if (normalize(selectedText) === normalize(question.correctAnswer)) {
+        earnedScore += perQuestionWeight;
+      }
+    });
+
+    const percent = Math.round(Math.max(0, Math.min(100, earnedScore)));
+    setScore(percent);
     setSubmitted(true);
-    
+    // send results to backend (include sessionId and aptitude_score)
     try {
-      const questions = interviewData.questions;
-      let correct = 0;
-      questions.forEach((q: any) => {
-        if (answers[q.id] === q.correctAnswer) correct++;
-      });
-      const finalScore = Math.round((correct / questions.length) * 100);
-      setScore(finalScore);
+      const id = (interviewData?.id) || providedInterviewId || params.id || null;
+      if (id) {
+        const submitRes = await apiFetch('/interview/submit/', {
+          method: 'POST',
+          body: JSON.stringify({ interviewId: id, totalScore: percent, aptitude_score: percent, sessionId }),
+        });
 
-      await apiFetch('/interview/submit/', {
-        method: "POST",
-        body: JSON.stringify({
-          interviewId,
-          totalScore: finalScore,
-          sessionId,
-          feedback: `Aptitude interview completed. Score: ${finalScore}%`,
-        }),
-      });
+        if (!submitRes.ok) {
+          const err = await submitRes.json().catch(() => ({}));
+          throw new Error(err?.error || `Failed to submit interview: ${submitRes.status}`);
+        }
 
-      localStorage.removeItem(`aptitude_timer_${interviewId}`);
-      await queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] });
-      toast.success("Interview submitted successfully!");
+        // Refresh attend-interview + history tables on dashboard
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
+        ]);
+
+        navigate(interviewHistoryRoute);
+      }
     } catch (e) {
-      toast.error("Failed to submit results");
+      console.error('Error submitting aptitude interview:', e);
+    }
+    // Optionally: you could POST results to backend here to persist
+    // clear persisted timer
+    try {
+      if (typeof window !== 'undefined') {
+        const resolved = (params as any);
+        // params may be a promise; try to read id from interviewData if available
+        const id = (interviewData?.id) || (resolved?.id) || null;
+        if (id) {
+          const timerKey = `aptitude_timer_${id}`;
+          window.localStorage.removeItem(timerKey);
+        }
+      }
+    } catch (e) {
+      // ignore
     }
   };
 
-  if (loading) return <div className="h-screen flex items-center justify-center">Loading...</div>;
-  if (error) return <div className="h-screen flex items-center justify-center text-red-500">{error}</div>;
-
-  const questions = interviewData.questions;
-  const currentQuestion = questions[current];
-
-  return (
-    <InterviewLayout
-      title={interviewData.name || "Aptitude Interview"}
-      elapsedTime={elapsedTime}
-      onEndSession={() => navigate(interviewHistoryRoute)}
-    >
-      <div className="flex flex-col gap-6 h-full max-w-4xl mx-auto w-full overflow-hidden">
-        {/* Progress Bar */}
-        <div className="space-y-2 shrink-0">
-          <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest">
-            <span>Progress</span>
-            <span>{current + 1} of {questions.length} Questions</span>
-          </div>
-          <Progress value={((current + 1) / questions.length) * 100} className="h-2 bg-gray-100 dark:bg-gray-800" />
-        </div>
-
-        {/* Question Card */}
-        <Card className="flex-1 rounded-[2.5rem] border-none shadow-2xl bg-white dark:bg-gray-900 flex flex-col overflow-hidden">
-          <CardHeader className="p-8 border-b border-gray-50 dark:border-gray-800">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center border border-indigo-100">
-                <Brain className="w-5 h-5 text-indigo-600" />
-              </div>
-              <Badge className="bg-indigo-50 text-indigo-600 border-indigo-100">Question {current + 1}</Badge>
-            </div>
-            <CardTitle className="text-2xl font-bold leading-relaxed text-gray-900 dark:text-white">
-              {currentQuestion.question}
+  if (submitted && score !== null) {
+    return (
+      <div className="container mx-auto p-6 max-w-2xl">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>Aptitude Results</span>
+              <Badge className="!bg-[#1d243c] !text-white">Score: {score}%</Badge>
             </CardTitle>
           </CardHeader>
-
-          <CardContent className="flex-1 overflow-y-auto p-8 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {currentQuestion.options?.map((option: string, idx: number) => (
-                <button
-                  key={idx}
-                  onClick={() => setAnswers({ ...answers, [currentQuestion.id]: option })}
-                  className={`group relative p-6 rounded-3xl text-left transition-all border-2 flex items-center justify-between ${
-                    answers[currentQuestion.id] === option
-                      ? "border-indigo-600 bg-indigo-50/50 ring-4 ring-indigo-50"
-                      : "border-gray-100 bg-gray-50/30 hover:border-indigo-200 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${
-                      answers[currentQuestion.id] === option ? "bg-indigo-600 text-white" : "bg-white text-gray-400 border border-gray-100"
-                    }`}>
-                      {String.fromCharCode(65 + idx)}
-                    </div>
-                    <span className={`font-semibold ${answers[currentQuestion.id] === option ? "text-indigo-900" : "text-gray-700"}`}>
-                      {option}
-                    </span>
-                  </div>
-                  {answers[currentQuestion.id] === option && (
-                    <CheckCircle className="w-6 h-6 text-indigo-600 animate-in zoom-in duration-300" />
-                  )}
-                </button>
-              ))}
+          <CardContent>
+            <p className="mb-4">You scored <strong>{score}%</strong> on the aptitude section.</p>
+            <div className="text-right">
+              <Button onClick={() => navigate(interviewHistoryRoute)} className="inline-flex items-center !bg-[#1d243c] hover:!bg-black !text-white">
+                <CheckCircle className="mr-2" /> Go To Interview History
+              </Button>
             </div>
           </CardContent>
-
-          {/* Navigation Controls */}
-          <div className="p-8 bg-gray-50/50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between shrink-0">
-            <Button
-              variant="outline"
-              onClick={() => setCurrent(prev => Math.max(0, prev - 1))}
-              disabled={current === 0}
-              className="rounded-2xl px-6 h-12 gap-2 font-bold"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Previous
-            </Button>
-
-            {current === questions.length - 1 ? (
-              <Button
-                onClick={handleSubmit}
-                disabled={submitted}
-                className="rounded-2xl px-8 h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-100 gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                Complete Interview
-              </Button>
-            ) : (
-              <Button
-                onClick={() => setCurrent(prev => Math.min(questions.length - 1, prev + 1))}
-                className="rounded-2xl px-8 h-12 bg-gray-900 hover:bg-black text-white font-bold shadow-lg gap-2"
-              >
-                Next Question
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            )}
-          </div>
         </Card>
       </div>
-    </InterviewLayout>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-4 max-w-3xl">
+      <div className="mb-4 bg-white p-4 rounded shadow">
+        <div className="flex justify-between items-center mb-2">
+          <div>
+            <div className="text-sm text-gray-600">Question</div>
+            <div className="font-semibold">{current + 1} of {questions.length}</div>
+          </div>
+          <div className="w-1/2">
+            <Progress value={progress} />
+          </div>
+          <div className="text-right">
+            <div className="text-xs text-gray-500">Time Remaining</div>
+            <div className="font-mono font-semibold text-lg">{formatTime(timeLeft)}</div>
+          </div>
+        </div>
+      </div>
+
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>{q.question}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {(() => {
+              // Build options array of { key, text } preserving keys when provided
+              let opts: { key: string; text: string }[] = [];
+              if (q.options && typeof q.options === 'object' && !Array.isArray(q.options)) {
+                try {
+                  opts = Object.entries(q.options).map(([k, v]) => ({ key: String(k), text: String(v) }));
+                } catch (e) {
+                  opts = [];
+                }
+              } else if (Array.isArray(q.options)) {
+                opts = q.options.map((v: any, i: number) => ({ key: String.fromCharCode(65 + i), text: String(v) }));
+              } else if (typeof q.options === 'string') {
+                const parts = q.options.split(/\r?\n/).map((s: string) => s.trim()).filter(Boolean);
+                opts = parts.map((v: string, i: number) => ({ key: String.fromCharCode(65 + i), text: v }));
+              }
+
+              return opts.map((optObj, idx) => (
+                <label key={optObj.key || idx} className="flex items-center space-x-3">
+                  <input
+                    type="radio"
+                    name={`q-${getQuestionKey(q, current)}`}
+                    value={optObj.key}
+                    checked={answers[getQuestionKey(q, current)] === optObj.key}
+                    onChange={() => selectOption(getQuestionKey(q, current), optObj.key)}
+                  />
+                  <span>{optObj.key}. {optObj.text}</span>
+                </label>
+              ));
+            })()}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex justify-between">
+        <Button onClick={prev} disabled={current === 0} variant="outline" className="!bg-white hover:!bg-gray-100 !text-gray-900 !border-gray-300">Previous</Button>
+        {current < questions.length - 1 ? (
+          <Button onClick={next} className="!bg-[#1d243c] hover:!bg-black !text-white">Next</Button>
+        ) : (
+          <Button onClick={submit} className="!bg-green-600 hover:!bg-green-700 !text-white">Submit</Button>
+        )}
+      </div>
+    </div>
   );
 }

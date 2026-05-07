@@ -1,26 +1,24 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, CheckCircle, Brain, Send, User, Bot, Sparkles, MessageSquare } from "lucide-react";
-import { authenticatedFetch, apiFetch } from "@/lib/api";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
-import InterviewLayout from "./InterviewLayout";
+import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { authenticatedFetch } from "@/lib/api";
 
 interface GeminiQuestion {
   id: string;
   question: string;
-  type: string;
-  difficulty: string;
+  type: "technical" | "behavioral" | "system-design" | "aptitude";
+  difficulty: "Easy" | "Medium" | "Hard";
   category: string;
-  options?: string[];
-  correctAnswer?: string;
+  hints?: string[];
+  options?: string[]; // For multiple choice questions
+  correctAnswer?: string; // For multiple choice questions
 }
 
 interface InterviewResponse {
@@ -29,45 +27,62 @@ interface InterviewResponse {
   answer: string;
 }
 
-export default function ChatInterview({ interviewId: providedInterviewId }: { interviewId?: string }) {
+interface InterviewEvaluation {
+  feedback: string;
+  score: number;
+  strengths: string[];
+  improvements: string[];
+  technicalSkills: number;
+  communication: number;
+  problemSolving: number;
+  systemDesign: number;
+}
+
+export default function GeminiInterviewPage({ interviewId: providedInterviewId }: { interviewId?: string }) {
   const navigate = useNavigate();
   const params = useParams();
-  
   const [interviewData, setInterviewData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [current, setCurrent] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<InterviewResponse[]>([]);
   const [currentAnswer, setCurrentAnswer] = useState("");
-  const [elapsedTime, setElapsedTime] = useState(0);
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [selectedOption, setSelectedOption] = useState<string>("");
+  const [showHints, setShowHints] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [evaluation, setEvaluation] = useState<InterviewEvaluation | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState(0); // Will be set based on number of questions
+  const [interviewId, setInterviewId] = useState<string>("");
 
   useEffect(() => {
-    const fetchInterview = async () => {
+
+    const fetchInterviewData = async () => {
       try {
         setLoading(true);
         const id = providedInterviewId || params.id || '';
+        setInterviewId(id);
         const response = await authenticatedFetch(`interview/get/${id}/`);
         const data = await response.json();
-        
-        if (!response.ok) throw new Error(data.error || "Failed to fetch interview data");
-        
-        const interview = data.questions?.questions ? data.questions : data;
+
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to fetch interview data");
+        }
+
+        // Extract the Gemini interview data from the questions field
+        let interview;
+        if (data.questions && typeof data.questions === 'object' && data.questions.questions) {
+          interview = data.questions;
+        } else {
+          // Handle case where questions might be directly in the data object
+          interview = data;
+        }
+
         setInterviewData(interview);
 
-        try {
-          const startRes = await apiFetch('/interview/session/start/', {
-            method: 'POST',
-            body: JSON.stringify({ interviewId: id }),
-          });
-          if (startRes.ok) {
-            const startData = await startRes.json();
-            if (startData && startData.sessionId) setSessionId(String(startData.sessionId));
-          }
-        } catch (e) {}
+        // Set timer based on number of questions (2 minutes per question)
+        const noOfQuestions = interview.noOfQuestions || 5;
+        const totalTime = noOfQuestions * 2 * 60; // 2 minutes per question in seconds
+        setTimeRemaining(totalTime);
       } catch (err: any) {
         setError(err.message);
       } finally {
@@ -75,160 +90,436 @@ export default function ChatInterview({ interviewId: providedInterviewId }: { in
       }
     };
 
-    fetchInterview();
+    fetchInterviewData();
   }, [providedInterviewId, params.id]);
 
+  // Timer effect
   useEffect(() => {
-    const timer = setInterval(() => setElapsedTime(e => e + 1), 1000);
+    if (!interviewData || evaluation) return;
+
+    const timer = setInterval(() => {
+      setTimeRemaining((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          handleSubmitInterview();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
     return () => clearInterval(timer);
-  }, []);
+  }, [interviewData, evaluation]);
 
-  const handleSend = async () => {
-    if (!currentAnswer.trim()) return;
-    
-    const question = interviewData.questions[current];
-    const newResponses = [...responses, { questionId: question.id, question: question.question, answer: currentAnswer }];
-    setResponses(newResponses);
-    setCurrentAnswer("");
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
 
-    if (current < interviewData.questions.length - 1) {
-      setCurrent(current + 1);
-    } else {
-      handleSubmit(newResponses);
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < (interviewData.questions?.length || 0) - 1) {
+      // Save current response
+      const answer = currentQuestion.type === "aptitude" ? selectedOption : currentAnswer;
+      const newResponse: InterviewResponse = {
+        questionId: interviewData.questions[currentQuestionIndex].id,
+        question: interviewData.questions[currentQuestionIndex].question,
+        answer: answer,
+      };
+
+      setResponses([...responses, newResponse]);
+      setCurrentAnswer("");
+      setSelectedOption("");
+      setShowHints(false);
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
 
-  const handleSubmit = async (finalResponses: InterviewResponse[]) => {
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      // Save current response if not already saved
+      let updatedResponses = [...responses];
+      const existingResponseIndex = updatedResponses.findIndex(
+        r => r.questionId === interviewData.questions[currentQuestionIndex].id
+      );
+
+      const answer = currentQuestion.type === "aptitude" ? selectedOption : currentAnswer;
+
+      if (existingResponseIndex !== -1) {
+        updatedResponses[existingResponseIndex].answer = answer;
+      } else {
+        const newResponse: InterviewResponse = {
+          questionId: interviewData.questions[currentQuestionIndex].id,
+          question: interviewData.questions[currentQuestionIndex].question,
+          answer: answer,
+        };
+        updatedResponses.push(newResponse);
+      }
+
+      setResponses(updatedResponses);
+      const previousQuestion = interviewData.questions[currentQuestionIndex - 1];
+      const previousResponse = updatedResponses.find(r =>
+        r.questionId === previousQuestion.id
+      );
+
+      if (previousQuestion.type === "aptitude" && previousQuestion.options) {
+        setSelectedOption(previousResponse?.answer || "");
+        setCurrentAnswer("");
+      } else {
+        setCurrentAnswer(previousResponse?.answer || "");
+        setSelectedOption("");
+      }
+
+      setShowHints(false);
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const handleSubmitInterview = async () => {
+    // Save current response
+    const updatedResponses = [...responses];
+    const answer = currentQuestion.type === "aptitude" ? selectedOption : currentAnswer;
+    const newResponse: InterviewResponse = {
+      questionId: interviewData.questions[currentQuestionIndex].id,
+      question: interviewData.questions[currentQuestionIndex].question,
+      answer: answer,
+    };
+    updatedResponses.push(newResponse);
+    setResponses(updatedResponses);
+
     setIsSubmitting(true);
+
     try {
-      await apiFetch('/interview/submit/', {
-        method: "POST",
+      // Submit responses for evaluation
+      const response = await authenticatedFetch(`interview/gemini/`, {
+        method: "PUT",
         body: JSON.stringify({
-          interviewId: providedInterviewId || params.id,
-          totalScore: 0, // AI evaluation happens on backend usually
-          sessionId,
-          submissions: finalResponses,
-          feedback: "Chat interview completed.",
+          interviewId: interviewId,
+          responses: updatedResponses,
+          userId: interviewData.userId || interviewData.user?.id,
         }),
       });
-      toast.success("Interview completed!");
-      navigate("/dashboard?tab=interview_history");
-    } catch (e) {
-      toast.error("Failed to submit results");
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to evaluate interview");
+      }
+
+      setEvaluation(result.evaluation);
+    } catch (error: any) {
+      console.error("Error submitting interview:", error);
+      setError(error.message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (loading) return <div className="h-screen flex items-center justify-center">Loading...</div>;
-  if (error) return <div className="h-screen flex items-center justify-center text-red-500">{error}</div>;
+  const handleFinish = () => {
+    navigate("/dashboard");
+  };
 
-  const questions = interviewData.questions;
-  const currentQuestion = questions[current];
-
-  return (
-    <InterviewLayout
-      title={interviewData.title || "Chat Interview"}
-      elapsedTime={elapsedTime}
-      onEndSession={() => navigate("/dashboard")}
-      sidebar={
-        <Card className="flex-1 rounded-[2.5rem] border-none shadow-2xl bg-white dark:bg-gray-900 flex flex-col overflow-hidden relative">
-          <div className="p-6 border-b border-gray-50 dark:border-gray-800 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-indigo-600" />
-              <h2 className="font-bold text-gray-900 dark:text-white">Chat History</h2>
-            </div>
-            <Badge variant="outline" className="text-indigo-600 border-indigo-100 dark:text-indigo-400 dark:border-indigo-900">
-              {responses.length} / {questions.length} Answered
-            </Badge>
-          </div>
-
-          <ScrollArea className="flex-1 p-6" ref={scrollRef}>
-            <div className="space-y-6">
-              {responses.length === 0 ? (
-                <div className="h-64 flex flex-col items-center justify-center text-gray-400 space-y-3 opacity-50">
-                  <Sparkles className="w-12 h-12" />
-                  <p className="text-sm font-medium">Your conversation will appear here...</p>
-                </div>
-              ) : (
-                responses.map((m, i) => (
-                  <div key={i} className="space-y-4">
-                    <div className="flex flex-col items-start">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <div className="w-6 h-6 rounded-lg bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600">
-                          <Bot className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Interviewer</span>
-                      </div>
-                      <div className="max-w-[85%] p-4 rounded-2xl text-sm font-medium bg-gray-50 border border-gray-100 rounded-tl-none">
-                        {m.question}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className="flex items-center gap-2 mb-1.5 flex-row-reverse">
-                        <div className="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-600">
-                          <User className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">You</span>
-                      </div>
-                      <div className="max-w-[85%] p-4 rounded-2xl text-sm font-medium bg-indigo-600 text-white rounded-tr-none shadow-sm">
-                        {m.answer}
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </Card>
-      }
-    >
-      <div className="flex flex-col gap-6 h-full overflow-hidden">
-        <div className="space-y-2 shrink-0">
-          <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest">
-            <span>Interview Progress</span>
-            <span>{current + 1} of {questions.length}</span>
-          </div>
-          <Progress value={((current + 1) / questions.length) * 100} className="h-2 bg-indigo-50" />
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+          <p className="mt-2">Loading interview...</p>
         </div>
+      </div>
+    );
+  }
 
-        <Card className="flex-1 rounded-[2.5rem] border-none shadow-2xl bg-white dark:bg-gray-900 flex flex-col overflow-hidden">
-          <CardHeader className="p-8 border-b border-gray-50">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center">
-                <Brain className="w-5 h-5 text-indigo-600" />
-              </div>
-              <Badge className="bg-indigo-50 text-indigo-600 border-indigo-100">Question {current + 1}</Badge>
-            </div>
-            <CardTitle className="text-2xl font-bold leading-relaxed">
-              {currentQuestion.question}
+  if (error) {
+    return (
+      <div className="container mx-auto p-6">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <CardTitle className="text-red-500 flex items-center">
+              <AlertCircle className="mr-2" />
+              Error
             </CardTitle>
           </CardHeader>
+          <CardContent>
+            <p className="text-red-500">{error}</p>
+            <Button
+              onClick={() => navigate("/dashboard")}
+              className="mt-4"
+            >
+              Back to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-          <CardContent className="flex-1 p-8 flex flex-col gap-6">
-            <div className="flex-1">
-              <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Your Answer</h3>
-              <Textarea
-                placeholder="Type your detailed response here..."
-                className="flex-1 min-h-[200px] rounded-3xl border-gray-100 bg-gray-50/50 p-6 focus:ring-4 focus:ring-indigo-50 transition-all resize-none text-lg leading-relaxed"
-                value={currentAnswer}
-                onChange={(e) => setCurrentAnswer(e.target.value)}
-              />
+  if (!interviewData) {
+    return (
+      <div className="container mx-auto p-6">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <CardTitle className="text-orange-500">No Data</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>No interview data found.</p>
+            <Button
+              onClick={() => navigate("/dashboard")}
+              className="mt-4"
+            >
+              Back to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (evaluation) {
+    return (
+      <div className="container mx-auto p-6 max-w-4xl">
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>Interview Evaluation</span>
+              <Badge variant="secondary" className="text-lg">
+                Score: {evaluation.score}/100
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div className="text-center p-3 bg-blue-50 rounded-lg">
+                <p className="text-sm text-gray-600">Technical Skills</p>
+                <p className="text-xl font-bold">{evaluation.technicalSkills}</p>
+              </div>
+              <div className="text-center p-3 bg-green-50 rounded-lg">
+                <p className="text-sm text-gray-600">Communication</p>
+                <p className="text-xl font-bold">{evaluation.communication}</p>
+              </div>
+              <div className="text-center p-3 bg-purple-50 rounded-lg">
+                <p className="text-sm text-gray-600">Problem Solving</p>
+                <p className="text-xl font-bold">{evaluation.problemSolving}</p>
+              </div>
+              <div className="text-center p-3 bg-yellow-50 rounded-lg">
+                <p className="text-sm text-gray-600">System Design</p>
+                <p className="text-xl font-bold">{evaluation.systemDesign}</p>
+              </div>
             </div>
-            
-            <div className="flex justify-end gap-4">
-              <Button
-                onClick={handleSend}
-                disabled={!currentAnswer.trim() || isSubmitting}
-                className="rounded-2xl px-8 h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-100 gap-3"
-              >
-                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                {current === questions.length - 1 ? "Finish Interview" : "Next Question"}
+
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold mb-2">Feedback</h3>
+              <p className="text-gray-700 whitespace-pre-wrap">{evaluation.feedback}</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Strengths</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  {evaluation.strengths.map((strength, index) => (
+                    <li key={index} className="text-green-700">{strength}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Areas for Improvement</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  {evaluation.improvements.map((improvement, index) => (
+                    <li key={index} className="text-orange-700">{improvement}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <Button onClick={handleFinish} className="w-full md:w-auto">
+                <CheckCircle className="mr-2" />
+                Finish Interview
               </Button>
             </div>
           </CardContent>
         </Card>
       </div>
-    </InterviewLayout>
+    );
+  }
+
+  // Ensure we have questions data
+  const questions = interviewData.questions || [];
+  if (questions.length === 0) {
+    return (
+      <div className="container mx-auto p-6">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <CardTitle className="text-orange-500">No Questions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>No questions found for this interview.</p>
+            <Button
+              onClick={() => navigate("/dashboard")}
+              className="mt-4"
+            >
+              Back to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+  return (
+    <div className="container mx-auto p-4 max-w-4xl">
+      {/* Timer and Progress */}
+      <div className="flex flex-col md:flex-row justify-between items-center mb-6 p-4 bg-white rounded-lg shadow">
+        <div className="flex items-center mb-2 md:mb-0">
+          <div className="text-2xl font-mono bg-gray-800 text-white px-3 py-1 rounded">
+            {formatTime(timeRemaining)}
+          </div>
+          <div className="ml-4">
+            <span className="text-sm text-gray-600">Question</span>
+            <div className="font-semibold">
+              {currentQuestionIndex + 1} of {questions.length}
+            </div>
+          </div>
+        </div>
+        <div className="w-full md:w-1/2">
+          <Progress value={progress} className="w-full" />
+        </div>
+      </div>
+
+      {/* Question Card */}
+      <Card className="mb-6">
+        <CardHeader>
+          <div className="flex flex-wrap justify-between items-start gap-2">
+            <CardTitle className="flex-1">
+              {currentQuestion.question}
+            </CardTitle>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline">{currentQuestion.type}</Badge>
+              <Badge variant="outline">{currentQuestion.difficulty}</Badge>
+              <Badge variant="outline">{currentQuestion.category}</Badge>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {currentQuestion.hints && currentQuestion.hints.length > 0 && (
+            <div className="mb-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowHints(!showHints)}
+                className="mb-2"
+              >
+                {showHints ? "Hide Hints" : "Show Hints"}
+              </Button>
+              {showHints && (
+                <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
+                  {currentQuestion.hints.map((hint: string, index: number) => (
+                    <li key={index}>{hint}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div className="mt-4">
+            {currentQuestion.type === "aptitude" && currentQuestion.options ? (
+              <div>
+                <label className="block text-sm font-medium mb-3">
+                  Choose the correct answer:
+                </label>
+                <div className="space-y-2">
+                  {currentQuestion.options?.map((option: string, index: number) => (
+                    <div key={index} className="flex items-center">
+                      <input
+                        type="radio"
+                        id={`option-${index}`}
+                        name="answer"
+                        value={option}
+                        checked={selectedOption === option}
+                        onChange={(e) => setSelectedOption(e.target.value)}
+                        className="mr-3"
+                      />
+                      <label
+                        htmlFor={`option-${index}`}
+                        className="cursor-pointer text-sm"
+                      >
+                        <span className="font-medium mr-2">
+                          {String.fromCharCode(65 + index)}.
+                        </span>
+                        {option}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="answer" className="block text-sm font-medium mb-2">
+                  Your Answer
+                </label>
+                <Textarea
+                  id="answer"
+                  value={currentAnswer}
+                  onChange={(e) => setCurrentAnswer(e.target.value)}
+                  placeholder="Type your answer here..."
+                  rows={8}
+                  className="w-full"
+                />
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex flex-wrap justify-between gap-3">
+        <div>
+          <Button
+            onClick={handlePreviousQuestion}
+            disabled={currentQuestionIndex === 0}
+            variant="outline"
+          >
+            Previous
+          </Button>
+        </div>
+        <div className="flex gap-3">
+          {currentQuestionIndex < questions.length - 1 ? (
+            <Button
+              onClick={handleNextQuestion}
+              disabled={
+                currentQuestion.type === "aptitude"
+                  ? !selectedOption
+                  : !currentAnswer.trim()
+              }
+            >
+              Next Question
+            </Button>
+          ) : (
+            <Button
+              onClick={handleSubmitInterview}
+              disabled={
+                isSubmitting ||
+                (currentQuestion.type === "aptitude"
+                  ? !selectedOption
+                  : !currentAnswer.trim())
+              }
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                "Submit Interview"
+              )}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

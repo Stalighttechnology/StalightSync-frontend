@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import { authenticatedFetch } from '@/lib/api';
-import InterviewContent from '@/components/student/interview/interview-content';
-import CodingInterviewPage from './InterviewCoding';
-import GeminiInterviewPage from './InterviewGemini';
-import AptitudeInterviewPage from './InterviewAptitude';
+import CodingInterview from '@/components/student/interview/CodingInterview';
+import ChatInterview from '@/components/student/interview/ChatInterview';
+import AptitudeInterview from '@/components/student/interview/AptitudeInterview';
+import VoiceInterview from '@/components/student/interview/VoiceInterview';
 
 const InterviewPage = () => {
   const { id } = useParams();
@@ -55,20 +55,21 @@ const InterviewPage = () => {
   const rawType = (data?.interview_type || data?.interviewType || data?.type || '').toString();
   const normalizedType = rawType.toLowerCase();
 
+  // Route to the appropriate sub-component based on type or data structure
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
-    return <CodingInterviewPage interviewId={id} />;
+    return <CodingInterview interviewId={id} />;
   }
 
   if (normalizedType.includes('aptitude')) {
-    return <AptitudeInterviewPage interviewId={id} />;
+    return <AptitudeInterview interviewId={id} />;
   }
 
-  if (normalizedType.includes('gemini') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {
-    return <GeminiInterviewPage interviewId={id} />;
+  if (normalizedType.includes('gemini') || normalizedType.includes('chat') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {
+    return <ChatInterview interviewId={id} />;
   }
 
-  return <InterviewContent data={data} />;
+  // Default to VoiceInterview if it's a mock session or similar
+  return <VoiceInterview InterViewData={data} startInterview={true} />;
 };
 
 export default InterviewPage;
-
