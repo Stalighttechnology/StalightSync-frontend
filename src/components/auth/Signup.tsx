@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CreateNewUser } from '@/lib/users'
+import { persistAuth, getDefaultRedirectPath } from '@/context/AuthContext'
 
 const formItems = [
+  { name: 'Organization Name', type: 'text', placeHolder: 'enter organization name' },
   { name: 'Full Name', type: 'text', placeHolder: 'enter full name' },
   { name: 'Email', type: 'email', placeHolder: 'enter email' },
   { name: 'Password', type: 'password', placeHolder: 'enter password' },
@@ -12,6 +14,7 @@ const formItems = [
 const Signup = () => {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
+    orgname: '',
     fullname: '',
     email: '',
     password: '',
@@ -42,11 +45,27 @@ const Signup = () => {
     }
 
     try {
-      await CreateNewUser({
+      const data = await CreateNewUser({
         fullname: formData.fullname,
         email: formData.email,
         password: formData.password,
+        orgName: formData.orgname,
       })
+
+      // If backend returned tokens and user, persist and redirect to dashboard
+      if (data && (data.access || data.token)) {
+        const access = data.access || data.token || data.access_token
+        const refresh = data.refresh || data.refresh_token
+        const user = data.user
+        try {
+          persistAuth({ access, refresh, user })
+        } catch (e) {
+          // Best-effort; continue
+        }
+        const redirect = getDefaultRedirectPath(user?.role)
+        navigate(redirect)
+        return
+      }
 
       setSuccess(true)
       setTimeout(() => {
@@ -92,7 +111,8 @@ const Signup = () => {
         <div className="flex gap-3 flex-col">
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
             {formItems.map((item) => {
-              const fieldName = item.name.replace(/ /g, '').toLowerCase()
+              // Map display names to formData keys. Keep `orgname` key for Organization Name
+              const fieldName = item.name === 'Organization Name' ? 'orgname' : item.name.replace(/ /g, '').toLowerCase()
               return (
                 <section key={fieldName} className="flex flex-col gap-1">
                   <label className="text-sm md:text-[16px]" htmlFor={fieldName}>

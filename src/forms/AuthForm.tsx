@@ -96,7 +96,7 @@ const AuthForm = (props: AuthFormProps) => {
             setState({
                 success: false,
                 errors: {
-                    general: error?.response?.data?.error || error?.message || 'Unable to reach backend. Check that Django is running on localhost:8001.',
+                    general: error?.response?.data?.error || error?.message || 'Unable to reach backend. Check that Django is running on localhost:8000.',
                 },
             });
         } finally {

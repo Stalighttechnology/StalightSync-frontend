@@ -6,11 +6,12 @@ export const getUserByEmail = async (email: string) => {
 }
 
 export const CreateNewUser = async (userData: any) => {
-    const {email, password, fullname} = userData;
+    const {email, password, fullname, orgName} = userData;
     const response = await API.post('/auth/signup/', {
         email: email,
         password: password,
         name: fullname,
+        org_name: orgName,
     });
 
     return response.data;

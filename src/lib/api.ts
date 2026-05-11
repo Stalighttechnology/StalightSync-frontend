@@ -20,6 +20,24 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     'Content-Type': 'application/json',
   };
 
+  // If the frontend has a stored user payload with an organization, include
+  // it as a header so backend middleware can scope the request reliably.
+  try {
+    if (typeof window !== 'undefined') {
+      const rawUser = localStorage.getItem('user_data');
+      if (rawUser) {
+        const parsed = JSON.parse(rawUser);
+        const orgId = parsed?.org?.id ?? parsed?.org?.pk ?? parsed?.organization?.id ?? parsed?.organization_id ?? parsed?.org_id ?? null;
+        if (orgId) {
+          headers['X-Organization-Id'] = String(orgId);
+        }
+      }
+    }
+  } catch (e) {
+    // Non-fatal: if parsing fails, don't block the request.
+    console.warn('Failed to parse stored user_data for org header', e);
+  }
+
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
   }
