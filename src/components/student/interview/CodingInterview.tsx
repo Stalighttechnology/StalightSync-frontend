@@ -193,7 +193,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const navigate = useNavigate();
   const params = useParams();
   const queryClient = useQueryClient();
-  const interviewHistoryRoute = "/dashboard?tab=interview_history";
+  const interviewHistoryRoute = "/interview-history";
   const [interviewData, setInterviewData] = useState<CodingInterviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -342,9 +342,6 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       } catch (e) {
         // ignore
       }
-
-      // Match AptitudeInterview behavior: navigate to interview history after submission
-      navigate(interviewHistoryRoute);
     } catch (error) {
       console.error("Error saving interview results:", error);
       alert("Failed to save interview results. Please try again.");
@@ -584,10 +581,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           <strong>Interview Complete!</strong> All questions answered.
         </div>
         <button
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate(interviewHistoryRoute)}
           style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
         >
-          Back to Dashboard
+          View Interview History
         </button>
       </div>
     );
@@ -649,11 +646,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               )}
             </div>
 
-            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${
-              interviewData.difficulty === 'Easy' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700' :
-              interviewData.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
-              'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
-            }`}>
+            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${interviewData.difficulty === 'Easy' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700' :
+                interviewData.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
+                  'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
+              }`}>
               {interviewData.difficulty}
             </span>
 

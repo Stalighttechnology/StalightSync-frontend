@@ -15,7 +15,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
   const navigate = useNavigate();
   const params = useParams();
   const queryClient = useQueryClient();
-  const interviewHistoryRoute = '/dashboard?tab=interview_history';
+  const interviewHistoryRoute = '/interview-history';
   const [interviewData, setInterviewData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [interviewId, setInterviewId] = useState<string | null>(null);
@@ -228,7 +228,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
           queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
         ]);
 
-        navigate(interviewHistoryRoute);
+
       }
     } catch (e) {
       console.error('Error submitting aptitude interview:', e);

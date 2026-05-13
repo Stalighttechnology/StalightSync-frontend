@@ -51,7 +51,7 @@ export default function InterviewReportPage() {
   if (!report) return (
     <div className='p-6'>
       <h2 className='text-2xl font-semibold mb-4'>No report available</h2>
-      <Button onClick={() => navigate(-1)}>Go back</Button>
+      <Button onClick={() => navigate('/interview-history')}>Go back to interview history page</Button>
     </div>
   )
 
@@ -166,7 +166,7 @@ export default function InterviewReportPage() {
       </section>
 
       <div className='flex gap-3'>
-        <Button onClick={() => navigate(-1)}>Back</Button>
+        <Button onClick={() => navigate('/interview-history')}>Go back to interview history page</Button>
         <Button onClick={() => alert('Download feature coming soon')}>Download Report (PDF)</Button>
       </div>
     </div>
