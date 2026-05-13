@@ -312,9 +312,11 @@ const ManageStudentsTab = () => {
         })
         fetchStudents(1, selectedBatchId) // Reset to page 1 after adding
       } else {
-        const errMsg = (payload?.error || '').toString().toLowerCase()
-        if (errMsg.includes('already')) {
-          if (payload?.batch_name) {
+        const errMsg = (payload?.error || '').toString()
+        if (errMsg.toLowerCase().includes('already')) {
+          if (errMsg === 'Email already exists') {
+            toast.error('Email already exists')
+          } else if (payload?.batch_name) {
             toast.error(`Student is already assigned to ${payload.batch_name}. Please remove them first.`)
           } else {
             toast.error('Student is already assigned to another batch')
@@ -405,9 +407,11 @@ const ManageStudentsTab = () => {
 
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) {
-        const errMsg = (payload?.error || '').toString().toLowerCase()
-        if (errMsg.includes('already')) {
-          if (payload?.batch_name) {
+        const errMsg = (payload?.error || '').toString()
+        if (errMsg.toLowerCase().includes('already')) {
+          if (errMsg === 'Email already exists') {
+            toast.error('Email already exists')
+          } else if (payload?.batch_name) {
             toast.error(`Student is already assigned to ${payload.batch_name}`)
           } else {
             toast.error('Student is already assigned to another batch')

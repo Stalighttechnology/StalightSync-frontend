@@ -1,5 +1,3 @@
-1. Page -> BatchAdmin/Manage Students
-   Issue -> While adding a new student, entering an already existing email updates/replaces the old student record instead of showing validation error. System should prevent duplicate email registration and display message like "Email already exists"
 3. Page -> BatchAdmin/Dashboard
    Issue -> Icon size responsiveness issue in "Active Interviews" and "Avg Performance" cards
 4. Page -> BatchAdmin/Create Interview

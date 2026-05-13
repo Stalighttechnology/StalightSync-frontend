@@ -206,7 +206,6 @@ const AptitudeInterviewForm = () => {
       const payload = {
         name: assignmentName,
         description: `Aptitude test with ${questions.length} questions`,
-        role: 'Aptitude',
         difficultyLevel,
         interviewType: 'Aptitude Round',
         questions: questions.map((q, index) => ({

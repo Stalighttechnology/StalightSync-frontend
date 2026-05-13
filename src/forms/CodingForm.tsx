@@ -37,7 +37,6 @@ const CodingInterviewForm = () => {
   const [assignmentName, setAssignmentName] = useState('')
   const [numQuestions, setNumQuestions] = useState('5')
   const [difficultyLevel, setDifficultyLevel] = useState<'Easy' | 'Medium' | 'Hard'>('Medium')
-  const [role, setRole] = useState('Software Engineer')
   
   const [questions, setQuestions] = useState<CodingQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -151,8 +150,7 @@ const CodingInterviewForm = () => {
     try {
       const payload = {
         name: assignmentName.trim(),
-        description: `${role} coding assessment with ${questions.length} questions`,
-        role: role,
+        description: `Coding assessment with ${questions.length} questions`,
         difficultyLevel: difficultyLevel,
         interviewType: 'Coding Round',
         questions: questions.map((q, index) => ({
@@ -207,7 +205,6 @@ const CodingInterviewForm = () => {
       setAssignmentName('')
       setNumQuestions('5')
       setDifficultyLevel('Medium')
-      setRole('Software Engineer')
       setQuestions([])
       setCurrentQuestionIndex(0)
 
@@ -296,16 +293,7 @@ const CodingInterviewForm = () => {
               </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <Label className='text-base font-semibold text-gray-900 dark:text-white'>Target Role</Label>
-              <Input
-                type="text"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                placeholder="e.g., Software Engineer, Backend Developer"
-              />
-            </div>
+
 
             <Button
               onClick={handleSetup}

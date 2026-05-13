@@ -31,12 +31,6 @@ const mockInterviewQuestions: (Question | Question[])[] = [
   },
   [
     {
-      label: 'What role are you focusing on?',
-      name: 'role',
-      type: 'input',
-      placeholder: 'e.g., Frontend Developer, Data Scientist',
-    },
-    {
       label: 'Which tech stack would you like to focus on?',
       name: 'techStack',
       type: 'input',
@@ -93,7 +87,6 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
       const payload = {
         name: formData.get('name'),
         type: formData.get('type'),
-        role: formData.get('role'),
         techStack: formData.get('techStack'),
         experience: formData.get('experience'),
         difficultyLevel: formData.get('difficultyLevel'),
