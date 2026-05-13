@@ -76,7 +76,6 @@ const ManageStudentsTab = () => {
     firstName: '',
     lastName: '',
     email: '',
-    password: '',
     batchId: '',
   })
   const [existingStudentAssignment, setExistingStudentAssignment] = useState({
@@ -283,8 +282,8 @@ const ManageStudentsTab = () => {
 
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newStudent.email || !newStudent.password) {
-      toast.error('Email and password are required')
+    if (!newStudent.email) {
+      toast.error('Email is required')
       return
     }
 
@@ -303,13 +302,12 @@ const ManageStudentsTab = () => {
 
       const payload = await response.json().catch(() => ({}))
       if (response.ok) {
-        toast.success('Student added successfully')
+        toast.success('Student added. Login credentials sent via email.')
         setIsAddModalOpen(false)
         setNewStudent({
           firstName: '',
           lastName: '',
           email: '',
-          password: '',
           batchId: selectedBatchId,
         })
         fetchStudents(1, selectedBatchId) // Reset to page 1 after adding
@@ -503,7 +501,9 @@ const ManageStudentsTab = () => {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Add New Student</DialogTitle>
-            <DialogDescription>Create a new student account for your batch.</DialogDescription>
+            <DialogDescription>
+            Create a new student account. A secure password will be auto-generated and sent to their email.
+          </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddStudent}>
             <div className="grid gap-4 py-4">
@@ -556,17 +556,9 @@ const ManageStudentsTab = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Temporary Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={newStudent.password}
-                  onChange={(e) => setNewStudent({ ...newStudent, password: e.target.value })}
-                  placeholder="••••••••"
-                  required
-                />
-              </div>
+              <p className="text-xs text-muted-foreground pt-1">
+                A temporary password will be auto-generated and emailed to the student.
+              </p>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>

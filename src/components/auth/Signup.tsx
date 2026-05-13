@@ -7,8 +7,6 @@ const formItems = [
   { name: 'Organization Name', type: 'text', placeHolder: 'enter organization name' },
   { name: 'Full Name', type: 'text', placeHolder: 'enter full name' },
   { name: 'Email', type: 'email', placeHolder: 'enter email' },
-  { name: 'Password', type: 'password', placeHolder: 'enter password' },
-  { name: 'Confirm Password', type: 'password', placeHolder: 'enter confirm password' },
 ]
 
 const Signup = () => {
@@ -17,8 +15,6 @@ const Signup = () => {
     orgname: '',
     fullname: '',
     email: '',
-    password: '',
-    confirmpassword: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState(false)
@@ -38,17 +34,10 @@ const Signup = () => {
     setErrors({})
     setSuccess(false)
 
-    if (formData.password !== formData.confirmpassword) {
-      setErrors({ confirmpassword: 'Passwords do not match' })
-      setPending(false)
-      return
-    }
-
     try {
       const data = await CreateNewUser({
         fullname: formData.fullname,
         email: formData.email,
-        password: formData.password,
         orgName: formData.orgname,
       })
 
@@ -70,7 +59,7 @@ const Signup = () => {
       setSuccess(true)
       setTimeout(() => {
         navigate('/login')
-      }, 1000)
+      }, 2000)
     } catch (error: any) {
       setErrors({ general: error?.message || 'Failed to create account' })
     } finally {
@@ -134,11 +123,10 @@ const Signup = () => {
             })}
             {errors.general && <span className=" text-center text-sm text-red-600">{errors.general}</span>}
             {success && (
-              <p className="text-center opacity-80">
-                Account Successfully Created, please
-                <Link to="/login" className="flex-1 text-center">
-                  <span className="font-bold opacity-100"> login</span>
-                </Link>
+              <p className="text-center text-green-600 text-sm">
+                ✅ Account created! Login credentials have been sent to{' '}
+                <span className="font-semibold">{formData.email}</span>.
+                Redirecting to login…
               </p>
             )}
             <button

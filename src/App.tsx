@@ -3,6 +3,9 @@ import { Navigate, Route, Routes, Outlet } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import Login from '@/components/auth/Login'
 import Signup from '@/components/auth/Signup'
+import ForgotPassword from '@/components/auth/ForgotPassword'
+import VerifyOTP from '@/components/auth/VerifyOTP'
+import ResetPassword from '@/components/auth/ResetPassword'
 import ProtectedRoute from './routes/ProtectedRoute'
 import StudentDashboard from '@/components/student/Dashboard'
 import CompleteProfile from '@/components/student/CompleteProfile'
@@ -67,6 +70,9 @@ function App(): ReactElement {
         <Route path="/company-request" element={<CompanyRequest />} />
         <Route path="/company-onboarding" element={<CompanyRequest />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/verify-otp" element={<VerifyOTP />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route
           element={
             <ProtectedRoute allowedRole="student">

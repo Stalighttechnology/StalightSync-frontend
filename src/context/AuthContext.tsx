@@ -18,12 +18,14 @@ export type AuthUser = {
   first_name?: string   
   last_name?: string    
   image?: string
+  needs_password_change?: boolean
 }
 
 type LoginResponse = {
   access: string
   refresh?: string
   user: AuthUser
+  requires_password_change?: boolean
 }
 
 type AuthContextValue = {
@@ -32,6 +34,7 @@ type AuthContextValue = {
   role: string | null
   isAuthenticated: boolean
   isReady: boolean
+  requiresPasswordChange: boolean
   signIn: (payload: LoginResponse) => void
   signOut: () => void
   refreshAuth: () => void
@@ -70,6 +73,7 @@ const readStoredAuth = () => {
     token: localStorage.getItem('token') || localStorage.getItem('access_token'),
     role: localStorage.getItem('role'),
     user: readStoredUser(),
+    requiresPasswordChange: localStorage.getItem('requires_password_change') === 'true',
   }
 }
 
@@ -89,7 +93,7 @@ export const getDefaultRedirectPath = (role: string | null | undefined) => {
   return '/dashboard'   // optional (better than generic /dashboard)
 }
 
-export const persistAuth = ({ access, refresh, user }: LoginResponse) => {
+export const persistAuth = ({ access, refresh, user, requires_password_change }: LoginResponse) => {
   localStorage.setItem('token', access)
   localStorage.setItem('access_token', access)
 
@@ -99,6 +103,9 @@ export const persistAuth = ({ access, refresh, user }: LoginResponse) => {
 
   localStorage.setItem('role', String(user?.role ?? 'student'))
   localStorage.setItem('user_data', JSON.stringify(user))
+  
+  const requiresReset = requires_password_change || user?.needs_password_change || false
+  localStorage.setItem('requires_password_change', String(requiresReset))
 
   if (user?.id !== undefined && user?.id !== null) {
     localStorage.setItem('user_id', String(user.id))
@@ -138,6 +145,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       role: authState.role,
       isAuthenticated: Boolean(authState.token),
       isReady: authState.isReady,
+      requiresPasswordChange: authState.requiresPasswordChange,
       signIn: (payload) => {
         persistAuth(payload)
         refreshAuth()

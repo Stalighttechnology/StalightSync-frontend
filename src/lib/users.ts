@@ -5,14 +5,22 @@ export const getUserByEmail = async (email: string) => {
     return null;
 }
 
-export const CreateNewUser = async (userData: any) => {
-    const {email, password, fullname, orgName} = userData;
-    const response = await API.post('/auth/signup/', {
-        email: email,
-        password: password,
-        name: fullname,
-        org_name: orgName,
-    });
+export const CreateNewUser = async (userData: {
+    email: string;
+    fullname: string;
+    orgName?: string;
+    password?: string;   // optional — backend auto-generates when omitted
+}) => {
+    const { email, password, fullname, orgName } = userData;
 
+    const body: Record<string, string> = {
+        email,
+        name: fullname,
+    };
+    if (orgName) body.org_name = orgName;
+    // Only send password if caller explicitly provided one
+    if (password) body.password = password;
+
+    const response = await API.post('/auth/signup/', body);
     return response.data;
 }

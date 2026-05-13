@@ -62,7 +62,6 @@ const BatchManagementTab = () => {
   const [batchYear, setBatchYear] = useState(new Date().getFullYear().toString())
   const [createAdminDialogOpen, setCreateAdminDialogOpen] = useState(false)
   const [adminEmail, setAdminEmail] = useState('')
-  const [adminPassword, setAdminPassword] = useState('')
   const [adminName, setAdminName] = useState('')
   const [adminRole, setAdminRole] = useState('batch_admin')
 
@@ -261,8 +260,8 @@ const fetchBatches = async (pageNumber: number = 1) => {
   }
 
   const createAdmin = async () => {
-    if (!adminEmail.trim() || !adminPassword.trim() || !adminName.trim()) {
-      toast.error('All fields are required')
+    if (!adminEmail.trim() || !adminName.trim()) {
+      toast.error('Name and email are required')
       return
     }
 
@@ -273,7 +272,6 @@ const fetchBatches = async (pageNumber: number = 1) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: adminEmail.trim(),
-          password: adminPassword,
           name: adminName.trim(),
           role: adminRole,
         }),
@@ -281,9 +279,8 @@ const fetchBatches = async (pageNumber: number = 1) => {
 
       if (response.ok) {
         const data = await response.json()
-        toast.success('Admin created successfully')
+        toast.success('Admin created. Login credentials sent via email.')
         setAdminEmail('')
-        setAdminPassword('')
         setAdminName('')
         setAdminRole('batch_admin')
         setCreateAdminDialogOpen(false)
@@ -414,16 +411,9 @@ const fetchBatches = async (pageNumber: number = 1) => {
                     placeholder="Enter email address"
                   />
                 </div>
-                <div>
-                  <Label htmlFor="adminPassword">Password</Label>
-                  <Input
-                    id="adminPassword"
-                    type="password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter password"
-                  />
-                </div>
+                <p className="text-xs text-muted-foreground">
+                  A secure password will be auto-generated and sent to this email address.
+                </p>
                 <div>
                   <Label htmlFor="adminRole">Role</Label>
                   <Select value={adminRole} onValueChange={setAdminRole}>

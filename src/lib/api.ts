@@ -245,6 +245,7 @@ export function clearStoredAuth() {
     localStorage.removeItem('role');
     localStorage.removeItem('user_id');
     localStorage.removeItem('user_data');
+    localStorage.removeItem('requires_password_change');
   }
 
   document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';

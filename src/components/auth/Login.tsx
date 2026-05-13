@@ -84,6 +84,22 @@ const Login = () => {
       signIn(data)
 
       const userRole = data.user.role
+      const requiresReset = data.requires_password_change || data.user.needs_password_change
+
+      if (requiresReset) {
+        setSuccess(true)
+        setTimeout(() => {
+          navigate('/verify-otp', { 
+            state: { 
+              email: formData.email, 
+              isForced: true,
+              message: 'For security, you must verify your email and change your password before continuing.'
+            } 
+          })
+        }, 1000)
+        return
+      }
+
       const redirectUrl = redirectFromState || getDefaultRedirectPath(userRole)
 
       setSuccess(true)
@@ -211,6 +227,14 @@ const Login = () => {
             >
               {pending ? 'Signing in...' : 'Sign in'}
             </button>
+            <div className="flex justify-center mt-2">
+              <Link 
+                to="/forgot-password" 
+                className="text-sm font-medium text-[#7C3AED] hover:text-[#8B5CF6] transition-colors duration-200"
+              >
+                Forgot Password?
+              </Link>
+            </div>
           </form>
 
           <p className="text-center text-sm text-gray-600 mt-6">
