@@ -559,20 +559,24 @@ export default function CodingProblemPage() {
                   </CardHeader>
                   <CardContent>
                     <pre className="bg-black border border-slate-700 p-4 rounded-md text-sm font-mono whitespace-pre-wrap break-words max-h-[280px] overflow-y-auto">
-                      {output.split('\n').map((line, i) => (
-                        <div
-                          key={i}
-                          className={
-                            line.includes('FAILED') || line.includes('Error')
-                              ? 'text-red-400'
-                              : line.includes('PASSED')
-                              ? 'text-green-400'
-                              : 'text-white'
-                          }
-                        >
-                          {line}
-                        </div>
-                      ))}
+                      {output.split('\n').map((line, i) => {
+                        const lower = String(line).toLowerCase();
+                        const isFailed = lower.includes('failed') || lower.includes('error');
+                        const isPassed = lower.includes('passed');
+
+                        return (
+                          <div
+                            key={i}
+                            className={isFailed ? 'text-red-400' : 'text-white'}
+                            style={
+                              // Use a direct inline color for PASSED lines so parent styles can't override it.
+                              isPassed && !isFailed ? { color: '#4ade80' } : undefined
+                            }
+                          >
+                            {line}
+                          </div>
+                        )
+                      })}
                     </pre>
                   </CardContent>
                 </Card>

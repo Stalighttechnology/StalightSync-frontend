@@ -766,21 +766,22 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                   </CardHeader>
                   <CardContent>
                     <pre className="bg-black text-white border border-slate-700 p-4 rounded-md text-sm font-mono whitespace-pre-wrap break-words h-[220px] max-h-[220px] overflow-y-auto overflow-x-auto">
-  {output.split('\n').map((line, i) => (
-    <div
-      key={i}
-      className={
-        line.includes('FAILED') || line.includes('Error')
-          ? 'text-red-400'
-          : line.includes('PASSED')
-          ? 'text-green-400'
-          : 'text-white'
-      }
-    >
-      {line}
-    </div>
-  ))}
-</pre>
+      {output.split('\n').map((line, i) => {
+        const lower = String(line).toLowerCase();
+        const isFailed = lower.includes('failed') || lower.includes('error');
+        const isPassed = lower.includes('passed');
+
+        return (
+          <div
+            key={i}
+            className={isFailed ? 'text-red-400' : 'text-white'}
+            style={isPassed && !isFailed ? { color: '#4ade80' } : undefined}
+          >
+            {line}
+          </div>
+        )
+      })}
+    </pre>
                   </CardContent>
                 </Card>
 

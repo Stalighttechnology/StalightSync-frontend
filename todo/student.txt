@@ -1,0 +1,6 @@
+1. Page -> Student/Learn & Practice/Coding Practice
+   Issue -> Even after all test cases are passed, solution submission is failing with `/api/problem-submissions/` returning 400 Bad Request
+4. Page -> Student/Learn & Practice
+   Issue -> Progress bars in Coding Practice and SQL Practice cards are not updating correctly in the main Learn & Practice page even though progress data inside individual sections is updating properly
+5. Page -> Student/Profile
+   Issue -> "Fill with AI" functionality is not working.

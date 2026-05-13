@@ -1,0 +1,6 @@
+1. Page -> Admin/Dashboard
+   Issue -> Icon in Total Batches card is small when screen zoom is between 100% to 149%
+2. Page -> Admin/Batch Management
+   Issue -> While creating Batch Admin or Super Admin, password is currently entered manually. Instead, system should send a default password or setup link to the entered email, and on first login user should be redirected to Forgot Password/Set Password flow to create their own secure password
+3. Page -> Admin/Profile
+   Issue -> Admin name is showing as "N/A" in Profile Information section even though name was entered during signup. Name is not being fetched/displayed correctly from database
