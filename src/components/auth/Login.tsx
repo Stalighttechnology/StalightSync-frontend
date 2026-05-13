@@ -23,7 +23,7 @@ const headerData = {
 const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { signIn, isAuthenticated, role, isReady } = useAuth()
+  const { signIn, isAuthenticated, role, isReady, user, requiresPasswordChange } = useAuth()
   const isSignUpSelected = location.pathname === '/signup'
   const key = isSignUpSelected ? 'signup' : 'login'
   const { header, subheader } = headerData[key]
@@ -87,16 +87,13 @@ const Login = () => {
       const requiresReset = data.requires_password_change || data.user.needs_password_change
 
       if (requiresReset) {
-        setSuccess(true)
-        setTimeout(() => {
-          navigate('/verify-otp', { 
-            state: { 
-              email: formData.email, 
-              isForced: true,
-              message: 'For security, you must verify your email and change your password before continuing.'
-            } 
-          })
-        }, 1000)
+        navigate('/verify-otp', { 
+          state: { 
+            email: formData.email, 
+            isForced: true,
+            message: 'For security, you must verify your email and change your password before continuing.'
+          } 
+        })
         return
       }
 
@@ -118,6 +115,19 @@ const Login = () => {
   }
 
   if (isReady && isAuthenticated) {
+    if (requiresPasswordChange) {
+      return (
+        <Navigate 
+          to="/verify-otp" 
+          replace 
+          state={{ 
+            email: user?.email, 
+            isForced: true,
+            message: 'For security, you must verify your email and change your password before continuing.'
+          }} 
+        />
+      )
+    }
     return <Navigate to={getDefaultRedirectPath(role)} replace />
   }
 

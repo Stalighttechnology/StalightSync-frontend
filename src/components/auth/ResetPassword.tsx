@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from "lucide-react"
 import { API } from '@/lib/api'
+import { useAuth } from '@/context/AuthContext'
 
 const ResetPassword = () => {
   const navigate = useNavigate()
@@ -13,6 +14,7 @@ const ResetPassword = () => {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
 
+  const { signOut } = useAuth()
   const email = location.state?.email
   const otp = location.state?.otp
 
@@ -39,6 +41,8 @@ const ResetPassword = () => {
     try {
       await API.post('/auth/reset-password/', { email, otp, password })
       setSuccess(true)
+      // Logout and clear session after password reset
+      signOut() 
       setTimeout(() => {
         navigate('/login', { state: { prefillEmail: email } })
       }, 2000)

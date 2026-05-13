@@ -9,9 +9,23 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ allowedRole, children }: ProtectedRouteProps) => {
   const location = useLocation()
-  const { isAuthenticated, isReady, role } = useAuth()
+  const { isAuthenticated, isReady, role, requiresPasswordChange, user } = useAuth()
 
   if (!isReady) return null
+
+  if (isAuthenticated && requiresPasswordChange) {
+    return (
+      <Navigate 
+        to="/verify-otp" 
+        replace 
+        state={{ 
+          email: user?.email, 
+          isForced: true,
+          message: 'For security, you must verify your email and change your password before continuing.'
+        }} 
+      />
+    )
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
