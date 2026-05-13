@@ -21,7 +21,6 @@ interface TestCase {
 interface CodingQuestion {
   title: string
   description: string
-  difficulty: 'Easy' | 'Medium' | 'Hard'
   sampleInput: string
   sampleOutput: string
   constraints: string
@@ -51,7 +50,6 @@ const CodingInterviewForm = () => {
     const initialQuestions: CodingQuestion[] = Array.from({ length: count }, () => ({
       title: '',
       description: '',
-      difficulty: difficultyLevel,
       sampleInput: '',
       sampleOutput: '',
       constraints: '',
@@ -157,7 +155,7 @@ const CodingInterviewForm = () => {
           id: (index + 1).toString(),
           title: q.title,
           description: q.description,
-          difficulty: q.difficulty,
+          difficulty: difficultyLevel,
           inputFormat: 'Standard input',
           outputFormat: 'Standard output',
           constraints: q.constraints || 'No specific constraints',
@@ -375,40 +373,7 @@ const CodingInterviewForm = () => {
             />
           </div>
 
-          {/* Difficulty */}
-          <div className="flex flex-col gap-2">
-            <Label className='text-base font-semibold text-gray-900 dark:text-white'>Difficulty</Label>
-            <Select 
-              value={currentQuestion.difficulty} 
-              onValueChange={(val) => updateQuestion('difficulty', val as 'Easy' | 'Medium' | 'Hard')}
-            >
-              <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="Easy">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                      Easy
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="Medium">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-                      Medium
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="Hard">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                      Hard
-                    </span>
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+
 
           {/* Problem Description */}
           <div className="flex flex-col gap-2">

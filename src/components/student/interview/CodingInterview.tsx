@@ -649,10 +649,12 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               )}
             </div>
 
-            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700'
-              }`}>
-              { /* Use difficulty if available, otherwise show 'Interview' */}
-              {(currentChallenge as any).difficulty || 'Interview'}
+            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${
+              interviewData.difficulty === 'Easy' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700' :
+              interviewData.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
+              'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
+            }`}>
+              {interviewData.difficulty}
             </span>
 
             <div className="space-y-4 mt-6">
