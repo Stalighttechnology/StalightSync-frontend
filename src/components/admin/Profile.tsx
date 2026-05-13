@@ -9,6 +9,19 @@ import { toast } from 'sonner'
 import { User, Mail, Shield, Lock } from 'lucide-react'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 
+function getDisplayName(user: any | null) {
+  if (!user) return null
+  // Prefer explicit name fields if present, fall back to first/last name, username, or email
+  if (user.name) return user.name
+  if (user.full_name) return user.full_name
+  const first = user.first_name || user.firstName || ''
+  const last = user.last_name || user.lastName || ''
+  const combined = `${first} ${last}`.trim()
+  if (combined) return combined
+  if (user.username) return user.username
+  return user.email || null
+}
+
 const AdminProfileTab = () => {
   const [userData, setUserData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -94,7 +107,7 @@ const AdminProfileTab = () => {
               <div>
                 <Label className="text-sm font-medium">Name</Label>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {userData?.name || 'N/A'}
+                  {getDisplayName(userData) || 'N/A'}
                 </p>
               </div>
             </div>

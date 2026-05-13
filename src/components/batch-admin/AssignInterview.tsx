@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { apiFetch, getCurrentUser } from '@/lib/api'
+import { apiFetch, getCurrentUser, API } from '@/lib/api'
 
 interface User {
   id: string;
@@ -328,20 +328,12 @@ const AssignInterviewTab = () => {
       const removePromises = usersToRemove.map(async (userId) => {
         const assignment = assignments.find(a => a.userId === userId)
         if (!assignment) return
-        await apiFetch('/admin/assignments/', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ assignmentId: assignment.id })
-        })
+        return API.delete('/admin/assignments/', { assignmentId: assignment.id })
       })
 
       // Add assignments
       const addPromises = usersToAdd.map(userId =>
-        apiFetch('/admin/assignments/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ interviewId: selectedInterview, userId })
-        })
+        API.post('/admin/assignments/', { interviewId: selectedInterview, userId })
       )
 
       await Promise.all([...removePromises, ...addPromises])

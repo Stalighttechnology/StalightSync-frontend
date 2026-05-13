@@ -10,5 +10,3 @@
    Issue -> In Coding Question creation under Assignment Setup, "Target Role" field is unnecessary and should be removed along with all related dependencies and logic
 6. Page -> BatchAdmin/Create Interview
    Issue -> In Coding Interview creation, difficulty level is selected already in the first Assignment Setup screen, but while adding each coding question there is again a separate difficulty level selection (Easy/Medium/Hard). Remove the per-question difficulty level field and its related logic to avoid duplicate level selection
-7. Page -> BatchAdmin/Assign Interview
-   Issue -> While assigning interviews to students, success toast is shown as "Assigned Successfully" but interview is actually not assigned due to backend org_id IntegrityError in InterviewAssignment table

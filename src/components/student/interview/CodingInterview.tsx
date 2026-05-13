@@ -6,7 +6,9 @@ import { apiFetch, authenticatedFetch, executeCode } from '@/lib/api'
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { CheckCircle } from 'lucide-react'
 
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
@@ -341,6 +343,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         // ignore
       }
 
+      // Match AptitudeInterview behavior: navigate to interview history after submission
       navigate(interviewHistoryRoute);
     } catch (error) {
       console.error("Error saving interview results:", error);
@@ -599,12 +602,23 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
   if (showCompletion && completionResults) {
     return (
-      <div style={{ padding: 24 }}>
-        <h2>Interview Complete</h2>
-        <p>Total Score: {completionResults.totalScore} / {interviewData.challenges.length * 100}</p>
-        <p>Average Score: {completionResults.averageScore.toFixed(2)}</p>
-        <p>Status: {completionResults.passed ? 'Passed' : 'Failed'}</p>
-        <button onClick={() => navigate(interviewHistoryRoute)}>Go to Interview History</button>
+      <div className="container mx-auto p-6 max-w-2xl">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>Interview Results</span>
+              <Badge className="!bg-[#1d243c] !text-white">Score: {completionResults.averageScore}%</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="mb-4">You scored <strong>{completionResults.averageScore}%</strong> on this coding interview.</p>
+            <div className="text-right">
+              <Button onClick={() => navigate(interviewHistoryRoute)} className="inline-flex items-center !bg-[#1d243c] hover:!bg-black !text-white">
+                <CheckCircle className="mr-2" /> Go To Interview History
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     )
   };
