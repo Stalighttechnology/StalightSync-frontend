@@ -2,5 +2,3 @@
    Issue -> Icon size responsiveness issue in "Active Interviews" and "Avg Performance" cards
 4. Page -> BatchAdmin/Create Interview
    Issue -> In Aptitude Interview creation, "Generate AI Questions" is not generating proper aptitude questions and options correctly. Questions are generated in incorrect format like "Question1 about General?" without valid options or structured content
-6. Page -> BatchAdmin/Create Interview
-   Issue -> In Coding Interview creation, difficulty level is selected already in the first Assignment Setup screen, but while adding each coding question there is again a separate difficulty level selection (Easy/Medium/Hard). Remove the per-question difficulty level field and its related logic to avoid duplicate level selection
