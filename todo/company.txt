@@ -1,2 +1,0 @@
-1. Page -> Company/Interview
-   Issue -> Scheduled interview details disappear after refresh or page navigation instead of persisting properly from backend/database

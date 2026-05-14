@@ -1,4 +1,4 @@
-5. Page -> Student/Profile
+1. Page -> Student/Profile
    Issue -> "Fill with AI" functionality is not working.
-2. Page -> Student/Interview
-   Issue -> Scheduled interview details and scheduling message/instructions sent by company are not displayed anywhere in the student interface
+2. Page -> Student/Learn & Practice
+   Issue -> Progress bars in Coding Practice and SQL Practice cards are not updating correctly in the main Learn & Practice page even though progress data inside individual SQL sections is updating properly
