@@ -366,10 +366,10 @@ const BatchAdminRecruitment: React.FC = () => {
         {/* Stats Cards */}
         <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
           {[
-              { title: "Total Students", value: displayedStats.total_students, subtitle: isViewingAllBatches ? 'Across all batches' : 'In batch', image: 'total students.png', icon: Users },
-              { title: "Available Jobs", value: displayedStats.total_jobs, subtitle: 'Active opportunities', image: 'avljob.png', icon: Briefcase },
-              { title: "Applications", value: displayedStats.total_applications, subtitle: 'Total submitted', image: 'application.png', icon: FileText },
-              { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, subtitle: 'Students placed', image: 'placementrate.png', icon: TrendingUp },
+              { title: "Total Students", value: displayedStats.total_students, subtitle: isViewingAllBatches ? 'Across all batches' : 'In batch', icon: Users },
+              { title: "Available Jobs", value: displayedStats.total_jobs, subtitle: 'Active opportunities', icon: Briefcase },
+              { title: "Applications", value: displayedStats.total_applications, subtitle: 'Total submitted', icon: FileText },
+              { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, subtitle: 'Students placed', icon: TrendingUp },
             ].map((stat, idx) => (
               <Card key={idx} className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm">
                 <CardContent className="p-5 flex items-center gap-4">

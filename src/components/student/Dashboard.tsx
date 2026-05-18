@@ -2,12 +2,13 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, RadarChart, PolarGrid, PolarAngleAxis, Radar } from "recharts";
-import { apiFetch, getCurrentUser } from "@/lib/api";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, RadarChart, PolarGrid, PolarAngleAxis, Radar, AreaChart, CartesianGrid, XAxis, YAxis, Area } from "recharts";
+import { apiFetch, getCurrentUser, fetchCurrentUserProblemSubmissions } from "@/lib/api";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import Loader from "@/components/ui/loader";
-import { Zap, Clock, AlertCircle, TrendingUp, CheckCircle } from "lucide-react";
+import Streak from '@/components/student/Streak'
+import { Clock, AlertCircle, TrendingUp, CheckCircle } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -143,21 +144,63 @@ const MOCK_DATA = [
 ]
 
 function SkillsPerformanceChart({ ChartData }: any) {
-    const hasData = ChartData && Array.isArray(ChartData) && ChartData.length > 2;
-    const dataToUse = hasData ? ChartData : MOCK_DATA;
+    // If ChartData is provided as radar data, render radar as before.
+    const isRadar = Array.isArray(ChartData) && ChartData.length > 0 && ChartData[0].type && ChartData[0].value !== undefined
+    const [timeSeries, setTimeSeries] = useState<any[] | null>(null)
 
-    return (
+    useEffect(() => {
+      let mounted = true
+      async function loadSeries() {
+        try {
+          // fetch recent problem submissions and aggregate by day + type
+          const subs = await fetchCurrentUserProblemSubmissions()
+          const now = new Date()
+          const days = 14
+          const dayKeys: string[] = []
+          for (let i = days - 1; i >= 0; i--) {
+            const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
+            const iso = d.toISOString().slice(0,10)
+            dayKeys.push(iso)
+          }
+
+          const types = ['coding','sql','speech']
+          const series = dayKeys.map(k => ({ date: k }))
+          for (const s of subs || []) {
+            const raw = s.problem_id || ''
+            const date = (s.submitted_at || s.created_at) ? (new Date(s.submitted_at || s.created_at)).toISOString().slice(0,10) : null
+            if (!date) continue
+            let t = 'other'
+            const low = String(raw).toLowerCase()
+            if (low.includes('coding')) t = 'coding'
+            else if (low.includes('sql')) t = 'sql'
+            else if (low.includes('speech') || low.includes('mock') || low.includes('interview')) t = 'speech'
+
+            const obj = series.find(x => x.date === date)
+            if (obj) obj[t] = (obj[t] || 0) + 1
+          }
+
+          if (mounted) setTimeSeries(series)
+        } catch (e) {
+          console.error('Failed to load skill time series', e)
+        }
+      }
+
+      if (!isRadar) loadSeries()
+      return () => { mounted = false }
+    }, [ChartData])
+
+    if (isRadar) {
+      return (
         <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden relative">
             <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
                 <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100 flex justify-between items-center">
                     Skills Performance
-                    {!hasData && <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded uppercase tracking-wider">Demo Data</span>}
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
                 <div className="w-full h-[240px]">
                     <ResponsiveContainer width="100%" height="100%">
-                        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={dataToUse}>
+                        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={ChartData}>
                             <PolarGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                             <PolarAngleAxis 
                                 dataKey="type" 
@@ -179,6 +222,51 @@ function SkillsPerformanceChart({ ChartData }: any) {
                 </div>
             </CardContent>
         </Card>
+      )
+    }
+
+    // render area chart for recent activity by skill
+    return (
+      <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
+        <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
+          <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">Skill Growth Velocity</CardTitle>
+        </CardHeader>
+        <CardContent className="flex-1 p-3 overflow-visible">
+          <div className="w-full h-[240px]">
+            <ResponsiveContainer width="100%" height={240}>
+              {/* lazy: map series coding/sql/speech */}
+              {timeSeries ? (
+                <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -10, bottom: 10 }}>
+                  <defs>
+                    <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
+                      <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorSQL" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.25}/>
+                      <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorSpeech" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#ec4899" stopOpacity={0.25}/>
+                      <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(139,92,246,0.1)" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9ca3af' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} />
+                  <RechartsTooltip contentStyle={{ backgroundColor: 'rgba(139,92,246,0.05)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }} />
+                  <Legend />
+                  <Area type="monotone" dataKey="coding" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
+                  <Area type="monotone" dataKey="sql" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
+                  <Area type="monotone" dataKey="speech" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
+                </AreaChart>
+              ) : (
+                <div className="text-sm text-gray-500">Loading...</div>
+              )}
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
     )
 }
 
@@ -200,21 +288,17 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
     try {
       const response = await apiFetch('/leaderboard/');
       const data = await response.json();
+      // Backend now returns sorted data with total_score as already-calculated percentage
       const students = (data || [])
-        .filter((u: any) => (u.role || '').toLowerCase() === 'student')
-        .sort((a: any, b: any) =>
-          ((b.total_score || 0) / (b.interview_count || 1)) -
-          ((a.total_score || 0) / (a.interview_count || 1))
-        );
+        .filter((u: any) => (u.role || '').toLowerCase() === 'student');
 
       setLeaderboardData(
         students.slice(0, 3).map((u: any) => {
-          const avgScore = (u.total_score || 0) / (u.interview_count || 1);
           return {
             id: String(u.id ?? ''),
             name: u.name ?? u.first_name ?? u.username ?? null,
             image: u.image ?? null,
-            totalScore: Math.round(avgScore)
+            totalScore: u.total_score // Use score directly (already a percentage 0-100)
           };
         })
       );
@@ -568,6 +652,28 @@ const Dashboard = () => {
     }
   }, [Data]);
 
+  // Typewriter component for animated quote
+  const Typewriter: React.FC<{ text: string; speed?: number }> = ({ text, speed = 28 }) => {
+    const [pos, setPos] = useState(0)
+    useEffect(() => {
+      setPos(0)
+      if (!text) return
+      const id = setInterval(() => {
+        setPos(p => {
+          if (p >= text.length) { clearInterval(id); return p }
+          return p + 1
+        })
+      }, speed)
+      return () => clearInterval(id)
+    }, [text, speed])
+    return (
+      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug">
+        <span>{text.slice(0, pos)}</span>
+        <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
+      </div>
+    )
+  }
+
   const getWeakestSkills = () => {
     if (!Data?.feedBack) return [];
     const parsed = Data.feedBack.map((f: any) => {
@@ -640,19 +746,20 @@ const Dashboard = () => {
               inProgressInterviews={inProgressInterViews} 
             />
             <SkillsPerformanceChart ChartData={parsedFeedback.map((f: any, i: number) => ({ type: `Interview ${i+1}`, value: f.score || 0 }))} />
-            <LeaderBoard />
+            <LeaderBoard leaderboard={Data?.leaderboard} />
           </div>
 
-          {/* Motivational Quote Section */}
-          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 flex items-center gap-6 shadow-sm">
-            <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm shrink-0">
-              <Zap className="w-6 h-6 text-indigo-600" />
-            </div>
+          {/* Motivational Quote Section (moved above streak) */}
+          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 shadow-sm">
             <div>
-              <h3 className="font-bold text-gray-900 dark:text-white">Daily Inspiration</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 italic mt-1">{motivationalQuote || "Keep pushing forward, you're doing great!"}</p>
+              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
+              <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
             </div>
           </Card>
+
+          <div className="mt-6">
+            <Streak days={28} />
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Skills Tips */}
@@ -672,12 +779,7 @@ const Dashboard = () => {
                   </Card>
               )}
 
-              {/* Placement Status */}
-              <PlacementStatus 
-                  status="not_applied"
-                  companyName="NeuroSync Partner"
-                  position="Software Engineer Intern"
-              />
+                {/* Placement Status removed per request */}
           </div>
         </div>
       </Suspense>
@@ -689,6 +791,16 @@ const Dashboard = () => {
         .animate-stripes {
           animation: stripes 1s linear infinite;
           background-size: 40px 40px;
+        }
+        @keyframes blink {
+          0% { opacity: 1 }
+          50% { opacity: 0 }
+          100% { opacity: 1 }
+        }
+        .animate-type-caret {
+          border-right: 2px solid rgba(99,102,241,0.9);
+          width: 8px;
+          animation: blink 1s step-end infinite;
         }
       `}</style>
     </>

@@ -17,7 +17,9 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
     }
   }, []);
 
-  const displayName = user?.name ? user.name.split(' ')[0] : (userName || 'User');
+  const displayName = (user?.first_name && String(user.first_name).trim())
+    ? String(user.first_name).trim()
+    : (user?.name ? String(user.name).split(' ')[0] : (userName || 'User'));
 
   return (
     <div className='flex items-center'>

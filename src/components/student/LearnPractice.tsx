@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Code2, Database, Mic, ArrowRight } from "lucide-react";
 import { apiFetch, fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from "@/lib/api";
 import { problemsData } from "@/lib/problems-data";
+import { sqlSections } from "@/lib/sql-data";
 
 const LearnPractice = () => {
   const [codingProgress, setCodingProgress] = useState(0)
@@ -33,17 +34,12 @@ const LearnPractice = () => {
           'sorting', 'linked-list', 'stack', 'queue', 'hashing', 'trees', 'heap', 
           'graphs', 'dynamic-programming'
         ]
-        
-        const sqlTopics = [
-          'sql-basics', 'where-clause', 'order-by', 'aggregate-functions', 
-          'group-by', 'joins', 'subqueries', 'case-statement'
-        ]
 
         const totalCodingProblems = codingTopics.reduce((sum, topic) => 
           sum + (problemsData[topic]?.length || 0), 0)
         
-        const totalSqlProblems = sqlTopics.reduce((sum, topic) => 
-          sum + (problemsData[topic]?.length || 0), 0)
+        const totalSqlProblems = sqlSections.reduce((sum, section) => 
+          sum + (section.problems?.length || 0), 0)
 
         let codingSolved = 0
         codingTopics.forEach(topic => {
@@ -54,10 +50,10 @@ const LearnPractice = () => {
         })
 
         let sqlSolved = 0
-        sqlTopics.forEach(topic => {
-          const topicProblems = problemsData[topic] || []
-          topicProblems.forEach(problem => {
-            if (solvedProblems.has(`sql-${topic}-${problem.id}`)) sqlSolved++
+        sqlSections.forEach(section => {
+          const sectionProblems = section.problems || []
+          sectionProblems.forEach(problem => {
+            if (solvedProblems.has(`sql-${section.id}-${problem.id}`)) sqlSolved++
           })
         })
 

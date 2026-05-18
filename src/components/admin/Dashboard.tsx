@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
-import { Users, TrendingUp, UserCheck, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Users, TrendingUp, UserCheck, ShieldAlert, ShieldCheck, BarChart3, GraduationCap } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 
 interface Activity {
@@ -107,7 +107,7 @@ const AdminDashboardTab = () => {
                 <p className="text-sm text-[#9CA3AF] mt-1 font-medium">Active platform users</p>
               </div>
               <div className="p-3.5 bg-blue-50/80 rounded-2xl border border-blue-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
-                <img src="/images/totalusers.png" alt="total users" className="w-12 h-12 object-contain" />
+                <Users className="w-12 h-12 text-blue-600" />
               </div>
             </div>
           </div>
@@ -124,7 +124,7 @@ const AdminDashboardTab = () => {
                 <p className="text-sm text-[#9CA3AF] mt-1 font-medium">Across all batches</p>
               </div>
               <div className="p-3.5 bg-[#6C3EF4]/10 rounded-2xl border border-[#6C3EF4]/20 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shadow-inner">
-                <img src="/images/total%20students.png" alt="total students" className="w-12 h-12 object-contain" />
+                <UserCheck className="w-12 h-12 text-indigo-600" />
               </div>
             </div>
           </div>
@@ -143,7 +143,7 @@ const AdminDashboardTab = () => {
                 </p>
               </div>
               <div className="p-3.5 bg-indigo-50/80 rounded-2xl border border-indigo-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
-                <img src="/images/Total Batches.png" alt="total batches" className="w-12 h-12 object-contain" />
+                <GraduationCap className="w-12 h-12 text-indigo-600" />
               </div>
             </div>
           </div>

@@ -423,6 +423,15 @@ export async function createProblemSubmission(data: any) {
     throw new Error(payload?.error || payload?.detail || 'Failed to save submission');
   }
 
+  // Notify any listeners (UI) that a new submission was created so they can refresh
+  try {
+    if (typeof window !== 'undefined' && window?.CustomEvent) {
+      window.dispatchEvent(new CustomEvent('problemSubmission:created', { detail: payload }));
+    }
+  } catch (e) {
+    // non-fatal
+  }
+
   return payload;
 }
 

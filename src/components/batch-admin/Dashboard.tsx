@@ -55,7 +55,7 @@ const BatchAdminDashboardTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <img src={`/images/${encodeURIComponent('total students.png')}`} alt="Total Students" className="w-10 h-10 object-contain" />
+                <Users className="w-10 h-10 text-blue-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Total Students</p>
@@ -71,7 +71,7 @@ const BatchAdminDashboardTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                <img src={`/images/${encodeURIComponent('Active Interviews.png')}`} alt="Active Interviews" className="w-10 h-10 object-contain" />
+                <Calendar className="w-10 h-10 text-green-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Active Interviews</p>
@@ -87,7 +87,7 @@ const BatchAdminDashboardTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                <img src={`/images/${encodeURIComponent('Avg Performance.png')}`} alt="Avg Performance" className="w-10 h-10 object-contain" />
+                <TrendingUp className="w-10 h-10 text-purple-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Avg Performance</p>
@@ -103,7 +103,7 @@ const BatchAdminDashboardTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded-lg">
-                <img src={`/images/${encodeURIComponent('This Month.png')}`} alt="This Month" className="w-10 h-10 object-contain" />
+                <FileText className="w-10 h-10 text-orange-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">This Month</p>

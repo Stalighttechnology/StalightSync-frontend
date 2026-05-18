@@ -274,7 +274,7 @@ const AssessmentResultsTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                <img src={`/images/${encodeURIComponent('total students.png')}`} alt="Total Students" className="h-16 w-16 object-contain rounded-md shadow-md" />
+                <Users className="h-16 w-16 text-blue-600" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Students</p>
@@ -288,7 +288,7 @@ const AssessmentResultsTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                <img src={`/images/${encodeURIComponent('Total Batches.png')}`} alt="Total Batches" className="h-16 w-16 object-contain rounded-md shadow-md" />
+                <BarChart3 className="h-16 w-16 text-green-600" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Batches</p>
@@ -302,7 +302,7 @@ const AssessmentResultsTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                <img src={`/images/${encodeURIComponent('Average Score.png')}`} alt="Average Score" className="h-16 w-16 object-contain rounded-md shadow-md" />
+                <TrendingUp className="h-16 w-16 text-yellow-600" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Average Score</p>
@@ -316,7 +316,7 @@ const AssessmentResultsTab = () => {
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                <img src={`/images/${encodeURIComponent('completion rate.png')}`} alt="Completion Rate" className="h-16 w-16 object-contain rounded-md shadow-md" />
+                <Target className="h-16 w-16 text-purple-600" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">Completion Rate</p>
