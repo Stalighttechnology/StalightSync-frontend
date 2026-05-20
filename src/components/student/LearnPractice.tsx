@@ -16,18 +16,41 @@ const LearnPractice = () => {
   useEffect(() => {
     const fetchProgress = async () => {
       try {
-        const submissions = await fetchCurrentUserProblemSubmissions()
+        // Force refresh cached submissions to get the latest data
+        const submissions = await fetchCurrentUserProblemSubmissions({ forceRefresh: true })
         if (!submissions || !submissions.length) {
           setCodingProgress(0)
           setSqlProgress(0)
           return
         }
 
+        const normalizeTopic = (t: any) =>
+          String(t ?? '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '')
+
         const solvedProblems = new Set<string>()
         submissions.forEach((submission: any) => {
-          const key = `${submission.problemType}-${submission.topic}-${submission.problemId}`
+          const problemType = (submission.problem_type ?? submission.problemType ?? submission.problemType) || ''
+          const rawTopic = submission.topic ?? submission.topic_name ?? submission.problem_topic ?? submission.problemTopic ?? ''
+          const topic = normalizeTopic(rawTopic)
+          const problemId = String(submission.problem_id ?? submission.problemId ?? submission.problemId ?? '')
+          const key = `${String(problemType).toLowerCase()}-${topic}-${problemId}`
           solvedProblems.add(key)
         })
+
+        // Diagnostic logs: inspect fetched submissions and derived solved keys.
+        // Remove or reduce logging in production if noisy.
+        try {
+          // Log basic counts and a sample of raw submissions for debugging.
+          // eslint-disable-next-line no-console
+          console.log('LearnPractice: fetched submissions:', submissions.length, submissions.slice(0, 3))
+          // eslint-disable-next-line no-console
+          console.log('LearnPractice: solvedProblems sample:', Array.from(solvedProblems).slice(0, 10))
+        } catch (e) {
+          // ignore
+        }
 
         const codingTopics = [
           'conditional-statements-loops', 'arrays', 'string', 'recursion', 'searching', 
@@ -43,9 +66,11 @@ const LearnPractice = () => {
 
         let codingSolved = 0
         codingTopics.forEach(topic => {
+          const topicSlug = normalizeTopic(topic)
           const topicProblems = problemsData[topic] || []
           topicProblems.forEach(problem => {
-            if (solvedProblems.has(`coding-${topic}-${problem.id}`)) codingSolved++
+            const key = `coding-${topicSlug}-${String(problem.id)}`
+            if (solvedProblems.has(key)) codingSolved++
           })
         })
 
@@ -64,6 +89,19 @@ const LearnPractice = () => {
       }
     }
     fetchProgress()
+
+    const onFocus = () => fetchProgress()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchProgress()
+    }
+
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [])
 
   return (
