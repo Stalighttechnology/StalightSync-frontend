@@ -40,6 +40,9 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
 
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
+    console.log('[authenticatedFetch] Authorization header added');
+  } else {
+    console.warn('[authenticatedFetch] No access token found in localStorage or cookies - request may fail with 401');
   }
 
   // Normalize url and compute full request URL so we can deduplicate identical concurrent requests
@@ -257,6 +260,9 @@ export type SupportedExecutionLanguage = 'python' | 'javascript' | 'java' | 'cpp
 export async function executeCode(data: { code: string; language: string; input: string }) {
   const res = await authenticatedFetch('/code-execute/', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(data),
   });
   const payload = await res.json().catch(() => ({} as any));
@@ -420,6 +426,15 @@ export async function createProblemSubmission(data: any) {
       ? parseStoredUserValue(localStorage.getItem('user_data'))
       : null) || null;
 
+  // Ensure we have a valid token before submitting
+  const token = typeof window !== 'undefined'
+    ? localStorage.getItem('token') || localStorage.getItem('access_token')
+    : null;
+  
+  if (!token) {
+    throw new Error('Authentication required. Please log in again.');
+  }
+
   const normalizedPayload =
     data?.problemType && data?.topic && data?.problemId !== undefined
       ? {
@@ -433,14 +448,26 @@ export async function createProblemSubmission(data: any) {
         }
       : data;
 
+  console.log('[createProblemSubmission] Submitting:', {
+    payload: normalizedPayload,
+    hasToken: !!token,
+    userId: currentUser?.id
+  });
+
   const res = await authenticatedFetch('/problem-submissions/', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(normalizedPayload),
   });
+  
   const payload = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(payload?.error || payload?.detail || 'Failed to save submission');
+    const errorMsg = payload?.error || payload?.detail || payload?.message || 'Failed to save submission';
+    console.error('[createProblemSubmission] Error:', { status: res.status, error: errorMsg });
+    throw new Error(errorMsg);
   }
 
   // Notify any listeners (UI) that a new submission was created so they can refresh

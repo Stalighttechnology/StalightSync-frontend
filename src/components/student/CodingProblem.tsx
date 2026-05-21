@@ -196,6 +196,7 @@ export default function CodingProblemPage() {
   const [language, setLanguage] = useState<SupportedExecutionLanguage>('python')
   const [output, setOutput] = useState('Run the code to see results.')
   const [isRunning, setIsRunning] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [testResults, setTestResults] = useState<{ passed: number; total: number } | null>(null)
   const [fontSize, setFontSize] = useState(14)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -331,6 +332,7 @@ export default function CodingProblemPage() {
   const testCases = problem?.testCases || []
 
   const submitCode = async () => {
+    console.log('[submitCode] testResults:', testResults, 'allPassed:', allPassed)
     if (!testResults) {
       setSubmissionModal({
         open: true,
@@ -351,6 +353,7 @@ export default function CodingProblemPage() {
       return
     }
 
+    setIsSubmitting(true)
     try {
       await createProblemSubmission({
         problemType: 'coding',
@@ -365,6 +368,13 @@ export default function CodingProblemPage() {
       localStorage.setItem(`code-${slug}-${id}`, code)
       setIsCompleted(true)
       setShowSuccessPopup(true)
+      
+      setSubmissionModal({
+        open: true,
+        status: 'success',
+        title: 'Success!',
+        message: 'Your code has been submitted successfully.',
+      })
     } catch (error) {
       console.error('Error submitting problem:', error)
       setSubmissionModal({
@@ -375,6 +385,8 @@ export default function CodingProblemPage() {
       })
       const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
       localStorage.setItem(`code-${slug}-${id}`, code)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -416,7 +428,9 @@ export default function CodingProblemPage() {
 
     setTestResults({ passed: passedCount, total: testCases.length })
     setOutput(results.join('\n'))
-    setAllPassed(passedCount === testCases.length)
+    const passedAll = passedCount === testCases.length
+    setAllPassed(passedAll)
+    console.log('[runCode] results:', results, 'passedCount:', passedCount, 'total:', testCases.length, 'allPassed:', passedAll)
     setIsRunning(false)
   }
 
@@ -609,11 +623,18 @@ export default function CodingProblemPage() {
                       {isRunning ? 'Running...' : 'Run Code'}
                     </Button>
                     <Button
-                      disabled={isRunning || code.trim().length === 0}
+                      disabled={isRunning || isSubmitting || code.trim().length === 0 || !allPassed}
                       onClick={submitCode}
                       className="!bg-green-600 hover:!bg-green-700 !text-white"
+                      title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}
                     >
-                      {isCompleted ? 'Submit Code' : 'Save & Submit'}
+                      {isSubmitting
+                        ? 'Submitting...'
+                        : !allPassed
+                        ? 'Run & Pass Tests to Submit'
+                        : isCompleted
+                        ? 'Submit Code'
+                        : 'Save & Submit'}
                     </Button>
                     {isCompleted && (
                       <Button
