@@ -50,6 +50,7 @@ const COMPANY_NAV = [
   { value: "Applicants", to: "/company/job-applications", icon: Users },
   { value: "Candidates", to: "/company/candidates", icon: Users },
   { value: "Interviews", to: "/company/interviews", icon: Calendar },
+  { value: "Organizations", to: "/company/organizations", icon: Building2 },
   { value: "Profile", to: "/company/dashboard", icon: LayoutDashboard },
 ];
 

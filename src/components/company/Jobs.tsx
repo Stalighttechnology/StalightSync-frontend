@@ -85,6 +85,12 @@ interface JobFormState {
   eligibility: string;
   selection_process: string;
   deadline: string;
+  organization_ids: number[];
+}
+
+interface OrganizationOption {
+  id: number;
+  name: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -338,10 +344,11 @@ export default function CompanyJobs() {
   const [exporting, setExporting] = useState(false);
   const [showCreateJob, setShowCreateJob] = useState(false);
   const [creatingJob, setCreatingJob] = useState(false);
+  const [approvedOrganizations, setApprovedOrganizations] = useState<OrganizationOption[]>([]);
   const [jobForm, setJobForm] = useState<JobFormState>({
     title: "", description: "", job_type: "full_time",
     location: "", package: "", required_skills: "",
-    eligibility: "", selection_process: "", deadline: "",
+    eligibility: "", selection_process: "", deadline: "", organization_ids: [],
   });
 
   const fetchJobs = () => {
@@ -349,6 +356,7 @@ export default function CompanyJobs() {
     API.get("/company/jobs/")
       .then((res) => {
         setJobs(res.data.jobs || []);
+        setApprovedOrganizations(res.data.approved_organizations || []);
         const jobsData = res.data.jobs || [];
         setStats({
           totalJobs: jobsData.length,
@@ -477,14 +485,23 @@ export default function CompanyJobs() {
     return matchSearch && matchStatus && matchType;
   });
 
-  const updateJobForm = (key: keyof JobFormState, value: string) => setJobForm((prev) => ({ ...prev, [key]: value }));
-  const resetJobForm = () => setJobForm({ title: "", description: "", job_type: "full_time", location: "", package: "", required_skills: "", eligibility: "", selection_process: "", deadline: "" });
+  const updateJobForm = (key: Exclude<keyof JobFormState, "organization_ids">, value: string) => setJobForm((prev) => ({ ...prev, [key]: value }));
+  const toggleJobOrganization = (orgId: number) => {
+    setJobForm((prev) => ({
+      ...prev,
+      organization_ids: prev.organization_ids.includes(orgId)
+        ? prev.organization_ids.filter((id) => id !== orgId)
+        : [...prev.organization_ids, orgId],
+    }));
+  };
+  const resetJobForm = () => setJobForm({ title: "", description: "", job_type: "full_time", location: "", package: "", required_skills: "", eligibility: "", selection_process: "", deadline: "", organization_ids: [] });
 
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
     const today = new Date().toISOString().split("T")[0];
     if (!jobForm.deadline) { toast.error("Application deadline is required"); return; }
     if (jobForm.deadline < today) { toast.error("Deadline cannot be in the past"); return; }
+    if (jobForm.organization_ids.length === 0) { toast.error("Select at least one organization"); return; }
     setCreatingJob(true);
     try {
       await API.post("/company/jobs/", { ...jobForm, status: "active" });
@@ -893,6 +910,25 @@ export default function CompanyJobs() {
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Required Skills *</Label>
                   <Textarea required rows={2} value={jobForm.required_skills} onChange={(e) => updateJobForm("required_skills", e.target.value)} placeholder="e.g. React, Node.js, PostgreSQL (Comma separated values)" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                </div>
+                <div className="space-y-3 md:col-span-2">
+                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Organizations *</Label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {approvedOrganizations.map((org) => (
+                      <label key={org.id} className="flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-sm font-medium text-[#1F2937] shadow-sm">
+                        <input
+                          type="checkbox"
+                          checked={jobForm.organization_ids.includes(org.id)}
+                          onChange={() => toggleJobOrganization(org.id)}
+                          className="h-4 w-4 accent-[#6C3EF4]"
+                        />
+                        {org.name}
+                      </label>
+                    ))}
+                    {approvedOrganizations.length === 0 && (
+                      <p className="text-sm text-[#6B7280]">No approved organizations available.</p>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Eligibility</Label>
