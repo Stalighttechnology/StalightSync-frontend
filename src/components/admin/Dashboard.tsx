@@ -98,7 +98,7 @@ const AdminDashboardTab = () => {
         
         {/* Total Users */}
         <Card className="relative rounded-xl border border-[#E5E7EB] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group overflow-hidden bg-white">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1">
@@ -106,8 +106,8 @@ const AdminDashboardTab = () => {
                 <h3 className="text-4xl font-black text-[#1F2937] mt-1.5 tracking-tight">{stats.totalUsers}</h3>
                 <p className="text-sm text-[#9CA3AF] mt-1 font-medium">Active platform users</p>
               </div>
-              <div className="p-3.5 bg-blue-50/80 rounded-2xl border border-blue-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
-                <Users className="w-12 h-12 text-blue-600" />
+              <div className="p-3.5 bg-[#6C3EF4]/10 rounded-2xl border border-[#6C3EF4]/20 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
+                <Users className="w-12 h-12 text-[#6C3EF4]" />
               </div>
             </div>
           </div>
@@ -132,7 +132,7 @@ const AdminDashboardTab = () => {
 
         {/* Total Batches */}
         <Card className="relative rounded-xl border border-[#E5E7EB] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group overflow-hidden bg-white">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-400 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1">
@@ -142,8 +142,8 @@ const AdminDashboardTab = () => {
                   <span className="text-emerald-600 font-bold">{batchesWithAdmins} Admins</span> <span className="text-gray-300">|</span> <span className="text-amber-500 font-bold">{batchesWithoutAdmins} Pending</span>
                 </p>
               </div>
-              <div className="p-3.5 bg-indigo-50/80 rounded-2xl border border-indigo-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
-                <GraduationCap className="w-12 h-12 text-indigo-600" />
+              <div className="p-3.5 bg-[#6C3EF4]/10 rounded-2xl border border-[#6C3EF4]/20 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 shadow-inner">
+                <GraduationCap className="w-12 h-12 text-[#6C3EF4]" />
               </div>
             </div>
           </div>

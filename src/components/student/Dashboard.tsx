@@ -41,12 +41,12 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
             <div className="flex justify-between items-center flex-col md:flex-row gap-2">
                 <div className="flex z-10 gap-2 w-full flex-row md:flex-col justify-between items-center md:items-start">
                     <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
-                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#5a5f7a] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
+                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#E5E7EB] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
                         <div
                             className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                             style={{ width: `${completionPercentage}%` }}
                         >
-                            <div className="w-full h-full bg-gradient-to-r from-blue-500 to-indigo-600 relative">
+                            <div className="w-full h-full bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] relative">
                                 <div className="absolute inset-0 bg-[repeating-linear-gradient(
                                     45deg,
                                     rgba(255,255,255,0.15) 0px,

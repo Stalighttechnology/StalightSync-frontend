@@ -23,8 +23,8 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
 
   return (
     <div className='flex items-center'>
-      <h2 className='student-heading text-xl lg:text-2xl font-bold text-[#515464] dark:text-gray-300 m-0'>
-        Welcome, <span className='text-[#5236B4] dark:text-purple-400'>{displayName}</span>
+      <h2 className='student-heading text-xl lg:text-2xl font-bold text-[#6B7280] dark:text-gray-300 m-0'>
+        Welcome, <span className='text-[#6C3EF4] dark:text-purple-400'>{displayName}</span>
       </h2>
     </div>
   );
