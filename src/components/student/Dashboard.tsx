@@ -146,25 +146,30 @@ const MOCK_DATA = [
 function SkillsPerformanceChart({ ChartData }: any) {
     // If ChartData is provided as radar data, render radar as before.
     const isRadar = Array.isArray(ChartData) && ChartData.length > 0 && ChartData[0].type && ChartData[0].value !== undefined
-    const [timeSeries, setTimeSeries] = useState<any[] | null>(null)
+    // helper to build a zero-filled 14-day series (used as fallback)
+    const buildZeroSeries = (days = 14) => {
+      const now = new Date()
+      const keys: string[] = []
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
+        keys.push(d.toISOString().slice(0,10))
+      }
+      return keys.map(k => ({ date: k, coding: 0, sql: 0, speech: 0 }))
+    }
+
+    // initialize with a zero series so the chart always has data to render
+    const [timeSeries, setTimeSeries] = useState<any[]>(() => buildZeroSeries(14))
 
     useEffect(() => {
       let mounted = true
       async function loadSeries() {
-        try {
-          // fetch recent problem submissions and aggregate by day + type
-          const subs = await fetchCurrentUserProblemSubmissions()
-          const now = new Date()
-          const days = 14
-          const dayKeys: string[] = []
-          for (let i = days - 1; i >= 0; i--) {
-            const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
-            const iso = d.toISOString().slice(0,10)
-            dayKeys.push(iso)
-          }
+        // start with zero series so chart has something to render immediately
+        const days = 14
+        const series = buildZeroSeries(days)
+        if (mounted) setTimeSeries(series)
 
-          const types = ['coding','sql','speech']
-          const series = dayKeys.map(k => ({ date: k }))
+        try {
+          const subs = await fetchCurrentUserProblemSubmissions()
           for (const s of subs || []) {
             const raw = s.problem_id || ''
             const date = (s.submitted_at || s.created_at) ? (new Date(s.submitted_at || s.created_at)).toISOString().slice(0,10) : null
@@ -176,54 +181,23 @@ function SkillsPerformanceChart({ ChartData }: any) {
             else if (low.includes('speech') || low.includes('mock') || low.includes('interview')) t = 'speech'
 
             const obj = series.find(x => x.date === date)
-            if (obj) obj[t] = (obj[t] || 0) + 1
+            if (obj && (t === 'coding' || t === 'sql' || t === 'speech')) obj[t] = (obj[t] || 0) + 1
           }
 
           if (mounted) setTimeSeries(series)
         } catch (e) {
           console.error('Failed to load skill time series', e)
+          // keep zero series on error
         }
       }
 
-      if (!isRadar) loadSeries()
+      // always attempt to load the time series (even when radar/chart data exists)
+      loadSeries()
       return () => { mounted = false }
     }, [ChartData])
 
-    if (isRadar) {
-      return (
-        <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden relative">
-            <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
-                <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100 flex justify-between items-center">
-                    Skills Performance
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
-                <div className="w-full h-[240px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={ChartData}>
-                            <PolarGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                            <PolarAngleAxis 
-                                dataKey="type" 
-                                tick={{ fill: '#64748b', fontSize: 11 }}
-                            />
-                            <Radar
-                                name="Score"
-                                dataKey="value"
-                                stroke="#8b5cf6"
-                                strokeWidth={2}
-                                fill="#8b5cf6"
-                                fillOpacity={0.4}
-                            />
-                            <RechartsTooltip 
-                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                            />
-                        </RadarChart>
-                    </ResponsiveContainer>
-                </div>
-            </CardContent>
-        </Card>
-      )
-    }
+    // Always show the area chart for Skill Growth Velocity. The radar view was removed
+    // to ensure the time-series area chart is visible even when interview feedback exists.
 
     // render area chart for recent activity by skill
     return (
@@ -652,7 +626,7 @@ const Dashboard = () => {
     }
   }, [Data]);
 
-  // Typewriter component for animated quote
+  // Typewriter component for animated quote (hides caret when finished)
   const Typewriter: React.FC<{ text: string; speed?: number }> = ({ text, speed = 28 }) => {
     const [pos, setPos] = useState(0)
     useEffect(() => {
@@ -666,10 +640,13 @@ const Dashboard = () => {
       }, speed)
       return () => clearInterval(id)
     }, [text, speed])
+    const finished = pos >= (text?.length || 0)
     return (
-      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug">
-        <span>{text.slice(0, pos)}</span>
-        <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
+      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug flex items-center gap-3">
+        <div className="flex-1"><span>{text.slice(0, pos)}</span></div>
+        {!finished && (
+          <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
+        )}
       </div>
     )
   }
@@ -743,7 +720,7 @@ const Dashboard = () => {
           <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
             <InterviewProgressChart 
               completedInterviews={completedInterViews}
-              inProgressInterviews={inProgressInterViews} 
+              inProgressInterViews={inProgressInterViews} 
             />
             <SkillsPerformanceChart ChartData={parsedFeedback.map((f: any, i: number) => ({ type: `Interview ${i+1}`, value: f.score || 0 }))} />
             <LeaderBoard leaderboard={Data?.leaderboard} />
@@ -751,14 +728,24 @@ const Dashboard = () => {
 
           {/* Motivational Quote Section (moved above streak) */}
           <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 shadow-sm">
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
-              <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+            <div className="flex gap-4 items-center">
+              <div className="flex-shrink-0 w-16 h-16 rounded-full bg-white/60 dark:bg-gray-800/60 flex items-center justify-center shadow">
+                {/* simple mountain + trophy icon */}
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 20h18v1H3v-1z" fill="#fde68a" />
+                  <path d="M5 17l3-4 4 5 3-4 4 6H5z" fill="#c7b8ff" />
+                  <path d="M17 6l1.5 3H21l-2.5 2L17 6z" fill="#f97316" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
+                <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+              </div>
             </div>
           </Card>
 
           <div className="mt-6">
-            <Streak days={28} />
+            <Streak days={365} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

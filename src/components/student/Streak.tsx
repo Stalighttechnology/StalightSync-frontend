@@ -137,7 +137,7 @@ export default function Streak({ days = 365 }: StreakProps) {
   console.debug('[Streak] monthLabels', monthLabels.slice(0, 24))
 
   // helper for color intensity — use project purple theme (light → dark)
-  const colorPalette = ['#f5f3ff', '#d6bbff', '#8b5cf6', '#6d28d9', '#4c1d95']
+  const colorPalette = ['#f5f3ff', '#c7b8ff', '#9f7aea', '#7c3aed', '#4c1d95']
   const colorStyleForCount = (n: number) => {
     const idx = Math.min(Math.max(0, n), colorPalette.length - 1)
     const bg = n ? colorPalette[idx] : colorPalette[0]
@@ -153,6 +153,7 @@ export default function Streak({ days = 365 }: StreakProps) {
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [selectedSubs, setSelectedSubs] = useState<any[] | null>(null)
   const [colWidth, setColWidth] = useState<number | null>(null)
+  const [contentWidth, setContentWidth] = useState<number | null>(null)
 
   // measure and compute column width so months align nicely
   useEffect(() => {
@@ -160,10 +161,10 @@ export default function Streak({ days = 365 }: StreakProps) {
       const el = containerRef.current
       if (!el) return
       const available = el.clientWidth
-      const leftSpace = (weekdayRef.current && weekdayRef.current.clientWidth) ? weekdayRef.current.clientWidth : 72
+      const leftSpace = (weekdayRef.current && weekdayRef.current.clientWidth) ? weekdayRef.current.clientWidth : 56
       const gap = 4
-      const maxCell = 14
-      const minCell = 4
+      const maxCell = 16
+      const minCell = 6
       const usable = Math.max(0, available - leftSpace - 16)
       const totalGaps = Math.max(0, (weeks - 1) * gap)
 
@@ -176,6 +177,9 @@ export default function Streak({ days = 365 }: StreakProps) {
       }
       const cell = Math.max(minCell, Math.min(maxCell, rawCell || minCell))
       setColWidth(cell)
+      // compute inner content width so month labels + grid align and enable horizontal scrolling when needed
+      const totalWidth = Math.max(usable, weeks * (cell + gap))
+      setContentWidth(totalWidth)
     }
     measure()
     window.addEventListener('resize', measure)
@@ -206,15 +210,15 @@ export default function Streak({ days = 365 }: StreakProps) {
       </div>
 
         <div className="flex gap-4">
-        <div ref={weekdayRef} className="flex flex-col items-start">
+        <div ref={weekdayRef} className="hidden md:flex flex-col items-start pr-2">
           {weekdayLabels.map((l) => (
             <div key={l} className="text-xs text-gray-400 h-6 leading-6">{l}</div>
           ))}
         </div>
 
-        <div className="relative">
+        <div className="relative overflow-x-auto">
           {/* month labels + grid in the same scroll area so they align */}
-          <div>
+          <div style={{ width: contentWidth ? `${contentWidth}px` : 'auto' }}>
             <div style={{ display: 'flex', paddingLeft: 0 }} className="mb-1">
               {monthLabels.map((m, idx) => (
                 <div
@@ -229,22 +233,24 @@ export default function Streak({ days = 365 }: StreakProps) {
 
             <div style={{ display: 'flex', paddingLeft: 0 }}>
               {weekCols.map((col, ci) => (
-                <div key={`col-${ci}`} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginRight: 4 }}>
+                <div key={`col-${ci}`} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginRight: 6 }}>
                 {col.map((d, ri) => {
                   const key = isoDate(d)
                   const c = counts[key] || 0
                   const isFuture = d.getTime() > startOfDay(new Date()).getTime()
-                  const style = colorStyleForCount(c)
-                  const cellSize = colWidth || 10
+                  const baseStyle = colorStyleForCount(c)
+                  const cellSize = colWidth || 12
+                  const isHoverCell = hover?.date === key
+                  const hoverStyle = isHoverCell ? { transform: 'scale(1.12)', boxShadow: '0 4px 10px rgba(0,0,0,0.12)' } : {}
                   return (
                     <div
                       key={key}
                       title={`${d.toDateString()} — ${c} submission${c !== 1 ? 's' : ''}`}
                       onMouseEnter={(e) => setHover({ x: (e as any).clientX, y: (e as any).clientY, date: key, count: c })}
                       onMouseLeave={() => setHover(null)}
-                      onClick={() => openDayModal(key)}
-                      className={`rounded-sm`}
-                      style={{ width: cellSize, height: cellSize, ...style, opacity: isFuture ? 0 : 1, cursor: isFuture ? 'default' : 'pointer' }}
+                      onClick={() => !isFuture && openDayModal(key)}
+                      className={`rounded-md transition-transform duration-150 ease-in-out`}
+                      style={{ width: cellSize, height: cellSize, ...baseStyle, opacity: isFuture ? 0.3 : 1, cursor: isFuture ? 'default' : 'pointer', ...hoverStyle }}
                     />
                   )
                 })}
