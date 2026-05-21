@@ -720,7 +720,7 @@ const Dashboard = () => {
           <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
             <InterviewProgressChart 
               completedInterviews={completedInterViews}
-              inProgressInterViews={inProgressInterViews} 
+              inProgressInterviews={inProgressInterViews} 
             />
             <SkillsPerformanceChart ChartData={parsedFeedback.map((f: any, i: number) => ({ type: `Interview ${i+1}`, value: f.score || 0 }))} />
             <LeaderBoard leaderboard={Data?.leaderboard} />

@@ -66,6 +66,7 @@ const readStoredAuth = () => {
       token: null,
       role: null,
       user: null,
+      requiresPasswordChange: false,
     }
   }
 

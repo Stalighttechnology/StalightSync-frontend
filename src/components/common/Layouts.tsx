@@ -20,7 +20,7 @@ export const StudentLayout = () => {
       Sidebar={(props) => <Sidebar role="student" {...props} />}
       Navbar={() => <Navbar role="student" />}
       roleTitle="Student Dashboard"
-      profileLink="/dashboard?tab=complete_profile"
+      profileLink="/profile"
     />
   )
 }
@@ -42,7 +42,7 @@ export const CompanyLayout = () => {
       Sidebar={(props) => <Sidebar role="company" {...props} />}
       Navbar={() => <Navbar role="company" />}
       roleTitle="Company"
-      profileLink="/company/profile"
+      profileLink="/company/dashboard"
     />
   )
 }
