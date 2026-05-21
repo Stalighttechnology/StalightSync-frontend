@@ -120,8 +120,8 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
               onClick={() => callBack(false)}
               className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium ${
                 isActive(item.to)
-                  ? 'bg-[#5236B4] text-white shadow-md'
-                  : 'text-[#515464] hover:bg-[#ADA6DD] hover:text-[#5236B4] dark:text-gray-300 dark:hover:bg-slate-800'
+                  ? 'bg-[#6C3EF4] text-white shadow-md'
+                  : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#6C3EF4] dark:text-gray-300 dark:hover:bg-slate-800'
               }`}
             >
               {Icon && <Icon className="w-5 h-5" />}
@@ -131,8 +131,8 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
         })}
       </nav>
       
-      <section className="shrink-0 w-full p-6 border-t border-[#ADA6DD] bg-[#FAFAFC] dark:bg-slate-900 flex justify-center">
-        <SignOutButton className="w-full max-w-[200px] py-3 text-lg font-semibold rounded-xl bg-[#5236B4] text-white hover:bg-[#ADA6DD] hover:text-[#5236B4] transition-all duration-200 shadow-lg" />
+      <section className="shrink-0 w-full p-6 border-t border-[#E5E7EB] bg-[#F5F6FA] dark:bg-slate-900 flex justify-center">
+        <SignOutButton className="w-full max-w-[200px] py-3 text-lg font-semibold rounded-xl bg-[#6C3EF4] text-white hover:bg-[#5A32D6] transition-all duration-200 shadow-lg" />
       </section>
     </div>
   );
