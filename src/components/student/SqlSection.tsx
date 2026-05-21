@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { sqlSections } from '@/lib/sql-data'
 import { executeQuery } from '@/lib/sql-engine'
 import { datasets } from '@/lib/sql-datasets'
-import { authenticatedFetch, createProblemSubmission, fetchProblemSubmissions } from '@/lib/api'
+import { authenticatedFetch, createProblemSubmission, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey } from '@/lib/api'
 import { Check } from 'lucide-react'
 const tableSchemas: Record<string, Record<string, string>> = {
   customers: {
@@ -163,6 +163,27 @@ export default function SqlSectionPage() {
     setSampleOrderDetails(null)
     setSampleError(null)
     setShowSuccessPopup(false)
+
+    if (!selectedProblem) return
+
+    let cancelled = false
+    ;(async () => {
+      try {
+        const submissions = await fetchProblemSubmissions()
+        const fullProblemId = getProblemSubmissionKey('sql', sectionId, selectedProblem.id)
+        const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
+
+        if (!cancelled && savedSubmission) {
+          setQuery(String(savedSubmission.code ?? ''))
+        }
+      } catch {
+        // Keep the editor empty if the saved review payload is unavailable.
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
   }, [sectionId, selectedProblemId])
 
   React.useEffect(() => {

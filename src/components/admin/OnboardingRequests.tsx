@@ -285,6 +285,8 @@ const OnboardingRequests: React.FC = () => {
 export default OnboardingRequests;
 interface OnboardingRequest {
   id: number;
+  mapping_id?: number;
+  source?: 'onboarding' | 'company_organization';
   company_name: string;
   email: string;
   phone: string;
@@ -372,7 +374,10 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
   const handleApprove = async () => {
     setIsApproving(true);
     try {
-      await API.post(`/admin/onboarding-requests/${request.id}/approve/`);
+      const approveUrl = request.source === 'company_organization'
+        ? `/admin/company-organizations/${request.mapping_id || request.id}/approve/`
+        : `/admin/onboarding-requests/${request.id}/approve/`;
+      await API.post(approveUrl);
       toast.success('Company onboarding approved successfully!');
       onApproved();
       onClose();
@@ -392,7 +397,10 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
 
     setIsRejecting(true);
     try {
-      await API.post(`/admin/onboarding-requests/${request.id}/reject/`, {
+      const rejectUrl = request.source === 'company_organization'
+        ? `/admin/company-organizations/${request.mapping_id || request.id}/reject/`
+        : `/admin/onboarding-requests/${request.id}/reject/`;
+      await API.post(rejectUrl, {
         remarks
       });
       toast.success('Company onboarding rejected');
@@ -409,6 +417,10 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
   // Handle deletion
   const handleDeleteRequest = async () => {
     if (!request?.id) return;
+    if (request.source === 'company_organization') {
+      toast.error('Organization access requests can be approved or rejected, not deleted here');
+      return;
+    }
     setIsDeleting(true);
     try {
       await API.delete(`/company/onboarding/${request.id}/`);

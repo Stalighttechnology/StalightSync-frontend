@@ -153,7 +153,7 @@ const SubmissionSuccessPopup = ({
   );
 };
 
-import { authenticatedFetch, createProblemSubmission, executeCode, fetchProblemSubmissions, type SupportedExecutionLanguage } from '@/lib/api'
+import { authenticatedFetch, createProblemSubmission, executeCode, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey, type SupportedExecutionLanguage } from '@/lib/api'
 import { problemsData, type Problem } from '@/lib/problems-data'
 
 interface TestCase {
@@ -232,6 +232,24 @@ export default function CodingProblemPage() {
         const foundProblem = topicProblems.find((p: Problem) => p.id === id)
         if (foundProblem) {
           setProblem(foundProblem)
+
+          const fullProblemId = getProblemSubmissionKey('coding', topic, id)
+          const submissions = await fetchProblemSubmissions()
+          const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
+
+          if (savedSubmission) {
+            setCode(String(savedSubmission.code ?? ''))
+            if (savedSubmission.language === 'python' || savedSubmission.language === 'javascript') {
+              setLanguage(savedSubmission.language)
+            }
+            setIsCompleted(true)
+            setOutput(
+              savedSubmission.created_at
+                ? `Submitted on ${new Date(savedSubmission.created_at).toLocaleString()}`
+                : 'Previously submitted solution loaded.'
+            )
+            return
+          }
           
           // Try to load previously saved code
           const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -261,7 +279,7 @@ export default function CodingProblemPage() {
     const checkCompleted = async () => {
       try {
         const submissions = await fetchProblemSubmissions();
-          const fullProblemId = `coding-${topic}-${id}`;
+          const fullProblemId = getProblemSubmissionKey('coding', topic, id);
           const isSolved = submissions.some((sub: any) => sub.problem_id === fullProblemId);
           setIsCompleted(isSolved);
       } catch (error) {
@@ -279,12 +297,12 @@ export default function CodingProblemPage() {
        // Hints are currently not centralized in problemsData, but we can add a generic one
        const comment = language === 'python' ? '#' : '//'
        setCode(`${comment} Hint: Think about the ${problem.title} logic.\n${code}`)
-    } else if (language === 'javascript' && problem && !showHint) {
+    } else if (language === 'javascript' && problem && !showHint && !isCompleted) {
       setCode(`const fs = require('fs');\n\n// Write your solution here\n`)
     } else if (!problem) {
       setCode('')
     }
-  }, [showHint, language, problem])
+  }, [showHint, language, problem, isCompleted])
 
   const handleCodeChange = (value: string | undefined) => {
     const newCode = value || ''

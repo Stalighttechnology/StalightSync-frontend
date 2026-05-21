@@ -179,6 +179,10 @@ const normalizeTimeForInput = (value: string | null) => {
   return value.length >= 5 ? value.slice(0, 5) : value;
 };
 
+const todayForInput = () => new Date().toISOString().split("T")[0];
+
+const nextMinuteForInput = () => new Date(Date.now() + 60000).toTimeString().slice(0, 5);
+
 export default function CompanyJobApplications() {
   const [apps, setApps] = useState<Application[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -271,6 +275,18 @@ export default function CompanyJobApplications() {
   const sendInterview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!interviewApp) return;
+
+    if (!interviewForm.date || !interviewForm.time || !interviewForm.location.trim()) {
+      toast.error("Date, time, and location are required");
+      return;
+    }
+
+    const selectedDateTime = new Date(`${interviewForm.date}T${interviewForm.time}`);
+    if (selectedDateTime < new Date()) {
+      toast.error("Interview cannot be scheduled in the past");
+      return;
+    }
+
     setSendingInterview(true);
     try {
       await API.post(`/job-applications/${interviewApp.id}/interview/`, interviewForm);
@@ -692,6 +708,7 @@ export default function CompanyJobApplications() {
                     <Input
                       type="date"
                       required
+                      min={todayForInput()}
                       value={interviewForm.date}
                       onChange={(e) => setInterviewForm((p) => ({ ...p, date: e.target.value }))}
                       className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
@@ -702,6 +719,7 @@ export default function CompanyJobApplications() {
                     <Input
                       type="time"
                       required
+                      min={interviewForm.date === todayForInput() ? nextMinuteForInput() : undefined}
                       value={interviewForm.time}
                       onChange={(e) => setInterviewForm((p) => ({ ...p, time: e.target.value }))}
                       className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
