@@ -312,6 +312,24 @@ export async function fetchCurrentUserProblemSubmissions() {
   });
 }
 
+export function getProblemSubmissionKey(
+  problemType: string,
+  topic: string,
+  problemId: string | number
+) {
+  return `${problemType}-${topic}-${problemId}`;
+}
+
+export function findLatestProblemSubmission(submissions: any[], problemId: string) {
+  return submissions
+    .filter((submission: any) => String(submission?.problem_id ?? '') === problemId)
+    .sort((a: any, b: any) => {
+      const aTime = new Date(a?.submitted_at || a?.created_at || 0).getTime();
+      const bTime = new Date(b?.submitted_at || b?.created_at || 0).getTime();
+      return bTime - aTime;
+    })[0] || null;
+}
+
 // Simple in-memory cached wrapper to avoid repeated sequential network calls
 // across multiple components. Returns the same pending Promise to callers
 // when a request is in-flight, and caches results for `CACHE_TTL_MS`.
@@ -406,7 +424,9 @@ export async function createProblemSubmission(data: any) {
     data?.problemType && data?.topic && data?.problemId !== undefined
       ? {
           user: currentUser?.id,
-          problem_id: `${data.problemType}-${data.topic}-${data.problemId}`,
+          problem_id: getProblemSubmissionKey(data.problemType, data.topic, data.problemId),
+          problemType: data.problemType,
+          topic: data.topic,
           code: data.code ?? '',
           language: data.language ?? 'python',
           status: data.status ?? 'submitted',
@@ -425,6 +445,8 @@ export async function createProblemSubmission(data: any) {
 
   // Notify any listeners (UI) that a new submission was created so they can refresh
   try {
+    _problemSubmissionsCache.data = undefined;
+    _problemSubmissionsCache.ts = undefined;
     if (typeof window !== 'undefined' && window?.CustomEvent) {
       window.dispatchEvent(new CustomEvent('problemSubmission:created', { detail: payload }));
     }

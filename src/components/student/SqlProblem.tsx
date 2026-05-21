@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { problemsData } from '@/lib/problems-data'
-import { createProblemSubmission, fetchProblemSubmissions } from '@/lib/api'
+import { createProblemSubmission, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey } from '@/lib/api'
 
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
@@ -174,9 +174,19 @@ const SqlProblemPage = () => {
     const checkCompleted = async () => {
       try {
           const submissions = await fetchProblemSubmissions();
-          const fullProblemId = `sql-${topic}-${id}`;
-          const isSolved = submissions.some((sub: any) => sub.problem_id === fullProblemId);
-          setIsCompleted(isSolved);
+          const fullProblemId = getProblemSubmissionKey('sql', topic, id);
+          const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId);
+          setIsCompleted(Boolean(savedSubmission));
+          if (savedSubmission) {
+            setQuery(String(savedSubmission.code ?? ''));
+            setSubmitted(true);
+            setIsCorrect(savedSubmission.status === 'passed');
+            setOutput(
+              savedSubmission.created_at
+                ? `Submitted on ${new Date(savedSubmission.created_at).toLocaleString()}`
+                : 'Previously submitted SQL solution loaded.'
+            );
+          }
       } catch (error) {
         console.error('Error fetching submissions:', error);
       }
