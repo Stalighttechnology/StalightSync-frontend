@@ -206,7 +206,7 @@ export default function CodingProblemPage() {
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
   const [submissionModal, setSubmissionModal] = useState<{
     open: boolean
-    status: 'failed' | 'error'
+    status: 'failed' | 'error' | 'success'
     title: string
     message?: string
   }>({

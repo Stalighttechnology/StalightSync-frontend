@@ -206,8 +206,12 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [totalTime, setTotalTime] = useState<number | null>(null);
   const latestQuestionScoresRef = useRef<number[]>([]);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
     const fetchInterviewData = async () => {
       try {
         setLoading(true);

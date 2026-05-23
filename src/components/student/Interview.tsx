@@ -7,6 +7,7 @@ import CodingInterview from '@/components/student/interview/CodingInterview';
 import ChatInterview from '@/components/student/interview/ChatInterview';
 import AptitudeInterview from '@/components/student/interview/AptitudeInterview';
 import Interview from '@/components/student/interview/interview';
+import { ProctoringWrapper } from '@/components/proctoring';
 
 const InterviewPage = () => {
   const { id } = useParams();
@@ -66,12 +67,21 @@ const InterviewPage = () => {
   const normalizedType = rawType.toLowerCase();
 
   // Route to the appropriate sub-component based on type or data structure
+  // Wrapped with ProctoringWrapper for monitoring and security
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
-    return <CodingInterview interviewId={id} />;
+    return (
+      <ProctoringWrapper type="coding" interviewId={id}>
+        <CodingInterview interviewId={id} />
+      </ProctoringWrapper>
+    );
   }
 
   if (normalizedType.includes('aptitude')) {
-    return <AptitudeInterview interviewId={id} />;
+    return (
+      <ProctoringWrapper type="aptitude" interviewId={id}>
+        <AptitudeInterview interviewId={id} />
+      </ProctoringWrapper>
+    );
   }
 
   if (normalizedType.includes('gemini') || normalizedType.includes('chat') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {

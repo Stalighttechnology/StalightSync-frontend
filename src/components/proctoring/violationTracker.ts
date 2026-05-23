@@ -1,0 +1,240 @@
+/**
+ * Violation Tracker
+ * Manages frontend-only violation state for interview monitoring
+ */
+
+import {
+  ViolationType,
+  Violation,
+  ViolationState,
+  ViolationSeverity,
+  PersistedProctoringState,
+} from './types';
+
+const STORAGE_PREFIX = 'stalight-proctoring';
+
+const getStorageKey = (interviewId?: string) =>
+  `${STORAGE_PREFIX}:${interviewId ?? 'default'}`;
+
+const getViolationSeverityLabel = (type: ViolationType): ViolationSeverity => {
+  switch (type) {
+    case ViolationType.DEVELOPER_TOOLS:
+    case ViolationType.ROUTE_LEAVE:
+    case ViolationType.PAGE_REFRESH:
+      return 'high';
+    case ViolationType.FULLSCREEN_EXIT:
+    case ViolationType.PERMISSION_DENIED:
+      return 'medium';
+    case ViolationType.TAB_SWITCH:
+    case ViolationType.WINDOW_BLUR:
+    case ViolationType.COPY_ATTEMPT:
+    case ViolationType.PASTE_ATTEMPT:
+    case ViolationType.RIGHT_CLICK:
+      return 'low';
+    default:
+      return 'low';
+  }
+};
+
+/**
+ * Create initial violation state
+ */
+export const createInitialViolationState = (): ViolationState => ({
+  tabSwitches: 0,
+  windowBlurs: 0,
+  fullscreenExits: 0,
+  permissionDenials: 0,
+  copyAttempts: 0,
+  pasteAttempts: 0,
+  rightClicks: 0,
+  developerToolsAttempts: 0,
+  pageRefreshAttempts: 0,
+  routeLeaveAttempts: 0,
+  totalViolations: 0,
+  violations: [],
+});
+
+/**
+ * Record a violation in the state
+ * Returns updated state
+ */
+export const recordViolation = (
+  currentState: ViolationState,
+  violationType: ViolationType
+): ViolationState => {
+  const violation: Violation = {
+    type: violationType,
+    timestamp: Date.now(),
+    severity: getViolationSeverityLabel(violationType),
+    count: 1,
+  };
+
+  const updatedState = { ...currentState };
+
+  switch (violationType) {
+    case ViolationType.TAB_SWITCH:
+      updatedState.tabSwitches += 1;
+      break;
+    case ViolationType.WINDOW_BLUR:
+      updatedState.windowBlurs += 1;
+      break;
+    case ViolationType.FULLSCREEN_EXIT:
+      updatedState.fullscreenExits += 1;
+      break;
+    case ViolationType.PERMISSION_DENIED:
+      updatedState.permissionDenials += 1;
+      break;
+    case ViolationType.COPY_ATTEMPT:
+      updatedState.copyAttempts += 1;
+      break;
+    case ViolationType.PASTE_ATTEMPT:
+      updatedState.pasteAttempts += 1;
+      break;
+    case ViolationType.RIGHT_CLICK:
+      updatedState.rightClicks += 1;
+      break;
+    case ViolationType.DEVELOPER_TOOLS:
+      updatedState.developerToolsAttempts += 1;
+      break;
+    case ViolationType.PAGE_REFRESH:
+      updatedState.pageRefreshAttempts += 1;
+      break;
+    case ViolationType.ROUTE_LEAVE:
+      updatedState.routeLeaveAttempts += 1;
+      break;
+    default:
+      return currentState;
+  }
+
+  updatedState.totalViolations += 1;
+  updatedState.violations.push(violation);
+
+  return updatedState;
+};
+
+/**
+ * Get violation summary string
+ */
+export const getViolationSummary = (state: ViolationState): string => {
+  const items: string[] = [];
+
+  if (state.tabSwitches > 0) items.push(`${state.tabSwitches} tab switch${state.tabSwitches > 1 ? 'es' : ''}`);
+  if (state.windowBlurs > 0) items.push(`${state.windowBlurs} window blur${state.windowBlurs > 1 ? 's' : ''}`);
+  if (state.fullscreenExits > 0) items.push(`${state.fullscreenExits} fullscreen exit${state.fullscreenExits > 1 ? 's' : ''}`);
+  if (state.copyAttempts > 0) items.push(`${state.copyAttempts} copy attempt${state.copyAttempts > 1 ? 's' : ''}`);
+  if (state.pasteAttempts > 0) items.push(`${state.pasteAttempts} paste attempt${state.pasteAttempts > 1 ? 's' : ''}`);
+  if (state.rightClicks > 0) items.push(`${state.rightClicks} right-click${state.rightClicks > 1 ? 's' : ''}`);
+  if (state.developerToolsAttempts > 0) items.push(`${state.developerToolsAttempts} dev tools attempt${state.developerToolsAttempts > 1 ? 's' : ''}`);
+  if (state.pageRefreshAttempts > 0) items.push(`${state.pageRefreshAttempts} refresh attempt${state.pageRefreshAttempts > 1 ? 's' : ''}`);
+  if (state.routeLeaveAttempts > 0) items.push(`${state.routeLeaveAttempts} route leave attempt${state.routeLeaveAttempts > 1 ? 's' : ''}`);
+
+  if (items.length === 0) return 'No violations recorded';
+  if (items.length === 1) return items[0];
+  return items.slice(0, -1).join(', ') + ', and ' + items[items.length - 1];
+};
+
+/**
+ * Get violation severity (0-10)
+ * Higher = more severe
+ */
+export const getViolationSeverity = (state: ViolationState): number => {
+  let severity = 0;
+
+  // Different violations have different weights
+  severity += state.tabSwitches * 2;
+  severity += state.windowBlurs * 1;
+  severity += state.fullscreenExits * 3;
+  severity += state.copyAttempts * 3;
+  severity += state.pasteAttempts * 3;
+  severity += state.rightClicks * 1;
+  severity += state.developerToolsAttempts * 5;
+  severity += state.permissionDenials * 4;
+
+  // Cap at 10
+  return Math.min(severity, 10);
+};
+
+/**
+ * Get violation level description
+ */
+export const getViolationLevel = (state: ViolationState): 'none' | 'low' | 'moderate' | 'high' | 'critical' => {
+  const severity = getViolationSeverity(state);
+
+  if (severity === 0) return 'none';
+  if (severity <= 2) return 'low';
+  if (severity <= 5) return 'moderate';
+  if (severity <= 8) return 'high';
+  return 'critical';
+};
+
+/**
+ * Export violation data as JSON (for potential backend logging)
+ */
+export const exportViolationData = (state: ViolationState, interviewId: string): object => ({
+  interviewId,
+  timestamp: new Date().toISOString(),
+  summary: {
+    totalViolations: state.totalViolations,
+    tabSwitches: state.tabSwitches,
+    windowBlurs: state.windowBlurs,
+    fullscreenExits: state.fullscreenExits,
+    copyAttempts: state.copyAttempts,
+    pasteAttempts: state.pasteAttempts,
+    rightClicks: state.rightClicks,
+    developerToolsAttempts: state.developerToolsAttempts,
+    pageRefreshAttempts: state.pageRefreshAttempts,
+    routeLeaveAttempts: state.routeLeaveAttempts,
+    permissionDenials: state.permissionDenials,
+    severity: getViolationSeverity(state),
+    level: getViolationLevel(state),
+  },
+  details: state.violations.map(v => ({
+    type: v.type,
+    timestamp: new Date(v.timestamp).toISOString(),
+    severity: v.severity,
+  })),
+});
+
+export const loadPersistedViolations = (interviewId?: string): PersistedProctoringState | null => {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const raw = localStorage.getItem(getStorageKey(interviewId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedProctoringState;
+    return {
+      active: parsed.active,
+      terminated: parsed.terminated,
+      startTime: parsed.startTime,
+      violations: {
+        ...createInitialViolationState(),
+        ...parsed.violations,
+        violations: parsed.violations.violations.map(v => ({
+          ...v,
+          timestamp: typeof v.timestamp === 'number' ? v.timestamp : Date.parse(String(v.timestamp)),
+        })),
+      },
+    };
+  } catch (err) {
+    console.warn('Failed to load persisted proctoring state', err);
+    return null;
+  }
+};
+
+export const savePersistedViolations = (
+  interviewId: string | undefined,
+  state: PersistedProctoringState
+): void => {
+  if (typeof window === 'undefined') return;
+
+  try {
+    localStorage.setItem(getStorageKey(interviewId), JSON.stringify(state));
+  } catch (err) {
+    console.warn('Failed to save persisted proctoring state', err);
+  }
+};
+
+export const clearPersistedViolations = (interviewId?: string): void => {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(getStorageKey(interviewId));
+};

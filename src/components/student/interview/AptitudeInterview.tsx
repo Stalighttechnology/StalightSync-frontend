@@ -144,6 +144,15 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
   if (!interviewData) return <div className="flex items-center justify-center min-h-screen">No interview data</div>;
 
   const questions: any[] = interviewData.questions || [];
+  
+  if (questions.length === 0) {
+    return <div className="flex items-center justify-center min-h-screen flex-col gap-4">
+      <div className="text-xl font-bold text-gray-700">No questions found</div>
+      <p className="text-gray-500">This aptitude interview does not have any questions assigned to it.</p>
+      <Button onClick={() => navigate(interviewHistoryRoute)}>Go Back</Button>
+    </div>;
+  }
+
   const q = questions[current];
   const progress = ((current + 1) / Math.max(questions.length, 1)) * 100;
 
