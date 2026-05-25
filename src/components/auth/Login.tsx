@@ -1,14 +1,34 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
+import { useAuth, getDefaultRedirectPath } from '@/context/AuthContext'
+
+const API_BASE =
+  (import.meta as any)?.env?.VITE_API_URL ||
+  'http://localhost:8000/api'
 
 const Login = () => {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { signIn } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   })
+
+  useEffect(() => {
+    const prefillEmail = location.state?.prefillEmail
+    if (prefillEmail) {
+      setFormData((prev) => ({
+        ...prev,
+        email: prefillEmail,
+      }))
+    }
+  }, [location.state])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -19,12 +39,42 @@ const Login = () => {
     })
   }
 
-  const handleSubmit = (
+  const handleSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault()
+    setPending(true)
+    setError(null)
 
-    console.log(formData)
+    try {
+      const res = await fetch(`${API_BASE}/auth/login/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email.trim(),
+          password: formData.password,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Invalid email or password')
+      }
+
+      // data contains: access, refresh, user, requires_password_change
+      signIn(data)
+
+      const redirect = getDefaultRedirectPath(data.user?.role)
+      navigate(redirect)
+    } catch (err: any) {
+      console.error('Login error:', err)
+      setError(err?.message || 'Something went wrong. Please try again.')
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -125,6 +175,7 @@ const Login = () => {
                     type="email"
                     name="email"
                     placeholder="Enter your email"
+                    required
                     value={formData.email}
                     onChange={handleChange}
                     className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
@@ -145,6 +196,7 @@ const Login = () => {
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       placeholder="Enter your password"
+                      required
                       value={formData.password}
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 pr-12 text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
@@ -179,12 +231,20 @@ const Login = () => {
 
                 </div>
 
+                {/* Error message */}
+                {error && (
+                  <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+                    {error}
+                  </div>
+                )}
+
                 {/* Sign In */}
                 <button
                   type="submit"
-                  className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-4 font-semibold text-white shadow-[0_12px_35px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_45px_rgba(124,58,237,0.38)]"
+                  disabled={pending}
+                  className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-4 font-semibold text-white shadow-[0_12px_35px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_45px_rgba(124,58,237,0.38)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Sign In
+                  {pending ? 'Signing In...' : 'Sign In'}
                 </button>
 
                 {/* Footer */}
