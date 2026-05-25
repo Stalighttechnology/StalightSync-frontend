@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { Code, TestTube, ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
+import { Code, TestTube, ChevronLeft, ChevronRight, CheckCircle, Clock } from 'lucide-react'
 import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
@@ -39,6 +39,17 @@ const CodingInterviewForm = () => {
   
   const [questions, setQuestions] = useState<CodingQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Timing & Scheduling Settings
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [duration, setDuration] = useState('30')
+  const [timeLimitPerQuestion, setTimeLimitPerQuestion] = useState('0')
+  const [autoSubmit, setAutoSubmit] = useState(true)
+  const [allowLateEntry, setAllowLateEntry] = useState('allow')
+  const [recurring, setRecurring] = useState('none')
+  const [candidateAccessTiming, setCandidateAccessTiming] = useState('window')
+  const [showCountdown, setShowCountdown] = useState(true)
 
   const handleSetup = () => {
     if (!assignmentName.trim()) {
@@ -151,6 +162,15 @@ const CodingInterviewForm = () => {
         description: `Coding assessment with ${questions.length} questions`,
         difficultyLevel: difficultyLevel,
         interviewType: 'Coding Round',
+        startDate: startDate || null,
+        endDate: endDate || null,
+        duration: parseInt(duration, 10),
+        timeLimitPerQuestion: parseInt(timeLimitPerQuestion, 10),
+        autoSubmit: autoSubmit,
+        allowLateEntry: allowLateEntry,
+        recurring: recurring,
+        candidateAccessTiming: candidateAccessTiming,
+        showCountdown: showCountdown,
         questions: questions.map((q, index) => ({
           id: (index + 1).toString(),
           title: q.title,
@@ -205,6 +225,15 @@ const CodingInterviewForm = () => {
       setDifficultyLevel('Medium')
       setQuestions([])
       setCurrentQuestionIndex(0)
+      setStartDate('')
+      setEndDate('')
+      setDuration('30')
+      setTimeLimitPerQuestion('0')
+      setAutoSubmit(true)
+      setAllowLateEntry('allow')
+      setRecurring('none')
+      setCandidateAccessTiming('window')
+      setShowCountdown(true)
 
     } catch (error) {
       console.error('Error creating coding interview:', error)
@@ -292,6 +321,165 @@ const CodingInterviewForm = () => {
             </div>
 
 
+
+            {/* Timing & Scheduling Settings */}
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                Timing & Scheduling Settings
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Start Date & Time */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Start Date & Time
+                  </Label>
+                  <Input
+                    type="datetime-local"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                  />
+                </div>
+
+                {/* End Date & Time */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    End Date & Time
+                  </Label>
+                  <Input
+                    type="datetime-local"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                  />
+                </div>
+
+                {/* Duration */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Interview Duration
+                  </Label>
+                  <Select value={duration} onValueChange={setDuration}>
+                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                      <SelectValue placeholder="Select Duration" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="15">15 Minutes</SelectItem>
+                        <SelectItem value="30">30 Minutes</SelectItem>
+                        <SelectItem value="45">45 Minutes</SelectItem>
+                        <SelectItem value="60">60 Minutes</SelectItem>
+                        <SelectItem value="90">90 Minutes</SelectItem>
+                        <SelectItem value="120">120 Minutes</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Time Limit Per Question */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Time Limit Per Question (Minutes)
+                  </Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={timeLimitPerQuestion}
+                    onChange={(e) => setTimeLimitPerQuestion(e.target.value)}
+                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                    placeholder="0 for no limit"
+                  />
+                </div>
+
+                {/* Late Entry Selection */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Late Entry Policy
+                  </Label>
+                  <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
+                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="allow">Allow Late Entry (anytime within window)</SelectItem>
+                        <SelectItem value="restrict">Restrict Late Entry (must start within 10 min)</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Recurring Options */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Recurring Schedule
+                  </Label>
+                  <Select value={recurring} onValueChange={setRecurring}>
+                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="none">One-time / Not Recurring</SelectItem>
+                        <SelectItem value="daily">Daily Assessment</SelectItem>
+                        <SelectItem value="weekly">Weekly Assessment</SelectItem>
+                        <SelectItem value="monthly">Monthly Assessment</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Access Timing */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
+                    Candidate Access Window
+                  </Label>
+                  <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
+                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="window">Only during scheduled time window</SelectItem>
+                        <SelectItem value="always">Always accessible once created</SelectItem>
+                        <SelectItem value="10min">Allowed to enter 10 minutes early</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Toggle checkboxes container */}
+                <div className="flex flex-col justify-center gap-4 border border-gray-100 dark:border-gray-700 rounded-xl p-4 bg-gray-50/50 dark:bg-gray-800/30">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      id="autoSubmitCheckbox"
+                      checked={autoSubmit}
+                      onChange={(e) => setAutoSubmit(e.target.checked)}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                    <Label htmlFor="autoSubmitCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
+                      Enable auto-submit when time ends
+                    </Label>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      id="showCountdownCheckbox"
+                      checked={showCountdown}
+                      onChange={(e) => setShowCountdown(e.target.checked)}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                    <Label htmlFor="showCountdownCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
+                      Show countdown preview before interview starts
+                    </Label>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <Button
               onClick={handleSetup}
