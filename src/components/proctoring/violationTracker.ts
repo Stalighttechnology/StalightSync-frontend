@@ -73,6 +73,8 @@ const getViolationSeverityLabel = (type: ViolationType): ViolationSeverity => {
     case ViolationType.FULLSCREEN_EXIT:
     case ViolationType.PERMISSION_DENIED:
     case ViolationType.HIGH_BACKGROUND_NOISE:
+    case ViolationType.MULTIPLE_FACES:
+    case ViolationType.NO_FACE:
       return 'medium';
     case ViolationType.TAB_SWITCH:
     case ViolationType.WINDOW_BLUR:
@@ -100,6 +102,8 @@ export const createInitialViolationState = (): ViolationState => ({
   pageRefreshAttempts: 0,
   routeLeaveAttempts: 0,
   noiseAlerts: 0,
+  multipleFaceAlerts: 0,
+  noFaceAlerts: 0,
   totalViolations: 0,
   violations: [],
 });
@@ -155,6 +159,12 @@ export const recordViolation = (
     case ViolationType.HIGH_BACKGROUND_NOISE:
       updatedState.noiseAlerts += 1;
       break;
+    case ViolationType.MULTIPLE_FACES:
+      updatedState.multipleFaceAlerts += 1;
+      break;
+    case ViolationType.NO_FACE:
+      updatedState.noFaceAlerts += 1;
+      break;
     default:
       return currentState;
   }
@@ -181,6 +191,8 @@ export const getViolationSummary = (state: ViolationState): string => {
   if (state.pageRefreshAttempts > 0) items.push(`${state.pageRefreshAttempts} refresh attempt${state.pageRefreshAttempts > 1 ? 's' : ''}`);
   if (state.routeLeaveAttempts > 0) items.push(`${state.routeLeaveAttempts} route leave attempt${state.routeLeaveAttempts > 1 ? 's' : ''}`);
   if (state.noiseAlerts > 0) items.push(`${state.noiseAlerts} noise alert${state.noiseAlerts > 1 ? 's' : ''}`);
+  if (state.multipleFaceAlerts > 0) items.push(`${state.multipleFaceAlerts} multiple face${state.multipleFaceAlerts > 1 ? ' detections' : ' detection'}`);
+  if (state.noFaceAlerts > 0) items.push(`${state.noFaceAlerts} no-face${state.noFaceAlerts > 1 ? ' alerts' : ' alert'}`);
 
   if (items.length === 0) return 'No violations recorded';
   if (items.length === 1) return items[0];
@@ -204,6 +216,8 @@ export const getViolationSeverity = (state: ViolationState): number => {
   severity += state.developerToolsAttempts * 5;
   severity += state.permissionDenials * 4;
   severity += state.noiseAlerts * 2;
+  severity += state.multipleFaceAlerts * 4;
+  severity += state.noFaceAlerts * 3;
 
   // Cap at 10
   return Math.min(severity, 10);

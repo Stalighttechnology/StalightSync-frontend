@@ -23,6 +23,8 @@ export const ViolationType = {
   PAGE_REFRESH: 'PAGE_REFRESH',
   ROUTE_LEAVE: 'ROUTE_LEAVE',
   HIGH_BACKGROUND_NOISE: 'HIGH_BACKGROUND_NOISE',
+  MULTIPLE_FACES: 'MULTIPLE_FACES',
+  NO_FACE: 'NO_FACE',
 } as const;
 
 export type ViolationType = typeof ViolationType[keyof typeof ViolationType];
@@ -59,6 +61,8 @@ export interface ViolationState {
   pageRefreshAttempts: number;
   routeLeaveAttempts: number;
   noiseAlerts: number;
+  multipleFaceAlerts: number;
+  noFaceAlerts: number;
   totalViolations: number;
   violations: Violation[];
 }
