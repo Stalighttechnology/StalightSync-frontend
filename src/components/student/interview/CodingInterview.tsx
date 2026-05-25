@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CheckCircle } from 'lucide-react'
+import { useProctoringContext } from '@/components/proctoring'
 
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
@@ -199,6 +200,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [error, setError] = useState<string | null>(null);
   const [interviewId, setInterviewId] = useState<string>("");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const proctoring = useProctoringContext();
   const [completionResults, setCompletionResults] = useState<InterviewResults | null>(null);
   const [showCompletion, setShowCompletion] = useState(false);
   const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
@@ -301,7 +303,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     fetchInterviewData();
   }, [providedInterviewId, params.id]);
 
-  const handleInterviewComplete = async (results: InterviewResults) => {
+  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean) => {
     try {
       const challengeSubmissions =
         (interviewData?.challenges || []).map((challenge, index) => ({
@@ -334,9 +336,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
       ]);
 
-      // Show completion screen with results
+      if (!autoSubmit) {
+        proctoring.completeSession();
+      }
+
+      // Show completion screen with results for both manual and auto-submits.
       setCompletionResults(results);
       setShowCompletion(true);
+
       // clear persisted timer key for this interview
       try {
         if (typeof window !== 'undefined') {
@@ -359,6 +366,19 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     latestQuestionScoresRef.current = questionScores;
   }, [questionScores]);
 
+  // Helper to submit current attempt (used by proctoring wrapper for auto-submit)
+  const submitCurrentCoding = async (autoSubmit?: boolean) => {
+    const finalScores = latestQuestionScoresRef.current || [];
+    const overallScore = calculateOverallScore(finalScores);
+    await handleInterviewComplete({ scores: finalScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, autoSubmit);
+  };
+
+  // Register auto-submit handler with proctoring wrapper
+  useEffect(() => {
+    proctoring.registerAutoSubmitHandler?.(submitCurrentCoding);
+    return () => proctoring.registerAutoSubmitHandler?.(null);
+  }, [proctoring, submitCurrentCoding]);
+
   const calculateQuestionScore = (passedCount: number, totalCount: number) => {
     if (totalCount <= 0) return 0;
     return Math.round((passedCount / totalCount) * 100);
@@ -371,7 +391,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   };
 
   useEffect(() => {
-    if (timeLeft && timeLeft > 0 && !hasStartedTimer.current) {
+    if (timeLeft && timeLeft > 0 && !hasStartedTimer.current && !showCompletion) {
       hasStartedTimer.current = true;
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
@@ -396,17 +416,13 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         });
       }, 1000);
     }
-    return () => { };
-  }, [timeLeft]);
-
-  useEffect(() => {
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
     };
-  }, []);
+  }, [timeLeft, showCompletion]);
 
   const formatTime = (seconds: number | null) => {
     if (!seconds || seconds <= 0) return "00:00";
@@ -613,6 +629,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           </CardHeader>
           <CardContent>
             <p className="mb-4">You scored <strong>{completionResults.averageScore}%</strong> on this coding interview.</p>
+            <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Proctoring Summary</p>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                {proctoring.violations.totalViolations > 0
+                  ? `${proctoring.violations.totalViolations} policy violation${proctoring.violations.totalViolations > 1 ? 's' : ''} detected during your interview.`
+                  : 'No policy violations were recorded during your interview.'}
+              </p>
+            </div>
             <div className="text-right">
               <Button onClick={() => navigate(interviewHistoryRoute)} className="inline-flex items-center !bg-[#1d243c] hover:!bg-black !text-white">
                 <CheckCircle className="mr-2" /> Go To Interview History

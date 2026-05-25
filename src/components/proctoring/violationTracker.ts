@@ -13,8 +13,56 @@ import {
 
 const STORAGE_PREFIX = 'stalight-proctoring';
 
-const getStorageKey = (interviewId?: string) =>
-  `${STORAGE_PREFIX}:${interviewId ?? 'default'}`;
+const SESSION_TOKEN_KEY = `${STORAGE_PREFIX}:session`;
+const INTERVIEW_SESSION_TOKEN_PREFIX = `${STORAGE_PREFIX}:interview-session:`;
+
+const getSessionToken = (): string => {
+  if (typeof window === 'undefined') return 'no-session';
+  try {
+    let token = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (!token) {
+      token = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    }
+    return token;
+  } catch (err) {
+    console.warn('Failed to access sessionStorage for proctoring session token', err);
+    return 'no-session';
+  }
+};
+
+const getInterviewSessionToken = (interviewId?: string, createIfMissing = true): string | null => {
+  if (typeof window === 'undefined') return null;
+
+  const key = `${INTERVIEW_SESSION_TOKEN_PREFIX}${interviewId ?? 'default'}`;
+  try {
+    let token = sessionStorage.getItem(key);
+    if (!token && createIfMissing) {
+      token = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      sessionStorage.setItem(key, token);
+    }
+    return token;
+  } catch (err) {
+    console.warn('Failed to access sessionStorage for interview session token', err);
+    return null;
+  }
+};
+
+const clearInterviewSessionToken = (interviewId?: string): void => {
+  if (typeof window === 'undefined') return;
+  const key = `${INTERVIEW_SESSION_TOKEN_PREFIX}${interviewId ?? 'default'}`;
+  try {
+    sessionStorage.removeItem(key);
+  } catch (err) {
+    console.warn('Failed to clear interview session token', err);
+  }
+};
+
+const getStorageKey = (interviewId?: string, createSessionToken = true, sessionId?: string) => {
+  const sessionToken = getSessionToken();
+  const interviewToken = sessionId ?? getInterviewSessionToken(interviewId, createSessionToken);
+  return `${STORAGE_PREFIX}:${interviewId ?? 'default'}:${sessionToken}:${interviewToken ?? 'no-interview-session'}`;
+};
 
 const getViolationSeverityLabel = (type: ViolationType): ViolationSeverity => {
   switch (type) {
@@ -24,6 +72,7 @@ const getViolationSeverityLabel = (type: ViolationType): ViolationSeverity => {
       return 'high';
     case ViolationType.FULLSCREEN_EXIT:
     case ViolationType.PERMISSION_DENIED:
+    case ViolationType.HIGH_BACKGROUND_NOISE:
       return 'medium';
     case ViolationType.TAB_SWITCH:
     case ViolationType.WINDOW_BLUR:
@@ -50,6 +99,7 @@ export const createInitialViolationState = (): ViolationState => ({
   developerToolsAttempts: 0,
   pageRefreshAttempts: 0,
   routeLeaveAttempts: 0,
+  noiseAlerts: 0,
   totalViolations: 0,
   violations: [],
 });
@@ -102,6 +152,9 @@ export const recordViolation = (
     case ViolationType.ROUTE_LEAVE:
       updatedState.routeLeaveAttempts += 1;
       break;
+    case ViolationType.HIGH_BACKGROUND_NOISE:
+      updatedState.noiseAlerts += 1;
+      break;
     default:
       return currentState;
   }
@@ -127,6 +180,7 @@ export const getViolationSummary = (state: ViolationState): string => {
   if (state.developerToolsAttempts > 0) items.push(`${state.developerToolsAttempts} dev tools attempt${state.developerToolsAttempts > 1 ? 's' : ''}`);
   if (state.pageRefreshAttempts > 0) items.push(`${state.pageRefreshAttempts} refresh attempt${state.pageRefreshAttempts > 1 ? 's' : ''}`);
   if (state.routeLeaveAttempts > 0) items.push(`${state.routeLeaveAttempts} route leave attempt${state.routeLeaveAttempts > 1 ? 's' : ''}`);
+  if (state.noiseAlerts > 0) items.push(`${state.noiseAlerts} noise alert${state.noiseAlerts > 1 ? 's' : ''}`);
 
   if (items.length === 0) return 'No violations recorded';
   if (items.length === 1) return items[0];
@@ -149,6 +203,7 @@ export const getViolationSeverity = (state: ViolationState): number => {
   severity += state.rightClicks * 1;
   severity += state.developerToolsAttempts * 5;
   severity += state.permissionDenials * 4;
+  severity += state.noiseAlerts * 2;
 
   // Cap at 10
   return Math.min(severity, 10);
@@ -185,6 +240,7 @@ export const exportViolationData = (state: ViolationState, interviewId: string):
     pageRefreshAttempts: state.pageRefreshAttempts,
     routeLeaveAttempts: state.routeLeaveAttempts,
     permissionDenials: state.permissionDenials,
+    noiseAlerts: state.noiseAlerts,
     severity: getViolationSeverity(state),
     level: getViolationLevel(state),
   },
@@ -195,11 +251,13 @@ export const exportViolationData = (state: ViolationState, interviewId: string):
   })),
 });
 
-export const loadPersistedViolations = (interviewId?: string): PersistedProctoringState | null => {
+export const loadPersistedViolations = (interviewId?: string, sessionId?: string): PersistedProctoringState | null => {
   if (typeof window === 'undefined') return null;
 
   try {
-    const raw = localStorage.getItem(getStorageKey(interviewId));
+    const key = getStorageKey(interviewId, false, sessionId);
+    if (!key) return null;
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedProctoringState;
     return {
@@ -223,18 +281,31 @@ export const loadPersistedViolations = (interviewId?: string): PersistedProctori
 
 export const savePersistedViolations = (
   interviewId: string | undefined,
-  state: PersistedProctoringState
+  state: PersistedProctoringState,
+  sessionId?: string
 ): void => {
   if (typeof window === 'undefined') return;
 
   try {
-    localStorage.setItem(getStorageKey(interviewId), JSON.stringify(state));
+    localStorage.setItem(getStorageKey(interviewId, true, sessionId), JSON.stringify(state));
   } catch (err) {
     console.warn('Failed to save persisted proctoring state', err);
   }
 };
 
-export const clearPersistedViolations = (interviewId?: string): void => {
+export const clearPersistedViolations = (interviewId?: string, sessionId?: string): void => {
   if (typeof window === 'undefined') return;
-  localStorage.removeItem(getStorageKey(interviewId));
+
+  const key = getStorageKey(interviewId, false, sessionId);
+  if (key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (err) {
+      console.warn('Failed to clear persisted proctoring state', err);
+    }
+  }
+
+  if (!sessionId) {
+    clearInterviewSessionToken(interviewId);
+  }
 };

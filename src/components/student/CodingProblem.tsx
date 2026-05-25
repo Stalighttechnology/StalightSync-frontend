@@ -368,13 +368,7 @@ export default function CodingProblemPage() {
       localStorage.setItem(`code-${slug}-${id}`, code)
       setIsCompleted(true)
       setShowSuccessPopup(true)
-      
-      setSubmissionModal({
-        open: true,
-        status: 'success',
-        title: 'Success!',
-        message: 'Your code has been submitted successfully.',
-      })
+      setSubmissionModal(prev => ({ ...prev, open: false }))
     } catch (error) {
       console.error('Error submitting problem:', error)
       setSubmissionModal({

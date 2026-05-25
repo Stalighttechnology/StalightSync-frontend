@@ -22,6 +22,7 @@ export const ViolationType = {
   DEVELOPER_TOOLS: 'DEVELOPER_TOOLS',
   PAGE_REFRESH: 'PAGE_REFRESH',
   ROUTE_LEAVE: 'ROUTE_LEAVE',
+  HIGH_BACKGROUND_NOISE: 'HIGH_BACKGROUND_NOISE',
 } as const;
 
 export type ViolationType = typeof ViolationType[keyof typeof ViolationType];
@@ -57,6 +58,7 @@ export interface ViolationState {
   developerToolsAttempts: number;
   pageRefreshAttempts: number;
   routeLeaveAttempts: number;
+  noiseAlerts: number;
   totalViolations: number;
   violations: Violation[];
 }
@@ -86,6 +88,7 @@ export interface MediaPermissions {
 export interface ProctoringConfig {
   interviewType: InterviewType;
   interviewId?: string;
+  sessionId?: string;
 
   // Tab monitoring
   enableTabMonitoring: boolean;
@@ -118,6 +121,10 @@ export interface ProctoringConfig {
   // Auto termination rules
   autoTerminateLimits?: Partial<Record<ViolationType, number>>;
 
+  // Global violation threshold for auto-submit
+  globalViolationThreshold?: number;
+  onGlobalViolationThresholdReached?: (totalViolations: number) => void;
+
   // Warnings
   showWarnings: boolean;
   violationWarningThreshold?: number;
@@ -149,6 +156,7 @@ export interface ProctoringContextValue {
   recordViolation: (type: ViolationType) => void;
   requestFullscreen: () => Promise<void>;
   cleanup: () => void;
+  completeSession: () => void;
 }
 
 /**
@@ -159,10 +167,14 @@ export interface UseProctoringReturn {
   isMonitoring: boolean;
   terminated: boolean;
   startedAt: number | null;
+  isFullscreen: boolean;
+  mediaStream: MediaStream | null;
   recordViolation: (type: ViolationType) => void;
   cleanup: () => void;
+  terminate: (reason?: string) => void;
   startMonitoring: (preserveState?: boolean) => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
+  clearPersistedState: () => void;
   permissions: MediaPermissions;
   isChecking: boolean;
 }

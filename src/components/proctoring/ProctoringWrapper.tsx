@@ -1,6 +1,6 @@
 /**
  * ProctoringWrapper Component
- * Wraps interview components with a lightweight monitoring layer.
+ * Refined with premium, minimal monitoring UI
  */
 
 import React, { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } from 'react';
@@ -12,17 +12,17 @@ import {
   PermissionStatus,
 } from './types';
 import { useProctoring } from './useProctoring';
-import WarningModal from './WarningModal';
 import PermissionBlockUI from './PermissionBlockUI';
-import ViolationSummaryPanel from './ViolationSummaryPanel';
 import SessionBlockedUI from './SessionBlockedUI';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Lock, Video, Mic, ShieldCheck, AlertCircle, X } from 'lucide-react';
 
 interface ProctoringWrapperProps {
   children: React.ReactNode;
   type: InterviewType;
   interviewId?: string;
+  sessionId?: string;
   enableTabMonitoring?: boolean;
   enableFullscreen?: boolean;
   autoRequestFullscreen?: boolean;
@@ -37,6 +37,8 @@ interface ProctoringWrapperProps {
 interface ProctoringContextProps {
   violations: ReturnType<typeof useProctoring>['violations'];
   isMonitoring: boolean;
+  completeSession: () => void;
+  registerAutoSubmitHandler: (handler: ((autoSubmit?: boolean) => Promise<void>) | null) => void;
 }
 
 const ProctoringContext = createContext<ProctoringContextProps | null>(null);
@@ -53,6 +55,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   children,
   type,
   interviewId,
+  sessionId,
   enableTabMonitoring = true,
   enableFullscreen = true,
   autoRequestFullscreen = true,
@@ -65,35 +68,38 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 }) => {
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [blockedPermissions, setBlockedPermissions] = useState<string[]>([]);
-  const [showWarning, setShowWarning] = useState(false);
-  const [lastWarningTime, setLastWarningTime] = useState(0);
   const [precheckError, setPrecheckError] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const lastWarningTimeRef = useRef(0);
-
-  useEffect(() => {
-    lastWarningTimeRef.current = lastWarningTime;
-  }, [lastWarningTime]);
 
   const handleProctorViolation = useCallback(
     (violation: { type: ViolationType }) => {
-      const shouldShowWarning =
-        violation.type === ViolationType.COPY_ATTEMPT ||
-        violation.type === ViolationType.PASTE_ATTEMPT ||
-        violation.type === ViolationType.FULLSCREEN_EXIT ||
-        violation.type === ViolationType.DEVELOPER_TOOLS;
+      const now = Date.now();
+      if (now - lastWarningTimeRef.current > 2000) {
+        lastWarningTimeRef.current = now;
 
-      if (shouldShowWarning) {
-        const now = Date.now();
-        if (now - lastWarningTimeRef.current > 2000) {
-          setShowWarning(true);
-          setLastWarningTime(now);
-          setTimeout(() => setShowWarning(false), 3000);
+        if (violation.type === ViolationType.COPY_ATTEMPT) {
+          toast.warning('Copy attempt blocked', {
+            description: 'Please type your solution directly in the editor.',
+          });
+        } else if (violation.type === ViolationType.PASTE_ATTEMPT) {
+          toast.warning('Paste attempt blocked', {
+            description: 'Pasting is not allowed during the secure interview.',
+          });
+        } else if (violation.type === ViolationType.FULLSCREEN_EXIT) {
+          toast.warning('Fullscreen exit detected', {
+            description: 'Return to fullscreen to continue the secure session.',
+          });
+        } else if (violation.type === ViolationType.DEVELOPER_TOOLS) {
+          toast.warning('Developer tools access blocked', {
+            description: 'Opening developer tools is restricted during the interview.',
+          });
+        } else if (violation.type === ViolationType.TAB_SWITCH) {
+          toast.warning('Tab switch detected', {
+            description: 'Please remain on this window.',
+          });
         }
-      }
-
-      if (violation.type === ViolationType.TAB_SWITCH) {
-        toast.warning('⚠️ Tab switch detected. Please remain on this window.');
       }
 
       onViolation?.(1);
@@ -111,6 +117,33 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     [onPermissionBlocked]
   );
 
+  const completeSessionRef = useRef<(() => void) | null>(null);
+  const autoSubmitHandlerRef = useRef<((autoSubmit?: boolean) => Promise<void>) | null>(null);
+  const globalAutoSubmitTriggeredRef = useRef(false);
+
+  const handleGlobalViolationThresholdReached = useCallback(
+    async (totalViolations: number) => {
+      if (globalAutoSubmitTriggeredRef.current) return;
+      globalAutoSubmitTriggeredRef.current = true;
+
+      toast.warning('Violation limit exceeded. Interview auto-submitted.', {
+        position: 'bottom-left' as any,
+        duration: 2500 as any,
+      });
+
+      if (autoSubmitHandlerRef.current) {
+        try {
+          await autoSubmitHandlerRef.current(true);
+        } catch (err) {
+          console.error('Auto-submit failed on violation threshold:', err);
+        }
+      }
+
+      completeSessionRef.current?.();
+    },
+    []
+  );
+
   const handleSessionTerminated = useCallback(
     (reason: string) => {
       toast.error(`Interview terminated: ${reason}`);
@@ -122,6 +155,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     () => ({
       interviewType: type,
       interviewId,
+      sessionId,
       enableTabMonitoring,
       tabSwitchWarningAt: 1,
       enableFullscreen,
@@ -137,10 +171,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       enableBeforeUnloadProtection: true,
       enablePersistence: true,
       allowNavigationAfterTermination: false,
-      autoTerminateLimits: {
-        [ViolationType.TAB_SWITCH]: 3,
-        [ViolationType.FULLSCREEN_EXIT]: 2,
-      },
+      globalViolationThreshold: 10,
+      onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
       showWarnings: true,
       violationWarningThreshold: 2,
@@ -151,6 +183,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     [
       type,
       interviewId,
+      sessionId,
       enableTabMonitoring,
       enableFullscreen,
       autoRequestFullscreen,
@@ -161,10 +194,257 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       handleProctorViolation,
       handlePermissionDenied,
       handleSessionTerminated,
+      handleGlobalViolationThresholdReached,
     ]
   );
 
   const proctor = useProctoring(config);
+
+  useEffect(() => {
+    if (proctor.terminated) {
+      proctor.clearPersistedState?.();
+    }
+  }, [proctor.terminated, proctor, interviewId, sessionId]);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const noiseCooldownRef = useRef(0);
+  const audioLevelRef = useRef<number>(0);
+  const [showFullscreenExitModal, setShowFullscreenExitModal] = useState(false);
+  const prevFullscreenRef = useRef<boolean>(false);
+  const [audioLevel, setAudioLevel] = useState(0);
+
+  const cleanupAudioMeter = useCallback(() => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+
+    if (sourceNodeRef.current) {
+      sourceNodeRef.current.disconnect();
+      sourceNodeRef.current = null;
+    }
+
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+      analyserRef.current = null;
+    }
+
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+
+    dataArrayRef.current = null;
+    setAudioLevel(0);
+  }, []);
+
+  useEffect(() => {
+    if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined' || typeof window.AudioContext === 'undefined') {
+      cleanupAudioMeter();
+      return;
+    }
+
+    if (videoRef.current && videoRef.current.srcObject !== proctor.mediaStream) {
+      videoRef.current.srcObject = proctor.mediaStream;
+    }
+
+    if (audioContextRef.current) {
+      return;
+    }
+
+    const audioCtx = new window.AudioContext();
+    audioContextRef.current = audioCtx;
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.82;
+    analyserRef.current = analyser;
+
+    const sourceNode = audioCtx.createMediaStreamSource(proctor.mediaStream);
+    sourceNode.connect(analyser);
+    sourceNodeRef.current = sourceNode;
+
+    dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>;
+
+    const NOISE_THRESHOLD = 30; // percent
+    const NOISE_COOLDOWN_MS = 2000;
+
+    const sampleNoise = () => {
+      const analyserNode = analyserRef.current;
+      const buffer = dataArrayRef.current as Uint8Array<ArrayBuffer>;
+      if (!analyserNode || !buffer) return;
+
+      analyserNode.getByteTimeDomainData(buffer);
+      let sumSquares = 0;
+      for (let i = 0; i < buffer.length; i += 1) {
+        const normalized = (buffer[i] - 128) / 128;
+        sumSquares += normalized * normalized;
+      }
+
+      const rms = Math.sqrt(sumSquares / buffer.length);
+
+      // Smoothed audio level 0..1
+      const smoothed = Math.max(0, Math.min(1, (audioLevelRef.current || 0) * 0.82 + rms * 0.18));
+      audioLevelRef.current = smoothed;
+      setAudioLevel(smoothed);
+
+      // Convert to 0..100 range for easier thresholds
+      const levelPercent = Math.round(smoothed * 100);
+      const now = Date.now();
+
+      if (levelPercent > NOISE_THRESHOLD && now - noiseCooldownRef.current > NOISE_COOLDOWN_MS) {
+        noiseCooldownRef.current = now;
+        proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
+        toast.warning('⚠ High background noise detected', {
+          description: 'Please minimize ambient sound',
+          position: 'bottom-left' as any,
+          duration: 2500 as any,
+        });
+      }
+
+      animationFrameRef.current = requestAnimationFrame(sampleNoise);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(sampleNoise);
+
+    return () => {
+      cleanupAudioMeter();
+    };
+  }, [proctor.isMonitoring, proctor.mediaStream, proctor.recordViolation, cleanupAudioMeter]);
+
+  // Fullscreen change handling: show a confirmation modal when the user
+  // unexpectedly exits fullscreen during an active session. We avoid
+  // auto-forcing fullscreen and allow the user to choose the next action.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    const getIsFullscreen = () => Boolean(document.fullscreenElement || (document as any).webkitFullscreenElement || (document as any).mozFullScreenElement || (document as any).msFullscreenElement);
+
+    prevFullscreenRef.current = getIsFullscreen();
+
+    const onFullscreenChange = () => {
+      const isFs = getIsFullscreen();
+      // only show modal if we transitioned from fullscreen -> not fullscreen
+      // during an active monitoring session and session hasn't ended.
+      if (prevFullscreenRef.current && !isFs && proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
+        setShowFullscreenExitModal(true);
+      }
+      prevFullscreenRef.current = isFs;
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, [proctor.isMonitoring, sessionEnded, proctor.terminated]);
+
+  const renderSecureHeader = () => {
+    if (!proctor.isMonitoring) return null;
+
+    return (
+      <div className="fixed inset-x-0 top-0 z-50 px-4 pt-3">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-center justify-between rounded-xl border border-slate-200/60 bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-900/80">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
+                <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Secure Mode</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {proctor.permissions.camera === PermissionStatus.GRANTED && (
+                <div className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2.5 py-1 dark:bg-slate-800">
+                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Camera</span>
+                </div>
+              )}
+              {proctor.permissions.microphone === PermissionStatus.GRANTED && (
+                <div className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2.5 py-1 dark:bg-slate-800">
+                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Mic</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCompactMonitor = () => {
+    const micLevel = Math.round(audioLevel * 100);
+    const totalViolations = proctor.violations.totalViolations;
+
+    return (
+      <div className="fixed bottom-6 right-6 z-40 w-72 space-y-3">
+        {/* Camera Preview */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <Video className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Camera</span>
+            </div>
+            {proctor.permissions.camera === PermissionStatus.GRANTED && (
+              <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            )}
+          </div>
+          <div className="relative aspect-video overflow-hidden bg-slate-950">
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              className="h-full w-full object-cover"
+            />
+            {!proctor.mediaStream && (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90">
+                <p className="text-xs text-slate-400">Waiting for stream...</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mic Activity */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Mic className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Audio</span>
+            </div>
+            {proctor.permissions.microphone === PermissionStatus.GRANTED && (
+              <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div 
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-150" 
+                style={{ width: `${micLevel}%` }} 
+              />
+            </div>
+            <div className="flex justify-between text-[10px] text-slate-400">
+              <span>Quiet</span>
+              <span>{micLevel}%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Violation Badge */}
+        <div className="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50 p-3 shadow-lg dark:border-amber-900/30 dark:bg-amber-950/20">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span>{totalViolations > 0 ? 'Violations detected' : 'No violations'}</span>
+            </div>
+            <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-amber-600 px-2 text-[11px] font-bold text-white dark:bg-amber-500">
+              {totalViolations}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const handleAllowPermissions = useCallback(async () => {
     setPrecheckError(null);
@@ -203,96 +483,83 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     proctor.permissions.camera === PermissionStatus.GRANTED &&
     proctor.permissions.microphone === PermissionStatus.GRANTED;
 
-  useEffect(() => {
-    if (proctor.violations.totalViolations === 0) {
-      return;
-    }
-
-    const now = Date.now();
-    if (now - lastWarningTime <= 5000) {
-      return;
-    }
-
-    if (proctor.violations.totalViolations % (config.violationWarningThreshold || 2) === 0) {
-      setShowWarning(true);
-      setLastWarningTime(now);
-    }
-  }, [proctor.violations, lastWarningTime, config.violationWarningThreshold]);
-
   const renderPreCheckScreen = () => (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
-      <Card className="w-full max-w-2xl border-slate-200 dark:border-slate-800 shadow-lg">
-        <CardHeader className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <CardTitle>Interview Pre-Check</CardTitle>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 dark:from-slate-950 dark:to-slate-900">
+      <Card className="w-full max-w-2xl border-slate-200 shadow-2xl dark:border-slate-800">
+        <CardHeader className="border-b border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600">
+              <ShieldCheck className="h-5 w-5 text-white" />
+            </div>
+            <CardTitle className="text-xl">Interview Pre-Check</CardTitle>
+          </div>
         </CardHeader>
 
         <CardContent className="space-y-6 p-6">
-          <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
-            <p>Please complete the pre-check before starting your secure interview.</p>
-            <p className="text-slate-500 dark:text-slate-400">Browser permissions are requested only after you click the button below.</p>
+          <div className="space-y-2">
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              Complete the pre-check to begin your secure interview session.
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Browser permissions will be requested after you click the button below.
+            </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Camera status</p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{proctor.permissions.camera}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+              <div className="flex items-center gap-2 mb-2">
+                <Video className="h-4 w-4 text-slate-500" />
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Camera</p>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{proctor.permissions.camera}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Microphone status</p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{proctor.permissions.microphone}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Fullscreen readiness</p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{isFullscreenSupported ? 'Supported' : 'Not supported by browser'}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Browser support</p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{isBrowserSupported ? 'Supported' : 'Missing required APIs'}</p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+              <div className="flex items-center gap-2 mb-2">
+                <Mic className="h-4 w-4 text-slate-500" />
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Microphone</p>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{proctor.permissions.microphone}</p>
             </div>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-            <p className="font-semibold">Instructions</p>
-            <ol className="list-decimal space-y-2 pl-5 leading-6">
-              <li>Click <strong>Allow Camera & Microphone</strong> to trigger the browser permission prompt.</li>
-              <li>Once permissions are granted, click <strong>Start Secure Interview</strong>.</li>
-              <li>Stay on this window and avoid switching tabs during the interview.</li>
+          <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/30 dark:bg-blue-950/20">
+            <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Instructions</p>
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-blue-800 dark:text-blue-200">
+              <li>Click <strong>Allow Permissions</strong> to enable camera and microphone</li>
+              <li>Once granted, click <strong>Start Interview</strong> to begin</li>
+              <li>Stay focused on this window throughout the interview</li>
             </ol>
           </div>
 
-          {precheckError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/30 dark:bg-red-950 dark:text-red-200">
-              {precheckError}
+          {(precheckError || startError) && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-200">
+              {precheckError || startError}
             </div>
           )}
 
-          {startError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/30 dark:bg-red-950 dark:text-red-200">
-              {startError}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Button
               onClick={handleAllowPermissions}
               disabled={proctor.isChecking}
               className="flex-1"
+              size="lg"
             >
-              {proctor.isChecking ? 'Requesting permissions…' : 'Allow Camera & Microphone'}
+              {proctor.isChecking ? 'Checking permissions...' : 'Allow Permissions'}
             </Button>
             <Button
-              variant="secondary"
+              variant="default"
               onClick={handleStartSecureInterview}
               disabled={!hasRequiredPermissions || proctor.isChecking}
-              className="flex-1"
+              className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+              size="lg"
             >
-              Start Secure Interview
+              Start Interview
             </Button>
           </div>
 
           {!isBrowserSupported && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Your browser does not support the required camera/microphone APIs. Please use a modern browser.
+            <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+              Your browser does not support required APIs. Please use a modern browser.
             </p>
           )}
         </CardContent>
@@ -300,26 +567,48 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     </div>
   );
 
-  // Instead of conditional returns, we render the overlays on top.
-  // This ensures the InterviewComponent ({children}) is ALWAYS mounted.
+  const completeSession = useCallback(() => {
+    proctor.cleanup();
+    proctor.clearPersistedState?.();
+    setSessionEnded(true);
+  }, [proctor]);
+
+  useEffect(() => {
+    completeSessionRef.current = completeSession;
+  }, [completeSession]);
+
+  const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean) => Promise<void>) | null) => {
+    autoSubmitHandlerRef.current = handler;
+  }, []);
 
   return (
     <ProctoringContext.Provider
       value={{
         violations: proctor.violations,
         isMonitoring: proctor.isMonitoring,
+        completeSession,
+        registerAutoSubmitHandler,
       }}
     >
-      <div className="relative w-full h-full">
-        <div
-          data-proctoring-enabled
-          data-proctoring-type={type}
-          className={(proctor.terminated || !proctor.isMonitoring || permissionBlocked) ? 'pointer-events-none select-none opacity-0 absolute inset-0 invisible' : 'w-full h-full'}
-        >
-          {children}
+      {renderSecureHeader()}
+      <div className="relative min-h-screen">
+        <div className={proctor.isMonitoring ? 'pt-16' : ''}>
+          <div
+            data-proctoring-enabled
+            data-proctoring-type={type}
+            className={
+              (proctor.terminated || (!proctor.isMonitoring && !sessionEnded) || permissionBlocked)
+                ? 'pointer-events-none select-none opacity-0 absolute inset-0 invisible'
+                : 'w-full h-full'
+            }
+          >
+            {children}
+          </div>
         </div>
 
-        {(proctor.terminated || permissionBlocked || !proctor.isMonitoring) && (
+        {proctor.isMonitoring && !sessionEnded && renderCompactMonitor()}
+
+        {(proctor.terminated || permissionBlocked || (!proctor.isMonitoring && !sessionEnded)) && (
           <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-950 overflow-y-auto">
             {proctor.terminated ? (
               <SessionBlockedUI reason="Your session has been terminated due to policy violations or navigation attempts." />
@@ -335,18 +624,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           </div>
         )}
 
-        <ViolationSummaryPanel violations={proctor.violations} />
-
-        {showWarning && (
-          <WarningModal
-            isOpen={showWarning}
-            violations={proctor.violations}
-            onClose={() => setShowWarning(false)}
-            onContinue={() => setShowWarning(false)}
-            showDetails={false}
-          />
-        )}
-
         <div
           data-testid="proctoring-status"
           className="sr-only"
@@ -354,6 +631,88 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         >
           {proctor.isMonitoring ? 'Monitoring active' : 'Monitoring inactive'}
         </div>
+        {/* Fullscreen exit confirmation modal */}
+        {showFullscreenExitModal && proctor.isMonitoring && !sessionEnded && !proctor.terminated && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" />
+            <div className="relative w-full max-w-lg rounded-xl bg-white/95 p-6 shadow-2xl dark:bg-slate-900/95">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Exit Secure Mode?</h3>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Leaving fullscreen may violate interview policies and may terminate your interview session.</p>
+                </div>
+                <button
+                  aria-label="Close"
+                  className="ml-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  onClick={() => setShowFullscreenExitModal(false)}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <Button
+                  variant="default"
+                  onClick={async () => {
+                    // Re-enter fullscreen on demand
+                    try {
+                      await (document.documentElement as any).requestFullscreen();
+                    } catch (err) {
+                      console.warn('Failed to re-enter fullscreen:', err);
+                    }
+                    setShowFullscreenExitModal(false);
+                  }}
+                >
+                  Return to Interview
+                </Button>
+                <Button
+                  onClick={async () => {
+                    // User explicitly chose to exit secure mode.
+                    // 1) record violation
+                    proctor.recordViolation(ViolationType.FULLSCREEN_EXIT);
+
+                    let autoSubmitSucceeded = false;
+                    if (autoSubmitHandlerRef.current) {
+                      try {
+                        await autoSubmitHandlerRef.current(true);
+                        autoSubmitSucceeded = true;
+                        toast.warning('⚠ Interview auto-submitted due to secure mode exit', {
+                          position: 'bottom-left' as any,
+                          duration: 2500 as any,
+                        });
+                      } catch (err) {
+                        console.error('Auto-submit failed:', err);
+                      }
+                    }
+
+                    if (autoSubmitSucceeded) {
+                      completeSession();
+                    } else {
+                      try {
+                        proctor.terminate?.('User exited secure fullscreen');
+                        proctor.clearPersistedState?.();
+                      } catch (err) {
+                        console.warn('Error terminating proctoring session:', err);
+                        try { proctor.cleanup(); } catch (e) {}
+                        proctor.clearPersistedState?.();
+                      }
+
+                      toast.warning('Interview terminated', {
+                        description: 'Your interview session was terminated because secure fullscreen mode was exited.',
+                        position: 'bottom-left' as any,
+                        duration: 3000 as any,
+                      });
+                    }
+
+                    setShowFullscreenExitModal(false);
+                  }}
+                >
+                  Exit Secure Mode
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </ProctoringContext.Provider>
   );

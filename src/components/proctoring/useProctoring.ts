@@ -22,6 +22,7 @@ import {
   createInitialViolationState,
   loadPersistedViolations,
   savePersistedViolations,
+  clearPersistedViolations,
   getViolationLevel,
 } from './violationTracker';
 import { useRouteLeaveGuard } from './useRouteLeaveGuard';
@@ -40,6 +41,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   const fullscreen = useFullscreen();
   const permissionCheck = usePermissionCheck();
   const loadedFromStorage = useRef(false);
+  const persistenceEnabledRef = useRef(true);
   const terminateSessionRef = useRef<(reason: string) => void>(() => {});
 
   const updatePermissionState = useCallback(() => {
@@ -49,14 +51,17 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     });
   }, [permissionCheck.permissions.camera, permissionCheck.permissions.microphone]);
 
-  const shouldTerminate = useCallback(
+  const violationThresholdExceededRef = useRef(false);
+
+  const shouldTriggerGlobalThreshold = useCallback(
     (state: ViolationState): boolean => {
-      if (!config.autoTerminateLimits) return false;
-      return Object.entries(config.autoTerminateLimits).some(
-        ([type, limit]) => type && typeof limit === 'number' && (state as any)[type] >= limit
+      return (
+        typeof config.globalViolationThreshold === 'number' &&
+        config.globalViolationThreshold > 0 &&
+        state.totalViolations >= config.globalViolationThreshold
       );
     },
-    [config.autoTerminateLimits]
+    [config.globalViolationThreshold]
   );
 
   const recordViolationCallback = useCallback(
@@ -65,14 +70,15 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
         const updated = recordViolation(prev, type);
         config.onViolation?.(updated.violations[updated.violations.length - 1]);
 
-        if (shouldTerminate(updated) && !terminated) {
-          terminateSessionRef.current('auto termination threshold exceeded');
+        if (shouldTriggerGlobalThreshold(updated) && !violationThresholdExceededRef.current) {
+          violationThresholdExceededRef.current = true;
+          config.onGlobalViolationThresholdReached?.(updated.totalViolations);
         }
 
         return updated;
       });
     },
-    [config, shouldTerminate, terminated]
+    [config, shouldTriggerGlobalThreshold]
   );
 
   const handleBlockedAction = useCallback(
@@ -150,6 +156,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
       try {
         if (!preserveState) {
           setViolations(createInitialViolationState());
+          violationThresholdExceededRef.current = false;
         }
 
         setIsChecking(true);
@@ -268,14 +275,37 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   useEffect(() => {
     if (!config.enableFullscreen || !isMonitoring) return;
 
-    const checkFullscreenExit = () => {
+    // When fullscreen is exited unexpectedly we want to give the UI a short
+    // grace period so the wrapper can present a confirmation modal and allow
+    // the user to return to fullscreen without immediately recording a
+    // violation. If the exit persists beyond the grace threshold, record it.
+    const FULLSCREEN_GRACE_MS = 4000;
+    const checkInterval = 500;
+    const pendingFullscreenExitRef = { current: 0 } as { current: number };
+
+    const checkFullscreen = () => {
       const timeSinceStart = startedAt ? Date.now() - startedAt : 0;
+      if (fullscreen.isFullscreen) {
+        // resumed fullscreen -> clear any pending exit
+        pendingFullscreenExitRef.current = 0;
+        return;
+      }
+
       if (!fullscreen.isFullscreen && isMonitoring && timeSinceStart > 3000) {
-        recordViolationCallback(ViolationType.FULLSCREEN_EXIT);
+        if (!pendingFullscreenExitRef.current) {
+          pendingFullscreenExitRef.current = Date.now();
+        } else {
+          const now = Date.now();
+          if (now - pendingFullscreenExitRef.current >= FULLSCREEN_GRACE_MS) {
+            // still not fullscreen after grace -> record violation
+            pendingFullscreenExitRef.current = 0;
+            recordViolationCallback(ViolationType.FULLSCREEN_EXIT);
+          }
+        }
       }
     };
 
-    const interval = setInterval(checkFullscreenExit, 500);
+    const interval = setInterval(checkFullscreen, checkInterval);
     return () => clearInterval(interval);
   }, [config.enableFullscreen, isMonitoring, fullscreen.isFullscreen, recordViolationCallback, startedAt]);
 
@@ -286,7 +316,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   useEffect(() => {
     if (!config.enablePersistence || loadedFromStorage.current) return;
 
-    const persisted = loadPersistedViolations(config.interviewId);
+    const persisted = loadPersistedViolations(config.interviewId, config.sessionId);
     if (persisted) {
       setViolations(persisted.violations);
       setTerminated(persisted.terminated);
@@ -297,18 +327,23 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     }
 
     loadedFromStorage.current = true;
-  }, [config.enablePersistence, config.interviewId]);
+  }, [config.enablePersistence, config.interviewId, config.sessionId]);
+
+  const clearPersistedState = useCallback(() => {
+    persistenceEnabledRef.current = false;
+    clearPersistedViolations(config.interviewId, config.sessionId);
+  }, [config.interviewId, config.sessionId]);
 
   useEffect(() => {
-    if (!config.enablePersistence) return;
+    if (!config.enablePersistence || !persistenceEnabledRef.current) return;
 
     savePersistedViolations(config.interviewId, {
       active: isMonitoring,
       terminated,
       startTime: startedAt,
       violations,
-    });
-  }, [config.enablePersistence, config.interviewId, isMonitoring, terminated, startedAt, violations]);
+    }, config.sessionId);
+  }, [config.enablePersistence, config.interviewId, config.sessionId, isMonitoring, terminated, startedAt, violations]);
 
   const cleanupRef = useRef(cleanup);
   useEffect(() => {
@@ -321,16 +356,30 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     };
   }, []);
 
+  const terminate = useCallback((reason?: string) => {
+    // perform cleanup (stop media, exit fullscreen) then mark terminated
+    try {
+      cleanup();
+    } catch (err) {
+      console.warn('Error during cleanup on terminate:', err);
+    }
+    terminateSession(reason || 'terminated by user');
+  }, [cleanup, terminateSession]);
+
   const proctorReturn = useMemo(
     () => ({
       violations,
       isMonitoring,
       terminated,
       startedAt,
+      isFullscreen: fullscreen.isFullscreen,
+      mediaStream: permissionCheck.mediaStream,
       recordViolation: recordViolationCallback,
       cleanup,
+      terminate,
       startMonitoring,
       requestPermissions,
+      clearPersistedState,
       permissions,
       isChecking,
     }),
@@ -339,10 +388,13 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
       isMonitoring,
       terminated,
       startedAt,
+      fullscreen.isFullscreen,
+      permissionCheck.mediaStream,
       recordViolationCallback,
       cleanup,
       startMonitoring,
       requestPermissions,
+      clearPersistedState,
       permissions,
       isChecking,
     ]

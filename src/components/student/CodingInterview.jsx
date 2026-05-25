@@ -4,7 +4,7 @@ import Editor from "@monaco-editor/react";
 import { executeCode as runCode } from "@/lib/api";
 import "@/code/styles/coding-interview.css";
 
-// --- Sub-components (Inlined for consolidation) ---
+// --- Code Editor Component ---
 
 const CodeEditor = forwardRef(({ roomId, onSubmit, isRunning }, ref) => {
     const [language, setLanguage] = useState("javascript");
@@ -24,35 +24,45 @@ const CodeEditor = forwardRef(({ roomId, onSubmit, isRunning }, ref) => {
     };
 
     return (
-        <div className="coding-editor-container flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b bg-slate-50 px-4 py-2">
+        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900/50">
                 <div className="flex items-center gap-4">
                     <select
                         value={language}
                         onChange={(e) => setLanguage(e.target.value)}
-                        className="rounded border bg-white px-2 py-1 text-sm focus:outline-none"
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                         <option value="javascript">JavaScript</option>
                         <option value="python">Python</option>
                         <option value="cpp">C++</option>
                         <option value="java">Java</option>
                     </select>
-                    <div className="flex items-center gap-2">
-                        <button onClick={() => setFontSize(Math.max(10, fontSize - 1))} className="text-xs hover:text-blue-600">A-</button>
-                        <span className="text-xs font-mono">{fontSize}px</span>
-                        <button onClick={() => setFontSize(Math.min(24, fontSize + 1))} className="text-xs hover:text-blue-600">A+</button>
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800">
+                        <button 
+                            onClick={() => setFontSize(Math.max(10, fontSize - 1))} 
+                            className="text-xs font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                        >
+                            A−
+                        </button>
+                        <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">{fontSize}px</span>
+                        <button 
+                            onClick={() => setFontSize(Math.min(24, fontSize + 1))} 
+                            className="text-xs font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                        >
+                            A+
+                        </button>
                     </div>
                 </div>
                 <Button
                     size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white shadow-sm hover:from-emerald-700 hover:to-emerald-800"
                     onClick={() => onSubmit(code, language)}
                     disabled={isRunning}
                 >
                     {isRunning ? "Submitting..." : "Submit Solution"}
                 </Button>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 bg-[#1e1e1e]">
                 <Editor
                     height="100%"
                     language={language}
@@ -67,6 +77,9 @@ const CodeEditor = forwardRef(({ roomId, onSubmit, isRunning }, ref) => {
                         roundedSelection: false,
                         scrollBeyondLastLine: false,
                         automaticLayout: true,
+                        fontFamily: "'Fira Code', 'Consolas', 'Monaco', monospace",
+                        fontLigatures: true,
+                        padding: { top: 16, bottom: 16 },
                     }}
                 />
             </div>
@@ -76,7 +89,7 @@ const CodeEditor = forwardRef(({ roomId, onSubmit, isRunning }, ref) => {
 
 CodeEditor.displayName = "CodeEditor";
 
-// --- Main Page ---
+// --- Main Coding Interview Component ---
 
 const CodingInterview = ({ interviewData, onComplete }) => {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -233,150 +246,170 @@ const CodingInterview = ({ interviewData, onComplete }) => {
     
     const getDifficultyColor = (difficulty) => {
         switch (difficulty) {
-            case "Easy": return "coding-interview-difficulty-easy";
-            case "Medium": return "coding-interview-difficulty-medium";
-            case "Hard": return "coding-interview-difficulty-hard";
-            default: return "text-gray-600 bg-gray-100";
+            case "Easy": return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300";
+            case "Medium": return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300";
+            case "Hard": return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300";
+            default: return "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300";
         }
     };
     
+    const timePercentage = totalTime ? ((totalTime - timeLeft) / totalTime) * 100 : 0;
+    const timeColor = timePercentage > 80 ? 'text-rose-600 dark:text-rose-400' : timePercentage > 50 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-300';
+    
     return (
-        <div className="coding-interview-shell min-h-screen bg-slate-50 overflow-y-auto">
-            <div className="mx-auto flex min-h-screen w-full max-w-375 flex-col">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+            <div className="mx-auto flex min-h-screen w-full max-w-[1800px] flex-col px-4 py-6 lg:px-6">
                 {/* Header */}
-                <div className="coding-interview-header flex items-center justify-between border-b bg-white px-6 py-4 shadow-sm">
-                    <div>
-                        <p className="text-sm uppercase tracking-wide text-slate-500">Live Coding Interview</p>
-                        <h1 className="text-2xl font-semibold text-slate-900">{interviewData.title}</h1>
-                        <p className="text-sm text-slate-500">Question {currentQuestionIndex + 1} of {interviewData.challenges.length}</p>
-                    </div>
-                    <div className="flex items-end gap-4">
-                        <div className="text-right">
-                            <p className="text-xs text-slate-500">Time Remaining</p>
-                            <p className="text-3xl font-bold text-rose-500">{formatTime(timeLeft)}</p>
-                            <div className="mt-2 h-2 w-48 overflow-hidden rounded-full bg-slate-100">
-                                <div
-                                    className="h-full rounded-full bg-rose-500 transition-all"
-                                    style={{ width: `${totalTime ? ((totalTime - timeLeft) / totalTime) * 100 : 0}%` }}
-                                />
+                <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Live Coding Interview</span>
+                            </div>
+                            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{interviewData.title}</h1>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                                Question {currentQuestionIndex + 1} of {interviewData.challenges.length}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <div className="text-right">
+                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Time Remaining</p>
+                                <p className={`text-3xl font-bold tabular-nums ${timeColor}`}>{formatTime(timeLeft)}</p>
+                                <div className="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                                    <div
+                                        className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-500"
+                                        style={{ width: `${timePercentage}%` }}
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="coding-interview-body flex flex-1 flex-col gap-6 px-4 pb-10 pt-4 lg:pt-6">
-                    <div className="grid flex-1 gap-6 min-h-180 lg:grid-cols-[1.05fr,1fr]">
-                        {/* Question Panel */}
-                        <section className="coding-interview-question-card flex min-h-105 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm">
-                            <div className="flex items-start justify-between border-b px-6 py-4">
-                                <div>
-                                    <h2 className="text-xl font-semibold text-slate-900">{currentChallenge.title}</h2>
-                                    <p className="text-sm text-slate-500">Review the prompt and sample cases before you begin coding.</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <span className={`coding-interview-difficulty-pill ${getDifficultyColor(currentChallenge.difficulty)}`}>{currentChallenge.difficulty}</span>
-                                </div>
+                <div className="flex flex-1 gap-6">
+                    {/* Problem Statement - 40% */}
+                    <section className="flex w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-[40%]">
+                        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+                            <div className="space-y-1">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{currentChallenge.title}</h2>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Read the problem carefully before coding</p>
                             </div>
-                            <div className="coding-interview-scrollarea flex-1 overflow-y-auto px-6 py-6">
-                                <div className="space-y-6 text-slate-700">
-                                    <div>
-                                        <h3 className="coding-interview-section-title">Description</h3>
-                                        <p>{currentChallenge.description}</p>
-                                    </div>
-                                    <div>
-                                        <h3 className="coding-interview-section-title">Sample Test Cases</h3>
-                                        <div className="space-y-4">
-                                            {currentChallenge.sampleTestCases.slice(0, 1).map((testCase, index) => (
-                                                <div key={index} className="coding-interview-test-case space-y-4 rounded-xl border bg-slate-50 p-4">
-                                                    <div className="grid gap-4 lg:grid-cols-2">
-                                                        <div>
-                                                            <p className="coding-interview-micro-label">Input</p>
-                                                            <pre className="coding-interview-pre">{testCase.input}</pre>
-                                                        </div>
-                                                        <div>
-                                                            <p className="coding-interview-micro-label">Output</p>
-                                                            <pre className="coding-interview-pre">{testCase.output}</pre>
-                                                        </div>
+                            <span className={`rounded-lg border px-3 py-1 text-xs font-semibold ${getDifficultyColor(currentChallenge.difficulty)}`}>
+                                {currentChallenge.difficulty}
+                            </span>
+                        </div>
+                        <div className="flex-1 overflow-y-auto px-6 py-6">
+                            <div className="prose prose-sm max-w-none dark:prose-invert">
+                                <div className="mb-6">
+                                    <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Description</h3>
+                                    <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{currentChallenge.description}</p>
+                                </div>
+                                <div>
+                                    <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Sample Test Case</h3>
+                                    <div className="space-y-3">
+                                        {currentChallenge.sampleTestCases.slice(0, 1).map((testCase, index) => (
+                                            <div key={index} className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
+                                                <div className="grid gap-3 p-4 sm:grid-cols-2">
+                                                    <div>
+                                                        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Input</p>
+                                                        <pre className="overflow-x-auto rounded-md bg-white px-3 py-2 text-xs font-mono text-slate-900 dark:bg-slate-900 dark:text-slate-100">{testCase.input}</pre>
+                                                    </div>
+                                                    <div>
+                                                        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Output</p>
+                                                        <pre className="overflow-x-auto rounded-md bg-white px-3 py-2 text-xs font-mono text-slate-900 dark:bg-slate-900 dark:text-slate-100">{testCase.output}</pre>
                                                     </div>
                                                 </div>
-                                            ))}
-                                        </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             </div>
-                        </section>
+                        </div>
+                    </section>
 
-                        {/* Editor + Results */}
-                        <section className="coding-interview-right grid grid-rows-[minmax(480px,1fr)_minmax(220px,0.45fr)] gap-4">
+                    {/* Editor + Results - 60% */}
+                    <section className="flex w-full flex-col gap-4 lg:w-[60%]">
+                        {/* Code Editor - 60% height */}
+                        <div className="h-[60%]">
                             <CodeEditor 
                                 roomId={roomId} 
                                 ref={editorRef}
                                 onSubmit={submitCode}
                                 isRunning={isRunning}
                             />
+                        </div>
 
-                            <div className="coding-interview-results-card rounded-2xl border bg-white shadow-sm">
-                                <div className="flex items-center justify-between border-b px-5 py-3">
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">Test Case Result</p>
-                                        <p className="text-xs text-slate-500">Run test to validate your solution</p>
-                                    </div>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => runSampleTests(editorRef.current?.getCode() || "", editorRef.current?.getLanguage() || "javascript")}
-                                        disabled={isRunning}
-                                    >
-                                        {isRunning ? "Running..." : "Run Test"}
-                                    </Button>
+                        {/* Test Results - 40% height */}
+                        <div className="flex h-[40%] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Test Results</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">Run tests to validate your solution</p>
                                 </div>
-                                <div className="coding-interview-scrollbar h-full overflow-y-auto px-5 py-4">
-                                    {testResults.length === 0 ? (
-                                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-                                            No result yet. Click "Run Test" to execute the test case.
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => runSampleTests(editorRef.current?.getCode() || "", editorRef.current?.getLanguage() || "javascript")}
+                                    disabled={isRunning}
+                                    className="border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                                >
+                                    {isRunning ? "Running..." : "Run Test"}
+                                </Button>
+                            </div>
+                            <div className="flex-1 overflow-y-auto px-4 py-4">
+                                {testResults.length === 0 ? (
+                                    <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/30">
+                                        <div className="text-center">
+                                            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">No results yet</p>
+                                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">Click "Run Test" to execute test cases</p>
                                         </div>
-                                    ) : (
-                                        <div className="space-y-3">
-                                            {testResults.map((result, index) => (
-                                                <div key={index} className="coding-interview-test-result rounded-xl border px-4 py-3">
-                                                    <div className="flex items-center justify-between">
-                                                        <p className="text-sm font-semibold text-slate-900">{result.label || `Test Case ${result.testCaseIndex + 1}`}</p>
-                                                        <span className={`coding-interview-status-pill ${result.passed ? "pass" : "fail"}`}>{result.passed ? "Passed" : "Failed"}</span>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {testResults.map((result, index) => (
+                                            <div key={index} className={`overflow-hidden rounded-lg border ${result.passed ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/20' : 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/20'}`}>
+                                                <div className="flex items-center justify-between px-4 py-2.5">
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                                        Test Case {result.testCaseIndex + 1}
+                                                    </p>
+                                                    <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${result.passed ? 'bg-emerald-600 text-white dark:bg-emerald-500' : 'bg-rose-600 text-white dark:bg-rose-500'}`}>
+                                                        {result.passed ? "Passed" : "Failed"}
+                                                    </span>
+                                                </div>
+                                                <div className="grid gap-3 border-t px-4 py-3 sm:grid-cols-2" style={{ borderColor: result.passed ? 'rgb(167 243 208 / 0.3)' : 'rgb(254 205 211 / 0.3)' }}>
+                                                    <div>
+                                                        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Input</p>
+                                                        <pre className="overflow-x-auto rounded-md bg-white px-3 py-2 text-xs font-mono text-slate-900 dark:bg-slate-900 dark:text-slate-100">{result.input}</pre>
                                                     </div>
-                                                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                                        <div>
-                                                            <p className="coding-interview-micro-label">Input</p>
-                                                            <pre className="coding-interview-pre">{result.input}</pre>
-                                                        </div>
-                                                        <div>
-                                                            <p className="coding-interview-micro-label">Your Output</p>
-                                                            <pre className="coding-interview-pre">{result.actualOutput}</pre>
-                                                        </div>
+                                                    <div>
+                                                        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Your Output</p>
+                                                        <pre className="overflow-x-auto rounded-md bg-white px-3 py-2 text-xs font-mono text-slate-900 dark:bg-slate-900 dark:text-slate-100">{result.actualOutput}</pre>
                                                     </div>
                                                 </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
-                        </section>
-                    </div>
-
-                    {/* Question Navigation */}
-                    <div className="coding-interview-navigation rounded-2xl border bg-white px-5 py-4 shadow-sm">
-                        <div className="flex flex-wrap gap-2">
-                            {interviewData.challenges.map((_, index) => (
-                                <Button
-                                    key={index}
-                                    size="sm"
-                                    variant={index === currentQuestionIndex ? "default" : "outline"}
-                                    onClick={() => goToQuestion(index)}
-                                    className="h-9 w-9 p-0"
-                                >
-                                    {index + 1}
-                                </Button>
-                            ))}
                         </div>
+                    </section>
+                </div>
+
+                {/* Question Navigation */}
+                <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-2">Questions:</span>
+                        {interviewData.challenges.map((_, index) => (
+                            <Button
+                                key={index}
+                                size="sm"
+                                variant={index === currentQuestionIndex ? "default" : "outline"}
+                                onClick={() => goToQuestion(index)}
+                                className={`h-8 w-8 p-0 ${index === currentQuestionIndex ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'}`}
+                            >
+                                {index + 1}
+                            </Button>
+                        ))}
                     </div>
                 </div>
             </div>
