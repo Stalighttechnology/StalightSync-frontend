@@ -223,37 +223,37 @@ const Signup = () => {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <article className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex items-center gap-5 flex-col justify-center min-h-full px-4 py-8">
-      <section className="flex flex-col gap-3 items-center justify-center w-full max-w-md pb-3">
-        {/* Logo */}
+    <article className="bg-[#F5F6FA] flex items-center gap-6 flex-col justify-center min-h-screen px-4 py-6">
+      <section className="flex flex-col gap-4 items-center justify-center w-full max-w-md">
         <div className="flex items-center flex-col font-bold justify-center">
           <Link to="/">
-            <h3 className="text-3xl hover:bg-blue-200 dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2.5 font-semibold flex items-center">
-              <span className="font-bold text-4xl">NeuroSync</span>
+            <h3 className="text-3xl hover:shadow-md hover:scale-[1.02] border border-gray-200 rounded-xl px-6 py-3 font-semibold flex items-center bg-white transition-all duration-200">
+              <span className="font-bold text-4xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">NeuroSync</span>
             </h3>
           </Link>
         </div>
-
-        <div className="text-center flex flex-col gap-1">
-          <h2 className="font-semibold text-xl md:text-2xl">
-            {step === 1 ? 'Create a new account' : 'Choose your plan'}
-          </h2>
-          <p className="text-sm md:text-[16px]">
-            {step === 1
-              ? 'Welcome! Please enter your details to sign up.'
-              : 'Select a plan to complete your organization setup.'}
-          </p>
-        </div>
-
-        {/* Login / Signup tab switcher */}
-        <div className="flex flex-row items-center justify-center w-full text-center">
+        
+        <div className="flex flex-row items-center justify-center w-full text-center gap-2">
           <Link to="/signup" className="flex-1">
-            <div className="w-full border-none py-2 rounded-tl-3xl rounded-br-2xl-2xl font-semibold btn-select">
+            <div
+              className={`w-full py-2.5 rounded-md font-semibold transition-all duration-200 ${
+                true 
+                  ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white shadow-sm' 
+                  : 'bg-white text-gray-700 border border-gray-200 hover:shadow-md hover:scale-[1.02]'
+              }`}
+            >
               Sign up
             </div>
           </Link>
+
           <Link to="/login" className="flex-1">
-            <div className="w-full border-none py-2 rounded-br-3xl font-semibold btn-deselect">
+            <div
+              className={`w-full py-2.5 rounded-md font-semibold transition-all duration-200 ${
+                false 
+                  ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white shadow-sm' 
+                  : 'bg-white text-gray-700 border border-gray-200 hover:shadow-md hover:scale-[1.02]'
+              }`}
+            >
               Log in
             </div>
           </Link>
@@ -261,140 +261,59 @@ const Signup = () => {
       </section>
 
       <div className="w-full max-w-md">
-        {/* ── STEP 1: Details form ── */}
-        {step === 1 && (
-          <form onSubmit={handleStep1} className="flex flex-col gap-3">
-            {[
-              { name: 'orgname', label: 'Organization Name', type: 'text', placeholder: 'enter organization name' },
-              { name: 'fullname', label: 'Full Name', type: 'text', placeholder: 'enter full name' },
-              { name: 'email', label: 'Email', type: 'email', placeholder: 'enter email' },
-            ].map((field) => (
-              <section key={field.name} className="flex flex-col gap-1">
-                <label className="text-sm md:text-[16px]" htmlFor={field.name}>
-                  {field.label}
-                </label>
-                <input
-                  id={field.name}
-                  name={field.name}
-                  type={field.type}
-                  placeholder={field.placeholder}
-                  required
-                  value={formData[field.name as keyof typeof formData]}
-                  onChange={handleChange}
-                  className="rounded-tl-2xl border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-0 py-5 px-3"
-                />
-                {errors[field.name] && (
-                  <p className="text-sm text-red-600">{errors[field.name]}</p>
-                )}
-              </section>
-            ))}
-
-            {errors.general && (
-              <span className="text-center text-sm text-red-600">{errors.general}</span>
-            )}
-
-            <button
-              type="submit"
-              className="!bg-[#1d243c] hover:!bg-black !text-white py-2.5 text-md font-semibold rounded-4xl cursor-pointer transition ease-in-out duration-500"
-            >
-              Continue →
-            </button>
-          </form>
-        )}
-
-        {/* ── STEP 2: Plan selection ── */}
-        {step === 2 && (
-          <div className="flex flex-col gap-4">
-            {/* Back button */}
-            <button
-              onClick={() => { setStep(1); setErrors({}) }}
-              className="text-sm text-gray-500 dark:text-gray-400 hover:underline self-start"
-            >
-              ← Back to details
-            </button>
-
-            {/* Plan cards */}
-            <div className="flex flex-col gap-3">
-              {PLANS.map((plan) => (
-                <button
-                  key={plan.id}
-                  type="button"
-                  id={`plan-${plan.id}`}
-                  onClick={() => setSelectedPlan(plan.id)}
-                  className={`
-                    relative text-left border-2 rounded-2xl px-4 py-3 transition-all duration-200
-                    ${selectedPlan === plan.id
-                      ? plan.id === 'pro'
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                        : plan.id === 'advance'
-                        ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20'
-                        : 'border-gray-800 dark:border-gray-300 bg-gray-100 dark:bg-gray-800'
-                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-400 dark:hover:border-gray-500'
-                    }
-                  `}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-base">{plan.label}</span>
-                      {plan.highlight && (
-                        <span className="ml-2 text-xs bg-blue-500 text-white rounded-full px-2 py-0.5">
-                          Popular
-                        </span>
-                      )}
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        {plan.description}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 ml-4">
-                      <span className="font-bold text-sm">{plan.priceLabel}</span>
-                    </div>
-                  </div>
-
-                  {/* Selected indicator */}
-                  {selectedPlan === plan.id && (
-                    <span className="absolute top-3 right-3 w-3 h-3 rounded-full bg-current opacity-80" />
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Summary */}
-            <div className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 rounded-xl px-3 py-2">
-              Signing up as: <strong>{formData.fullname}</strong> · <strong>{formData.orgname}</strong>
-            </div>
-
-            {/* Error */}
-            {errors.general && (
-              <span className="text-center text-sm text-red-600">{errors.general}</span>
-            )}
-
-            {/* Success */}
-            {success && (
-              <p className="text-center text-green-600 text-sm">
-                ✅ {successMsg} Redirecting…
-              </p>
-            )}
-
-            {/* CTA */}
-            <button
-              type="button"
-              id="signup-pay-btn"
-              disabled={pending}
-              onClick={handlePlanSubmit}
-              className="!bg-[#1d243c] hover:!bg-black !text-white py-2.5 text-md font-semibold rounded-4xl cursor-pointer transition ease-in-out duration-500 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {pending
-                ? 'Processing…'
-                : selectedPlan === 'basic'
-                ? 'Create Free Account'
-                : `Pay ${PLANS.find((p) => p.id === selectedPlan)?.priceLabel} & Create Account`}
-            </button>
-
-            <p className="text-center text-xs text-gray-400 dark:text-gray-500">
-              Payments are securely processed by Razorpay. Your organization is only created after successful payment.
-            </p>
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">{step === 1 ? 'Create a new account' : 'Choose your plan'}</h2>
+            <p className="text-sm text-gray-500">{step === 1 ? 'Welcome! Please enter your details to sign up.' : 'Select a plan to complete your organization setup.'}</p>
           </div>
-        )}
+
+          {/* Forms (kept logic identical) */}
+          {step === 1 && (
+            <form onSubmit={handleStep1} className="flex flex-col gap-3">
+              {[{ name: 'orgname', label: 'Organization Name', type: 'text', placeholder: 'enter organization name' }, { name: 'fullname', label: 'Full Name', type: 'text', placeholder: 'enter full name' }, { name: 'email', label: 'Email', type: 'email', placeholder: 'enter email' }].map((field) => (
+                <section key={field.name} className="flex flex-col gap-1">
+                  <label className="text-sm md:text-[16px]" htmlFor={field.name}>{field.label}</label>
+                  <input id={field.name} name={field.name} type={field.type} placeholder={field.placeholder} required value={formData[field.name as keyof typeof formData]} onChange={handleChange} className="rounded-md border border-gray-200 bg-white py-2.5 px-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:border-[#7C3AED] transition-all duration-200" />
+                  {errors[field.name] && <p className="text-sm text-red-600">{errors[field.name]}</p>}
+                </section>
+              ))}
+
+              {errors.general && <span className="text-center text-sm text-red-600">{errors.general}</span>}
+
+              <button type="submit" className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white py-2.5 text-md font-semibold rounded-md hover:shadow-md hover:scale-[1.02] transition-all duration-200">Continue →</button>
+            </form>
+          )}
+
+          {step === 2 && (
+            <div className="flex flex-col gap-4">
+              <button onClick={() => { setStep(1); setErrors({}) }} className="text-sm text-gray-500 dark:text-gray-400 hover:underline self-start">← Back to details</button>
+
+              <div className="flex flex-col gap-3">
+                {PLANS.map((plan) => (
+                  <button key={plan.id} type="button" id={`plan-${plan.id}`} onClick={() => setSelectedPlan(plan.id)} className={`w-full text-left border rounded-md px-4 py-3 transition-all duration-200 ${selectedPlan === plan.id ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'}`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="font-semibold text-base">{plan.label}</span>
+                        {plan.highlight && <span className="ml-2 text-xs bg-blue-500 text-white rounded-full px-2 py-0.5">Popular</span>}
+                        <p className="text-xs text-gray-500 mt-0.5">{plan.description}</p>
+                      </div>
+                      <div className="text-right shrink-0 ml-4"><span className="font-bold text-sm">{plan.priceLabel}</span></div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2">Signing up as: <strong>{formData.fullname}</strong> · <strong>{formData.orgname}</strong></div>
+
+              {errors.general && <span className="text-center text-sm text-red-600">{errors.general}</span>}
+              {success && <p className="text-center text-green-600 text-sm">✅ {successMsg} Redirecting…</p>}
+
+              <button type="button" id="signup-pay-btn" disabled={pending} onClick={handlePlanSubmit} className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white py-2.5 text-md font-semibold rounded-md hover:shadow-md hover:scale-[1.02] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed">{pending ? 'Processing…' : selectedPlan === 'basic' ? 'Create Free Account' : `Pay ${PLANS.find((p) => p.id === selectedPlan)?.priceLabel} & Create Account`}</button>
+
+              <p className="text-center text-xs text-gray-400">Payments are securely processed by Razorpay. Your organization is only created after successful payment.</p>
+            </div>
+          )}
+        </div>
       </div>
     </article>
   )
