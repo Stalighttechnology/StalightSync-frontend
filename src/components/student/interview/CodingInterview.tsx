@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Editor from '@monaco-editor/react'
 import { apiFetch, authenticatedFetch, executeCode } from '@/lib/api'
 import { useNavigate, useParams } from "react-router-dom";
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CheckCircle } from 'lucide-react'
 import { useProctoringContext } from '@/components/proctoring'
+import { showProctoringToast } from '@/lib/proctoringToast'
 
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
@@ -304,6 +305,24 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   }, [providedInterviewId, params.id]);
 
   const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean) => {
+    const isAutoSubmit = Boolean(autoSubmit);
+
+    if (isAutoSubmit) {
+      // Show the result page immediately for timeout-driven submits so the
+      // backend's late-submit response does not block the user flow.
+      setCompletionResults(results);
+      setShowCompletion(true);
+
+      try {
+        if (typeof window !== 'undefined') {
+          const timerKey = `interview_timer_${interviewId}`;
+          window.localStorage.removeItem(timerKey);
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
     try {
       const challengeSubmissions =
         (interviewData?.challenges || []).map((challenge, index) => ({
@@ -328,21 +347,23 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       });
 
       if (!response.ok) {
-        throw new Error("Failed to save interview results");
+          const payload = await response.json().catch(() => ({}));
+          const timedOut = response.status === 403 && payload?.code === 'TIME_EXCEEDED';
+          if (!isAutoSubmit || !timedOut) {
+            throw new Error(payload?.error || "Failed to save interview results");
+          }
       }
 
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
-        queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
-      ]);
+        if (response.ok) {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
+            queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
+          ]);
+        }
 
-      if (!autoSubmit) {
+        if (!isAutoSubmit) {
         proctoring.completeSession();
       }
-
-      // Show completion screen with results for both manual and auto-submits.
-      setCompletionResults(results);
-      setShowCompletion(true);
 
       // clear persisted timer key for this interview
       try {
@@ -355,12 +376,11 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       }
     } catch (error) {
       console.error("Error saving interview results:", error);
-      alert("Failed to save interview results. Please try again.");
+      if (!isAutoSubmit) {
+        alert("Failed to save interview results. Please try again.");
+      }
     }
   };
-
-  const timerRef = useRef<any>(null);
-  const hasStartedTimer = useRef(false);
 
   useEffect(() => {
     latestQuestionScoresRef.current = questionScores;
@@ -377,6 +397,29 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   useEffect(() => {
     proctoring.registerAutoSubmitHandler?.(submitCurrentCoding);
     return () => proctoring.registerAutoSubmitHandler?.(null);
+  }, [proctoring, submitCurrentCoding]);
+
+  const timerRef = useRef<any>(null);
+  const hasStartedTimer = useRef(false);
+  const hasTimedOutRef = useRef(false);
+  const handleTimedAutoSubmit = useCallback(async () => {
+    if (hasTimedOutRef.current) return;
+    hasTimedOutRef.current = true;
+
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+
+    showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
+
+    try {
+      await submitCurrentCoding(true);
+    } catch (err) {
+      console.error('Auto-submit on timer expiry failed:', err);
+    } finally {
+      proctoring.completeSession();
+    }
   }, [proctoring, submitCurrentCoding]);
 
   const calculateQuestionScore = (passedCount: number, totalCount: number) => {
@@ -396,20 +439,8 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
           if (!prev || prev <= 1) {
-            // finalize interview on timeout
-            if (timerRef.current) {
-              clearInterval(timerRef.current);
-              timerRef.current = null;
-            }
-            // trigger completion if not already
-            const finalScores = latestQuestionScoresRef.current;
-            const overallScore = calculateOverallScore(finalScores);
-            handleInterviewComplete({
-              scores: finalScores,
-              averageScore: overallScore,
-              passed: overallScore >= 70,
-              totalScore: overallScore,
-            });
+            void handleTimedAutoSubmit();
+
             return 0;
           }
           return prev - 1;
