@@ -13,6 +13,7 @@ import {
 } from './types';
 import { useProctoring } from './useProctoring';
 import PermissionBlockUI from './PermissionBlockUI';
+import { FaceDetection, Results } from '@mediapipe/face_detection';
 import SessionBlockedUI from './SessionBlockedUI';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -99,6 +100,14 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           toast.warning('Tab switch detected', {
             description: 'Please remain on this window.',
           });
+        } else if (violation.type === ViolationType.MULTIPLE_FACES) {
+          toast.warning('⚠ Multiple people detected', {
+            description: 'Only you should be visible in the interview camera.',
+          });
+        } else if (violation.type === ViolationType.NO_FACE) {
+          toast.warning('⚠ Face not detected', {
+            description: 'Please keep your face visible to the camera.',
+          });
         }
       }
 
@@ -120,6 +129,15 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const completeSessionRef = useRef<(() => void) | null>(null);
   const autoSubmitHandlerRef = useRef<((autoSubmit?: boolean) => Promise<void>) | null>(null);
   const globalAutoSubmitTriggeredRef = useRef(false);
+  const faceDetectionRef = useRef<FaceDetection | null>(null);
+  const faceCheckTimerRef = useRef<number | null>(null);
+  const faceProcessingRef = useRef(false);
+  const noFaceStartRef = useRef<number | null>(null);
+  const multipleFaceStartRef = useRef<number | null>(null);
+  const noFaceTriggeredRef = useRef(false);
+  const multipleFaceTriggeredRef = useRef(false);
+  const [faceStatus, setFaceStatus] = useState<'pending' | 'valid' | 'multiple' | 'none'>('pending');
+  const [faceBox, setFaceBox] = useState({ left: 0, top: 0, width: 100, height: 100 });
 
   const handleGlobalViolationThresholdReached = useCallback(
     async (totalViolations: number) => {
@@ -171,7 +189,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       enableBeforeUnloadProtection: true,
       enablePersistence: true,
       allowNavigationAfterTermination: false,
-      globalViolationThreshold: 10,
+      globalViolationThreshold: 20,
       onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
       showWarnings: true,
@@ -315,6 +333,146 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     };
   }, [proctor.isMonitoring, proctor.mediaStream, proctor.recordViolation, cleanupAudioMeter]);
 
+  useEffect(() => {
+    if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined') {
+      if (faceCheckTimerRef.current) {
+        window.clearInterval(faceCheckTimerRef.current);
+        faceCheckTimerRef.current = null;
+      }
+      faceDetectionRef.current?.close?.();
+      faceDetectionRef.current = null;
+      setFaceStatus('pending');
+      setFaceBox({ left: 0, top: 0, width: 100, height: 100 });
+      noFaceStartRef.current = null;
+      multipleFaceStartRef.current = null;
+      noFaceTriggeredRef.current = false;
+      multipleFaceTriggeredRef.current = false;
+      faceProcessingRef.current = false;
+      return;
+    }
+
+    const videoEl = videoRef.current;
+    if (!videoEl) return undefined;
+
+    const faceDetection = new FaceDetection({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`,
+    });
+
+    faceDetection.setOptions({
+      model: 'short',
+      minDetectionConfidence: 0.7,
+    });
+
+    faceDetection.onResults((results: Results) => {
+      const detections = Array.isArray(results.detections) ? results.detections : [];
+      const validDetections = detections.filter((d) => {
+        const box = d.boundingBox;
+        if (!box) return false;
+        const widthPx = videoEl.videoWidth * box.width;
+        return widthPx > 80;
+      });
+
+      const now = Date.now();
+      let nextStatus: 'pending' | 'valid' | 'multiple' | 'none' = 'pending';
+      let nextBox = { left: 0, top: 0, width: 100, height: 100 };
+
+      if (validDetections.length === 1) {
+        nextStatus = 'valid';
+        const box = validDetections[0].boundingBox;
+        if (box) {
+          const xMin = box.xCenter - box.width / 2;
+          const yMin = box.yCenter - box.height / 2;
+          nextBox = {
+            left: xMin * 100,
+            top: yMin * 100,
+            width: box.width * 100,
+            height: box.height * 100,
+          };
+        }
+      } else if (validDetections.length > 1) {
+        nextStatus = 'multiple';
+        const box = validDetections[0].boundingBox;
+        if (box) {
+          const xMin = box.xCenter - box.width / 2;
+          const yMin = box.yCenter - box.height / 2;
+          nextBox = {
+            left: xMin * 100,
+            top: yMin * 100,
+            width: box.width * 100,
+            height: box.height * 100,
+          };
+        }
+      } else {
+        nextStatus = 'none';
+        nextBox = { left: 0, top: 0, width: 100, height: 100 };
+      }
+
+      setFaceStatus(nextStatus);
+      setFaceBox(nextBox);
+
+      if (nextStatus === 'multiple') {
+        if (!multipleFaceStartRef.current) {
+          multipleFaceStartRef.current = now;
+        } else if (now - multipleFaceStartRef.current >= 5000 && !multipleFaceTriggeredRef.current) {
+          multipleFaceTriggeredRef.current = true;
+          proctor.recordViolation(ViolationType.MULTIPLE_FACES);
+          toast.warning('⚠ Multiple people detected', {
+            description: 'Only you should be visible in the interview camera.',
+            position: 'bottom-left' as any,
+            duration: 2500 as any,
+          });
+        }
+      } else {
+        multipleFaceStartRef.current = null;
+        multipleFaceTriggeredRef.current = false;
+      }
+
+      if (nextStatus === 'none') {
+        if (!noFaceStartRef.current) {
+          noFaceStartRef.current = now;
+        } else if (now - noFaceStartRef.current >= 5000 && !noFaceTriggeredRef.current) {
+          noFaceTriggeredRef.current = true;
+          proctor.recordViolation(ViolationType.NO_FACE);
+          toast.warning('⚠ Face not detected', {
+            description: 'Please keep your face visible to the camera.',
+            position: 'bottom-left' as any,
+            duration: 2500 as any,
+          });
+        }
+      } else {
+        noFaceStartRef.current = null;
+        noFaceTriggeredRef.current = false;
+      }
+    });
+
+    faceDetectionRef.current = faceDetection;
+
+    const processFrame = async () => {
+      if (faceProcessingRef.current) return;
+      if (!videoEl || videoEl.readyState < 2) return;
+      faceProcessingRef.current = true;
+      try {
+        await faceDetection.send({ image: videoEl });
+      } catch (err) {
+        console.warn('Face detection error:', err);
+      } finally {
+        faceProcessingRef.current = false;
+      }
+    };
+
+    faceCheckTimerRef.current = window.setInterval(processFrame, 500);
+
+    return () => {
+      if (faceCheckTimerRef.current) {
+        window.clearInterval(faceCheckTimerRef.current);
+        faceCheckTimerRef.current = null;
+      }
+      faceDetectionRef.current?.close?.();
+      faceDetectionRef.current = null;
+      faceProcessingRef.current = false;
+    };
+  }, [proctor.isMonitoring, proctor.mediaStream]);
+
   // Fullscreen change handling: show a confirmation modal when the user
   // unexpectedly exits fullscreen during an active session. We avoid
   // auto-forcing fullscreen and allow the user to choose the next action.
@@ -375,6 +533,21 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const renderCompactMonitor = () => {
     const micLevel = Math.round(audioLevel * 100);
     const totalViolations = proctor.violations.totalViolations;
+    const faceBoxStyle: React.CSSProperties = {
+      left: `${faceBox.left}%`,
+      top: `${faceBox.top}%`,
+      width: `${faceBox.width}%`,
+      height: `${faceBox.height}%`,
+    };
+    const faceStatusLabel =
+      faceStatus === 'valid'
+        ? 'Face detected'
+        : faceStatus === 'multiple'
+        ? 'Multiple faces detected'
+        : faceStatus === 'none'
+        ? 'Face not detected'
+        : 'Detecting face...';
+    const faceStatusClass = faceStatus === 'valid' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
 
     return (
       <div className="fixed bottom-6 right-6 z-40 w-72 space-y-3">
@@ -397,6 +570,19 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
               playsInline
               className="h-full w-full object-cover"
             />
+            {proctor.mediaStream && (
+              <div className="pointer-events-none absolute inset-0">
+                <div
+                  className={`absolute rounded-xl border-2 transition-all duration-200 ${
+                    faceStatus === 'valid' ? 'border-emerald-400' : 'border-rose-500'
+                  }`}
+                  style={faceBoxStyle}
+                />
+                <div className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${faceStatusClass}`}>
+                  {faceStatusLabel}
+                </div>
+              </div>
+            )}
             {!proctor.mediaStream && (
               <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90">
                 <p className="text-xs text-slate-400">Waiting for stream...</p>
