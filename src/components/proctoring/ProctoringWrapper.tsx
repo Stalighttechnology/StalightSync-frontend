@@ -72,34 +72,65 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [precheckError, setPrecheckError] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
-  const lastWarningTimeRef = useRef(0);
+  const [violationToast, setViolationToast] = useState<{ title: string; description?: string; key: string } | null>(null);
+  const toastTimeoutRef = useRef<number | null>(null);
+
+  const getViolationToastContent = useCallback((type: ViolationType) => {
+    switch (type) {
+      case ViolationType.COPY_ATTEMPT:
+        return { title: '⚠ Copy attempt detected', description: 'Please type your solution directly in the editor.' };
+      case ViolationType.PASTE_ATTEMPT:
+        return { title: '⚠ Paste attempt detected', description: 'Pasting is not allowed during the secure interview.' };
+      case ViolationType.FULLSCREEN_EXIT:
+        return { title: '⚠ Fullscreen exited', description: 'Return to fullscreen to continue the secure session.' };
+      case ViolationType.DEVELOPER_TOOLS:
+        return { title: '⚠ Developer tools detected', description: 'Opening developer tools is restricted during the interview.' };
+      case ViolationType.TAB_SWITCH:
+        return { title: '⚠ Tab switch detected', description: 'Please remain on this window.' };
+      case ViolationType.WINDOW_BLUR:
+        return { title: '⚠ Window blur detected', description: 'Do not switch away from the interview window.' };
+      case ViolationType.PERMISSION_DENIED:
+        return { title: '⚠ Permission denied', description: 'Camera or microphone permission was denied. Please allow access to continue.' };
+      case ViolationType.PAGE_REFRESH:
+        return { title: '⚠ Page refresh detected', description: 'Refreshing the page is restricted during the secure interview.' };
+      case ViolationType.ROUTE_LEAVE:
+        return { title: '⚠ Navigation attempt detected', description: 'Leaving the interview page is restricted during the secure session.' };
+      case ViolationType.HIGH_BACKGROUND_NOISE:
+        return { title: '⚠ High background noise detected', description: 'Please minimize ambient sound.' };
+      case ViolationType.MULTIPLE_FACES:
+        return { title: '⚠ Multiple people detected', description: 'Only you should be visible in the interview camera.' };
+      case ViolationType.NO_FACE:
+        return { title: '⚠ Face not detected', description: 'Please keep your face visible to the camera.' };
+      case ViolationType.RIGHT_CLICK:
+        return { title: '⚠ Right-click detected', description: 'Right-clicking is restricted during the secure interview.' };
+      default:
+        return { title: '⚠ Policy violation detected' };
+    }
+  }, []);
+
+  const clearViolationToast = useCallback(() => {
+    if (toastTimeoutRef.current) {
+      window.clearTimeout(toastTimeoutRef.current);
+      toastTimeoutRef.current = null;
+    }
+    setViolationToast(null);
+  }, []);
 
   const handleProctorViolation = useCallback(
     (violation: { type: ViolationType }) => {
-      const now = Date.now();
-      if (now - lastWarningTimeRef.current > 2000) {
-        lastWarningTimeRef.current = now;
-
-        if (violation.type === ViolationType.COPY_ATTEMPT) {
-          showProctoringToast('warning', 'Copy attempt blocked', 'Please type your solution directly in the editor.');
-        } else if (violation.type === ViolationType.PASTE_ATTEMPT) {
-          showProctoringToast('warning', 'Paste attempt blocked', 'Pasting is not allowed during the secure interview.');
-        } else if (violation.type === ViolationType.FULLSCREEN_EXIT) {
-          showProctoringToast('warning', 'Fullscreen exit detected', 'Return to fullscreen to continue the secure session.');
-        } else if (violation.type === ViolationType.DEVELOPER_TOOLS) {
-          showProctoringToast('warning', 'Developer tools access blocked', 'Opening developer tools is restricted during the interview.');
-        } else if (violation.type === ViolationType.TAB_SWITCH) {
-          showProctoringToast('warning', 'Tab switch detected', 'Please remain on this window.');
-        } else if (violation.type === ViolationType.MULTIPLE_FACES) {
-          showProctoringToast('warning', '⚠ Multiple people detected', 'Only you should be visible in the interview camera.');
-        } else if (violation.type === ViolationType.NO_FACE) {
-          showProctoringToast('warning', '⚠ Face not detected', 'Please keep your face visible to the camera.');
-        }
+      const content = getViolationToastContent(violation.type);
+      setViolationToast({ ...content, key: `${violation.type}-${Date.now()}` });
+      if (toastTimeoutRef.current) {
+        window.clearTimeout(toastTimeoutRef.current);
       }
+      toastTimeoutRef.current = window.setTimeout(() => {
+        setViolationToast(null);
+        toastTimeoutRef.current = null;
+      }, 1700);
 
       onViolation?.(1);
     },
-    [onViolation]
+    [getViolationToastContent, onViolation]
   );
 
   const handlePermissionDenied = useCallback(
@@ -122,6 +153,9 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const multipleFaceStartRef = useRef<number | null>(null);
   const noFaceTriggeredRef = useRef(false);
   const multipleFaceTriggeredRef = useRef(false);
+  const monitorDragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
+  const monitorRef = useRef<HTMLDivElement | null>(null);
+  const [monitorOffset, setMonitorOffset] = useState({ x: 0, y: 0 });
   const [faceStatus, setFaceStatus] = useState<'pending' | 'valid' | 'multiple' | 'none'>('pending');
   const [faceBox, setFaceBox] = useState({ left: 0, top: 0, width: 100, height: 100 });
 
@@ -217,19 +251,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [showFullscreenExitModal, setShowFullscreenExitModal] = useState(false);
   const prevFullscreenRef = useRef<boolean>(false);
   const [audioLevel, setAudioLevel] = useState(0);
-  const monitorPanelRef = useRef<HTMLDivElement | null>(null);
-  const monitorDragRef = useRef<{
-    pointerId: number | null;
-    offsetX: number;
-    offsetY: number;
-  }>({
-    pointerId: null,
-    offsetX: 0,
-    offsetY: 0,
-  });
-  const [monitorDocked, setMonitorDocked] = useState(true);
-  const [monitorPosition, setMonitorPosition] = useState({ x: 24, y: 24 });
-  const [monitorDragging, setMonitorDragging] = useState(false);
 
   const cleanupAudioMeter = useCallback(() => {
     if (animationFrameRef.current) {
@@ -254,6 +275,33 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
     dataArrayRef.current = null;
     setAudioLevel(0);
+  }, []);
+
+  const handleMonitorPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    monitorRef.current?.setPointerCapture(event.pointerId);
+    monitorDragStartRef.current = {
+      x: monitorOffset.x,
+      y: monitorOffset.y,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+  }, [monitorOffset.x, monitorOffset.y]);
+
+  const handleMonitorPointerMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (!monitorDragStartRef.current) return;
+    const deltaX = event.clientX - monitorDragStartRef.current.startX;
+    const deltaY = event.clientY - monitorDragStartRef.current.startY;
+    setMonitorOffset({
+      x: monitorDragStartRef.current.x + deltaX,
+      y: monitorDragStartRef.current.y + deltaY,
+    });
+  }, []);
+
+  const handleMonitorPointerUp = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (!monitorDragStartRef.current) return;
+    monitorRef.current?.releasePointerCapture(event.pointerId);
+    monitorDragStartRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -283,7 +331,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
     dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>;
 
-    const NOISE_THRESHOLD = 30; // percent
+    const NOISE_THRESHOLD = 20; // percent
     const NOISE_COOLDOWN_MS = 2000;
 
     const sampleNoise = () => {
@@ -312,7 +360,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       if (levelPercent > NOISE_THRESHOLD && now - noiseCooldownRef.current > NOISE_COOLDOWN_MS) {
         noiseCooldownRef.current = now;
         proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
-        showProctoringToast('warning', '⚠ High background noise detected', 'Please minimize ambient sound');
       }
 
       animationFrameRef.current = requestAnimationFrame(sampleNoise);
@@ -408,7 +455,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         } else if (now - multipleFaceStartRef.current >= 5000 && !multipleFaceTriggeredRef.current) {
           multipleFaceTriggeredRef.current = true;
           proctor.recordViolation(ViolationType.MULTIPLE_FACES);
-                showProctoringToast('warning', '⚠ Multiple people detected', 'Only you should be visible in the interview camera.');
         }
       } else {
         multipleFaceStartRef.current = null;
@@ -421,7 +467,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         } else if (now - noFaceStartRef.current >= 5000 && !noFaceTriggeredRef.current) {
           noFaceTriggeredRef.current = true;
           proctor.recordViolation(ViolationType.NO_FACE);
-                showProctoringToast('warning', '⚠ Face not detected', 'Please keep your face visible to the camera.');
         }
       } else {
         noFaceStartRef.current = null;
@@ -535,33 +580,20 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
     return (
       <div
-        ref={monitorPanelRef}
-        className={`fixed z-40 w-72 space-y-3 ${monitorDragging ? 'select-none' : ''}`}
-        style={monitorDocked ? { right: '1.5rem', bottom: '1.5rem' } : { left: `${monitorPosition.x}px`, top: `${monitorPosition.y}px` }}
+        ref={monitorRef}
+        onPointerDown={handleMonitorPointerDown}
+        onPointerMove={handleMonitorPointerMove}
+        onPointerUp={handleMonitorPointerUp}
+        className="fixed z-40 w-72 space-y-3 cursor-grab touch-none"
+        style={{
+          right: 24 - monitorOffset.x,
+          bottom: 24 - monitorOffset.y,
+          touchAction: 'none',
+        }}
       >
         {/* Camera Preview */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
-          <div
-            className={`flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800 ${monitorDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-            onPointerDown={(event) => {
-              if (!monitorPanelRef.current) return;
-
-              const panelRect = monitorPanelRef.current.getBoundingClientRect();
-              const offsetX = event.clientX - panelRect.left;
-              const offsetY = event.clientY - panelRect.top;
-
-              monitorDragRef.current = {
-                pointerId: event.pointerId,
-                offsetX,
-                offsetY,
-              };
-
-              setMonitorDocked(false);
-              setMonitorPosition({ x: panelRect.left, y: panelRect.top });
-              setMonitorDragging(true);
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-          >
+          <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Video className="h-3.5 w-3.5 text-slate-500" />
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Camera</span>
@@ -629,92 +661,19 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span>{totalViolations > 0 ? 'Violations detected' : 'No violations'}</span>
+              <span>⚠ Violations: {totalViolations} / 20</span>
             </div>
             <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-amber-600 px-2 text-[11px] font-bold text-white dark:bg-amber-500">
               {totalViolations}
             </span>
           </div>
+          <p className="mt-2 text-[11px] leading-snug text-amber-800 dark:text-amber-300">
+            Interview auto-submits at 20 violations
+          </p>
         </div>
       </div>
     );
   };
-
-  useEffect(() => {
-    if (!proctor.isMonitoring) {
-      setMonitorDocked(true);
-      setMonitorDragging(false);
-      return;
-    }
-
-    const clampPosition = (left: number, top: number) => {
-      const panel = monitorPanelRef.current;
-      const panelWidth = panel?.offsetWidth ?? 288;
-      const panelHeight = panel?.offsetHeight ?? 0;
-      const maxLeft = Math.max(12, window.innerWidth - panelWidth - 12);
-      const maxTop = Math.max(12, window.innerHeight - panelHeight - 12);
-
-      return {
-        x: Math.min(Math.max(12, left), maxLeft),
-        y: Math.min(Math.max(12, top), maxTop),
-      };
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (!monitorDragging) return;
-      if (monitorDragRef.current.pointerId !== event.pointerId) return;
-
-      setMonitorPosition((current) => {
-        const nextLeft = event.clientX - monitorDragRef.current.offsetX;
-        const nextTop = event.clientY - monitorDragRef.current.offsetY;
-
-        return clampPosition(nextLeft, nextTop);
-      });
-    };
-
-    const handlePointerUp = (event: PointerEvent) => {
-      if (monitorDragRef.current.pointerId !== event.pointerId) return;
-
-      monitorDragRef.current.pointerId = null;
-      setMonitorDragging(false);
-
-      const panel = monitorPanelRef.current;
-      if (!panel) return;
-
-      setMonitorPosition((current) => {
-        const clamped = clampPosition(current.x, current.y);
-        return clamped;
-      });
-    };
-
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
-
-    const handleResize = () => {
-      if (monitorDocked) return;
-      setMonitorPosition((current) => {
-        const panel = monitorPanelRef.current;
-        const panelWidth = panel?.offsetWidth ?? 288;
-        const panelHeight = panel?.offsetHeight ?? 0;
-        const maxLeft = Math.max(12, window.innerWidth - panelWidth - 12);
-        const maxTop = Math.max(12, window.innerHeight - panelHeight - 12);
-        return {
-          x: Math.min(Math.max(12, current.x), maxLeft),
-          y: Math.min(Math.max(12, current.y), maxTop),
-        };
-      });
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [monitorDragging, monitorDocked, proctor.isMonitoring]);
 
   const handleAllowPermissions = useCallback(async () => {
     setPrecheckError(null);
@@ -841,11 +800,20 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     proctor.cleanup();
     proctor.clearPersistedState?.();
     setSessionEnded(true);
-  }, [proctor]);
+    clearViolationToast();
+  }, [proctor, clearViolationToast]);
 
   useEffect(() => {
     completeSessionRef.current = completeSession;
   }, [completeSession]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) {
+        window.clearTimeout(toastTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean) => Promise<void>) | null) => {
     autoSubmitHandlerRef.current = handler;
@@ -877,6 +845,20 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         </div>
 
         {proctor.isMonitoring && !sessionEnded && renderCompactMonitor()}
+
+        {violationToast && proctor.isMonitoring && !sessionEnded && (
+          <div className="fixed bottom-5 left-5 z-[1000] max-w-xs rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-2xl shadow-black/10 text-amber-950 transition duration-200 ease-out">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 h-2.5 w-2.5 rounded-full bg-amber-500" />
+              <div>
+                <p className="text-sm font-semibold">{violationToast.title}</p>
+                {violationToast.description && (
+                  <p className="mt-1 text-xs text-amber-700">{violationToast.description}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {(proctor.terminated || permissionBlocked || (!proctor.isMonitoring && !sessionEnded)) && (
           <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-950 overflow-y-auto">
@@ -938,39 +920,18 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                 <Button
                   onClick={async () => {
                     // User explicitly chose to exit secure mode.
-                    // 1) record violation
                     proctor.recordViolation(ViolationType.FULLSCREEN_EXIT);
 
-                    let autoSubmitSucceeded = false;
                     if (autoSubmitHandlerRef.current) {
                       try {
                         await autoSubmitHandlerRef.current(true);
-                        autoSubmitSucceeded = true;
-                        showProctoringToast('warning', '⚠ Interview auto-submitted due to secure mode exit');
                       } catch (err) {
                         console.error('Auto-submit failed:', err);
                       }
                     }
 
-                    if (autoSubmitSucceeded) {
-                      completeSession();
-                    } else {
-                      try {
-                        proctor.terminate?.('User exited secure fullscreen');
-                        proctor.clearPersistedState?.();
-                      } catch (err) {
-                        console.warn('Error terminating proctoring session:', err);
-                        try { proctor.cleanup(); } catch (e) {}
-                        proctor.clearPersistedState?.();
-                      }
-
-                      showProctoringToast(
-                        'warning',
-                        'Interview terminated',
-                        'Your interview session was terminated because secure fullscreen mode was exited.'
-                      );
-                    }
-
+                    completeSession();
+                    showProctoringToast('warning', '⚠ Interview auto-submitted due to secure mode exit');
                     setShowFullscreenExitModal(false);
                   }}
                 >

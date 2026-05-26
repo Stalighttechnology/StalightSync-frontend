@@ -13,6 +13,7 @@ import {
   ViolationState,
   PersistedProctoringState,
 } from './types';
+import { showProctoringToast } from '../../lib/proctoringToast';
 import { useFullscreen } from './useFullscreen';
 import { useTabMonitor } from './useTabMonitor';
 import { usePermissionCheck } from './usePermissionCheck';
@@ -64,10 +65,34 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     [config.globalViolationThreshold]
   );
 
+  const showViolationToast = useCallback((type: ViolationType) => {
+    const messages: Record<ViolationType, { title: string; description?: string }> = {
+      [ViolationType.COPY_ATTEMPT]: { title: '⚠ Copy attempt detected', description: 'Please type your solution directly in the editor.' },
+      [ViolationType.PASTE_ATTEMPT]: { title: '⚠ Paste attempt detected', description: 'Pasting is not allowed during the secure interview.' },
+      [ViolationType.FULLSCREEN_EXIT]: { title: '⚠ Fullscreen exited', description: 'Return to fullscreen to continue the secure session.' },
+      [ViolationType.DEVELOPER_TOOLS]: { title: '⚠ Developer tools detected', description: 'Opening developer tools is restricted during the interview.' },
+      [ViolationType.TAB_SWITCH]: { title: '⚠ Tab switch detected', description: 'Please remain on this window.' },
+      [ViolationType.WINDOW_BLUR]: { title: '⚠ Window blur detected', description: 'Do not switch away from the interview window.' },
+      [ViolationType.PERMISSION_DENIED]: { title: '⚠ Permission denied', description: 'Camera or microphone permission was denied. Please allow access to continue.' },
+      [ViolationType.PAGE_REFRESH]: { title: '⚠ Page refresh detected', description: 'Refreshing the page is restricted during the secure interview.' },
+      [ViolationType.ROUTE_LEAVE]: { title: '⚠ Navigation attempt detected', description: 'Leaving the interview page is restricted during the secure session.' },
+      [ViolationType.HIGH_BACKGROUND_NOISE]: { title: '⚠ High background noise detected', description: 'Please minimize ambient sound.' },
+      [ViolationType.MULTIPLE_FACES]: { title: '⚠ Multiple people detected', description: 'Only you should be visible in the interview camera.' },
+      [ViolationType.NO_FACE]: { title: '⚠ Face not detected', description: 'Please keep your face visible to the camera.' },
+      [ViolationType.RIGHT_CLICK]: { title: '⚠ Right-click detected', description: 'Right-clicking is restricted during the secure interview.' },
+    };
+
+    const message = messages[type];
+    if (message) {
+      showProctoringToast('warning', message.title, message.description);
+    }
+  }, []);
+
   const recordViolationCallback = useCallback(
     (type: ViolationType) => {
       setViolations(prev => {
         const updated = recordViolation(prev, type);
+        showViolationToast(type);
         config.onViolation?.(updated.violations[updated.violations.length - 1]);
 
         if (shouldTriggerGlobalThreshold(updated) && !violationThresholdExceededRef.current) {
@@ -78,7 +103,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
         return updated;
       });
     },
-    [config, shouldTriggerGlobalThreshold]
+    [config, shouldTriggerGlobalThreshold, showViolationToast]
   );
 
   const handleBlockedAction = useCallback(

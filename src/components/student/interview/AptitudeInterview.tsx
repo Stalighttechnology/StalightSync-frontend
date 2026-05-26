@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
   const [totalTime, setTotalTime] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const hasTimedOutRef = useRef(false);
+  const isSubmittingRef = useRef(false);
   const proctoring = useProctoringContext();
   const questions: any[] = interviewData?.questions || [];
 
@@ -119,7 +120,25 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     timerRef.current = window.setInterval(() => {
       setTimeLeft(prev => {
         if (!prev || prev <= 1) {
-          void handleTimedAutoSubmit();
+          if (hasTimedOutRef.current) {
+            return 0;
+          }
+          hasTimedOutRef.current = true;
+
+          if (timerRef.current) {
+            window.clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+
+          void (async () => {
+            showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
+            try {
+              await submit(true);
+              proctoring.completeSession();
+            } catch (err) {
+              console.error('Auto-submit on timer expiry failed:', err);
+            }
+          })();
 
           return 0;
         }
@@ -178,94 +197,80 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     });
 
     const percent = Math.round(Math.max(0, Math.min(100, earnedScore)));
-    const isAutoSubmit = Boolean(autoSubmit);
 
-    if (isAutoSubmit) {
-      setScore(percent);
-      setSubmitted(true);
-    }
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
 
     try {
       const id = (interviewData?.id) || providedInterviewId || params.id || null;
       if (id) {
-        const submitRes = await apiFetch('/interview/submit/', {
+        const payload: Record<string, any> = {
+          interviewId: id,
+          totalScore: percent,
+          aptitude_score: percent,
+        };
+        if (sessionId) payload.sessionId = sessionId;
+
+        let submitRes = await apiFetch('/interview/submit/', {
           method: 'POST',
-          body: JSON.stringify({ interviewId: id, totalScore: percent, aptitude_score: percent, sessionId }),
+          body: JSON.stringify(payload),
         });
 
         if (!submitRes.ok) {
           const err = await submitRes.json().catch(() => ({}));
-          const timedOut = submitRes.status === 403 && err?.code === 'TIME_EXCEEDED';
-          if (!isAutoSubmit || !timedOut) {
+          if (autoSubmit && submitRes.status === 403 && err?.code === 'TIME_EXCEEDED') {
+            const fallbackPayload = {
+              interviewId: id,
+              totalScore: percent,
+              aptitude_score: percent,
+            };
+            const fallbackRes = await apiFetch('/interview/submit/', {
+              method: 'POST',
+              body: JSON.stringify(fallbackPayload),
+            });
+            if (!fallbackRes.ok) {
+              const retryErr = await fallbackRes.json().catch(() => ({}));
+              throw new Error(retryErr?.error || `Failed to submit interview: ${fallbackRes.status}`);
+            }
+          } else {
             throw new Error(err?.error || `Failed to submit interview: ${submitRes.status}`);
           }
         }
 
-        if (submitRes.ok) {
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
-            queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
-          ]);
-        }
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] }),
+          queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
+        ]);
       }
 
-      if (!isAutoSubmit) {
-        setScore(percent);
-        setSubmitted(true);
+      setScore(percent);
+      setSubmitted(true);
+      if (!autoSubmit) {
         proctoring.completeSession();
       }
     } catch (e) {
       console.error('Error submitting aptitude interview:', e);
-      if (isAutoSubmit) {
+      if (autoSubmit) {
         throw e;
       }
       return;
+    } finally {
+      isSubmittingRef.current = false;
     }
 
     try {
-      if (!isAutoSubmit) {
-        if (typeof window !== 'undefined') {
-          const resolved = (params as any);
-          const id = (interviewData?.id) || (resolved?.id) || null;
-          if (id) {
-            const timerKey = `aptitude_timer_${id}`;
-            window.localStorage.removeItem(timerKey);
-          }
+      if (typeof window !== 'undefined') {
+        const resolved = (params as any);
+        const id = (interviewData?.id) || (resolved?.id) || null;
+        if (id) {
+          const timerKey = `aptitude_timer_${id}`;
+          window.localStorage.removeItem(timerKey);
         }
       }
     } catch (e) {
       // ignore
     }
   };
-
-  const handleTimedAutoSubmit = useCallback(async () => {
-    if (hasTimedOutRef.current) return;
-    hasTimedOutRef.current = true;
-
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-
-    showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
-
-    try {
-      await submit(true);
-    } catch (err) {
-      console.error('Auto-submit on timer expiry failed:', err);
-    } finally {
-      try {
-        const id = (interviewData?.id) || providedInterviewId || params.id || null;
-        if (typeof window !== 'undefined' && id) {
-          window.localStorage.removeItem(`aptitude_timer_${id}`);
-        }
-      } catch (e) {
-        // ignore
-      }
-
-      proctoring.completeSession();
-    }
-  }, [interviewData?.id, params.id, proctoring, providedInterviewId, submit]);
 
   // Register auto-submit handler with proctoring wrapper so it can call
   // submit(autoSubmit=true) when user exits fullscreen intentionally.
