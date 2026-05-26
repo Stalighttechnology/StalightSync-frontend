@@ -15,7 +15,7 @@ export const showProctoringToast = (
     id: PROCTORING_TOAST_ID,
     position: 'bottom-left' as const,
     description,
-    duration: 2500,
+    duration: 1800,
   };
 
   switch (level) {
