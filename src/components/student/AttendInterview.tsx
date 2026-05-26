@@ -228,8 +228,15 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
             )
           }
 
-          if (isAfterEnd && row.original.allowLateEntry === 'restrict') {
-            return <div className="text-xs font-bold text-red-500">Deadline Passed (Restricted)</div>
+          if (isAfterEnd) {
+            return (
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-xs font-bold text-red-500">Deadline Passed</span>
+                <Button disabled className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 text-sm font-semibold text-gray-400 cursor-not-allowed">
+                  Locked
+                </Button>
+              </div>
+            )
           }
 
           return (

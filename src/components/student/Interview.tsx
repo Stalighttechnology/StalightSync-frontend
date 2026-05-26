@@ -66,6 +66,21 @@ const InterviewPage = () => {
   const rawType = (data?.interview_type || data?.interviewType || data?.type || '').toString();
   const normalizedType = rawType.toLowerCase();
 
+  // Check if deadline has passed
+  const endDateStr = data?.end_date || data?.endDate;
+  if (endDateStr) {
+    const endDate = new Date(endDateStr);
+    const now = new Date();
+    if (endDate < now) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen">
+          <div className="text-2xl font-bold text-red-500 mb-4">Deadline Passed</div>
+          <p className="text-gray-600">You can no longer attend this interview as the deadline has passed.</p>
+        </div>
+      );
+    }
+  }
+
   // Route to the appropriate sub-component based on type or data structure
   // Wrapped with ProctoringWrapper for monitoring and security
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
