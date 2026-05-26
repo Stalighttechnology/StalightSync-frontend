@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -47,6 +47,50 @@ const AptitudeInterviewForm = () => {
   const [recurring, setRecurring] = useState('none')
   const [candidateAccessTiming, setCandidateAccessTiming] = useState('window')
   const [showCountdown, setShowCountdown] = useState(true)
+
+  const [dateError, setDateError] = useState<string>('')
+  const [minDateTime, setMinDateTime] = useState<string>('')
+
+  useEffect(() => {
+    const updateMinTimeAndValidate = () => {
+      const now = new Date()
+      // format for datetime-local: YYYY-MM-DDThh:mm
+      const year = now.getFullYear()
+      const month = String(now.getMonth() + 1).padStart(2, '0')
+      const day = String(now.getDate()).padStart(2, '0')
+      const hours = String(now.getHours()).padStart(2, '0')
+      const minutes = String(now.getMinutes()).padStart(2, '0')
+      const currentDateTimeStr = `${year}-${month}-${day}T${hours}:${minutes}`
+      setMinDateTime(currentDateTimeStr)
+
+      setDateError('')
+      
+      if (startDate) {
+        const selectedStart = new Date(startDate)
+        now.setSeconds(0, 0)
+        selectedStart.setSeconds(0, 0)
+        
+        if (selectedStart < now) {
+          const isToday = selectedStart.toDateString() === now.toDateString()
+          if (isToday) {
+            setDateError('Selected time has already passed.')
+          } else {
+            setDateError('Past dates are not allowed.')
+          }
+        }
+      }
+      
+      if (endDate && startDate) {
+        if (new Date(endDate) <= new Date(startDate)) {
+          setDateError('End Date must be after Start Date.')
+        }
+      }
+    }
+
+    updateMinTimeAndValidate()
+    const interval = setInterval(updateMinTimeAndValidate, 60000)
+    return () => clearInterval(interval)
+  }, [startDate, endDate])
 
   const handleSetup = () => {
     if (!assignmentName.trim()) {
@@ -211,6 +255,25 @@ const AptitudeInterviewForm = () => {
   const handleSubmit = async () => {
     if (!validateCurrentQuestion()) return
 
+    if (startDate && !isNaN(Date.parse(startDate))) {
+      const start = new Date(startDate)
+      const now = new Date()
+      now.setMinutes(now.getMinutes() - 2) // 2-min clock skew buffer
+      if (start < now) {
+        toast.error("Start date and time cannot be in the past.")
+        return
+      }
+    }
+
+    if (startDate && endDate && !isNaN(Date.parse(startDate)) && !isNaN(Date.parse(endDate))) {
+      const start = new Date(startDate)
+      const end = new Date(endDate)
+      if (end <= start) {
+        toast.error("End date (deadline) must be after the start date.")
+        return
+      }
+    }
+
     setIsSubmitting(true)
 
     try {
@@ -219,8 +282,8 @@ const AptitudeInterviewForm = () => {
         description: `Aptitude test with ${questions.length} questions`,
         difficultyLevel,
         interviewType: 'Aptitude Round',
-        startDate: startDate || null,
-        endDate: endDate || null,
+        startDate: (startDate && !isNaN(Date.parse(startDate))) ? new Date(startDate).toISOString() : null,
+        endDate: (endDate && !isNaN(Date.parse(endDate))) ? new Date(endDate).toISOString() : null,
         duration: parseInt(duration, 10),
         timeLimitPerQuestion: parseInt(timeLimitPerQuestion, 10),
         autoSubmit: autoSubmit,
@@ -353,6 +416,7 @@ const AptitudeInterviewForm = () => {
                   <Input
                     type="datetime-local"
                     value={startDate}
+                    min={minDateTime}
                     onChange={(e) => setStartDate(e.target.value)}
                     className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                   />
@@ -366,6 +430,7 @@ const AptitudeInterviewForm = () => {
                   <Input
                     type="datetime-local"
                     value={endDate}
+                    min={startDate || minDateTime}
                     onChange={(e) => setEndDate(e.target.value)}
                     className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                   />
@@ -622,9 +687,20 @@ const AptitudeInterviewForm = () => {
             </Button>
 
             {currentQuestionIndex === questions.length - 1 ? (
-              <Button onClick={handleSubmit} disabled={isSubmitting}>
-                Submit
-              </Button>
+              <div className="flex flex-col items-end">
+                {dateError && (
+                  <div className="text-red-500 text-sm font-medium mb-2">
+                    {dateError}
+                  </div>
+                )}
+                <Button 
+                  onClick={handleSubmit} 
+                  disabled={isSubmitting || !!dateError}
+                  className={dateError ? 'bg-gray-400 cursor-not-allowed opacity-70' : ''}
+                >
+                  Submit
+                </Button>
+              </div>
             ) : (
               <Button onClick={handleNext}>
                 Next <ChevronRight />

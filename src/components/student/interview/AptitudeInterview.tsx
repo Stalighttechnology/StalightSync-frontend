@@ -74,7 +74,9 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         } catch (e) {
           // ignore
         }
-        const totalSec = aptCount * 60;
+        const totalSec = (data.duration_minutes || data.durationMinutes)
+          ? (data.duration_minutes || data.durationMinutes) * 60
+          : aptCount * 60;
         if (mounted) {
           setTotalTime(totalSec);
           try {

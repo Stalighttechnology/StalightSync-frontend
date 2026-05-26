@@ -783,7 +783,7 @@ const Dashboard = () => {
           0% { opacity: 1 }
           50% { opacity: 0 }
           100% { opacity: 1 }
-        }
+        }4
         .animate-type-caret {
           border-right: 2px solid rgba(99,102,241,0.9);
           width: 8px;

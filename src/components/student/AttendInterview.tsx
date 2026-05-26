@@ -25,6 +25,51 @@ export type MockInterviewType = {
   difficultyLevel: string
   interviewType: string
   createdBy?: string | number | { id?: string | number | null } | null
+  startDate?: string | null
+  endDate?: string | null
+  durationMinutes?: number | null
+  timeLimitPerQuestion?: number
+  autoSubmit?: boolean
+  allowLateEntry?: string
+  recurring?: string
+  candidateAccessTiming?: string
+  showCountdown?: boolean
+}
+
+function CountdownBadge({ targetDate }: { targetDate: Date }) {
+  const [timeLeft, setTimeLeft] = useState("")
+
+  useEffect(() => {
+    const updateTime = () => {
+      const diff = targetDate.getTime() - Date.now()
+      if (diff <= 0) {
+        setTimeLeft("Starting...")
+        return
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
+      const minutes = Math.floor((diff / (1000 * 60)) % 60)
+      const seconds = Math.floor((diff / 1000) % 60)
+
+      if (days > 0) {
+        setTimeLeft(`${days}d ${hours}h ${minutes}m`)
+      } else if (hours > 0) {
+        setTimeLeft(`${hours}h ${minutes}m ${seconds}s`)
+      } else {
+        setTimeLeft(`${minutes}m ${seconds}s`)
+      }
+    }
+
+    updateTime()
+    const timer = setInterval(updateTime, 1000)
+    return () => clearInterval(timer)
+  }, [targetDate])
+
+  return (
+    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 animate-pulse">
+      Opens in {timeLeft}
+    </span>
+  )
 }
 
 function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: string, query: any }) {
@@ -116,6 +161,33 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
     { accessorKey: "role", header: "Role" },
     { accessorKey: "interviewType", header: "Interview Type" },
     {
+      accessorKey: "durationMinutes",
+      header: "Duration",
+      cell: ({ row }) => {
+        const duration = row.original.durationMinutes;
+        return <div className="font-medium text-gray-700 dark:text-gray-300">{duration ? `${duration} mins` : "30 mins"}</div>;
+      }
+    },
+    {
+      accessorKey: "endDate",
+      header: "Deadline",
+      cell: ({ row }) => {
+        const endDate = row.original.endDate;
+        if (!endDate) return <div className="text-gray-400">No deadline</div>;
+        const dateObj = new Date(endDate);
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium text-gray-700 dark:text-gray-300">
+              {dateObj.toLocaleDateString()}
+            </span>
+            <span className="text-xs text-gray-400">
+              {dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          </div>
+        );
+      }
+    },
+    {
       accessorKey: "difficultyLevel",
       header: "Difficulty",
       cell: ({ row }) => {
@@ -133,6 +205,33 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
       cell: ({ row }) => {
         const status = row.getValue("isCompleted")
         if (status === false || status == null) {
+          const now = new Date()
+          const startDate = row.original.startDate ? new Date(row.original.startDate) : null
+          const endDate = row.original.endDate ? new Date(row.original.endDate) : null
+          
+          const isBeforeStart = startDate && startDate > now
+          const isAfterEnd = endDate && endDate < now
+
+          if (isBeforeStart) {
+            return (
+              <div className="flex flex-col items-start gap-1">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                  Starts: {startDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                </span>
+                {row.original.showCountdown !== false && (
+                  <CountdownBadge targetDate={startDate} />
+                )}
+                <Button disabled className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 text-sm font-semibold text-gray-400 cursor-not-allowed">
+                  Locked
+                </Button>
+              </div>
+            )
+          }
+
+          if (isAfterEnd && row.original.allowLateEntry === 'restrict') {
+            return <div className="text-xs font-bold text-red-500">Deadline Passed (Restricted)</div>
+          }
+
           return (
             <Link to={"/interview/" + row.original.id} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1d243c] text-sm font-semibold text-white hover:bg-black transition-all">
               Take Interview

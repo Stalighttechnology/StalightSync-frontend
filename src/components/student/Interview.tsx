@@ -94,7 +94,7 @@ const InterviewPage = () => {
     name: data?.name || 'Interview Session',
     difficulty: data?.difficultyLevel || data?.difficulty || 'Medium',
     role: data?.role || 'Candidate',
-    duration: 30,
+    duration: data?.duration_minutes || data?.durationMinutes || 30,
     interviewType: normalizedType
   }} />;
 };

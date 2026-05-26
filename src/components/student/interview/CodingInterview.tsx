@@ -242,7 +242,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           try {
             const aptitudeCount = (data.questions || []).filter((q: any) => q.type === 'aptitude').length;
             const codingCount = (data.questions || []).length - aptitudeCount;
-            const totalTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
+            const calculatedTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
+            const totalTimeSec = (data.duration_minutes || data.durationMinutes)
+              ? (data.duration_minutes || data.durationMinutes) * 60
+              : calculatedTimeSec;
 
             // Persist an absolute end timestamp so refresh/resume keeps remaining time
             try {
