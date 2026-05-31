@@ -5,7 +5,7 @@ import { useAuth, getDefaultRedirectPath } from '@/context/AuthContext'
 
 const API_BASE =
   (import.meta as any)?.env?.VITE_API_URL ||
-  'http://localhost:8000/api'
+  'http://localhost:8001/api'
 
 const Login = () => {
   const navigate = useNavigate()
