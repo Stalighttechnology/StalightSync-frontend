@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { createProblemSubmission } from '@/lib/api'
+import { createProblemSubmission, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey } from '@/lib/api'
 import { executeQuery } from '@/lib/sql-engine'
 import { sqlSections } from '@/lib/sql-data'
 import { datasets } from '@/lib/sql-datasets'
@@ -88,6 +88,29 @@ export default function SqlProblemPage() {
     status: 'no_tests',
     title: ''
   })
+
+  useEffect(() => {
+    if (!sectionId || !problem?.id) return
+
+    let cancelled = false
+    ;(async () => {
+      try {
+        const submissions = await fetchProblemSubmissions()
+        const fullProblemId = getProblemSubmissionKey('sql', sectionId, problem.id)
+        const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
+
+        if (!cancelled && savedSubmission) {
+          setQuery(String(savedSubmission.code ?? ''))
+        }
+      } catch {
+        // Review mode should still render if saved code cannot be loaded.
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [sectionId, problem?.id])
 
   if (!section || !problem) {
     return <div className="p-8">Problem not found</div>

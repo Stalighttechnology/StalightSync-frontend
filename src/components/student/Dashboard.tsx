@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, RadarChart, PolarGrid, PolarAngleAxis, Radar, AreaChart, CartesianGrid, XAxis, YAxis, Area } from "recharts";
 import { apiFetch, getCurrentUser, fetchCurrentUserProblemSubmissions } from "@/lib/api";
@@ -41,12 +41,12 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
             <div className="flex justify-between items-center flex-col md:flex-row gap-2">
                 <div className="flex z-10 gap-2 w-full flex-row md:flex-col justify-between items-center md:items-start">
                     <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
-                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#5a5f7a] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
+                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#E5E7EB] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
                         <div
                             className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                             style={{ width: `${completionPercentage}%` }}
                         >
-                            <div className="w-full h-full bg-gradient-to-r from-blue-500 to-indigo-600 relative">
+                            <div className="w-full h-full bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] relative">
                                 <div className="absolute inset-0 bg-[repeating-linear-gradient(
                                     45deg,
                                     rgba(255,255,255,0.15) 0px,
@@ -143,131 +143,170 @@ const MOCK_DATA = [
     { type: "Time Mgt", value: 50 },
 ]
 
-function SkillsPerformanceChart({ ChartData }: any) {
-    // If ChartData is provided as radar data, render radar as before.
-    const isRadar = Array.isArray(ChartData) && ChartData.length > 0 && ChartData[0].type && ChartData[0].value !== undefined
-    const [timeSeries, setTimeSeries] = useState<any[] | null>(null)
+function SkillsPerformanceChart({ 
+  problemSubmissions = [], 
+  feedBack = [], 
+  interviews = [] 
+}: { 
+  problemSubmissions?: any[]; 
+  feedBack?: any[]; 
+  interviews?: any[]; 
+}) {
+  const timeSeries = useMemo(() => {
+    const days = 14;
+    const now = new Date();
+    const seriesDates: string[] = [];
+    
+    // Generate dates for the last 14 days
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      seriesDates.push(d.toISOString().slice(0, 10));
+    }
+    
+    return seriesDates.map(dateStr => {
+      // Filter submissions up to this date
+      const subsUpToDate = problemSubmissions.filter(s => {
+        const sDate = s.submitted_at || s.created_at;
+        if (!sDate) return false;
+        const sDateStr = new Date(sDate).toISOString().slice(0, 10);
+        return sDateStr <= dateStr;
+      });
+      
+      // Filter feedbacks up to this date
+      const feedbacksUpToDate = feedBack.filter(f => {
+        if (!f.created_at) return false;
+        const fDateStr = new Date(f.created_at).toISOString().slice(0, 10);
+        return fDateStr <= dateStr;
+      });
 
-    useEffect(() => {
-      let mounted = true
-      async function loadSeries() {
+      // --- Coding ---
+      const codingSubs = subsUpToDate.filter(s => {
+        const type = s.problemType || '';
+        const id = s.problem_id || '';
+        return type.toLowerCase() === 'coding' || id.toLowerCase().includes('coding');
+      });
+      const codingPassedIds = new Set(
+        codingSubs
+          .filter(s => ['passed', 'accepted', 'correct', 'success'].includes(String(s.status).toLowerCase()))
+          .map(s => s.problem_id)
+      );
+      const codingAttemptedIds = new Set(codingSubs.map(s => s.problem_id));
+      const codingPassed = codingPassedIds.size;
+      const codingAttempted = codingAttemptedIds.size;
+      const codingGrowth = Math.min(100, (codingPassed * 4) + ((codingAttempted - codingPassed) * 1));
+
+      // --- SQL ---
+      const sqlSubs = subsUpToDate.filter(s => {
+        const type = s.problemType || '';
+        const id = s.problem_id || '';
+        return type.toLowerCase() === 'sql' || id.toLowerCase().includes('sql');
+      });
+      const sqlPassedIds = new Set(
+        sqlSubs
+          .filter(s => ['passed', 'accepted', 'correct', 'success'].includes(String(s.status).toLowerCase()))
+          .map(s => s.problem_id)
+      );
+      const sqlAttemptedIds = new Set(sqlSubs.map(s => s.problem_id));
+      const sqlPassed = sqlPassedIds.size;
+      const sqlAttempted = sqlAttemptedIds.size;
+      const sqlGrowth = Math.min(100, (sqlPassed * 4) + ((sqlAttempted - sqlPassed) * 1));
+
+      // --- Speech / Mock Interviews ---
+      const speechSubs = subsUpToDate.filter(s => {
+        const type = s.problemType || '';
+        const id = s.problem_id || '';
+        return type.toLowerCase() === 'speech' || id.toLowerCase().includes('speech') || id.toLowerCase().includes('mock') || id.toLowerCase().includes('interview');
+      });
+      const speechPassedIds = new Set(
+        speechSubs
+          .filter(s => ['passed', 'accepted', 'correct', 'success'].includes(String(s.status).toLowerCase()))
+          .map(s => s.problem_id)
+      );
+      const speechAttemptedIds = new Set(speechSubs.map(s => s.problem_id));
+      const speechPassed = speechPassedIds.size;
+      const speechAttempted = speechAttemptedIds.size;
+
+      const parsedFeedbacks = feedbacksUpToDate.map(f => {
         try {
-          // fetch recent problem submissions and aggregate by day + type
-          const subs = await fetchCurrentUserProblemSubmissions()
-          const now = new Date()
-          const days = 14
-          const dayKeys: string[] = []
-          for (let i = days - 1; i >= 0; i--) {
-            const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
-            const iso = d.toISOString().slice(0,10)
-            dayKeys.push(iso)
-          }
-
-          const types = ['coding','sql','speech']
-          const series = dayKeys.map(k => ({ date: k }))
-          for (const s of subs || []) {
-            const raw = s.problem_id || ''
-            const date = (s.submitted_at || s.created_at) ? (new Date(s.submitted_at || s.created_at)).toISOString().slice(0,10) : null
-            if (!date) continue
-            let t = 'other'
-            const low = String(raw).toLowerCase()
-            if (low.includes('coding')) t = 'coding'
-            else if (low.includes('sql')) t = 'sql'
-            else if (low.includes('speech') || low.includes('mock') || low.includes('interview')) t = 'speech'
-
-            const obj = series.find(x => x.date === date)
-            if (obj) obj[t] = (obj[t] || 0) + 1
-          }
-
-          if (mounted) setTimeSeries(series)
+          return JSON.parse(f.feedback);
         } catch (e) {
-          console.error('Failed to load skill time series', e)
+          return {};
         }
+      });
+      const completedFeedbacks = parsedFeedbacks.filter(f => f.status === 'completed' || f.is_completed === true);
+      const completedCount = completedFeedbacks.length;
+      
+      let speechGrowth = 0;
+      if (completedCount > 0) {
+        const totalScore = completedFeedbacks.reduce((sum, f) => {
+          if (f.percentage !== undefined && f.percentage !== null) {
+            return sum + Number(f.percentage);
+          }
+          if (f.score !== undefined && f.score !== null) {
+            const val = Number(f.score);
+            return sum + (val <= 10 ? val * 10 : val);
+          }
+          return sum;
+        }, 0);
+        const avgScore = totalScore / completedCount;
+        speechGrowth = Math.min(100, Math.round(avgScore + (speechPassed * 2)));
+      } else {
+        speechGrowth = Math.min(100, (speechPassed * 5) + ((speechAttempted - speechPassed) * 1));
       }
 
-      if (!isRadar) loadSeries()
-      return () => { mounted = false }
-    }, [ChartData])
+      return {
+        date: dateStr,
+        coding: Number(codingGrowth.toFixed(1)),
+        sql: Number(sqlGrowth.toFixed(1)),
+        speech: Number(speechGrowth.toFixed(1))
+      };
+    });
+  }, [problemSubmissions, feedBack, interviews]);
 
-    if (isRadar) {
-      return (
-        <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden relative">
-            <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
-                <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100 flex justify-between items-center">
-                    Skills Performance
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
-                <div className="w-full h-[240px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <RadarChart cx="50%" cy="50%" outerRadius="70%" data={ChartData}>
-                            <PolarGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                            <PolarAngleAxis 
-                                dataKey="type" 
-                                tick={{ fill: '#64748b', fontSize: 11 }}
-                            />
-                            <Radar
-                                name="Score"
-                                dataKey="value"
-                                stroke="#8b5cf6"
-                                strokeWidth={2}
-                                fill="#8b5cf6"
-                                fillOpacity={0.4}
-                            />
-                            <RechartsTooltip 
-                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                            />
-                        </RadarChart>
-                    </ResponsiveContainer>
-                </div>
-            </CardContent>
-        </Card>
-      )
-    }
-
-    // render area chart for recent activity by skill
-    return (
-      <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
-        <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
-          <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">Skill Growth Velocity</CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 p-3 overflow-visible">
-          <div className="w-full h-[240px]">
-            <ResponsiveContainer width="100%" height={240}>
-              {/* lazy: map series coding/sql/speech */}
-              {timeSeries ? (
-                <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -10, bottom: 10 }}>
-                  <defs>
-                    <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
-                      <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
-                    </linearGradient>
-                    <linearGradient id="colorSQL" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.25}/>
-                      <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
-                    </linearGradient>
-                    <linearGradient id="colorSpeech" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ec4899" stopOpacity={0.25}/>
-                      <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(139,92,246,0.1)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9ca3af' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} />
-                  <RechartsTooltip contentStyle={{ backgroundColor: 'rgba(139,92,246,0.05)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }} />
-                  <Legend />
-                  <Area type="monotone" dataKey="coding" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
-                  <Area type="monotone" dataKey="sql" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
-                  <Area type="monotone" dataKey="speech" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
-                </AreaChart>
-              ) : (
-                <div className="text-sm text-gray-500">Loading...</div>
-              )}
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
-    )
+  return (
+    <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
+      <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
+        <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">Skill Growth Velocity</CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 p-3 overflow-visible">
+        <div className="w-full h-[240px]">
+          <ResponsiveContainer width="100%" height={240}>
+            {timeSeries ? (
+              <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -10, bottom: 10 }}>
+                <defs>
+                  <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorSQL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorSpeech" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#ec4899" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(139,92,246,0.1)" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9ca3af' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickFormatter={(val) => `${val}%`} domain={[0, 100]} />
+                <RechartsTooltip 
+                  formatter={(value: any) => [`${value}%`]}
+                  contentStyle={{ backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }} 
+                />
+                <Legend />
+                <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
+                <Area type="monotone" dataKey="sql" name="SQL Practice" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
+                <Area type="monotone" dataKey="speech" name="Mock Interviews" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
+              </AreaChart>
+            ) : (
+              <div className="text-sm text-gray-500">Loading...</div>
+            )}
+          </ResponsiveContainer>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
@@ -652,7 +691,7 @@ const Dashboard = () => {
     }
   }, [Data]);
 
-  // Typewriter component for animated quote
+  // Typewriter component for animated quote (hides caret when finished)
   const Typewriter: React.FC<{ text: string; speed?: number }> = ({ text, speed = 28 }) => {
     const [pos, setPos] = useState(0)
     useEffect(() => {
@@ -666,10 +705,13 @@ const Dashboard = () => {
       }, speed)
       return () => clearInterval(id)
     }, [text, speed])
+    const finished = pos >= (text?.length || 0)
     return (
-      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug">
-        <span>{text.slice(0, pos)}</span>
-        <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
+      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug flex items-center gap-3">
+        <div className="flex-1"><span>{text.slice(0, pos)}</span></div>
+        {!finished && (
+          <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
+        )}
       </div>
     )
   }
@@ -745,20 +787,34 @@ const Dashboard = () => {
               completedInterviews={completedInterViews}
               inProgressInterviews={inProgressInterViews} 
             />
-            <SkillsPerformanceChart ChartData={parsedFeedback.map((f: any, i: number) => ({ type: `Interview ${i+1}`, value: f.score || 0 }))} />
+            <SkillsPerformanceChart 
+              problemSubmissions={Data?.problemSubmissions || []}
+              feedBack={Data?.feedBack || []}
+              interviews={Data?.interviews || []}
+            />
             <LeaderBoard leaderboard={Data?.leaderboard} />
           </div>
 
           {/* Motivational Quote Section (moved above streak) */}
           <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 shadow-sm">
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
-              <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+            <div className="flex gap-4 items-center">
+              <div className="flex-shrink-0 w-16 h-16 rounded-full bg-white/60 dark:bg-gray-800/60 flex items-center justify-center shadow">
+                {/* simple mountain + trophy icon */}
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 20h18v1H3v-1z" fill="#fde68a" />
+                  <path d="M5 17l3-4 4 5 3-4 4 6H5z" fill="#c7b8ff" />
+                  <path d="M17 6l1.5 3H21l-2.5 2L17 6z" fill="#f97316" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
+                <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+              </div>
             </div>
           </Card>
 
           <div className="mt-6">
-            <Streak days={28} />
+            <Streak days={365} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -796,7 +852,7 @@ const Dashboard = () => {
           0% { opacity: 1 }
           50% { opacity: 0 }
           100% { opacity: 1 }
-        }
+        }4
         .animate-type-caret {
           border-right: 2px solid rgba(99,102,241,0.9);
           width: 8px;

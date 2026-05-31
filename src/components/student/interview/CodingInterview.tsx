@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CheckCircle } from 'lucide-react'
+import { useProctoringContext } from '@/components/proctoring'
+import { showProctoringToast } from '@/lib/proctoringToast'
 
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
@@ -199,15 +201,21 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [error, setError] = useState<string | null>(null);
   const [interviewId, setInterviewId] = useState<string>("");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const proctoring = useProctoringContext();
   const [completionResults, setCompletionResults] = useState<InterviewResults | null>(null);
   const [showCompletion, setShowCompletion] = useState(false);
   const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
+  const isSubmittingRef = useRef(false);
   const [questionScores, setQuestionScores] = useState<number[]>([]);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [totalTime, setTotalTime] = useState<number | null>(null);
   const latestQuestionScoresRef = useRef<number[]>([]);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
     const fetchInterviewData = async () => {
       try {
         setLoading(true);
@@ -235,7 +243,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           try {
             const aptitudeCount = (data.questions || []).filter((q: any) => q.type === 'aptitude').length;
             const codingCount = (data.questions || []).length - aptitudeCount;
-            const totalTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
+            const calculatedTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
+            const totalTimeSec = (data.duration_minutes || data.durationMinutes)
+              ? (data.duration_minutes || data.durationMinutes) * 60
+              : calculatedTimeSec;
 
             // Persist an absolute end timestamp so refresh/resume keeps remaining time
             try {
@@ -297,7 +308,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     fetchInterviewData();
   }, [providedInterviewId, params.id]);
 
-  const handleInterviewComplete = async (results: InterviewResults) => {
+  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean) => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+
     try {
       const challengeSubmissions =
         (interviewData?.challenges || []).map((challenge, index) => ({
@@ -305,24 +319,42 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           code,
           language,
           status: (results.scores[index] || 0) >= 70 ? 'passed' : 'submitted',
-        })) || []
+        })) || [];
 
-      const response = await apiFetch('/interview/submit/', {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          interviewId: interviewId,
-          totalScore: results.averageScore,
-          sessionId: sessionId,
-          submissions: challengeSubmissions,
-          feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
-        }),
+      const payload: Record<string, any> = {
+        interviewId: interviewId,
+        totalScore: results.averageScore,
+        submissions: challengeSubmissions,
+        feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
+      };
+      if (sessionId) payload.sessionId = sessionId;
+
+      let response = await apiFetch('/interview/submit/', {
+        method: 'POST',
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to save interview results");
+        const err = await response.json().catch(() => ({}));
+        if (autoSubmit && response.status === 403 && err?.code === 'TIME_EXCEEDED') {
+          const fallbackPayload = {
+            interviewId: interviewId,
+            totalScore: results.averageScore,
+            submissions: challengeSubmissions,
+            feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
+          };
+          const fallbackResponse = await apiFetch('/interview/submit/', {
+            method: 'POST',
+            body: JSON.stringify(fallbackPayload),
+          });
+          if (!fallbackResponse.ok) {
+            const retryErr = await fallbackResponse.json().catch(() => ({}));
+            throw new Error(retryErr?.error || `Failed to save interview results: ${fallbackResponse.status}`);
+          }
+          response = fallbackResponse;
+        } else {
+          throw new Error(err?.error || `Failed to save interview results: ${response.status}`);
+        }
       }
 
       await Promise.all([
@@ -330,9 +362,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview_history] }),
       ]);
 
-      // Show completion screen with results
+      if (!autoSubmit) {
+        proctoring.completeSession();
+      }
+
+      // Show completion screen with results for both manual and auto-submits.
       setCompletionResults(results);
       setShowCompletion(true);
+
       // clear persisted timer key for this interview
       try {
         if (typeof window !== 'undefined') {
@@ -343,17 +380,35 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         // ignore
       }
     } catch (error) {
-      console.error("Error saving interview results:", error);
-      alert("Failed to save interview results. Please try again.");
+      console.error('Error saving interview results:', error);
+      alert('Failed to save interview results. Please try again.');
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 
   const timerRef = useRef<any>(null);
   const hasStartedTimer = useRef(false);
+  const hasTimedOutRef = useRef(false);
 
   useEffect(() => {
     latestQuestionScoresRef.current = questionScores;
   }, [questionScores]);
+
+  // Helper to submit current attempt (used by proctoring wrapper for auto-submit)
+  const submitCurrentCoding = async (autoSubmit?: boolean) => {
+    const finalScores = latestQuestionScoresRef.current || [];
+    const totalChallenges = interviewData?.challenges?.length || 0;
+    const normalizedScores = Array.from({ length: totalChallenges }, (_, index) => finalScores[index] ?? 0);
+    const overallScore = calculateOverallScore(normalizedScores);
+    await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, autoSubmit);
+  };
+
+  // Register auto-submit handler with proctoring wrapper
+  useEffect(() => {
+    proctoring.registerAutoSubmitHandler?.(submitCurrentCoding);
+    return () => proctoring.registerAutoSubmitHandler?.(null);
+  }, [proctoring, submitCurrentCoding]);
 
   const calculateQuestionScore = (passedCount: number, totalCount: number) => {
     if (totalCount <= 0) return 0;
@@ -367,42 +422,45 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   };
 
   useEffect(() => {
-    if (timeLeft && timeLeft > 0 && !hasStartedTimer.current) {
+    if (timeLeft && timeLeft > 0 && !hasStartedTimer.current && !showCompletion) {
       hasStartedTimer.current = true;
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
           if (!prev || prev <= 1) {
-            // finalize interview on timeout
+            if (hasTimedOutRef.current) {
+              return 0;
+            }
+            hasTimedOutRef.current = true;
+
+            // finalize interview on timeout using the normal submit flow
             if (timerRef.current) {
               clearInterval(timerRef.current);
               timerRef.current = null;
             }
-            // trigger completion if not already
-            const finalScores = latestQuestionScoresRef.current;
-            const overallScore = calculateOverallScore(finalScores);
-            handleInterviewComplete({
-              scores: finalScores,
-              averageScore: overallScore,
-              passed: overallScore >= 70,
-              totalScore: overallScore,
-            });
+
+            void (async () => {
+              showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
+              try {
+                await submitCurrentCoding(true);
+                proctoring.completeSession();
+              } catch (err) {
+                console.error('Auto-submit on timer expiry failed:', err);
+              }
+            })();
+
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
     }
-    return () => { };
-  }, [timeLeft]);
-
-  useEffect(() => {
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
     };
-  }, []);
+  }, [timeLeft, showCompletion]);
 
   const formatTime = (seconds: number | null) => {
     if (!seconds || seconds <= 0) return "00:00";
@@ -609,6 +667,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           </CardHeader>
           <CardContent>
             <p className="mb-4">You scored <strong>{completionResults.averageScore}%</strong> on this coding interview.</p>
+            <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Proctoring Summary</p>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                {proctoring.violations.totalViolations > 0
+                  ? `${proctoring.violations.totalViolations} policy violation${proctoring.violations.totalViolations > 1 ? 's' : ''} detected during your interview.`
+                  : 'No policy violations were recorded during your interview.'}
+              </p>
+            </div>
             <div className="text-right">
               <Button onClick={() => navigate(interviewHistoryRoute)} className="inline-flex items-center !bg-[#1d243c] hover:!bg-black !text-white">
                 <CheckCircle className="mr-2" /> Go To Interview History

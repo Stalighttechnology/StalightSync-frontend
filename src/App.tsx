@@ -54,6 +54,7 @@ import CompanyInterviews from "@/components/company/Interviews";
 import CompanyProcess from "@/components/admin/CompanyProcess";
 import CompanyJobs from "@/components/company/Jobs";
 import CompanyJobApplications from "@/components/company/JobApplications";
+import CompanyOrganizations from "@/components/company/Organizations";
 import StudentJobs from "@/components/student/Jobs";
 import StudentMyApplications from "@/components/student/MyApplications";
 import AdminJobs from "@/components/admin/AdminJobsDashboard";
@@ -168,6 +169,7 @@ function App(): ReactElement {
           <Route path="job-applications" element={<CompanyJobApplications />} />
           <Route path="applications" element={<CompanyApplicationsPage />} />
           <Route path="interviews" element={<CompanyInterviews />} />
+          <Route path="organizations" element={<CompanyOrganizations />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

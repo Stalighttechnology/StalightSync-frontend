@@ -349,11 +349,9 @@ export default function CompanyCandidates() {
   const [company, setCompany] = useState<CompanyInfo | null>(null);
   const [stats, setStats] = useState<Stats>({ total_candidates: 0, total_jobs: 0, total_batches: 0 });
   const [jobBatchStudents, setJobBatchStudents] = useState<JobBatchStudents>({});
-  const [availableBatches, setAvailableBatches] = useState<Array<{batch_id: number; batch_name: string; batch_year: number}>>([]);
   const [availableJobs, setAvailableJobs] = useState<Array<{job_id: number; job_title: string}>>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedBatch, setSelectedBatch] = useState<string>("");
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>("");
 
   const requiredSkills = company?.requiredSkills
@@ -363,31 +361,20 @@ export default function CompanyCandidates() {
   useEffect(() => {
     API.get("/company/candidates/")
       .then((res: { data: ApiResponse }) => {
-        console.log("Candidates API Response:", res.data);
-        setCandidates(res.data?.candidates || []);
-        setJobs(res.data?.jobs || []);
-        setBatchSummary(res.data?.batch_summary || []);
-        setCompany(res.data?.company || null);
-        setStats(res.data?.stats || { total_candidates: 0, total_jobs: 0, total_batches: 0 });
-        setJobBatchStudents(res.data?.job_batch_students || {});
-        setAvailableBatches(res.data?.filters?.available_batches || []);
-        setAvailableJobs(res.data?.filters?.available_jobs || []);
+        const data = res.data;
+        setCandidates(data?.candidates || []);
+        setJobs(data?.jobs || []);
+        setBatchSummary(data?.batch_summary || []);
+        setCompany(data?.company || null);
+        setStats(data?.stats || { total_candidates: 0, total_jobs: 0, total_batches: 0 });
+        setJobBatchStudents(data?.job_batch_students || {});
+        setAvailableJobs(data?.filters?.available_jobs || []);
       })
       .catch((err) => {
         console.error("Failed to fetch candidates:", err);
       })
       .finally(() => setLoading(false));
   }, []);
-
-  const uniqueBatches = availableBatches.length > 0
-    ? availableBatches.map(b => b.batch_name).sort()
-    : Array.from(
-        new Map(
-          candidates
-            .filter((c) => c.batch_name)
-            .map((c) => [c.batch_id, c.batch_name])
-        ).values()
-      ).sort();
 
   const uniqueJobTitles = availableJobs.length > 0
     ? availableJobs.map(j => j.job_title).sort()
@@ -400,14 +387,16 @@ export default function CompanyCandidates() {
       c.student_email.toLowerCase().includes(searchLower) ||
       (c.student_skills || "").toLowerCase().includes(searchLower);
     if (!matchesSearch) return false;
-    if (selectedBatch && c.batch_id?.toString() !== selectedBatch) return false;
+
+    const applicableJobs = jobs.filter(
+      (j) => c.batch_id && j.allowed_batch_ids.includes(c.batch_id)
+    );
+
     if (selectedJobTitle) {
-      const applicableJobs = jobs.filter(
-        (j) => c.batch_id && j.allowed_batch_ids.includes(c.batch_id)
-      );
       const hasJobTitle = applicableJobs.some((j) => j.title === selectedJobTitle);
       if (!hasJobTitle) return false;
     }
+
     return true;
   });
 
@@ -528,32 +517,6 @@ export default function CompanyCandidates() {
             </div>
           )}
 
-          {uniqueBatches.length > 0 && (
-            <div>
-              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                Filter by Batch
-              </label>
-              <select
-                value={selectedBatch}
-                onChange={(e) => setSelectedBatch(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-gray-800 text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all h-10"
-              >
-                <option value="">All Batches</option>
-                {availableBatches.map((batch) => (
-                  <option key={batch.batch_id} value={batch.batch_id}>{batch.batch_name}</option>
-                ))}
-                {availableBatches.length === 0 &&
-                  uniqueBatches.map((batchName, idx) => (
-                    <option
-                      key={idx}
-                      value={candidates.find((c) => c.batch_name === batchName)?.batch_id || ""}
-                    >
-                      {batchName}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          )}
         </div>
       </div>
 
@@ -566,19 +529,10 @@ export default function CompanyCandidates() {
                 <GraduationCap className="w-5 h-5 text-violet-600" />
                 Batch Application Summary
                 <span className="text-sm font-normal text-violet-600">
-                  (Job: {selectedJobTitle}
-                  {selectedBatch && ` • Batch: ${candidates.find(c => c.batch_id?.toString() === selectedBatch)?.batch_name || selectedBatch}`})
+                  (Job: {selectedJobTitle})
                 </span>
               </h3>
             </div>
-
-            {selectedBatch && (
-              <div className="mt-3 p-3 bg-violet-50 rounded-lg border border-violet-200">
-                <p className="text-xs text-violet-700">
-                  📌 Showing students from <strong>{candidates.find(c => c.batch_id?.toString() === selectedBatch)?.batch_name || selectedBatch}</strong> who applied or didn't apply to <strong>{selectedJobTitle}</strong>
-                </p>
-              </div>
-            )}
           </div>
 
           <div className="p-5">
@@ -588,8 +542,7 @@ export default function CompanyCandidates() {
                 .map((job) => {
                   const jobStudents = jobBatchStudents[job.id] || {};
                   const batchesToShow = Object.keys(jobStudents)
-                    .map(Number)
-                    .filter((batchId) => !selectedBatch || batchId.toString() === selectedBatch);
+                    .map(Number);
 
                   return (
                     <div key={job.id}>
@@ -600,7 +553,7 @@ export default function CompanyCandidates() {
 
                       {batchesToShow.length === 0 ? (
                         <p className="text-gray-500 text-sm">
-                          {selectedBatch ? "No data for selected batch" : "No batch data available for this job"}
+                          No batch data available for this job
                         </p>
                       ) : (
                         <div className="space-y-4">

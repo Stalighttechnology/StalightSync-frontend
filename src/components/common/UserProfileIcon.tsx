@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   DropdownMenu,
@@ -5,6 +6,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { getDefaultRedirectPath, useAuth } from '@/context/AuthContext'
 
 type UserProfileTypes = {
@@ -18,6 +28,7 @@ const getProfilePath = (role?: string) => {
 }
 
 const UserProfileIcon = ({ isOptionEnabled = true }: UserProfileTypes) => {
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
 
@@ -60,10 +71,29 @@ const UserProfileIcon = ({ isOptionEnabled = true }: UserProfileTypes) => {
         <DropdownMenuItem asChild>
           <Link to={getProfilePath(user?.role)}>Profile</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+        <DropdownMenuItem variant="destructive" onClick={() => setIsConfirmOpen(true)}>
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
+
+      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Confirm Sign Out</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to sign out? You will be redirected to the login screen.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setIsConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="default" onClick={handleLogout}>
+              Sign out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DropdownMenu>
   )
 }

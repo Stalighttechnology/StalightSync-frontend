@@ -374,11 +374,7 @@ const BatchAdminRecruitment: React.FC = () => {
               <Card key={idx} className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm">
                 <CardContent className="p-5 flex items-center gap-4">
                   <div className="p-2 rounded-lg bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                        {stat.image ? (
-                          <img src={`/images/${encodeURIComponent(stat.image)}`} alt={stat.title} className="h-16 w-16 object-contain rounded-md shadow-md" />
-                        ) : (
-                          <stat.icon className="h-8 w-8 text-[#6C3EF4] dark:text-[#8D6BFF]" strokeWidth={2} />
-                        )}
+                        <stat.icon className="h-8 w-8 text-[#6C3EF4] dark:text-[#8D6BFF]" strokeWidth={2} />
                       </div>
                   <div>
                     <p className="text-[11px] font-medium text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">{stat.title}</p>

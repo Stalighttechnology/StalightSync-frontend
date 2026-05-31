@@ -10,6 +10,15 @@ type interviewsType = {
   isCompleted: boolean | null;
   feedBack?: string | null;
   totalScore?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  durationMinutes?: number | null;
+  timeLimitPerQuestion?: number;
+  autoSubmit?: boolean;
+  allowLateEntry?: string;
+  recurring?: string;
+  candidateAccessTiming?: string;
+  showCountdown?: boolean;
 }[];
 
 const normalizeScore = (value: any) => {
@@ -44,6 +53,15 @@ const normalizeInterview = (item: any) => ({
     typeof item?.assignedToCurrentUser === 'boolean'
       ? item.assignedToCurrentUser
       : false,
+  startDate: item?.startDate ?? item?.start_date ?? null,
+  endDate: item?.endDate ?? item?.end_date ?? null,
+  durationMinutes: item?.durationMinutes ?? item?.duration_minutes ?? null,
+  timeLimitPerQuestion: item?.timeLimitPerQuestion ?? item?.time_limit_per_question ?? 0,
+  autoSubmit: typeof item?.autoSubmit === 'boolean' ? item.autoSubmit : (typeof item?.auto_submit === 'boolean' ? item.auto_submit : true),
+  allowLateEntry: item?.allowLateEntry ?? item?.allow_late_entry ?? 'allow',
+  recurring: item?.recurring ?? 'none',
+  candidateAccessTiming: item?.candidateAccessTiming ?? item?.candidate_access_timing ?? 'always',
+  showCountdown: typeof item?.showCountdown === 'boolean' ? item.showCountdown : (typeof item?.show_countdown === 'boolean' ? item.show_countdown : true),
 })
 
 const fetchAllInterviews = async (): Promise<interviewsType> => {

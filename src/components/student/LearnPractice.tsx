@@ -32,12 +32,21 @@ const LearnPractice = () => {
 
         const solvedProblems = new Set<string>()
         submissions.forEach((submission: any) => {
+          // Prefer the backend-provided `problem_id` raw string when available
+          const rawProblemId = String(submission.problem_id ?? submission.problemId ?? '')
+          if (rawProblemId) {
+            solvedProblems.add(rawProblemId)
+          }
+
+          // Keep compatibility with variants: also add a normalized key built from fields
           const problemType = (submission.problem_type ?? submission.problemType ?? submission.problemType) || ''
           const rawTopic = submission.topic ?? submission.topic_name ?? submission.problem_topic ?? submission.problemTopic ?? ''
           const topic = normalizeTopic(rawTopic)
           const problemId = String(submission.problem_id ?? submission.problemId ?? submission.problemId ?? '')
-          const key = `${String(problemType).toLowerCase()}-${topic}-${problemId}`
-          solvedProblems.add(key)
+          if (problemType && topic && problemId) {
+            const key = `${String(problemType).toLowerCase()}-${topic}-${problemId}`
+            solvedProblems.add(key)
+          }
         })
 
         // Diagnostic logs: inspect fetched submissions and derived solved keys.
@@ -70,7 +79,8 @@ const LearnPractice = () => {
           const topicProblems = problemsData[topic] || []
           topicProblems.forEach(problem => {
             const key = `coding-${topicSlug}-${String(problem.id)}`
-            if (solvedProblems.has(key)) codingSolved++
+            // check both the constructed key and raw problem_id variants
+            if (solvedProblems.has(key) || solvedProblems.has(String(`coding-${topicSlug}-${String(problem.id)}`))) codingSolved++
           })
         })
 
@@ -78,9 +88,15 @@ const LearnPractice = () => {
         sqlSections.forEach(section => {
           const sectionProblems = section.problems || []
           sectionProblems.forEach(problem => {
-            if (solvedProblems.has(`sql-${section.id}-${problem.id}`)) sqlSolved++
+            const key1 = `sql-${section.id}-${problem.id}`
+            const key2 = String(`sql-${section.id}-${problem.id}`)
+            if (solvedProblems.has(key1) || solvedProblems.has(key2)) sqlSolved++
           })
         })
+
+        // Diagnostic: log computed values so the UI progress can be verified
+        console.log('LearnPractice: codingSolved', codingSolved, 'totalCodingProblems', totalCodingProblems)
+        console.log('LearnPractice: sqlSolved', sqlSolved, 'totalSqlProblems', totalSqlProblems)
 
         setCodingProgress(totalCodingProblems > 0 ? Math.round((codingSolved / totalCodingProblems) * 100) : 0)
         setSqlProgress(totalSqlProblems > 0 ? Math.round((sqlSolved / totalSqlProblems) * 100) : 0)

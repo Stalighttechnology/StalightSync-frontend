@@ -7,6 +7,7 @@ import CodingInterview from '@/components/student/interview/CodingInterview';
 import ChatInterview from '@/components/student/interview/ChatInterview';
 import AptitudeInterview from '@/components/student/interview/AptitudeInterview';
 import Interview from '@/components/student/interview/interview';
+import { ProctoringWrapper } from '@/components/proctoring';
 
 const InterviewPage = () => {
   const { id } = useParams();
@@ -65,13 +66,37 @@ const InterviewPage = () => {
   const rawType = (data?.interview_type || data?.interviewType || data?.type || '').toString();
   const normalizedType = rawType.toLowerCase();
 
+  // Check if deadline has passed
+  const endDateStr = data?.end_date || data?.endDate;
+  if (endDateStr) {
+    const endDate = new Date(endDateStr);
+    const now = new Date();
+    if (endDate < now) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen">
+          <div className="text-2xl font-bold text-red-500 mb-4">Deadline Passed</div>
+          <p className="text-gray-600">You can no longer attend this interview as the deadline has passed.</p>
+        </div>
+      );
+    }
+  }
+
   // Route to the appropriate sub-component based on type or data structure
+  // Wrapped with ProctoringWrapper for monitoring and security
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
-    return <CodingInterview interviewId={id} />;
+    return (
+      <ProctoringWrapper type="coding" interviewId={id}>
+        <CodingInterview interviewId={id} />
+      </ProctoringWrapper>
+    );
   }
 
   if (normalizedType.includes('aptitude')) {
-    return <AptitudeInterview interviewId={id} />;
+    return (
+      <ProctoringWrapper type="aptitude" interviewId={id}>
+        <AptitudeInterview interviewId={id} />
+      </ProctoringWrapper>
+    );
   }
 
   if (normalizedType.includes('gemini') || normalizedType.includes('chat') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {
@@ -84,7 +109,7 @@ const InterviewPage = () => {
     name: data?.name || 'Interview Session',
     difficulty: data?.difficultyLevel || data?.difficulty || 'Medium',
     role: data?.role || 'Candidate',
-    duration: 30,
+    duration: data?.duration_minutes || data?.durationMinutes || 30,
     interviewType: normalizedType
   }} />;
 };

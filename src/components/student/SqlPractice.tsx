@@ -51,7 +51,8 @@ const initialSqlTopics: Omit<TopicData, 'solved'>[] =
 
 const SqlPracticePage = () => {
   const navigate = useNavigate()
-  const [sqlTopics, setSqlTopics] = useState<TopicData[]>([])
+  const [sqlTopics, setSqlTopics] = useState<TopicData[]>(initialSqlTopics.map(topic => ({ ...topic, solved: 0 })))
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const fetchProgress = async () => {
@@ -115,9 +116,11 @@ const SqlPracticePage = () => {
         })
 
         setSqlTopics(topicsWithSolved)
+        setIsLoading(false)
       } catch (error) {
         console.error('Error fetching progress:', error)
         setSqlTopics(initialSqlTopics.map(topic => ({ ...topic, solved: 0 })))
+        setIsLoading(false)
       }
     }
 
@@ -150,65 +153,93 @@ const SqlPracticePage = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-white font-sans selection:bg-[#6C3EF4]/20 py-12">
+    <div className="w-full min-h-screen bg-gray-50 font-sans selection:bg-[#6C3EF4]/20 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ================= HEADER ================= */}
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] shadow-sm mb-10 flex flex-col lg:flex-row gap-8 items-start lg:items-center justify-between">
-          
-          <div className="flex-1 w-full space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2937] tracking-tight">
-                  SQL Practice
-                </h1>
-                <p className="text-[#6B7280] text-base mt-2 font-medium">
-                  Practice SQL topic-wise with real-world queries.
-                </p>
-              </div>
-              <Link to="/learn-practice">
-                <Button 
-                  variant="outline" 
-                  className="rounded-xl px-5 py-2 bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#1F2937] transition-colors"
-                >
-                  ← Back to Menu
-                </Button>
-              </Link>
+        <div className="mb-10">
+          {/* Title & Back Button */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2937] tracking-tight">
+                SQL Practice
+              </h1>
+              <p className="text-[#6B7280] text-base mt-2 font-medium">
+                Practice SQL topic-wise with real-world queries.
+              </p>
             </div>
-
-            <div className="max-w-2xl bg-white p-5 rounded-xl border border-[#E5E7EB]">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-[#1F2937] uppercase tracking-wider">
-                  Overall Progress
-                </span>
-                <span className="text-lg font-bold text-[#6C3EF4]">
-                  {overallProgress}%
-                </span>
-              </div>
-              <div className="w-full bg-[#F3F4F6] rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="h-full bg-[#6C3EF4] rounded-full transition-all duration-1000 ease-out"
-                  style={{ width: `${overallProgress}%` }}
-                />
-              </div>
-            </div>
+            <Link to="/learn-practice">
+              <Button 
+                variant="outline" 
+                className="rounded-xl px-5 py-2 bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#1F2937] transition-colors"
+              >
+                ← Back to Menu
+              </Button>
+            </Link>
           </div>
 
-          {/* Stats Grid */}
-          <div className="flex gap-4 w-full lg:w-auto">
-            {[
-              { label: 'Solved', value: totalSolved },
-              { label: 'Total', value: totalQuestions }
-            ].map((item, i) => (
-              <div key={i} className="flex-1 lg:flex-none min-w-[130px] bg-white border border-[#E5E7EB] rounded-xl p-6 shadow-sm flex flex-col items-center justify-center">
-                <p className="text-3xl font-extrabold text-[#1F2937] mb-1">
-                  {item.value}
-                </p>
-                <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-center">
-                  {item.label}
-                </p>
+          {/* Main Stats Card with Overall Progress */}
+          <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] shadow-sm">
+            {/* Overall Progress Section */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-[#E5E7EB]">
+              {/* Main Progress Display */}
+              <div className="md:col-span-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#6C3EF4]/5 to-purple-50 rounded-xl border border-[#6C3EF4]/10">
+                <span className="text-4xl font-black text-[#6C3EF4] mb-2">
+                  {overallProgress}%
+                </span>
+                <span className="text-sm font-semibold text-[#6B7280] uppercase tracking-wider mb-4">
+                  Overall Progress
+                </span>
+                <div className="w-full bg-[#F3F4F6] rounded-full h-3 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] rounded-full transition-all duration-1000 ease-out"
+                    style={{ width: `${overallProgress}%` }}
+                  />
+                </div>
               </div>
-            ))}
+
+            {/* Stats Grid */}
+              <div className="md:col-span-2 grid grid-cols-3 gap-4">
+                <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-center">
+                  <div className="text-3xl font-extrabold text-emerald-700 mb-1">
+                    {totalSolved}
+                  </div>
+                  <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
+                    Solved
+                  </p>
+                </div>
+                <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-center">
+                  <div className="text-3xl font-extrabold text-amber-700 mb-1">
+                    {totalQuestions - totalSolved}
+                  </div>
+                  <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider">
+                    Remaining
+                  </p>
+                </div>
+                <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
+                  <div className="text-3xl font-extrabold text-indigo-700 mb-1">
+                    {totalQuestions}
+                  </div>
+                  <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">
+                    Total
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Topic Categories */}
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { label: 'Querying', description: 'SELECT, WHERE, JOIN' },
+                { label: 'Optimization', description: 'Indexing, Performance' },
+                { label: 'Data', description: 'INSERT, UPDATE, DELETE' }
+              ].map((cat, i) => (
+                <div key={i} className="p-4 bg-gray-50 rounded-lg border border-[#E5E7EB] text-center">
+                  <p className="font-bold text-[#1F2937] mb-1">{cat.label}</p>
+                  <p className="text-xs text-[#6B7280]">{cat.description}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

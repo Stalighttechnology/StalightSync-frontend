@@ -40,6 +40,9 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
 
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
+    console.log('[authenticatedFetch] Authorization header added');
+  } else {
+    console.warn('[authenticatedFetch] No access token found in localStorage or cookies - request may fail with 401');
   }
 
   // Normalize url and compute full request URL so we can deduplicate identical concurrent requests
@@ -257,6 +260,9 @@ export type SupportedExecutionLanguage = 'python' | 'javascript' | 'java' | 'cpp
 export async function executeCode(data: { code: string; language: string; input: string }) {
   const res = await authenticatedFetch('/code-execute/', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(data),
   });
   const payload = await res.json().catch(() => ({} as any));
@@ -310,6 +316,24 @@ export async function fetchCurrentUserProblemSubmissions() {
       problemId,
     };
   });
+}
+
+export function getProblemSubmissionKey(
+  problemType: string,
+  topic: string,
+  problemId: string | number
+) {
+  return `${problemType}-${topic}-${problemId}`;
+}
+
+export function findLatestProblemSubmission(submissions: any[], problemId: string) {
+  return submissions
+    .filter((submission: any) => String(submission?.problem_id ?? '') === problemId)
+    .sort((a: any, b: any) => {
+      const aTime = new Date(a?.submitted_at || a?.created_at || 0).getTime();
+      const bTime = new Date(b?.submitted_at || b?.created_at || 0).getTime();
+      return bTime - aTime;
+    })[0] || null;
 }
 
 // Simple in-memory cached wrapper to avoid repeated sequential network calls
@@ -402,29 +426,54 @@ export async function createProblemSubmission(data: any) {
       ? parseStoredUserValue(localStorage.getItem('user_data'))
       : null) || null;
 
+  // Ensure we have a valid token before submitting
+  const token = typeof window !== 'undefined'
+    ? localStorage.getItem('token') || localStorage.getItem('access_token')
+    : null;
+  
+  if (!token) {
+    throw new Error('Authentication required. Please log in again.');
+  }
+
   const normalizedPayload =
     data?.problemType && data?.topic && data?.problemId !== undefined
       ? {
           user: currentUser?.id,
-          problem_id: `${data.problemType}-${data.topic}-${data.problemId}`,
+          problem_id: getProblemSubmissionKey(data.problemType, data.topic, data.problemId),
+          problemType: data.problemType,
+          topic: data.topic,
           code: data.code ?? '',
           language: data.language ?? 'python',
           status: data.status ?? 'submitted',
         }
       : data;
 
+  console.log('[createProblemSubmission] Submitting:', {
+    payload: normalizedPayload,
+    hasToken: !!token,
+    userId: currentUser?.id
+  });
+
   const res = await authenticatedFetch('/problem-submissions/', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(normalizedPayload),
   });
+  
   const payload = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(payload?.error || payload?.detail || 'Failed to save submission');
+    const errorMsg = payload?.error || payload?.detail || payload?.message || 'Failed to save submission';
+    console.error('[createProblemSubmission] Error:', { status: res.status, error: errorMsg });
+    throw new Error(errorMsg);
   }
 
   // Notify any listeners (UI) that a new submission was created so they can refresh
   try {
+    _problemSubmissionsCache.data = undefined;
+    _problemSubmissionsCache.ts = undefined;
     if (typeof window !== 'undefined' && window?.CustomEvent) {
       window.dispatchEvent(new CustomEvent('problemSubmission:created', { detail: payload }));
     }

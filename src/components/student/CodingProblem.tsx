@@ -153,7 +153,7 @@ const SubmissionSuccessPopup = ({
   );
 };
 
-import { authenticatedFetch, createProblemSubmission, executeCode, fetchProblemSubmissions, type SupportedExecutionLanguage } from '@/lib/api'
+import { authenticatedFetch, createProblemSubmission, executeCode, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey, type SupportedExecutionLanguage } from '@/lib/api'
 import { problemsData, type Problem } from '@/lib/problems-data'
 
 interface TestCase {
@@ -196,6 +196,7 @@ export default function CodingProblemPage() {
   const [language, setLanguage] = useState<SupportedExecutionLanguage>('python')
   const [output, setOutput] = useState('Run the code to see results.')
   const [isRunning, setIsRunning] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [testResults, setTestResults] = useState<{ passed: number; total: number } | null>(null)
   const [fontSize, setFontSize] = useState(14)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -205,7 +206,7 @@ export default function CodingProblemPage() {
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
   const [submissionModal, setSubmissionModal] = useState<{
     open: boolean
-    status: 'failed' | 'error'
+    status: 'failed' | 'error' | 'success'
     title: string
     message?: string
   }>({
@@ -232,6 +233,24 @@ export default function CodingProblemPage() {
         const foundProblem = topicProblems.find((p: Problem) => p.id === id)
         if (foundProblem) {
           setProblem(foundProblem)
+
+          const fullProblemId = getProblemSubmissionKey('coding', topic, id)
+          const submissions = await fetchProblemSubmissions()
+          const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
+
+          if (savedSubmission) {
+            setCode(String(savedSubmission.code ?? ''))
+            if (savedSubmission.language === 'python' || savedSubmission.language === 'javascript') {
+              setLanguage(savedSubmission.language)
+            }
+            setIsCompleted(true)
+            setOutput(
+              savedSubmission.created_at
+                ? `Submitted on ${new Date(savedSubmission.created_at).toLocaleString()}`
+                : 'Previously submitted solution loaded.'
+            )
+            return
+          }
           
           // Try to load previously saved code
           const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -261,7 +280,7 @@ export default function CodingProblemPage() {
     const checkCompleted = async () => {
       try {
         const submissions = await fetchProblemSubmissions();
-          const fullProblemId = `coding-${topic}-${id}`;
+          const fullProblemId = getProblemSubmissionKey('coding', topic, id);
           const isSolved = submissions.some((sub: any) => sub.problem_id === fullProblemId);
           setIsCompleted(isSolved);
       } catch (error) {
@@ -279,12 +298,12 @@ export default function CodingProblemPage() {
        // Hints are currently not centralized in problemsData, but we can add a generic one
        const comment = language === 'python' ? '#' : '//'
        setCode(`${comment} Hint: Think about the ${problem.title} logic.\n${code}`)
-    } else if (language === 'javascript' && problem && !showHint) {
+    } else if (language === 'javascript' && problem && !showHint && !isCompleted) {
       setCode(`const fs = require('fs');\n\n// Write your solution here\n`)
     } else if (!problem) {
       setCode('')
     }
-  }, [showHint, language, problem])
+  }, [showHint, language, problem, isCompleted])
 
   const handleCodeChange = (value: string | undefined) => {
     const newCode = value || ''
@@ -313,6 +332,7 @@ export default function CodingProblemPage() {
   const testCases = problem?.testCases || []
 
   const submitCode = async () => {
+    console.log('[submitCode] testResults:', testResults, 'allPassed:', allPassed)
     if (!testResults) {
       setSubmissionModal({
         open: true,
@@ -333,6 +353,7 @@ export default function CodingProblemPage() {
       return
     }
 
+    setIsSubmitting(true)
     try {
       await createProblemSubmission({
         problemType: 'coding',
@@ -347,6 +368,7 @@ export default function CodingProblemPage() {
       localStorage.setItem(`code-${slug}-${id}`, code)
       setIsCompleted(true)
       setShowSuccessPopup(true)
+      setSubmissionModal(prev => ({ ...prev, open: false }))
     } catch (error) {
       console.error('Error submitting problem:', error)
       setSubmissionModal({
@@ -357,6 +379,8 @@ export default function CodingProblemPage() {
       })
       const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
       localStorage.setItem(`code-${slug}-${id}`, code)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -398,7 +422,9 @@ export default function CodingProblemPage() {
 
     setTestResults({ passed: passedCount, total: testCases.length })
     setOutput(results.join('\n'))
-    setAllPassed(passedCount === testCases.length)
+    const passedAll = passedCount === testCases.length
+    setAllPassed(passedAll)
+    console.log('[runCode] results:', results, 'passedCount:', passedCount, 'total:', testCases.length, 'allPassed:', passedAll)
     setIsRunning(false)
   }
 
@@ -591,11 +617,18 @@ export default function CodingProblemPage() {
                       {isRunning ? 'Running...' : 'Run Code'}
                     </Button>
                     <Button
-                      disabled={isRunning || code.trim().length === 0}
+                      disabled={isRunning || isSubmitting || code.trim().length === 0 || !allPassed}
                       onClick={submitCode}
                       className="!bg-green-600 hover:!bg-green-700 !text-white"
+                      title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}
                     >
-                      {isCompleted ? 'Submit Code' : 'Save & Submit'}
+                      {isSubmitting
+                        ? 'Submitting...'
+                        : !allPassed
+                        ? 'Run & Pass Tests to Submit'
+                        : isCompleted
+                        ? 'Submit Code'
+                        : 'Save & Submit'}
                     </Button>
                     {isCompleted && (
                       <Button

@@ -103,6 +103,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
     const fd = new FormData();
     fd.append("company_name", form.company_name);
+    fd.append("description", form.description);
     fd.append("email", form.email);
     fd.append("phone", form.phone);
     fd.append("website", form.website);
@@ -451,13 +452,13 @@ const handleSubmit = async (e: React.FormEvent) => {
                     </div>
                   )}
 
-                  {statusData.status === "approved" && statusData.generated_password && (
+                  {statusData.generated_password && (
                     <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border-2 border-emerald-200 dark:border-emerald-800 p-6 space-y-4 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-600 rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
                         <div>
-                          <p className="font-semibold text-emerald-900 dark:text-emerald-100">Request Approved!</p>
-                          <p className="text-sm text-emerald-800 dark:text-emerald-200">Use these credentials to log in.</p>
+                          <p className="font-semibold text-emerald-900 dark:text-emerald-100">Account Created</p>
+                          <p className="text-sm text-emerald-800 dark:text-emerald-200">Use these credentials to log in. Organization access is controlled by admin approval.</p>
                         </div>
                       </div>
                       <div className="space-y-3">

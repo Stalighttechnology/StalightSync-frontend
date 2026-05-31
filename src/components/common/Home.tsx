@@ -66,7 +66,7 @@ const MainBanner = () => (
                 </p>
             </div>
             <Link to={"/dashboard"}>
-                <Button className='bg-gradient-to-r from-blue-600 to-indigo-700 text-xl md:text-2xl text-white cursor-pointer px-8 md:px-10 py-6 md:py-8 hover:from-blue-700 hover:to-indigo-800 border-0 rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 font-semibold'>
+                <Button className='bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] text-xl md:text-2xl text-white cursor-pointer px-8 md:px-10 py-6 md:py-8 hover:from-[#5A32D6] hover:to-[#4A1FA0] border-0 rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 font-semibold'>
                     Start an Interview
                 </Button>
             </Link>
@@ -145,18 +145,18 @@ const ShowCaseBanner1 = () => {
 };
 
 const ShowcaseBanner2 = () => (
-    <article className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 h-full relative flex flex-col lg:flex-row items-center justify-between p-8 md:p-12 lg:p-16 mt-12 mb-12 md:mt-16 md:mb-16 rounded-[45px] gap-8 md:gap-12 overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-200 dark:bg-blue-800 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-200 dark:bg-indigo-800 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+    <article className="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 h-full relative flex flex-col lg:flex-row items-center justify-between p-8 md:p-12 lg:p-16 mt-12 mb-12 md:mt-16 md:mb-16 rounded-[45px] gap-8 md:gap-12 overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-purple-200 dark:bg-purple-800 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#6C3EF4]/30 dark:bg-[#6C3EF4]/20 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
         <section className="relative z-10 flex flex-col gap-6 items-center lg:items-start max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center lg:text-left text-gray-900 dark:text-white">Smarter Practice. Sharper Performance.</h2>
             <p className="text-base md:text-lg text-center lg:text-left text-gray-700 dark:text-gray-300 leading-relaxed">
-                Whether you're preparing for behavioral, technical, or niche interviews, <strong className="text-blue-700 dark:text-blue-400"> AI Interview </strong> adapts to your needs. Get real-time, tailored feedback to improve your delivery, boost your confidence, and master every question.
+                Whether you're preparing for behavioral, technical, or niche interviews, <strong className="text-[#6C3EF4] dark:text-purple-400"> AI Interview </strong> adapts to your needs. Get real-time, tailored feedback to improve your delivery, boost your confidence, and master every question.
             </p>
         </section>
         <div className="relative z-10 hidden lg:block">
             <div className="relative w-[300px] h-[300px] md:w-[400px] md:h-[400px]">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-200 to-indigo-300 dark:from-blue-800 dark:to-indigo-700 rounded-full blur-2xl opacity-30"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-200 to-[#6C3EF4]/40 dark:from-purple-800 dark:to-purple-700 rounded-full blur-2xl opacity-30"></div>
                 <img src="/questionsbro.svg" className="object-contain relative z-10" alt="Interview preparation illustration" />
             </div>
         </div>
@@ -189,9 +189,9 @@ const ShowcaseBanner3 = () => {
                 <Accordion type="single" className='flex flex-col gap-6' collapsible>
                     {interviewTips.map((item, index) => (
                         <AccordionItem className='border-0 rounded-3xl overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300' onClick={() => selectAccordion(index.toString())} key={index} value={`item-${index}`}>
-                            <AccordionTrigger className={`transition-all duration-300 flex justify-between items-center p-6 md:p-8 w-full text-left ${selected[index.toString()] ? "bg-gradient-to-r from-blue-600 to-indigo-700 text-white" : "bg-white dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700"}`}>
+                            <AccordionTrigger className={`transition-all duration-300 flex justify-between items-center p-6 md:p-8 w-full text-left ${selected[index.toString()] ? "bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] text-white" : "bg-white dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700"}`}>
                                 <div className='flex items-center gap-4'>
-                                    <span className={`text-2xl font-bold w-12 h-12 flex items-center justify-center rounded-full ${selected[index.toString()] ? "bg-white text-blue-600" : "bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400"}`}>0{index + 1}</span>
+                                    <span className={`text-2xl font-bold w-12 h-12 flex items-center justify-center rounded-full ${selected[index.toString()] ? "bg-white text-[#6C3EF4]" : "bg-purple-100 dark:bg-purple-900/50 text-[#6C3EF4] dark:text-purple-400"}`}>0{index + 1}</span>
                                     <span className='text-xl md:text-2xl font-bold'>{item.head}</span>
                                 </div>
                                 <div className={`transform transition-transform duration-300 ${selected[index.toString()] ? 'rotate-180' : ''}`}>
