@@ -241,10 +241,9 @@ const ManageUsersTab = () => {
 
     try {
       setDeleting(confirmDialog.userId)
-      const res = await apiFetch('/admin/users/', {
+      const res = await apiFetch(`/admin/users/${confirmDialog.userId}/`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: confirmDialog.userId }),
       })
 
       if (!res.ok) {
@@ -393,7 +392,7 @@ const ManageUsersTab = () => {
                           <div className="flex items-center gap-4 mt-2">
                             <div className="flex items-center gap-1 text-sm text-muted-foreground">
                               <Calendar className="h-3 w-3" />
-                              Joined {new Date(user.createdAt).toLocaleDateString()}
+                              Joined {user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}
                             </div>
                             {user.batch && (
                               <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs">
