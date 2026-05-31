@@ -41,7 +41,7 @@ const PLANS = [
 ]
 
 const API_BASE =
-  (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8000/api'
+  (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api'
 
 // ── Helper: load Razorpay checkout script on demand ──────────────────────────
 function loadRazorpayScript(): Promise<boolean> {

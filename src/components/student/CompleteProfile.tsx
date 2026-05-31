@@ -217,7 +217,17 @@ const CompleteProfile = () => {
       <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Professional Profile</h1>
-          <p className="text-gray-500 dark:text-gray-400">Manage your identity and track your career growth.</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-2">Manage your identity and track your career growth.</p>
+          {(userData?.roll_number || userData?.branch || userData?.semester || userData?.section || userData?.batch_name) && (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-indigo-700 dark:text-indigo-300 font-medium bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1.5 rounded-lg w-fit">
+              <GraduationCap className="w-4 h-4" />
+              {userData?.roll_number && <span>USN: {userData.roll_number}</span>}
+              {userData?.batch_name && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>{userData.batch_name}</span></>}
+              {userData?.branch && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>{userData.branch}</span></>}
+              {userData?.semester && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>Sem {userData.semester}</span></>}
+              {userData?.section && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>Sec {userData.section}</span></>}
+            </div>
+          )}
         </div>
         <Button onClick={() => setIsEditing(!isEditing)} className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white rounded-xl px-6 py-2.5">
           {isEditing ? 'Cancel' : 'Edit Profile'}

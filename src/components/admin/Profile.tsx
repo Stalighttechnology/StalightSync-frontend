@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { User, Mail, Shield, Lock } from 'lucide-react'
+import { User, Mail, Shield, Lock, Building2, Badge, CalendarDays, CheckCircle2, XCircle } from 'lucide-react'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 
 function getDisplayName(user: any | null) {
@@ -183,6 +183,80 @@ const AdminProfileTab = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Organization Details */}
+      {userData?.org && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Building2 className="h-5 w-5" />
+              Organization Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {/* Org Name */}
+              <div className="flex items-start gap-3">
+                <Building2 className="h-4 w-4 text-gray-500 mt-0.5" />
+                <div>
+                  <Label className="text-sm font-medium">Organization</Label>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{userData.org.name}</p>
+                </div>
+              </div>
+
+              {/* Plan */}
+              <div className="flex items-start gap-3">
+                <Badge className="h-4 w-4 text-gray-500 mt-0.5" />
+                <div>
+                  <Label className="text-sm font-medium">Plan</Label>
+                  <p className="text-sm font-semibold capitalize text-indigo-600 dark:text-indigo-400">
+                    {userData.org.plan_type || 'Basic'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="flex items-start gap-3">
+                {userData.org.is_active
+                  ? <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5" />
+                  : <XCircle className="h-4 w-4 text-red-500 mt-0.5" />}
+                <div>
+                  <Label className="text-sm font-medium">Status</Label>
+                  <p className={`text-sm font-semibold ${userData.org.is_active ? 'text-green-600' : 'text-red-500'}`}>
+                    {userData.org.is_active ? 'Active' : 'Inactive'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Trial ends */}
+              {userData.org.trial_ends_at && (
+                <div className="flex items-start gap-3">
+                  <CalendarDays className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <Label className="text-sm font-medium">Trial Ends</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {new Date(userData.org.trial_ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Subscription expiry */}
+              {userData.org.subscription_expires_at && (
+                <div className="flex items-start gap-3">
+                  <CalendarDays className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <Label className="text-sm font-medium">Subscription Expires</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {new Date(userData.org.subscription_expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
