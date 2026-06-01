@@ -64,6 +64,9 @@ const Signup = () => {
   })
 
   const [isExistingCampusCustomer, setIsExistingCampusCustomer] = useState(false)
+  const [showOtpInput, setShowOtpInput] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [otpPending, setOtpPending] = useState(false)
 
   const [selectedPlan, setSelectedPlan] =
     useState<string>('basic')
@@ -89,7 +92,7 @@ const Signup = () => {
     }))
   }
 
-  const handleStep1 = (
+  const handleStep1 = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault()
@@ -111,7 +114,54 @@ const Signup = () => {
     }
 
     setErrors({})
-    setStep(2)
+
+    if (isExistingCampusCustomer) {
+      setOtpPending(true)
+      try {
+        const res = await fetch(`${API_BASE}/org/request-link-otp/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ org_name: formData.orgname.trim(), email: formData.email.trim() })
+        })
+        const data = await res.json()
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Failed to send OTP')
+        }
+        setShowOtpInput(true)
+      } catch (err: any) {
+        setErrors({ general: err.message })
+      } finally {
+        setOtpPending(false)
+      }
+    } else {
+      setStep(2)
+    }
+  }
+
+  const handleVerifyOtp = async () => {
+    if (!otpCode.trim() || otpCode.length < 6) {
+      setErrors({ otp: 'Please enter a valid 6-digit code' })
+      return
+    }
+    setOtpPending(true)
+    setErrors({})
+    try {
+      const res = await fetch(`${API_BASE}/org/verify-link-otp/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email.trim(), otp: otpCode })
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Invalid OTP')
+      }
+      setShowOtpInput(false)
+      setStep(2)
+    } catch (err: any) {
+      setErrors({ otp: err.message })
+    } finally {
+      setOtpPending(false)
+    }
   }
 
   const handlePlanSubmit = async () => {
@@ -418,7 +468,10 @@ const Signup = () => {
                         type="checkbox"
                         id="existingCustomer"
                         checked={isExistingCampusCustomer}
-                        onChange={(e) => setIsExistingCampusCustomer(e.target.checked)}
+                        onChange={(e) => {
+                          setIsExistingCampusCustomer(e.target.checked)
+                          setShowOtpInput(false)
+                        }}
                         className="h-5 w-5 rounded border-gray-300 text-[#7C3AED] focus:ring-[#7C3AED] focus:ring-offset-1 transition-all"
                       />
                     </div>
@@ -436,7 +489,7 @@ const Signup = () => {
                   {isExistingCampusCustomer && (
                     <div className="rounded-xl border border-[#7C3AED]/20 bg-[#7C3AED]/5 p-4">
                       <p className="text-sm leading-relaxed text-[#5b2ab0]">
-                        <strong className="font-bold">Welcome back!</strong> Please enter your exact <strong className="font-bold">Organization Name</strong> and <strong className="font-bold">Admin Email</strong> below to link and activate Stalight Sync.
+                        <strong className="font-bold">Welcome back!</strong> Please enter your exact <strong className="font-bold">Organization Name</strong> and the <strong className="font-bold">Campus Org Admin's Email (Principal)</strong> below to authorize and activate Stalight Sync.
                       </p>
                     </div>
                   )}
@@ -495,13 +548,13 @@ const Signup = () => {
                   <div>
 
                     <label className="mb-2 block text-sm font-semibold text-gray-700">
-                      Email Address
+                      {isExistingCampusCustomer ? "Campus Org Admin's Email" : "Email Address"}
                     </label>
 
                     <input
                       type="email"
                       name="email"
-                      placeholder="Enter your email"
+                      placeholder={isExistingCampusCustomer ? "Enter principal's email" : "Enter your email"}
                       value={formData.email}
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
@@ -515,13 +568,53 @@ const Signup = () => {
 
                   </div>
 
-                  {/* Continue */}
-                  <button
-                    type="submit"
-                    className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-4 font-semibold text-white shadow-[0_12px_35px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.02]"
-                  >
-                    Continue
-                  </button>
+                  {/* OTP Input Block */}
+                  {showOtpInput && (
+                    <div className="mt-4 rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/5 p-6 shadow-inner">
+                      <label className="mb-2 block text-center text-sm font-semibold text-gray-700">
+                        Verification Code (OTP)
+                      </label>
+                      <input
+                        type="text"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="000000"
+                        className="mx-auto block w-3/4 rounded-xl border border-gray-200 bg-white px-5 py-4 text-center text-3xl font-black tracking-[0.5em] text-gray-900 shadow-sm outline-none transition-all focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
+                        maxLength={6}
+                      />
+                      {errors.otp && (
+                        <p className="mt-3 text-center text-sm font-medium text-red-500">
+                          {errors.otp}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleVerifyOtp}
+                        disabled={otpPending}
+                        className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-3.5 font-bold text-white shadow-sm transition-all hover:opacity-90 disabled:opacity-50"
+                      >
+                        {otpPending ? 'Verifying...' : 'Verify & Continue'}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* General Errors */}
+                  {errors.general && (
+                     <p className="text-sm font-medium text-red-500 text-center">
+                       {errors.general}
+                     </p>
+                  )}
+
+                  {/* Continue Button */}
+                  {!showOtpInput && (
+                    <button
+                      type="submit"
+                      disabled={otpPending}
+                      className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-4 font-semibold text-white shadow-[0_12px_35px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.02] disabled:opacity-50"
+                    >
+                      {otpPending ? 'Sending...' : isExistingCampusCustomer ? 'Send Verification Code' : 'Continue'}
+                    </button>
+                  )}
 
                 </form>
               )}
