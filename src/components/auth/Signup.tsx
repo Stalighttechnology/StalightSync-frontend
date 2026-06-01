@@ -63,6 +63,8 @@ const Signup = () => {
     email: '',
   })
 
+  const [isExistingCampusCustomer, setIsExistingCampusCustomer] = useState(false)
+
   const [selectedPlan, setSelectedPlan] =
     useState<string>('basic')
 
@@ -97,7 +99,7 @@ const Signup = () => {
     if (!formData.orgname.trim())
       errs.orgname = 'Organization name is required'
 
-    if (!formData.fullname.trim())
+    if (!isExistingCampusCustomer && !formData.fullname.trim())
       errs.fullname = 'Full name is required'
 
     if (!formData.email.trim())
@@ -132,7 +134,7 @@ const Signup = () => {
             },
             body: JSON.stringify({
               org_name: formData.orgname.trim(),
-              name: formData.fullname.trim(),
+              name: isExistingCampusCustomer ? 'Existing Admin' : formData.fullname.trim(),
               email: formData.email.trim(),
               plan_type: 'basic',
             }),
@@ -163,7 +165,7 @@ const Signup = () => {
             plan_type: selectedPlan,
             org_name: formData.orgname.trim(),
             email: formData.email.trim(),
-            name: formData.fullname.trim(),
+            name: isExistingCampusCustomer ? 'Existing Admin' : formData.fullname.trim(),
           }),
         }
       )
@@ -243,7 +245,7 @@ const Signup = () => {
                       formData.email.trim(),
 
                     name:
-                      formData.fullname.trim(),
+                      isExistingCampusCustomer ? 'Existing Admin' : formData.fullname.trim(),
 
                     plan_type: selectedPlan,
                   }),
@@ -402,6 +404,43 @@ const Signup = () => {
                   className="mt-10 space-y-6"
                 >
 
+                  {/* Campus Customer Toggle */}
+                  <label 
+                    htmlFor="existingCustomer"
+                    className={`flex cursor-pointer items-start space-x-3 rounded-2xl border-2 p-5 transition-all duration-300 ${
+                      isExistingCampusCustomer 
+                        ? 'border-[#7C3AED] bg-[#7C3AED]/5 shadow-sm' 
+                        : 'border-gray-100 bg-gray-50 hover:border-[#7C3AED]/30'
+                    }`}
+                  >
+                    <div className="flex h-5 items-center mt-0.5">
+                      <input
+                        type="checkbox"
+                        id="existingCustomer"
+                        checked={isExistingCampusCustomer}
+                        onChange={(e) => setIsExistingCampusCustomer(e.target.checked)}
+                        className="h-5 w-5 rounded border-gray-300 text-[#7C3AED] focus:ring-[#7C3AED] focus:ring-offset-1 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <span className="block text-sm font-bold text-gray-900">
+                        Link existing Campus Organization
+                      </span>
+                      <span className="block mt-1 text-xs leading-relaxed text-gray-500">
+                        Check this if you already use Stalight Campus. We'll instantly upgrade your existing account without requiring a new setup.
+                      </span>
+                    </div>
+                  </label>
+
+                  {/* Informational Banner if checked */}
+                  {isExistingCampusCustomer && (
+                    <div className="rounded-xl border border-[#7C3AED]/20 bg-[#7C3AED]/5 p-4">
+                      <p className="text-sm leading-relaxed text-[#5b2ab0]">
+                        <strong className="font-bold">Welcome back!</strong> Please enter your exact <strong className="font-bold">Organization Name</strong> and <strong className="font-bold">Admin Email</strong> below to link and activate Stalight Sync.
+                      </p>
+                    </div>
+                  )}
+
                   {/* Organization */}
                   <div>
 
@@ -427,28 +466,30 @@ const Signup = () => {
                   </div>
 
                   {/* Fullname */}
-                  <div>
+                  {!isExistingCampusCustomer && (
+                    <div>
 
-                    <label className="mb-2 block text-sm font-semibold text-gray-700">
-                      Full Name
-                    </label>
+                      <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        Full Name
+                      </label>
 
-                    <input
-                      type="text"
-                      name="fullname"
-                      placeholder="Enter full name"
-                      value={formData.fullname}
-                      onChange={handleChange}
-                      className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
-                    />
+                      <input
+                        type="text"
+                        name="fullname"
+                        placeholder="Enter full name"
+                        value={formData.fullname}
+                        onChange={handleChange}
+                        className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
+                      />
 
-                    {errors.fullname && (
-                      <p className="mt-2 text-sm text-red-500">
-                        {errors.fullname}
-                      </p>
-                    )}
+                      {errors.fullname && (
+                        <p className="mt-2 text-sm text-red-500">
+                          {errors.fullname}
+                        </p>
+                      )}
 
-                  </div>
+                    </div>
+                  )}
 
                   {/* Email */}
                   <div>
