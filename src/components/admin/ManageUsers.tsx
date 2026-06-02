@@ -426,7 +426,7 @@ const ManageUsersTab = () => {
                           <div className="flex items-center gap-4 mt-2">
                             <div className="flex items-center gap-1 text-sm text-muted-foreground">
                               <Calendar className="h-3 w-3" />
-                              Joined {user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}
+                              Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
                             </div>
                             {user.batch && (
                               <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs">
