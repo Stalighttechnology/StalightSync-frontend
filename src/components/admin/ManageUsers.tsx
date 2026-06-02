@@ -122,6 +122,7 @@ const ManageUsersTab = () => {
     isOpen: false,
     user: null,
   })
+  const [isSyncing, setIsSyncing] = useState(false)
 
   const getRoleDisplay = (role: string) => {
     switch (role?.toLowerCase()) {
@@ -194,6 +195,29 @@ const ManageUsersTab = () => {
 
   const handleRoleChange = (newRole: string) => {
     setSelectedRole(newRole)
+  }
+
+  const handleSyncCampusData = async () => {
+    try {
+      setIsSyncing(true)
+      const res = await apiFetch('/admin/provision-campus-data/', {
+        method: 'POST',
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to sync campus data')
+      }
+      toast.success(data.message || 'Successfully synced campus data')
+      // Refresh the list if we are currently viewing students or all
+      if (selectedRole === 'student' || selectedRole === 'all') {
+        fetchUsers(1, selectedRole, debouncedSearch, false)
+      }
+    } catch (error) {
+      console.error('Error syncing campus data:', error)
+      toast.error(error instanceof Error ? error.message : 'Error syncing campus data')
+    } finally {
+      setIsSyncing(false)
+    }
   }
 
   /**
@@ -305,6 +329,16 @@ const ManageUsersTab = () => {
             <CardTitle className="flex items-center gap-2">
               <User className="h-5 w-5" />
               Manage Users ({totalUsers ?? users.length})
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="ml-4 gap-2"
+                onClick={handleSyncCampusData}
+                disabled={isSyncing}
+              >
+                {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
+                Sync from Campus DB
+              </Button>
             </CardTitle>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Filter by role:</span>
@@ -407,15 +441,17 @@ const ManageUsersTab = () => {
                           <Eye className="h-4 w-4 mr-1" />
                           View Profile
                         </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteUser(user.id, displayName)}
-                          disabled={deleting === user.id}
-                        >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          {deleting === user.id ? 'Deleting…' : 'Delete'}
-                        </Button>
+                        {user.role !== 'admin' && user.role !== 'principal' && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteUser(user.id, displayName)}
+                            disabled={deleting === user.id}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            {deleting === user.id ? 'Deleting…' : 'Delete'}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   )

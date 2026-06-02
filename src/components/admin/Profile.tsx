@@ -41,6 +41,20 @@ const AdminProfileTab = () => {
       const currentUser = await getCurrentUser()
       if (currentUser) {
         setUserData(currentUser)
+        // Fetch fresh data from backend to get updated org details
+        try {
+          const res = await apiFetch('/auth/me/')
+          if (res.ok) {
+            const freshData = await res.json()
+            setUserData(freshData)
+            // Optionally update localStorage if needed
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('user_data', JSON.stringify(freshData))
+            }
+          }
+        } catch (fetchError) {
+          console.error('Failed to fetch fresh user data', fetchError)
+        }
       }
     } catch (error) {
       console.error('Error loading user data:', error)
@@ -249,6 +263,32 @@ const AdminProfileTab = () => {
                     <Label className="text-sm font-medium">Subscription Expires</Label>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       {new Date(userData.org.subscription_expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                  </div>
+                </div>
+              )}
+              
+              {/* Admin Name */}
+              {userData.org.admin_name && (
+                <div className="flex items-start gap-3">
+                  <User className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <Label className="text-sm font-medium">Campus Admin Name</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {userData.org.admin_name}
+                    </p>
+                  </div>
+                </div>
+              )}
+              
+              {/* Admin Email */}
+              {userData.org.admin_email && (
+                <div className="flex items-start gap-3">
+                  <Mail className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <Label className="text-sm font-medium">Campus Admin Email</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {userData.org.admin_email}
                     </p>
                   </div>
                 </div>
