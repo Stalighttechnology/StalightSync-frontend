@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { persistAuth, getDefaultRedirectPath } from '@/context/AuthContext'
+import AuthIllustration from './AuthIllustration'
 
 declare global {
   interface Window {
@@ -243,7 +244,7 @@ const Signup = () => {
           key: orderData.key_id,
           amount: orderData.amount_paise,
           currency: orderData.currency || 'INR',
-          name: 'NeuroSync',
+          name: 'Stalight Sync',
           description: `${plan.label} Plan`,
           order_id: orderData.order_id,
 
@@ -401,7 +402,7 @@ const Signup = () => {
             <div className="absolute bottom-[-220px] left-[-120px] h-[500px] w-[500px] rounded-full bg-white/5"></div>
 
             {/* Illustration */}
-           
+            <AuthIllustration />
           </section>
 
           {/* Right Side */}
@@ -413,13 +414,9 @@ const Signup = () => {
 
               {/* Mobile Illustration */}
               <div className="mb-8 flex justify-center lg:hidden">
-
-                <img
-                  src="/loginicon1.png"
-                  alt="Signup Illustration"
-                  className="w-[240px] object-contain"
-                />
-
+                <div className="w-[240px]">
+                  <AuthIllustration />
+                </div>
               </div>
 
               {/* Logo */}
@@ -428,7 +425,7 @@ const Signup = () => {
                 <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-8 py-3 shadow-[0_10px_30px_rgba(124,58,237,0.28)]">
 
                   <h1 className="text-3xl font-black text-white">
-                    NeuroSync
+                    Stalight Sync
                   </h1>
 
                 </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth, getDefaultRedirectPath } from '@/context/AuthContext'
+import AuthIllustration from './AuthIllustration'
 
 const API_BASE =
   (import.meta as any)?.env?.VITE_API_URL ||
@@ -105,11 +106,7 @@ const Login = () => {
             <div className="absolute bottom-[-220px] left-[-120px] h-[500px] w-[500px] rounded-full bg-white/5"></div>
 
             {/* Floating Image */}
-            <img
-             // src="/loginicon1.png"
-              //alt="Login Illustration"
-              className="relative z-10 w-[78%] max-w-[520px] object-contain drop-shadow-[0_25px_60px_rgba(0,0,0,0.25)]"
-            />
+            <AuthIllustration />
 
           </section>
 
@@ -124,13 +121,9 @@ const Login = () => {
 
               {/* Mobile Image */}
               <div className="mb-8 flex justify-center lg:hidden">
-
-                <img
-                 // src="/loginicon2.png"
-                  //alt="Mobile Illustration"
-                 // className="w-[240px] object-contain"
-                />
-
+                <div className="w-[240px]">
+                  <AuthIllustration />
+                </div>
               </div>
 
               {/* Logo */}
@@ -139,7 +132,7 @@ const Login = () => {
                 <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-8 py-3 shadow-[0_10px_30px_rgba(124,58,237,0.28)]">
 
                   <h1 className="text-3xl font-black text-white">
-                    NeuroSync
+                    Stalight Sync
                   </h1>
 
                 </div>

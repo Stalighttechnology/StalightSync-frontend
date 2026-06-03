@@ -107,8 +107,8 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
   return (
     <div className="h-full w-full overflow-y-auto flex flex-col bg-white dark:bg-slate-900">
       <div className="flex items-center justify-center shrink-0 h-20 border-b border-slate-200 dark:border-slate-800 gap-3">
-        <img src="/images/neurostudentcap.png" alt="NeuroSync" className="w-10 h-10 object-contain" />
-        <span className="text-2xl font-extrabold tracking-tight text-[#1d243c] dark:text-white select-none">NeuroSync</span>
+        <img src="/images/neurostudentcap.png" alt="Stalight Sync" className="w-10 h-10 object-contain" />
+        <span className="text-2xl font-extrabold tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
       </div>
       
       <nav className="flex-1 w-full px-3 lg:px-4 py-6 flex flex-col gap-2 overflow-y-auto">

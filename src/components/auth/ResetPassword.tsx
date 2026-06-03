@@ -58,7 +58,7 @@ const ResetPassword = () => {
       <section className="flex flex-col gap-4 items-center justify-center w-full max-w-md text-center">
         <Link to="/">
           <h3 className="text-3xl hover:shadow-md hover:scale-[1.02] border border-gray-200 rounded-xl px-6 py-3 font-semibold flex items-center bg-white transition-all duration-200 mb-4">
-            <span className="font-bold text-4xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">NeuroSync</span>
+            <span className="font-bold text-4xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">Stalight Sync</span>
           </h3>
         </Link>
         <h2 className="text-2xl font-bold text-gray-900">Set New Password</h2>

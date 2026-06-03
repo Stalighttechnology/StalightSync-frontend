@@ -111,7 +111,7 @@ const ForgotPassword = () => {
                 <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-8 py-3 shadow-[0_10px_30px_rgba(124,58,237,0.28)]">
 
                   <h1 className="text-3xl font-black text-white">
-                    NeuroSync
+                    Stalight Sync
                   </h1>
 
                 </div>

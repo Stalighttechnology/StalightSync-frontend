@@ -18,7 +18,7 @@ const NavBar = () => {
         <header className='px-4 sm:px-6 md:px-8 max-w-full sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1280px] mx-auto h-24 w-full sticky top-0 z-[100] bg-white dark:bg-gray-900 items-center flex justify-between'>
             <div className="mr-auto">
                 <Link to={"/"}>
-                    <h3 className='text-xl md:text-3xl hover:bg-[#bec8ff] dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2.5 font-semibold flex items-center'>NeuroSync</h3>
+                    <h3 className='text-xl md:text-3xl hover:bg-[#bec8ff] dark:hover:bg-gray-700 border-[1px] border-black dark:border-gray-600 rounded-3xl px-3 py-2.5 font-semibold flex items-center'>Stalight Sync</h3>
                 </Link>
             </div>
             <div className="flex items-center gap-4 md:gap-10 flex-row">
@@ -52,7 +52,7 @@ const MainBanner = () => (
         <div className='flex items-center xl:items-start gap-6 md:gap-8 flex-col max-w-2xl'>
             <div className='flex gap-6 flex-col items-center xl:items-start'>
                 <h1 className='text-center xl:text-left text-4xl sm:text-5xl md:text-6xl leading-tight font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent'>
-                    NeuroSync – Your Ultimate Online Interview Practice Tool
+                    Stalight Sync – Your Ultimate Online Interview Practice Tool
                 </h1>
                 <div className="relative">
                     <img 
@@ -213,7 +213,7 @@ const Footer = () => (
     <footer className='md:h-[400px] mb-auto min-h-[300px] items-center md:items-start flex flex-col gap-10 mt-20 text-white py-10 rounded-t-[45px] p-6 md:px-20 max-w-full sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1180px] mx-auto bg-slate-900 dark:bg-black'>
         <div className='w-fit'>
             <Link to={"/"}>
-                <h3 className='text-3xl border-[#bec8ff] border-[1px] rounded-3xl px-3.5 py-2.5 font-semibold flex items-center'>NeuroSync</h3>
+                <h3 className='text-3xl border-[#bec8ff] border-[1px] rounded-3xl px-3.5 py-2.5 font-semibold flex items-center'>Stalight Sync</h3>
             </Link>
         </div>
         <div className='flex flex-col md:flex-row items-center gap-20'>

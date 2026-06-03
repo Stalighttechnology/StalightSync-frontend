@@ -412,12 +412,12 @@ export default function InterviewPage({ interviewData: initialData }: { intervie
               )}
               <img
                 src="/robot-orange.png"
-                alt="NeuroSync Interviewer"
+                alt="Stalight Sync Interviewer"
                 className="w-full h-full object-contain animate-pulse z-10 pointer-events-none"
               />
             </div>
             <div className="mt-6 flex flex-col items-center gap-2">
-              <span className="text-2xl font-black text-[#1d243c] tracking-tight uppercase">NeuroSync AI</span>
+              <span className="text-2xl font-black text-[#1d243c] tracking-tight uppercase">Stalight Sync AI</span>
               <Badge className="bg-[#1d243c] text-white px-4 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase border-none">Interviewer</Badge>
             </div>
 
