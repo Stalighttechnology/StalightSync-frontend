@@ -107,7 +107,7 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
   return (
     <div className="h-full w-full overflow-y-auto flex flex-col bg-white dark:bg-slate-900">
       <div className="flex items-center justify-center shrink-0 h-20 border-b border-slate-200 dark:border-slate-800 gap-3">
-        <img src="/images/neurostudentcap.png" alt="Stalight Sync" className="w-10 h-10 object-contain" />
+        <img src="/applogo.png" alt="Stalight Sync" className="w-10 h-10 object-contain rounded-xl shadow-sm" />
         <span className="text-2xl font-extrabold tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
       </div>
       
