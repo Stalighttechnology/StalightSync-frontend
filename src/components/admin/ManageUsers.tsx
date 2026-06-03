@@ -441,7 +441,7 @@ const ManageUsersTab = () => {
                           <Eye className="h-4 w-4 mr-1" />
                           View Profile
                         </Button>
-                        {user.role !== 'admin' && user.role !== 'principal' && (
+                        {user.role !== 'admin' && user.role !== 'principal' && user.role !== 'org_admin' && (
                           <Button
                             variant="destructive"
                             size="sm"

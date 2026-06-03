@@ -66,7 +66,8 @@ function App(): ReactElement {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/company-request" element={<CompanyRequest />} />
         <Route path="/company-onboarding" element={<CompanyRequest />} />

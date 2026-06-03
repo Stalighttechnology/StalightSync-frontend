@@ -489,7 +489,7 @@ const Signup = () => {
                   {isExistingCampusCustomer && (
                     <div className="rounded-xl border border-[#7C3AED]/20 bg-[#7C3AED]/5 p-4">
                       <p className="text-sm leading-relaxed text-[#5b2ab0]">
-                        <strong className="font-bold">Welcome back!</strong> Please enter your exact <strong className="font-bold">Organization Name</strong> and the <strong className="font-bold">Campus Org Admin's Email (Principal)</strong> below to authorize and activate Stalight Sync.
+                        <strong className="font-bold">Welcome back!</strong> Please enter your exact <strong className="font-bold">Organization Name</strong> and an <strong className="font-bold">authorized Campus Leader's Email (Principal, Dean, or Org Admin)</strong> below to authorize and activate Stalight Sync.
                       </p>
                     </div>
                   )}
@@ -548,13 +548,13 @@ const Signup = () => {
                   <div>
 
                     <label className="mb-2 block text-sm font-semibold text-gray-700">
-                      {isExistingCampusCustomer ? "Campus Org Admin's Email" : "Email Address"}
+                      {isExistingCampusCustomer ? "Campus Leader's Email" : "Email Address"}
                     </label>
 
                     <input
                       type="email"
                       name="email"
-                      placeholder={isExistingCampusCustomer ? "Enter principal's email" : "Enter your email"}
+                      placeholder={isExistingCampusCustomer ? "Enter principal, dean, or admin email" : "Enter your email"}
                       value={formData.email}
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
@@ -598,11 +598,10 @@ const Signup = () => {
                     </div>
                   )}
 
-                  {/* General Errors */}
                   {errors.general && (
-                     <p className="text-sm font-medium text-red-500 text-center">
-                       {errors.general}
-                     </p>
+                    <div className="mt-4 rounded-2xl border border-red-200 bg-red-50/80 px-5 py-4 text-sm text-red-600 shadow-sm backdrop-blur-sm">
+                      <p className="font-semibold text-center">{errors.general}</p>
+                    </div>
                   )}
 
                   {/* Continue Button */}
