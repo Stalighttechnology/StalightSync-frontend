@@ -2,7 +2,6 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import Loader from "@/components/ui/loader";
 import { Toaster } from "@/components/ui/sonner";
-import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 interface DashboardLayoutProps {
   Sidebar: React.ComponentType<{ callBack: React.Dispatch<React.SetStateAction<boolean>> }>;
@@ -61,9 +60,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="hidden xs:block">
-                <ThemeToggle />
-              </div>
               <Link to={profileLink} className="relative group flex items-center gap-3 pl-4 py-1.5 pr-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700">
                 <div className="hidden md:flex flex-col items-end justify-center">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none mb-1">{roleTitle}</span>

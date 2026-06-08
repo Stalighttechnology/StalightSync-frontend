@@ -7,7 +7,6 @@ import {
   Code2, Briefcase, Star, CheckCircle2, Target, GraduationCap, 
   BookOpen, Award, Activity, Plus
 } from "lucide-react";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SignOutButton } from "@/components/common/SignOutButton";
 
 // ─────────────────────────────────────────────────────────────────────────────

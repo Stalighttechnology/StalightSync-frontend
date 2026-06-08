@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { Link } from "react-router-dom";
 import UserProfileIcon from "@/components/common/UserProfileIcon";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { getDefaultRedirectPath, useAuth } from "@/context/AuthContext";
@@ -22,7 +21,6 @@ const NavBar = () => {
                 </Link>
             </div>
             <div className="flex items-center gap-4 md:gap-10 flex-row">
-                <ThemeToggle />
                 {!user ? (
                     <>
                         <Link to={"/login"}>
