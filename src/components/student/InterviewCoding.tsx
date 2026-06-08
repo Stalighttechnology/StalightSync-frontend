@@ -403,6 +403,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       }, 1000);
     }
     return () => {};
+    // Cleanup is handled by a separate unmount useEffect
   }, [timeLeft]);
 
   useEffect(() => {
@@ -463,9 +464,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     setTestResults(null)
 
     const challenge = currentChallenge
-    const sampleTests = challenge.sampleTestCases || []
-    const hiddenTests = challenge.hiddenTestCases || []
-    const allTests = [...sampleTests, ...hiddenTests]
+    const allTests = challenge.hiddenTestCases || []
     if (!allTests.length) {
       setOutput('No testcases available')
       setIsRunning(false)
@@ -510,9 +509,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const submitCode = async () => {
     try {
       const challenge = currentChallenge
-      const sampleTests = challenge.sampleTestCases || []
-      const hiddenTests = challenge.hiddenTestCases || []
-      const allTests = [...sampleTests, ...hiddenTests]
+      const allTests = challenge.hiddenTestCases || []
       const subs = [{ problemId: challenge.id || '1', code, language, status: allPassed ? 'passed' : 'partial' }]
       const passedCount = testResults?.passed || 0;
       const totalCount = allTests.length || 0;

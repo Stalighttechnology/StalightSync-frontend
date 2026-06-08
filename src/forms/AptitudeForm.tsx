@@ -41,7 +41,6 @@ const AptitudeInterviewForm = () => {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [duration, setDuration] = useState('30')
-  const [timeLimitPerQuestion, setTimeLimitPerQuestion] = useState('0')
   const [autoSubmit, setAutoSubmit] = useState(true)
   const [allowLateEntry, setAllowLateEntry] = useState('allow')
   const [recurring, setRecurring] = useState('none')
@@ -285,7 +284,7 @@ const AptitudeInterviewForm = () => {
         startDate: (startDate && !isNaN(Date.parse(startDate))) ? new Date(startDate).toISOString() : null,
         endDate: (endDate && !isNaN(Date.parse(endDate))) ? new Date(endDate).toISOString() : null,
         duration: parseInt(duration, 10),
-        timeLimitPerQuestion: parseInt(timeLimitPerQuestion, 10),
+        timeLimitPerQuestion: 0,
         autoSubmit: autoSubmit,
         allowLateEntry: allowLateEntry,
         recurring: recurring,
@@ -320,7 +319,6 @@ const AptitudeInterviewForm = () => {
       setStartDate('')
       setEndDate('')
       setDuration('30')
-      setTimeLimitPerQuestion('0')
       setAutoSubmit(true)
       setAllowLateEntry('allow')
       setRecurring('none')
@@ -458,20 +456,7 @@ const AptitudeInterviewForm = () => {
                   </Select>
                 </div>
 
-                {/* Time Limit Per Question */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Time Limit Per Question (Minutes)
-                  </Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={timeLimitPerQuestion}
-                    onChange={(e) => setTimeLimitPerQuestion(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                    placeholder="0 for no limit"
-                  />
-                </div>
+
 
                 {/* Late Entry Selection */}
                 <div className="flex flex-col gap-2">

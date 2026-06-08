@@ -141,6 +141,12 @@ const normalizeInterviewType = (value?: string) => {
   return map[value.toLowerCase()] || 'Coding Round'
 }
   const handleEditInterview = (interview: Interview) => {
+      let formattedDeadline = '';
+      const rawDeadline = (interview as any).deadline || (interview as any).deadline_date || (interview as any).endDate || (interview as any).end_date || '';
+      if (rawDeadline && !isNaN(Date.parse(rawDeadline))) {
+        formattedDeadline = new Date(rawDeadline).toISOString().split('T')[0];
+      }
+
     setEditDialog({
       isOpen: true,
       interview,
@@ -154,7 +160,7 @@ const normalizeInterviewType = (value?: string) => {
   interview.interview_type
 ),
       questions: Array.isArray(interview.questions) ? JSON.parse(JSON.stringify(interview.questions)) : [],
-      deadline: (interview as any).deadline || (interview as any).deadline_date || '',
+      deadline: formattedDeadline,
     })
   }
 
@@ -288,6 +294,8 @@ const normalizeInterviewType = (value?: string) => {
           interviewType: editDialog.interviewType,
           questions: editDialog.questions,
           deadline: editDialog.deadline,
+          endDate: new Date(editDialog.deadline + 'T23:59:59').toISOString(),
+          end_date: new Date(editDialog.deadline + 'T23:59:59').toISOString(),
         }),
       })
 
@@ -650,14 +658,7 @@ const normalizeInterviewType = (value?: string) => {
                     onChange={(e) => setEditDialog((current) => ({ ...current, name: e.target.value }))}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="interview-role">Role</Label>
-                  <Input
-                    id="interview-role"
-                    value={editDialog.role}
-                    onChange={(e) => setEditDialog((current) => ({ ...current, role: e.target.value }))}
-                  />
-                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="interview-type">Interview Type</Label>
