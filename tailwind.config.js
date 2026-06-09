@@ -51,6 +51,16 @@ export default {
         green: 'var(--color-green)',
         gray: 'var(--color-gray)',
         dark: 'var(--color-dark)',
+        brand: {
+          primary:     'var(--brand-primary)',
+          hover:       'var(--brand-primary-hover)',
+          dark:        'var(--brand-primary-dark)',
+          pink:        'var(--brand-gradient-end)',
+          blue:        'var(--brand-action-blue)',
+          success:     'var(--brand-success)',
+          danger:      'var(--brand-danger)',
+          payment:     'var(--brand-payment)',
+        },
       },
       borderRadius: {
         '4xl': '2rem',

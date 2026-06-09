@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -297,7 +297,7 @@ export default function GeminiInterviewPage({ interviewId: providedInterviewId }
                 <p className="text-sm text-gray-600">Communication</p>
                 <p className="text-xl font-bold">{evaluation.communication}</p>
               </div>
-              <div className="text-center p-3 bg-purple-50 rounded-lg">
+              <div className="text-center p-3 bg-[#f3e8ff] rounded-lg">
                 <p className="text-sm text-gray-600">Problem Solving</p>
                 <p className="text-xl font-bold">{evaluation.problemSolving}</p>
               </div>

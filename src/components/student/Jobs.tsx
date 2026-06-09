@@ -1,4 +1,4 @@
-// src/pages/student/Jobs.tsx
+﻿// src/pages/student/Jobs.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -51,7 +51,7 @@ interface AppliedSet {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const JOB_TYPE_COLORS: Record<string, string> = {
-  full_time: "bg-[#F5F6FA] text-[#6C3EF4] border-[#E5E7EB]",
+  full_time: "bg-[#F5F6FA] text-[#9333ea] border-[#E5E7EB]",
   internship: "bg-[#F5F6FA] text-[#059669] border-[#E5E7EB]", 
   contract: "bg-[#F5F6FA] text-[#D97706] border-[#E5E7EB]",
   part_time: "bg-[#F5F6FA] text-[#2563EB] border-[#E5E7EB]",
@@ -147,7 +147,7 @@ export default function StudentJobs() {
             </p>
           </div>
           <div className="px-4 py-2 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] font-semibold text-sm text-[#1F2937] w-fit flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#6C3EF4]" />
+            <Briefcase className="w-4 h-4 text-[#9333ea]" />
             <span>{filtered.length} Active Listings</span>
           </div>
         </div>
@@ -177,19 +177,19 @@ export default function StudentJobs() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1 group">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] group-focus-within:text-[#6C3EF4] transition-colors" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] group-focus-within:text-[#9333ea] transition-colors" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search roles, companies, or required skills..."
-              className="pl-10 h-11 rounded-lg border border-[#E5E7EB] bg-white shadow-none focus-visible:ring-1 focus-visible:ring-[#6C3EF4] focus-visible:border-[#6C3EF4] text-sm font-medium text-[#1F2937] placeholder:text-[#6B7280]"
+              className="pl-10 h-11 rounded-lg border border-[#E5E7EB] bg-white shadow-none focus-visible:ring-1 focus-visible:ring-[#9333ea] focus-visible:border-[#9333ea] text-sm font-medium text-[#1F2937] placeholder:text-[#6B7280]"
             />
           </div>
           <div className="relative min-w-[200px]">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#6C3EF4] outline-none cursor-pointer appearance-none"
+              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none"
             >
               <option value="all">All Job Types</option>
               {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
@@ -207,7 +207,7 @@ export default function StudentJobs() {
           {loading ? (
             <div className="flex justify-center items-center h-64 border border-[#E5E7EB] rounded-xl bg-[#F5F6FA]">
               <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-6 h-6 text-[#6C3EF4] animate-spin" />
+                <Loader2 className="w-6 h-6 text-[#9333ea] animate-spin" />
                 <span className="text-sm font-semibold text-[#6B7280]">Fetching opportunities...</span>
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function StudentJobs() {
                 return (
                   <Card
                     key={job.id}
-                    className="bg-white border border-[#E5E7EB] rounded-xl shadow-none hover:border-[#6C3EF4] transition-colors flex flex-col overflow-hidden"
+                    className="bg-white border border-[#E5E7EB] rounded-xl shadow-none hover:border-[#9333ea] transition-colors flex flex-col overflow-hidden"
                   >
                     <CardContent className="p-6 flex flex-col flex-grow">
                       
@@ -271,7 +271,7 @@ export default function StudentJobs() {
                             <DollarSign className="w-3.5 h-3.5" />
                             <span className="text-[11px] font-bold uppercase tracking-wider">Package</span>
                           </div>
-                          <span className="text-sm font-bold text-[#6C3EF4] pl-5">
+                          <span className="text-sm font-bold text-[#9333ea] pl-5">
                             ₹{packageNum} LPA
                           </span>
                         </div>
@@ -315,7 +315,7 @@ export default function StudentJobs() {
                           className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${
                             isApplied
                               ? "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB] hover:bg-[#F5F6FA] hover:text-[#6B7280] cursor-default shadow-none"
-                              : "bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white border-transparent shadow-none"
+                              : "bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white border-transparent shadow-none"
                           }`}
                           variant={isApplied ? "outline" : "default"}
                           onClick={() => !isApplied && openApply(job)}
@@ -371,7 +371,7 @@ export default function StudentJobs() {
                 <div className="grid grid-cols-2 gap-4 bg-[#F5F6FA] border border-[#E5E7EB] p-4 rounded-xl">
                   <div>
                     <p className="text-[#6B7280] mb-1 text-[10px] font-bold uppercase tracking-wider">Package</p>
-                    <p className="font-bold text-sm text-[#6C3EF4]">{selectedJob.package}</p>
+                    <p className="font-bold text-sm text-[#9333ea]">{selectedJob.package}</p>
                   </div>
                   {selectedJob.deadline && (
                     <div>
@@ -405,7 +405,7 @@ export default function StudentJobs() {
 
                 {/* Info Note */}
                 <div className="flex gap-3 items-start bg-white p-4 rounded-lg border border-[#E5E7EB]">
-                  <Info className="w-5 h-5 text-[#6C3EF4] shrink-0" />
+                  <Info className="w-5 h-5 text-[#9333ea] shrink-0" />
                   <p className="text-xs font-medium text-[#6B7280] leading-relaxed">
                     Your platform profile (skills, education, and projects) will be attached securely and automatically.
                   </p>
@@ -418,7 +418,7 @@ export default function StudentJobs() {
                     {selectedJob.custom_fields.map((cf) => (
                       <div key={cf.label} className="space-y-2">
                         <Label className="text-sm font-semibold text-[#1F2937]">
-                          {cf.label} {cf.required && <span className="text-[#6C3EF4]">*</span>}
+                          {cf.label} {cf.required && <span className="text-[#9333ea]">*</span>}
                         </Label>
                         <Input
                           type={cf.type === "url" ? "url" : cf.type === "number" ? "number" : "text"}
@@ -426,7 +426,7 @@ export default function StudentJobs() {
                           value={customAnswers[cf.label] || ""}
                           onChange={(e) => setCustomAnswers((p) => ({ ...p, [cf.label]: e.target.value }))}
                           placeholder={`Enter your ${cf.label.toLowerCase()}`}
-                          className="h-11 rounded-lg border-[#E5E7EB] bg-white focus-visible:ring-1 focus-visible:ring-[#6C3EF4] shadow-none text-sm text-[#1F2937]"
+                          className="h-11 rounded-lg border-[#E5E7EB] bg-white focus-visible:ring-1 focus-visible:ring-[#9333ea] shadow-none text-sm text-[#1F2937]"
                         />
                       </div>
                     ))}
@@ -446,7 +446,7 @@ export default function StudentJobs() {
                   <Button
                     type="submit"
                     disabled={applying}
-                    className="h-11 rounded-lg text-sm font-medium bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white shadow-none px-6 border border-transparent flex items-center gap-2"
+                    className="h-11 rounded-lg text-sm font-medium bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white shadow-none px-6 border border-transparent flex items-center gap-2"
                   >
                     {applying ? (
                       <><Loader2 className="w-4 h-4 animate-spin" /> Submitting</>

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
@@ -48,7 +48,7 @@ const SubmissionSuccessPopup = ({
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <div
-            className={`w-40 h-40 bg-purple-400 rounded-full opacity-0 transition-all duration-500 ${
+            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
               showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
             }`}
             style={{
@@ -71,7 +71,7 @@ const SubmissionSuccessPopup = ({
             >
               <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Check className="w-12 h-12 text-purple-600 font-bold" strokeWidth={3} />
+                <Check className="w-12 h-12 text-[#9333ea] font-bold" strokeWidth={3} />
               </div>
             </div>
           </div>
@@ -91,22 +91,22 @@ const SubmissionSuccessPopup = ({
               showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}
           >
-            <p className="text-2xl font-bold text-purple-600 mb-2">{subtitle}</p>
+            <p className="text-2xl font-bold text-[#9333ea] mb-2">{subtitle}</p>
             <p className="text-gray-600">{message}</p>
           </div>
 
           <div
-            className={`bg-purple-50 rounded-xl p-4 transition-all duration-500 transform ${
+            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
               showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}
             style={{
               transitionDelay: '100ms',
             }}
           >
-            <div className="flex items-center justify-center gap-2 text-purple-700">
-              <div className="w-2 h-2 bg-purple-600 rounded-full" />
+            <div className="flex items-center justify-center gap-2 text-[#9333ea]">
+              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
               <span className="font-medium">All test cases passed</span>
-              <div className="w-2 h-2 bg-purple-600 rounded-full" />
+              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
             </div>
           </div>
 
@@ -128,7 +128,7 @@ const SubmissionSuccessPopup = ({
               <Link
                 to={secondaryActionHref}
                 onClick={onSecondaryAction}
-                className="block w-full px-6 py-3 bg-white text-purple-700 font-semibold rounded-xl border border-purple-200 hover:bg-purple-50 transition-all duration-300"
+                className="block w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
               >
                 {secondaryButtonText}
               </Link>
@@ -136,7 +136,7 @@ const SubmissionSuccessPopup = ({
             {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
               <button
                 onClick={onSecondaryAction}
-                className="w-full px-6 py-3 bg-white text-purple-700 font-semibold rounded-xl border border-purple-200 hover:bg-purple-50 transition-all duration-300"
+                className="w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
               >
                 {secondaryButtonText}
               </button>
@@ -461,13 +461,13 @@ export default function CodingProblemPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950">
       {problem?.solved && (
-        <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 border-b border-purple-200 dark:border-purple-700 px-4 py-4">
+        <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 border-b border-[#e9d5ff] dark:border-purple-700 px-4 py-4">
           <div className="container mx-auto">
             <div className="flex items-center gap-3">
               <span className="text-2xl">✓</span>
               <div>
                 <p className="font-semibold text-purple-900 dark:text-purple-200">Previously Solved</p>
-                <p className="text-sm text-purple-700 dark:text-purple-300">You can re-solve this problem to practice or improve your solution.</p>
+                <p className="text-sm text-[#9333ea] dark:text-purple-300">You can re-solve this problem to practice or improve your solution.</p>
               </div>
             </div>
           </div>

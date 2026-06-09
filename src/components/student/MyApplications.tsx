@@ -1,4 +1,4 @@
-// src/pages/student/MyApplications.tsx
+﻿// src/pages/student/MyApplications.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -207,8 +207,8 @@ export default function StudentMyApplications() {
           <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
             <CardContent className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg">
-                  <TrendingUp className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <div className="bg-[#f3e8ff] dark:bg-purple-900/20 p-2 rounded-lg">
+                  <TrendingUp className="w-4 h-4 text-[#9333ea] dark:text-purple-400" />
                 </div>
                 <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">In Progress</p>
               </div>
@@ -241,7 +241,7 @@ export default function StudentMyApplications() {
           {loading ? (
             <div className="flex justify-center items-center h-48 border border-[#E5E7EB] dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900 shadow-sm">
               <div className="flex flex-col items-center gap-3">
-                <div className="animate-spin w-6 h-6 border-2 border-[#6C3EF4] border-t-transparent rounded-full" />
+                <div className="animate-spin w-6 h-6 border-2 border-[#9333ea] border-t-transparent rounded-full" />
                 <span className="text-sm font-semibold text-[#6B7280]">Loading your applications...</span>
               </div>
             </div>
@@ -264,7 +264,7 @@ export default function StudentMyApplications() {
                 return (
                   <Card
                     key={app.id}
-                    className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-sm rounded-2xl hover:shadow-md hover:border-[#6C3EF4]/30 transition-all duration-300 overflow-hidden group"
+                    className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-sm rounded-2xl hover:shadow-md hover:border-[#9333ea]/30 transition-all duration-300 overflow-hidden group"
                   >
                     <CardContent className="p-0">
                       
@@ -324,7 +324,7 @@ export default function StudentMyApplications() {
                           {app.interview_date ? (
                             <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
                               <div className="flex items-center gap-2 mb-3.5">
-                                <Calendar className="w-4 h-4 text-[#6C3EF4] dark:text-[#8D6BFF]" />
+                                <Calendar className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
                                 <h4 className="text-sm font-bold text-[#1F2937] dark:text-gray-100">
                                   Interview Details
                                 </h4>

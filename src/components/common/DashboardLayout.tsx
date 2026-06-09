@@ -40,6 +40,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     };
     window.addEventListener('storage', handleUserUpdate);
     window.addEventListener('user_data:updated', handleUserUpdate);
+    window.addEventListener('user_data_updated', handleUserUpdate);
 
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -48,9 +49,19 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     return () => {
       window.removeEventListener('storage', handleUserUpdate);
       window.removeEventListener('user_data:updated', handleUserUpdate);
+      window.removeEventListener('user_data_updated', handleUserUpdate);
       clearInterval(timer);
     };
   }, []);
+
+  const getAvatarUrl = () => {
+    const pic = user?.profile_picture_url || user?.profilePictureUrl || user?.image;
+    if (!pic) return `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=random`;
+    if (pic.startsWith('http')) return pic;
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+    const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
+    return `${baseUrl}${pic}`;
+  };
 
   const displayName = (user?.first_name && String(user.first_name).trim())
     ? (user?.last_name ? `${user.first_name} ${user.last_name}` : user.first_name)
@@ -130,7 +141,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 </div>
                 <div className="relative w-9 h-9 rounded-full border-2 border-white dark:border-slate-600 overflow-hidden shadow-sm">
                    <img 
-                    src="/images/profileicon1.png" 
+                    src={getAvatarUrl()} 
                     alt="Profile" 
                     className="w-full h-full object-cover" 
                     onError={(e) => { (e.target as HTMLImageElement).src = 'https://ui-avatars.com/api/?name=User&background=random' }}

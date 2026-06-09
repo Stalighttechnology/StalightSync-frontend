@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -65,7 +65,7 @@ export const InterviewCompletionPopup = ({
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob" />
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#9333ea] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000" />
         <div className="absolute -bottom-8 left-1/2 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000" />
       </div>
 
@@ -111,9 +111,9 @@ export const InterviewCompletionPopup = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20 border-2 border-purple-200 dark:border-purple-800">
+              <div className="p-4 rounded-xl bg-[#f3e8ff] dark:bg-purple-900/20 border-2 border-[#e9d5ff] dark:border-purple-800">
                 <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">Total Score</div>
-                <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">
+                <div className="text-3xl font-bold text-[#9333ea] dark:text-purple-400">
                   {totalScore}
                 </div>
               </div>
@@ -251,7 +251,7 @@ export const SubmissionSuccessPopup = ({
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <div
-            className={`w-40 h-40 bg-purple-400 rounded-full opacity-0 transition-all duration-500 ${
+            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
               showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
             }`}
             style={{
@@ -274,7 +274,7 @@ export const SubmissionSuccessPopup = ({
             >
               <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Check className="w-12 h-12 text-purple-600 font-bold" strokeWidth={3} />
+                <Check className="w-12 h-12 text-[#9333ea] font-bold" strokeWidth={3} />
               </div>
             </div>
           </div>
@@ -294,22 +294,22 @@ export const SubmissionSuccessPopup = ({
               showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}
           >
-            <p className="text-2xl font-bold text-purple-600 mb-2">{subtitle}</p>
+            <p className="text-2xl font-bold text-[#9333ea] mb-2">{subtitle}</p>
             <p className="text-gray-600">{message}</p>
           </div>
 
           <div
-            className={`bg-purple-50 rounded-xl p-4 transition-all duration-500 transform ${
+            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
               showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}
             style={{
               transitionDelay: '100ms',
             }}
           >
-            <div className="flex items-center justify-center gap-2 text-purple-700">
-              <div className="w-2 h-2 bg-purple-600 rounded-full" />
+            <div className="flex items-center justify-center gap-2 text-[#9333ea]">
+              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
               <span className="font-medium">All test cases passed</span>
-              <div className="w-2 h-2 bg-purple-600 rounded-full" />
+              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
             </div>
           </div>
 
@@ -330,7 +330,7 @@ export const SubmissionSuccessPopup = ({
             {secondaryButtonText && secondaryActionHref ? (
               <Link
                 to={secondaryActionHref}
-                className="block w-full px-6 py-3 bg-white text-purple-700 font-semibold rounded-xl border border-purple-200 hover:bg-purple-50 transition-all duration-300"
+                className="block w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
               >
                 {secondaryButtonText}
               </Link>
@@ -338,7 +338,7 @@ export const SubmissionSuccessPopup = ({
             {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
               <button
                 onClick={onSecondaryAction}
-                className="w-full px-6 py-3 bg-white text-purple-700 font-semibold rounded-xl border border-purple-200 hover:bg-purple-50 transition-all duration-300"
+                className="w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
               >
                 {secondaryButtonText}
               </button>

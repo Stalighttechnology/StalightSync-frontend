@@ -42,7 +42,7 @@ const UserProfileIcon = ({ isOptionEnabled = true }: UserProfileTypes) => {
   }
 
   const getAvatarUrl = () => {
-    const pic = user.image || (user as any).profile_picture_url || (user as any).profilePictureUrl;
+    const pic = (user as any).profile_picture_url || (user as any).profilePictureUrl || user.image;
     if (!pic) return '/logo.png';
     if (pic.startsWith('http')) return pic;
     const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';

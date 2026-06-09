@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -166,7 +166,11 @@ const CompleteProfile = () => {
       if (response.ok) {
         const result = await response.json();
         toast.success("Profile picture updated!");
-        setUserData((prev: any) => ({ ...prev, profile_picture_url: result.profile_picture_url }));
+        setUserData((prev: any) => ({
+          ...prev,
+          profile_picture_url: result.profile_picture_url,
+          image: result.profile_picture_url
+        }));
         await syncLocalUserData();
       } else {
         const err = await response.json();
@@ -280,7 +284,7 @@ const CompleteProfile = () => {
 
 
   const getProfilePictureUrl = () => {
-    const pic = userData?.profile_picture_url || userData?.profilePictureUrl;
+    const pic = userData?.profile_picture_url || userData?.profilePictureUrl || userData?.image;
     if (!pic) return null;
     if (pic.startsWith("http")) return pic;
     const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || "http://localhost:8001/api";
@@ -518,8 +522,8 @@ const CompleteProfile = () => {
               <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Coding Perf</p>
               <div className="text-2xl font-black text-emerald-900 dark:text-emerald-400">{codingPerformancePct ?? 0}%</div>
             </Card>
-            <Card className="rounded-2xl border-none bg-purple-50 dark:bg-purple-900/10 p-4 text-center">
-              <p className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-1">Interview Perf</p>
+            <Card className="rounded-2xl border-none bg-[#f3e8ff] dark:bg-purple-900/10 p-4 text-center">
+              <p className="text-[10px] font-bold text-[#9333ea] dark:text-purple-400 uppercase tracking-wider mb-1">Interview Perf</p>
               <div className="text-2xl font-black text-purple-900 dark:text-purple-400">{interviewPerformancePct ?? 0}%</div>
             </Card>
           </div>
@@ -575,207 +579,210 @@ const CompleteProfile = () => {
             <div className="space-y-6">
               
               {/* Professional Summary */}
-              {(isEditing || formData.summary) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <User className="w-5 h-5" />
-                    </div>
-                    <CardTitle className="text-lg font-bold">Professional Summary</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <Textarea
-                        name="summary"
-                        value={formData.summary}
-                        onChange={handleChange}
-                        rows={4}
-                        className="rounded-xl text-sm"
-                        placeholder="Write a professional bio highlighting your key expertise..."
-                      />
-                    ) : (
-                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">{formData.summary}</p>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Professional Summary</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <Textarea
+                      name="summary"
+                      value={formData.summary}
+                      onChange={handleChange}
+                      rows={4}
+                      className="rounded-xl text-sm"
+                      placeholder="Write a professional bio highlighting your key expertise..."
+                    />
+                  ) : formData.summary ? (
+                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">{formData.summary}</p>
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">Write a professional bio highlighting your key expertise...</p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Technical Skills */}
-              {(isEditing || formData.skills) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <Award className="w-5 h-5" />
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Technical Skills</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <div className="space-y-2">
+                      <Textarea
+                        name="skills"
+                        value={formData.skills}
+                        onChange={handleChange}
+                        rows={2}
+                        className="rounded-xl text-sm"
+                        placeholder="JavaScript, React, Node.js, Python, SQL (comma-separated)..."
+                      />
+                      <p className="text-xs text-gray-400">Provide comma-separated values to display clean tags.</p>
                     </div>
-                    <CardTitle className="text-lg font-bold">Technical Skills</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <div className="space-y-2">
-                        <Textarea
-                          name="skills"
-                          value={formData.skills}
-                          onChange={handleChange}
-                          rows={2}
-                          className="rounded-xl text-sm"
-                          placeholder="JavaScript, React, Node.js, Python, SQL (comma-separated)..."
-                        />
-                        <p className="text-xs text-gray-400">Provide comma-separated values to display clean tags.</p>
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {formData.skills?.split(",").map((s, i) => s.trim()).filter(Boolean).map((skill, index) => (
-                          <Badge
-                            key={index}
-                            className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 rounded-lg px-3 py-1 font-semibold hover:bg-indigo-100 transition-colors"
-                          >
-                            {skill}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+                  ) : formData.skills?.trim() ? (
+                    <div className="flex flex-wrap gap-2">
+                      {formData.skills?.split(",").map((s, i) => s.trim()).filter(Boolean).map((skill, index) => (
+                        <Badge
+                          key={index}
+                          className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 rounded-lg px-3 py-1 font-semibold hover:bg-indigo-100 transition-colors"
+                        >
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <p className="text-gray-400 dark:text-gray-500 italic text-sm">JavaScript, React, Node.js, Python, SQL (comma-separated)...</p>
+                      <p className="text-xs text-gray-400 font-medium">Provide comma-separated values to display clean tags.</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Work Experience */}
-              {(isEditing || formData.workExperience) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <Briefcase className="w-5 h-5" />
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <Briefcase className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Work Experience</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <Textarea
+                      name="workExperience"
+                      value={formData.workExperience}
+                      onChange={handleChange}
+                      rows={6}
+                      className="rounded-xl text-sm"
+                      placeholder="Detail your internships or work placements (company, position, date, key activities)..."
+                    />
+                  ) : formData.workExperience?.trim() ? (
+                    <div className="space-y-4">
+                      {formData.workExperience?.split("\n\n").filter(Boolean).map((exp, index) => (
+                        <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                          <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
+                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{exp.trim()}</p>
+                        </div>
+                      ))}
                     </div>
-                    <CardTitle className="text-lg font-bold">Work Experience</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <Textarea
-                        name="workExperience"
-                        value={formData.workExperience}
-                        onChange={handleChange}
-                        rows={6}
-                        className="rounded-xl text-sm"
-                        placeholder="Detail your internships or work placements (company, position, date, key activities)..."
-                      />
-                    ) : (
-                      <div className="space-y-4">
-                        {formData.workExperience?.split("\n\n").filter(Boolean).map((exp, index) => (
-                          <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
-                            <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
-                            <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{exp.trim()}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">Detail your internships or work placements (company, position, date, key activities)...</p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Projects */}
-              {(isEditing || formData.projects) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <Code className="w-5 h-5" />
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <Code className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Key Projects</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <Textarea
+                      name="projects"
+                      value={formData.projects}
+                      onChange={handleChange}
+                      rows={6}
+                      className="rounded-xl text-sm"
+                      placeholder="List your coding projects, technical challenges, and achievements..."
+                    />
+                  ) : formData.projects?.trim() ? (
+                    <div className="grid gap-4 grid-cols-1">
+                      {formData.projects?.split("\n\n").filter(Boolean).map((proj, index) => {
+                        const lines = proj.trim().split("\n");
+                        const title = lines[0] || "Project Details";
+                        const desc = lines.slice(1).join("\n");
+                        return (
+                          <div key={index} className="bg-gray-50/50 dark:bg-gray-950/10 p-5 rounded-2xl border border-gray-100 dark:border-gray-850 hover:shadow-sm transition-all">
+                            <h4 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> {title}
+                            </h4>
+                            {desc && <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed ml-3.5 whitespace-pre-wrap">{desc}</p>}
+                          </div>
+                        );
+                      })}
                     </div>
-                    <CardTitle className="text-lg font-bold">Key Projects</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <Textarea
-                        name="projects"
-                        value={formData.projects}
-                        onChange={handleChange}
-                        rows={6}
-                        className="rounded-xl text-sm"
-                        placeholder="List your coding projects, technical challenges, and achievements..."
-                      />
-                    ) : (
-                      <div className="grid gap-4 grid-cols-1">
-                        {formData.projects?.split("\n\n").filter(Boolean).map((proj, index) => {
-                          const lines = proj.trim().split("\n");
-                          const title = lines[0] || "Project Details";
-                          const desc = lines.slice(1).join("\n");
-                          return (
-                            <div key={index} className="bg-gray-50/50 dark:bg-gray-950/10 p-5 rounded-2xl border border-gray-100 dark:border-gray-850 hover:shadow-sm transition-all">
-                              <h4 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> {title}
-                              </h4>
-                              {desc && <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed ml-3.5 whitespace-pre-wrap">{desc}</p>}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">List your coding projects, technical challenges, and achievements...</p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Education */}
-              {(isEditing || formData.education) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <GraduationCap className="w-5 h-5" />
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Education History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <Textarea
+                      name="education"
+                      value={formData.education}
+                      onChange={handleChange}
+                      rows={4}
+                      className="rounded-xl text-sm"
+                      placeholder="List your schooling, high school and college degrees with graduation dates..."
+                    />
+                  ) : formData.education?.trim() ? (
+                    <div className="space-y-4">
+                      {formData.education?.split("\n\n").filter(Boolean).map((edu, index) => (
+                        <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                          <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
+                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{edu.trim()}</p>
+                        </div>
+                      ))}
                     </div>
-                    <CardTitle className="text-lg font-bold">Education History</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <Textarea
-                        name="education"
-                        value={formData.education}
-                        onChange={handleChange}
-                        rows={4}
-                        className="rounded-xl text-sm"
-                        placeholder="List your schooling, high school and college degrees with graduation dates..."
-                      />
-                    ) : (
-                      <div className="space-y-4">
-                        {formData.education?.split("\n\n").filter(Boolean).map((edu, index) => (
-                          <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
-                            <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
-                            <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{edu.trim()}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">List your schooling, high school and college degrees with graduation dates...</p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Certifications */}
-              {(isEditing || formData.certifications) && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
-                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
-                      <Award className="w-5 h-5" />
+              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold">Certifications & Accreditations</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isEditing ? (
+                    <Textarea
+                      name="certifications"
+                      value={formData.certifications}
+                      onChange={handleChange}
+                      rows={4}
+                      className="rounded-xl text-sm"
+                      placeholder="e.g. AWS Certified Solutions Architect, Google Cloud Developer..."
+                    />
+                  ) : formData.certifications?.trim() ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {formData.certifications?.split("\n").filter(Boolean).map((cert, index) => (
+                        <div key={index} className="flex items-center gap-3 p-3 bg-gray-50/50 dark:bg-gray-950/10 border border-gray-100 dark:border-gray-850 rounded-xl">
+                          <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0" />
+                          <span className="text-gray-800 dark:text-gray-200 text-sm font-medium">{cert.trim()}</span>
+                        </div>
+                      ))}
                     </div>
-                    <CardTitle className="text-lg font-bold">Certifications & Accreditations</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {isEditing ? (
-                      <Textarea
-                        name="certifications"
-                        value={formData.certifications}
-                        onChange={handleChange}
-                        rows={4}
-                        className="rounded-xl text-sm"
-                        placeholder="e.g. AWS Certified Solutions Architect, Google Cloud Developer..."
-                      />
-                    ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {formData.certifications?.split("\n").filter(Boolean).map((cert, index) => (
-                          <div key={index} className="flex items-center gap-3 p-3 bg-gray-50/50 dark:bg-gray-950/10 border border-gray-100 dark:border-gray-850 rounded-xl">
-                            <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0" />
-                            <span className="text-gray-800 dark:text-gray-200 text-sm font-medium">{cert.trim()}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
+                  ) : (
+                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">e.g. AWS Certified Solutions Architect, Google Cloud Developer...</p>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Batch Details Section */}
               {batchDetails && (

@@ -1,4 +1,4 @@
-import * as React from "react"
+﻿import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-transparent bg-purple-100 text-purple-700 hover:bg-purple-200",
+          "border-transparent bg-purple-100 text-[#9333ea] hover:bg-purple-200",
         secondary:
           "border-transparent bg-gray-100 text-gray-700 hover:bg-gray-200",
         destructive:

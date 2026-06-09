@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 
 interface NavbarProps {
   role: 'admin' | 'student' | 'batch-admin' | 'company';
@@ -38,7 +38,7 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
   return (
     <div className="flex flex-col items-start select-none">
       <h2 className="student-heading text-xl lg:text-2xl font-extrabold text-slate-800 dark:text-slate-200 m-0 leading-tight">
-        Welcome, <span className="text-[#6C3EF4] dark:text-indigo-400">{displayName}</span>
+        Welcome, <span className="text-[#9333ea] dark:text-indigo-400">{displayName}</span>
       </h2>
       <span className="text-[9px] md:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mt-1">
         {subtitle}

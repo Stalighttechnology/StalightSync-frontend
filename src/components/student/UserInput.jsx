@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -66,7 +66,7 @@ const UserInput = ({ setUserID, setRoomID }) => {
                         // window.location.href = `/interviewReport/index.html?roomId=${roomID}`;
                         alert("Interview Report not yet implemented");
                     }}
-                    className="bg-purple-500 hover:bg-purple-600 text-white"
+                    className="bg-[#9333ea] hover:bg-[#9333ea] text-white"
                 >
                     Interview Reports
                 </Button>

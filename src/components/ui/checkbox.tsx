@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
@@ -24,7 +24,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       <input
         type="checkbox"
         className={cn(
-          "h-4 w-4 rounded-sm border border-gray-300 accent-purple-600 cursor-pointer transition-all duration-200 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 hover:border-purple-400 checked:bg-purple-600 checked:border-purple-600",
+          "h-4 w-4 rounded-sm border border-gray-300 accent-purple-600 cursor-pointer transition-all duration-200 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 hover:border-purple-400 checked:bg-[#9333ea] checked:border-purple-600",
           className
         )}
         ref={ref}

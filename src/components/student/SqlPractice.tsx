@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -153,7 +153,7 @@ const SqlPracticePage = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 font-sans selection:bg-[#6C3EF4]/20 py-12">
+    <div className="w-full min-h-screen bg-gray-50 font-sans selection:bg-[#9333ea]/20 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ================= HEADER ================= */}
@@ -183,8 +183,8 @@ const SqlPracticePage = () => {
             {/* Overall Progress Section */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-[#E5E7EB]">
               {/* Main Progress Display */}
-              <div className="md:col-span-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#6C3EF4]/5 to-purple-50 rounded-xl border border-[#6C3EF4]/10">
-                <span className="text-4xl font-black text-[#6C3EF4] mb-2">
+              <div className="md:col-span-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#9333ea]/5 to-purple-50 rounded-xl border border-[#9333ea]/10">
+                <span className="text-4xl font-black text-[#9333ea] mb-2">
                   {overallProgress}%
                 </span>
                 <span className="text-sm font-semibold text-[#6B7280] uppercase tracking-wider mb-4">
@@ -192,7 +192,7 @@ const SqlPracticePage = () => {
                 </span>
                 <div className="w-full bg-[#F3F4F6] rounded-full h-3 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] rounded-full transition-all duration-1000 ease-out"
+                    className="h-full bg-gradient-to-r from-[#9333ea] to-[#9147e0] rounded-full transition-all duration-1000 ease-out"
                     style={{ width: `${overallProgress}%` }}
                   />
                 </div>
@@ -259,7 +259,7 @@ const SqlPracticePage = () => {
                 {/* HEADER */}
                 <CardHeader className="flex-grow p-6">
                   <div className="flex items-start justify-between gap-3 mb-3">
-                    <CardTitle className="text-lg font-bold text-[#1F2937] leading-tight group-hover:text-[#6C3EF4] transition-colors">
+                    <CardTitle className="text-lg font-bold text-[#1F2937] leading-tight group-hover:text-[#9333ea] transition-colors">
                       {topic.name}
                     </CardTitle>
 
@@ -288,7 +288,7 @@ const SqlPracticePage = () => {
                     <div className="w-full bg-[#F3F4F6] rounded-full h-1.5 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-700 ease-out ${
-                          isCompleted ? 'bg-emerald-500' : 'bg-[#6C3EF4]'
+                          isCompleted ? 'bg-emerald-500' : 'bg-[#9333ea]'
                         }`}
                         style={{ width: `${percentage}%` }}
                       />
@@ -297,7 +297,7 @@ const SqlPracticePage = () => {
 
                   <Button
                     onClick={() => handlePracticeClick(topic.id)}
-                    className="w-full py-5 rounded-xl font-semibold text-white hover:text-white active:text-white bg-[#6C3EF4] hover:bg-[#5A32D6] active:bg-[#4b22cb] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4] focus:ring-offset-2 transition-all shadow-sm"
+                    className="w-full py-5 rounded-xl font-semibold text-white hover:text-white active:text-white bg-[#9333ea] hover:bg-[#9147e0] active:bg-[#7e22ce] focus:outline-none focus:ring-2 focus:ring-[#9333ea] focus:ring-offset-2 transition-all shadow-sm"
                   >
                     {isCompleted ? 'Review Topic' : isStarted ? 'Continue Practice' : 'Start Practice'}
                   </Button>

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 
@@ -57,7 +57,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "hover:bg-gray-50 data-[state=selected]:bg-purple-50 border-b border-gray-200 transition-colors duration-150",
+        "hover:bg-gray-50 data-[state=selected]:bg-[#f3e8ff] border-b border-gray-200 transition-colors duration-150",
         className
       )}
       {...props}

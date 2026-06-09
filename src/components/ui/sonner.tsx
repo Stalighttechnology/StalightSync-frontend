@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useEffect, useState } from "react"
 import { Toaster as Sonner, ToasterProps } from "sonner"
@@ -40,7 +40,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
             "group toast group-[.toaster]:bg-white group-[.toaster]:text-gray-900 group-[.toaster]:border-gray-200 group-[.toaster]:shadow-lg rounded-lg",
           description: "group-[.toast]:text-gray-600",
           actionButton:
-            "group-[.toast]:bg-purple-600 group-[.toast]:text-white group-[.toast]:rounded-md hover:group-[.toast]:bg-purple-700 transition-colors duration-200",
+            "group-[.toast]:bg-[#9333ea] group-[.toast]:text-white group-[.toast]:rounded-md hover:group-[.toast]:bg-purple-700 transition-colors duration-200",
           cancelButton:
             "group-[.toast]:bg-gray-200 group-[.toast]:text-gray-900 group-[.toast]:rounded-md hover:group-[.toast]:bg-gray-300 transition-colors duration-200",
         },

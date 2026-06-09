@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -98,7 +98,7 @@ const CodingPracticePage = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-[#FFFFFF] font-sans selection:bg-[#6C3EF4]/20 py-12">
+    <div className="w-full min-h-screen bg-[#FFFFFF] font-sans selection:bg-[#9333ea]/20 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ================= HEADER ================= */}
@@ -133,13 +133,13 @@ const CodingPracticePage = () => {
                 <span className="text-sm font-semibold text-[#1F2937] uppercase tracking-wider">
                   Overall Progress
                 </span>
-                <span className="text-xl font-bold text-[#6C3EF4]">
+                <span className="text-xl font-bold text-[#9333ea]">
                   {overallProgress}%
                 </span>
               </div>
               <div className="w-full bg-[#F5F6FA] rounded-full h-3 overflow-hidden border border-[#E5E7EB]">
                 <div
-                  className="h-full bg-[#6C3EF4] rounded-full transition-all duration-1000 ease-out"
+                  className="h-full bg-[#9333ea] rounded-full transition-all duration-1000 ease-out"
                   style={{ width: `${overallProgress}%` }}
                 />
               </div>
@@ -180,7 +180,7 @@ const CodingPracticePage = () => {
                 {/* HEADER */}
                 <CardHeader className="flex-grow p-6">
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <CardTitle className="text-lg font-bold text-[#1F2937] leading-tight group-hover:text-[#6C3EF4] transition-colors">
+                    <CardTitle className="text-lg font-bold text-[#1F2937] leading-tight group-hover:text-[#9333ea] transition-colors">
                       {topic.name}
                     </CardTitle>
 
@@ -209,7 +209,7 @@ const CodingPracticePage = () => {
                     <div className="w-full bg-[#F5F6FA] rounded-full h-1.5 overflow-hidden border border-[#E5E7EB]">
                       <div
                         className={`h-full rounded-full transition-all duration-700 ease-out ${
-                          isCompleted ? 'bg-emerald-500' : 'bg-[#6C3EF4]'
+                          isCompleted ? 'bg-emerald-500' : 'bg-[#9333ea]'
                         }`}
                         style={{ width: `${percentage}%` }}
                       />
@@ -218,7 +218,7 @@ const CodingPracticePage = () => {
 
                   <Button
                     onClick={() => handlePracticeClick(topic.name)}
-                    className="w-full py-6 rounded-xl font-bold text-white bg-[#6C3EF4] hover:bg-[#5A32D6] active:bg-[#4b22cb] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4] focus:ring-offset-2 transition-all shadow-sm relative overflow-hidden"
+                    className="w-full py-6 rounded-xl font-bold text-white bg-[#9333ea] hover:bg-[#9147e0] active:bg-[#7e22ce] focus:outline-none focus:ring-2 focus:ring-[#9333ea] focus:ring-offset-2 transition-all shadow-sm relative overflow-hidden"
                   >
                     <span className="group-hover:opacity-0 transition-opacity duration-200 absolute inset-0 flex items-center justify-center text-white">
                       {isCompleted ? 'Review Problems' : isStarted ? 'Continue Practice' : 'Start Practice'}

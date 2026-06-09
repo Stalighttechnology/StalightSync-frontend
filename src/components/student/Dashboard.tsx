@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { Suspense, useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +46,7 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
                             className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                             style={{ width: `${completionPercentage}%` }}
                         >
-                            <div className="w-full h-full bg-gradient-to-r from-[#6C3EF4] to-[#5A32D6] relative">
+                            <div className="w-full h-full bg-gradient-to-r from-[#9333ea] to-[#9147e0] relative">
                                 <div className="absolute inset-0 bg-[repeating-linear-gradient(
                                     45deg,
                                     rgba(255,255,255,0.15) 0px,
@@ -85,7 +85,7 @@ function InterviewProgressChart({ completedInterviews, inProgressInterviews }: {
     const hasData = completedInterviews > 0 || inProgressInterviews > 0;
     const data = hasData ? [
         { name: "Completed", value: completedInterviews, color: "#10b981" },
-        { name: "In Progress", value: inProgressInterviews, color: "#818cf8" },
+        { name: "In Progress", value: inProgressInterviews, color: "#a855f7" },
     ] : [
         { name: "No Interviews", value: 1, color: "#e2e8f0" }
     ];
@@ -275,8 +275,8 @@ function SkillsPerformanceChart({
               <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -20, bottom: 25 }}>
                 <defs>
                   <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#9333ea" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#9333ea" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorSQL" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.25}/>
@@ -295,7 +295,7 @@ function SkillsPerformanceChart({
                   contentStyle={{ backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }} 
                 />
                 <Legend verticalAlign="bottom" height={32} wrapperStyle={{ paddingTop: '10px' }} />
-                <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
+                <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="#9333ea" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
                 <Area type="monotone" dataKey="sql" name="SQL Practice" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
                 <Area type="monotone" dataKey="speech" name="Mock Interviews" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
               </AreaChart>
@@ -336,7 +336,7 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
           return {
             id: String(u.id ?? ''),
             name: u.name ?? u.first_name ?? u.username ?? null,
-            image: u.image ?? null,
+            image: u.profile_picture_url ?? u.image ?? null,
             totalScore: u.total_score // Use score directly (already a percentage 0-100)
           };
         })
@@ -804,7 +804,7 @@ const Dashboard = () => {
             <svg viewBox="0 0 200 120" className="absolute right-0 bottom-0 h-full w-auto opacity-35 dark:opacity-15 pointer-events-none z-0">
               <defs>
                 <linearGradient id="sun-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#818cf8" stopOpacity="0.3" />
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.3" />
                   <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="mountain-fill" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -812,7 +812,7 @@ const Dashboard = () => {
                   <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
                 </linearGradient>
                 <linearGradient id="flag-fill" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#8b5cf6" />
+                  <stop offset="0%" stopColor="#9333ea" />
                   <stop offset="100%" stopColor="#d946ef" />
                 </linearGradient>
               </defs>
@@ -826,7 +826,7 @@ const Dashboard = () => {
               <path d="M80 120 L120 45 L160 120 Z" fill="url(#mountain-fill)" />
               
               {/* Flagpole & Flag */}
-              <line x1="120" y1="45" x2="120" y2="25" stroke="#8b5cf6" strokeWidth="1" />
+              <line x1="120" y1="45" x2="120" y2="25" stroke="#9333ea" strokeWidth="1" />
               <path d="M120 25 L132 29 L120 33 Z" fill="url(#flag-fill)" className="animate-flag" />
             </svg>
 

@@ -1,4 +1,4 @@
-// src/pages/public/CompanyRequest.tsx
+﻿// src/pages/public/CompanyRequest.tsx
 "use client";
 
 import { useState } from "react";
@@ -217,7 +217,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               {(["form", "status"] as const).map(v => (
                 <Button key={v} variant={view === v ? "default" : "ghost"}
                   onClick={() => { setView(v); if (v === "form") setStatusData(null); }}
-                  className={`h-12 transition-all duration-200 ${view === v ? "bg-purple-600 hover:bg-purple-700 text-white shadow-md" : "text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+                  className={`h-12 transition-all duration-200 ${view === v ? "bg-[#9333ea] hover:bg-purple-700 text-white shadow-md" : "text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                   {v === "form" ? "Submit New Request" : "Check Status"}
                 </Button>
               ))}
@@ -231,7 +231,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg transition-colors duration-200">
-                  <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                  <FileText className="w-5 h-5 text-[#9333ea] dark:text-purple-400" />
                 </div>
                 Company Onboarding Request
               </CardTitle>
@@ -354,10 +354,10 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </h3>
                   <div className="space-y-2">
                     <Label className="text-gray-900 dark:text-white">MOU / Agreement Document</Label>
-                    <label className="flex items-center gap-3 cursor-pointer border-2 border-dashed border-purple-300 dark:border-purple-900 rounded-lg px-4 py-6 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-500 transition-all duration-200">
+                    <label className="flex items-center gap-3 cursor-pointer border-2 border-dashed border-purple-300 dark:border-purple-900 rounded-lg px-4 py-6 hover:bg-[#f3e8ff] dark:hover:bg-purple-900/20 hover:border-purple-500 transition-all duration-200">
                       <Upload className="w-5 h-5 text-purple-500 flex-shrink-0" />
                       <div>
-                        <p className="text-sm font-medium text-purple-700 dark:text-purple-400">
+                        <p className="text-sm font-medium text-[#9333ea] dark:text-purple-400">
                           {form.mou ? form.mou.name : "Click to upload MOU/Agreement"}
                         </p>
                         <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
@@ -387,7 +387,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg transition-colors duration-200">
-                      <Mail className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                      <Mail className="w-5 h-5 text-[#9333ea] dark:text-purple-400" />
                     </div>
                     Check Application Status
                   </CardTitle>
@@ -416,7 +416,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-xl transition-colors duration-200">
-                        <Building2 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                        <Building2 className="w-6 h-6 text-[#9333ea] dark:text-purple-400" />
                       </div>
                       <div>
                         <h3 className="text-xl font-bold text-gray-900 dark:text-white">{statusData.company_name}</h3>
@@ -577,7 +577,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           <CardContent className="p-4 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Already have an account?{" "}
-              <button onClick={() => navigate("/login")} className="text-purple-600 dark:text-purple-400 font-semibold underline underline-offset-2 hover:text-purple-700 dark:hover:text-purple-300 transition-colors duration-200">
+              <button onClick={() => navigate("/login")} className="text-[#9333ea] dark:text-purple-400 font-semibold underline underline-offset-2 hover:text-[#9333ea] dark:hover:text-purple-300 transition-colors duration-200">
                 Log in here
               </button>
             </p>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react'
+﻿import React, { useEffect, useState, useMemo, useRef } from 'react'
 import { fetchCurrentUserProblemSubmissions } from '@/lib/api'
 
 type StreakProps = { days?: number }
@@ -137,7 +137,7 @@ export default function Streak({ days = 365 }: StreakProps) {
   console.debug('[Streak] monthLabels', monthLabels.slice(0, 24))
 
   // helper for color intensity — use project purple theme (light → dark)
-  const colorPalette = ['#f5f3ff', '#c7b8ff', '#9f7aea', '#7c3aed', '#4c1d95']
+  const colorPalette = ['#f5f3ff', '#c7b8ff', '#9f7aea', '#9333ea', '#4c1d95']
   const colorStyleForCount = (n: number) => {
     const idx = Math.min(Math.max(0, n), colorPalette.length - 1)
     const bg = n ? colorPalette[idx] : colorPalette[0]

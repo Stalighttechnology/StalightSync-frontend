@@ -1,4 +1,4 @@
-import * as React from "react"
+﻿import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
@@ -9,17 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[#6C3EF4] text-white hover:bg-[#5A32D6] hover:shadow-md active:bg-[#4A1FA0] disabled:bg-[#D1C4F9]",
+          "bg-[#9333ea] text-white hover:bg-[#9147e0] hover:shadow-md active:bg-[#4A1FA0] disabled:bg-[#D1C4F9]",
         destructive:
           "bg-[#DC2626] text-white hover:bg-[#B91C1C] hover:shadow-md active:bg-[#7F1D1D]",
         outline:
-          "border border-[#E5E7EB] bg-[#FFFFFF] text-[#1F2937] hover:bg-[#F5F6FA] hover:border-[#6C3EF4] hover:shadow-sm focus-visible:ring-[#6C3EF4]",
+          "border border-[#E5E7EB] bg-[#FFFFFF] text-[#1F2937] hover:bg-[#F5F6FA] hover:border-[#9333ea] hover:shadow-sm focus-visible:ring-[#9333ea]",
         secondary:
-          "bg-[#F5F6FA] text-[#6C3EF4] hover:bg-[#E0E7FF] hover:shadow-sm border border-[#E5E7EB] active:bg-[#DDD6FE]",
+          "bg-[#F5F6FA] text-[#9333ea] hover:bg-[#E0E7FF] hover:shadow-sm border border-[#E5E7EB] active:bg-[#DDD6FE]",
         ghost:
-          "bg-transparent text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#6C3EF4]",
+          "bg-transparent text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#9333ea]",
         link:
-          "text-[#6C3EF4] underline-offset-4 hover:underline hover:text-[#5A32D6]",
+          "text-[#9333ea] underline-offset-4 hover:underline hover:text-[#9147e0]",
       },
       size: {
         default: "h-9 px-4 py-2",

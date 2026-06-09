@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
@@ -327,7 +327,7 @@ function SidebarInput({
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
-      className={cn("bg-white border-gray-200 h-8 w-full shadow-none focus:ring-2 focus:ring-[#7C3AED] focus:border-[#7C3AED] transition-all duration-200", className)}
+      className={cn("bg-white border-gray-200 h-8 w-full shadow-none focus:ring-2 focus:ring-[#9333ea] focus:border-[#9333ea] transition-all duration-200", className)}
       {...props}
     />
   )
@@ -406,7 +406,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "text-gray-500 ring-[#7C3AED] flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "text-gray-500 ring-[#9333ea] flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className
       )}
@@ -427,7 +427,7 @@ function SidebarGroupAction({
       data-slot="sidebar-group-action"
       data-sidebar="group-action"
       className={cn(
-        "text-gray-500 ring-[#7C3AED] hover:bg-purple-50 hover:text-[#7C3AED] absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 outline-hidden transition-all duration-200 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "text-gray-500 ring-[#9333ea] hover:bg-[#f3e8ff] hover:text-[#9333ea] absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 outline-hidden transition-all duration-200 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         // Increases the hit area of the button on mobile.
         "after:absolute after:-inset-2 md:after:hidden",
         "group-data-[collapsible=icon]:hidden",
@@ -475,13 +475,13 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-[#7C3AED] transition-all duration-200 hover:bg-purple-50 hover:text-[#7C3AED] focus-visible:ring-2 active:bg-purple-100 active:text-[#7C3AED] disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#7C3AED] data-[active=true]:to-[#8B5CF6] data-[active=true]:font-medium data-[active=true]:text-white data-[state=open]:hover:bg-purple-50 data-[state=open]:hover:text-[#7C3AED] group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-[#9333ea] transition-all duration-200 hover:bg-[#f3e8ff] hover:text-[#9333ea] focus-visible:ring-2 active:bg-purple-100 active:text-[#9333ea] disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#9333ea] data-[active=true]:to-[#8B5CF6] data-[active=true]:font-medium data-[active=true]:text-white data-[state=open]:hover:bg-[#f3e8ff] data-[state=open]:hover:text-[#9333ea] group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "hover:bg-purple-50 hover:text-[#7C3AED]",
+        default: "hover:bg-[#f3e8ff] hover:text-[#9333ea]",
         outline:
-          "bg-white shadow-[0_0_0_1px_#E5E7EB] hover:bg-purple-50 hover:text-[#7C3AED] hover:shadow-[0_0_0_1px_#7C3AED]",
+          "bg-white shadow-[0_0_0_1px_#E5E7EB] hover:bg-[#f3e8ff] hover:text-[#9333ea] hover:shadow-[0_0_0_1px_#9333ea]",
       },
       size: {
         default: "h-8 text-sm",
@@ -562,7 +562,7 @@ function SidebarMenuAction({
       data-slot="sidebar-menu-action"
       data-sidebar="menu-action"
       className={cn(
-        "text-gray-500 ring-[#7C3AED] hover:bg-purple-50 hover:text-[#7C3AED] peer-hover/menu-button:text-[#7C3AED] absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 outline-hidden transition-all duration-200 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "text-gray-500 ring-[#9333ea] hover:bg-[#f3e8ff] hover:text-[#9333ea] peer-hover/menu-button:text-[#9333ea] absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 outline-hidden transition-all duration-200 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         // Increases the hit area of the button on mobile.
         "after:absolute after:-inset-2 md:after:hidden",
         "peer-data-[size=sm]/menu-button:top-1",
@@ -588,7 +588,7 @@ function SidebarMenuBadge({
       data-sidebar="menu-badge"
       className={cn(
         "text-gray-700 bg-gray-100 pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-2 py-1 text-xs font-medium tabular-nums select-none",
-        "peer-hover/menu-button:text-[#7C3AED] peer-hover/menu-button:bg-purple-50 peer-data-[active=true]/menu-button:text-white peer-data-[active=true]/menu-button:bg-white/20",
+        "peer-hover/menu-button:text-[#9333ea] peer-hover/menu-button:bg-[#f3e8ff] peer-data-[active=true]/menu-button:text-white peer-data-[active=true]/menu-button:bg-white/20",
         "peer-data-[size=sm]/menu-button:top-1",
         "peer-data-[size=default]/menu-button:top-1.5",
         "peer-data-[size=lg]/menu-button:top-2.5",
@@ -687,8 +687,8 @@ function SidebarMenuSubButton({
       data-size={size}
       data-active={isActive}
       className={cn(
-        "text-gray-700 ring-[#7C3AED] hover:bg-purple-50 hover:text-[#7C3AED] active:bg-purple-100 active:text-[#7C3AED] [&>svg]:text-gray-400 flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 outline-hidden transition-all duration-200 focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
-        "data-[active=true]:bg-purple-50 data-[active=true]:text-[#7C3AED] data-[active=true]:font-medium",
+        "text-gray-700 ring-[#9333ea] hover:bg-[#f3e8ff] hover:text-[#9333ea] active:bg-purple-100 active:text-[#9333ea] [&>svg]:text-gray-400 flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 outline-hidden transition-all duration-200 focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+        "data-[active=true]:bg-[#f3e8ff] data-[active=true]:text-[#9333ea] data-[active=true]:font-medium",
         size === "sm" && "text-xs",
         size === "md" && "text-sm",
         "group-data-[collapsible=icon]:hidden",
