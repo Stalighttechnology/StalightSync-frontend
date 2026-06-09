@@ -98,7 +98,7 @@ export default function AssignBatchesToJobs() {
     setAssignBranch("");
     setAssignSemester("");
     
-    API.get(`/admin/batch/${assignBatchId}/filters/`)
+    API.get(`/batch/${assignBatchId}/filters/`)
       .then(res => {
         setAvailableBranches(res.data.branches || []);
         setAvailableSemesters(res.data.semesters || []);
