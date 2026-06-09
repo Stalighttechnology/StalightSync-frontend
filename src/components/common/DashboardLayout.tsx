@@ -2,6 +2,8 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import Loader from "@/components/ui/loader";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Bell } from "lucide-react";
 
 interface DashboardLayoutProps {
   Sidebar: React.ComponentType<{ callBack: React.Dispatch<React.SetStateAction<boolean>> }>;
@@ -22,15 +24,53 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const setSidebarOpen = () => {};
 
   const [user, setUser] = useState<any>(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
     const userData = localStorage.getItem('user_data');
     if (userData) {
       try { setUser(JSON.parse(userData)); } catch (e) { console.error(e); }
     }
+
+    const handleUserUpdate = () => {
+      const freshData = localStorage.getItem('user_data');
+      if (freshData) {
+        try { setUser(JSON.parse(freshData)); } catch (e) { console.error(e); }
+      }
+    };
+    window.addEventListener('storage', handleUserUpdate);
+    window.addEventListener('user_data:updated', handleUserUpdate);
+
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 30000);
+
+    return () => {
+      window.removeEventListener('storage', handleUserUpdate);
+      window.removeEventListener('user_data:updated', handleUserUpdate);
+      clearInterval(timer);
+    };
   }, []);
 
-  const displayName = user?.name ? user.name : 'User';
+  const displayName = (user?.first_name && String(user.first_name).trim())
+    ? (user?.last_name ? `${user.first_name} ${user.last_name}` : user.first_name)
+    : (user?.name ? user.name : (user?.username ? user.username : 'User'));
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const formatTime = (date: Date) => {
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-screen w-full flex overflow-x-hidden transition-colors duration-300">
@@ -44,7 +84,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Main Content Area */}
       <div 
-        className="flex flex-col flex-1 min-h-screen"
+        className="flex flex-col flex-1 min-h-screen min-w-0"
         style={{ marginLeft: sidebarWidth }}
       >
         {/* Fixed Header */}
@@ -59,7 +99,30 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 md:gap-5">
+              {/* Real-time Date and Time */}
+              <div className="hidden lg:flex flex-col items-end justify-center select-none text-right mr-1">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 leading-none mb-1">
+                  {formatDate(currentTime)}
+                </span>
+                <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 leading-none">
+                  {formatTime(currentTime)}
+                </span>
+              </div>
+
+              {/* Theme Toggle Button */}
+              <ThemeToggle />
+
+              {/* Notification Bell Button */}
+              <button 
+                className="relative p-2 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:shadow-md hover:scale-[1.02] transition-all duration-200 text-slate-500 dark:text-slate-400"
+                aria-label="Notifications"
+              >
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-indigo-600 rounded-full animate-pulse"></span>
+              </button>
+
+              {/* Profile Card */}
               <Link to={profileLink} className="relative group flex items-center gap-3 pl-4 py-1.5 pr-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700">
                 <div className="hidden md:flex flex-col items-end justify-center">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none mb-1">{roleTitle}</span>

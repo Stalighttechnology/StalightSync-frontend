@@ -8,7 +8,7 @@ import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import Loader from "@/components/ui/loader";
 import Streak from '@/components/student/Streak'
-import { Clock, AlertCircle, TrendingUp, CheckCircle } from "lucide-react";
+import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -36,12 +36,12 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
     const completionPercentage = props.completionPercentage ?? 0;
     
     return (
-      <div className='flex gap-6 flex-col items-center md:items-start px-4 lg:px-0'>
-        <div className='flex w-full items-center md:flex-row flex-col gap-10 md:items-start justify-between mt-6'>
-            <div className="flex justify-between items-center flex-col md:flex-row gap-2">
-                <div className="flex z-10 gap-2 w-full flex-row md:flex-col justify-between items-center md:items-start">
+      <div className='flex gap-6 flex-col items-center lg:items-start px-4 lg:px-0 w-full'>
+        <div className='flex w-full items-center lg:flex-row flex-col gap-6 lg:items-start justify-between mt-6'>
+            <div className="flex justify-between items-center flex-col sm:flex-row gap-2">
+                <div className="flex z-10 gap-3 w-full flex-row sm:flex-col justify-between items-center sm:items-start">
                     <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
-                    <div className="relative z-10 self-end w-[160px] md:w-[200px] bg-[#E5E7EB] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
+                    <div className="relative z-10 self-end w-[160px] sm:w-[200px] bg-[#E5E7EB] dark:bg-[#4a4f5a] rounded-full overflow-hidden">
                         <div
                             className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                             style={{ width: `${completionPercentage}%` }}
@@ -63,14 +63,14 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
                 </div>
             </div>
 
-            <div className='flex flex-wrap sm:flex-row justify-around items-center z-10 gap-12'>
+            <div className='flex flex-wrap items-center justify-center sm:justify-end z-10 gap-4 sm:gap-6 md:gap-8'>
                 <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
-                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.totalInterViews === 0 ? "00" : props.totalInterViews}</span>
-                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Interviews</h2>
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.totalInterViews === 0 ? "00" : props.totalInterViews}</span>
+                    <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Interviews</h2>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
-                    <span className='text-5xl md:text-6xl text-gray-900 dark:text-white'>{props.completedInterViews === 0 ? "00" : props.completedInterViews}</span>
-                    <h2 className='text-sm text-gray-600 dark:text-gray-300 mt-1'>Completed</h2>
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.completedInterViews === 0 ? "00" : props.completedInterViews}</span>
+                    <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Completed</h2>
                 </div>
             </div>
         </div>
@@ -91,22 +91,22 @@ function InterviewProgressChart({ completedInterviews, inProgressInterviews }: {
     ];
 
     return (
-        <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
+        <Card className="flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
             <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
                 <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">
                     Interview Progress Summary
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
-                <div className="w-full h-[240px]">
+                <div className="w-full h-[285px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
                                 data={data}
                                 cx="50%"
-                                cy="50%"
-                                innerRadius={75}
-                                outerRadius={95}
+                                cy="45%"
+                                innerRadius={65}
+                                outerRadius={85}
                                 paddingAngle={hasData ? 5 : 0}
                                 dataKey="value"
                                 stroke="none"
@@ -264,15 +264,15 @@ function SkillsPerformanceChart({
   }, [problemSubmissions, feedBack, interviews]);
 
   return (
-    <Card className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
+    <Card className="flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
       <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
         <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">Skill Growth Velocity</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 p-3 overflow-visible">
-        <div className="w-full h-[240px]">
-          <ResponsiveContainer width="100%" height={240}>
+        <div className="w-full h-[285px]">
+          <ResponsiveContainer width="100%" height={285}>
             {timeSeries ? (
-              <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -10, bottom: 10 }}>
+              <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -20, bottom: 25 }}>
                 <defs>
                   <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
@@ -288,13 +288,13 @@ function SkillsPerformanceChart({
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(139,92,246,0.1)" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#9ca3af' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickFormatter={(val) => `${val}%`} domain={[0, 100]} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#9ca3af' }} dy={5} />
+                <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} tickFormatter={(val) => `${val}%`} domain={[0, 100]} />
                 <RechartsTooltip 
                   formatter={(value: any) => [`${value}%`]}
                   contentStyle={{ backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }} 
                 />
-                <Legend />
+                <Legend verticalAlign="bottom" height={32} wrapperStyle={{ paddingTop: '10px' }} />
                 <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
                 <Area type="monotone" dataKey="sql" name="SQL Practice" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
                 <Area type="monotone" dataKey="speech" name="Mock Interviews" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
@@ -355,8 +355,8 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
     
     switch (index) {
       case 0: imagepath = 'gold-medal.png'; bg = '#1d243c'; z = 'z-30'; break;
-      case 1: imagepath = 'silver-medal.png'; bg = '#5a5f7a'; z = 'z-20'; offset = '-mt-4'; break;
-      case 2: imagepath = 'bronze-medal.png'; bg = '#898da5'; z = 'z-10'; offset = '-mt-5'; break;
+      case 1: imagepath = 'silver-medal.png'; bg = '#5a5f7a'; z = 'z-20'; offset = ''; break;
+      case 2: imagepath = 'bronze-medal.png'; bg = '#898da5'; z = 'z-10'; offset = ''; break;
     }
 
     return {
@@ -372,31 +372,34 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
   });
 
   return (
-    <Card className="flex z-10 flex-col min-w-2xs min-h-[380px] h-full rounded-4xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl">
+    <Card className="flex z-10 flex-col h-[390px] rounded-3xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl lg:col-span-2 xl:col-span-1">
         <CardHeader className="items-center pb-0">
           <CardTitle className="text-gray-900 dark:text-white">Leader Boards</CardTitle>
         </CardHeader>
-        <CardContent className="items-center flex justify-center flex-col px-8">
+        <CardContent className="items-center flex justify-center flex-col px-4 sm:px-6 md:px-8 w-full gap-2.5 mt-2">
           {items.length > 0 ? (
             items.map((item, index) => (
               <div
                 key={`${item.id}-${index}`}
-                className={`relative ${item.z} p-6 flex items-end flex-row rounded-4xl text-white text-xl transition-all duration-500 ease-out transform
-                  ${item.offset}
+                className={`relative ${item.z} w-full max-w-sm mx-auto px-4 py-3 flex items-center justify-between rounded-2xl text-white text-sm md:text-base lg:text-lg transition-all duration-500 ease-out transform
                   ${visibleIndex >= index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
                 `}
                 style={{ backgroundColor: item.bg }}
               >
-                <div className="w-10 h-10 mr-3 rounded-full overflow-hidden">
-                  {item.image ? (
-                    <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="bg-gray-200 dark:bg-gray-600 rounded-full w-full h-full flex items-center justify-center text-xs">?</div>
-                  )}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+                    {item.image ? (
+                      <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="bg-white/20 rounded-full w-full h-full flex items-center justify-center text-xs font-bold">?</div>
+                    )}
+                  </div>
+                  <span className="truncate font-semibold tracking-wide">{item.label}</span>
                 </div>
-                <span className="p-2">{item.label}</span>
-                <span className="p-2 font-bold">{item.score}%</span>
-                <img src={`/${item.imagepath}`} className='self-end w-[50px] h-[50px]' alt="medal" />
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <span className="font-bold">{item.score}%</span>
+                  <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-12 md:h-12 object-contain' alt="medal" />
+                </div>
               </div>
             ))
           ) : (
@@ -782,7 +785,7 @@ const Dashboard = () => {
             completionPercentage={completionPercentage}
           />
 
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6'>
             <InterviewProgressChart 
               completedInterviews={completedInterViews}
               inProgressInterviews={inProgressInterViews} 
@@ -795,20 +798,57 @@ const Dashboard = () => {
             <LeaderBoard leaderboard={Data?.leaderboard} />
           </div>
 
-          {/* Motivational Quote Section (moved above streak) */}
-          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-6 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 shadow-sm">
-            <div className="flex gap-4 items-center">
-              <div className="flex-shrink-0 w-16 h-16 rounded-full bg-white/60 dark:bg-gray-800/60 flex items-center justify-center shadow">
-                {/* simple mountain + trophy icon */}
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M3 20h18v1H3v-1z" fill="#fde68a" />
-                  <path d="M5 17l3-4 4 5 3-4 4 6H5z" fill="#c7b8ff" />
-                  <path d="M17 6l1.5 3H21l-2.5 2L17 6z" fill="#f97316" />
-                </svg>
-              </div>
-              <div className="flex-1">
-                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Daily Inspiration</h3>
-                <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+          {/* Redesigned Premium Daily Inspiration Section (Ultra-Compact Horizontal Banner with Animations) */}
+          <Card className="relative overflow-hidden bg-gradient-to-r from-indigo-50/80 via-purple-50/60 to-pink-50/40 dark:from-slate-900/95 dark:via-purple-950/20 dark:to-slate-900/95 py-3.5 px-6 rounded-2xl border border-indigo-100/60 dark:border-indigo-950/30 shadow-sm min-h-[72px] flex items-center group transition-all duration-300 hover:scale-[1.005] hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-900/60">
+            {/* Native Inline SVG Mountain & Flag Vector Illustration */}
+            <svg viewBox="0 0 200 120" className="absolute right-0 bottom-0 h-full w-auto opacity-35 dark:opacity-15 pointer-events-none z-0">
+              <defs>
+                <linearGradient id="sun-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#818cf8" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="mountain-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
+                </linearGradient>
+                <linearGradient id="flag-fill" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#8b5cf6" />
+                  <stop offset="100%" stopColor="#d946ef" />
+                </linearGradient>
+              </defs>
+              {/* Sun/Glow */}
+              <circle cx="120" cy="60" r="30" fill="url(#sun-glow)" className="animate-sun" />
+              
+              {/* Stylized Birds */}
+              <path d="M35 50 Q38 47 41 50 Q44 47 47 50" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="0.8" fill="none" className="animate-birds" />
+              
+              {/* Mountain Peak */}
+              <path d="M80 120 L120 45 L160 120 Z" fill="url(#mountain-fill)" />
+              
+              {/* Flagpole & Flag */}
+              <line x1="120" y1="45" x2="120" y2="25" stroke="#8b5cf6" strokeWidth="1" />
+              <path d="M120 25 L132 29 L120 33 Z" fill="url(#flag-fill)" className="animate-flag" />
+            </svg>
+
+            {/* Gradient Mask to ensure text legibility */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-indigo-50/10 dark:to-transparent pointer-events-none z-0"></div>
+            
+            <div className="relative flex items-center justify-between gap-4 w-full z-10">
+              <div className="flex items-center gap-4 min-w-0 flex-1">
+                {/* Compact Quote Icon badge */}
+                <div className="flex-shrink-0 p-2 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
+                  <Quote className="w-4 h-4" />
+                </div>
+                
+                {/* Content all inline */}
+                <div className="flex flex-col md:flex-row md:items-center gap-1.5 md:gap-3 min-w-0">
+                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-100/50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full border border-indigo-200/10 self-start md:self-auto">
+                    Daily Inspiration
+                  </span>
+                  <div className="text-xs md:text-sm lg:text-base font-medium font-serif italic text-slate-800 dark:text-slate-100 leading-normal">
+                    <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+                  </div>
+                </div>
               </div>
             </div>
           </Card>
@@ -852,11 +892,37 @@ const Dashboard = () => {
           0% { opacity: 1 }
           50% { opacity: 0 }
           100% { opacity: 1 }
-        }4
+        }
         .animate-type-caret {
           border-right: 2px solid rgba(99,102,241,0.9);
           width: 8px;
           animation: blink 1s step-end infinite;
+        }
+        @keyframes flagWave {
+          0% { transform: rotate(0deg); }
+          50% { transform: rotate(-5deg) skewX(3deg); }
+          100% { transform: rotate(0deg); }
+        }
+        .animate-flag {
+          animation: flagWave 3.5s ease-in-out infinite;
+          transform-origin: 120px 25px;
+        }
+        @keyframes sunPulse {
+          0% { opacity: 0.35; transform: scale(1); }
+          50% { opacity: 0.55; transform: scale(1.06); }
+          100% { opacity: 0.35; transform: scale(1); }
+        }
+        .animate-sun {
+          animation: sunPulse 7s ease-in-out infinite;
+          transform-origin: 120px 60px;
+        }
+        @keyframes birdFloat {
+          0% { transform: translate(0, 0); }
+          50% { transform: translate(4px, -3px); }
+          100% { transform: translate(0, 0); }
+        }
+        .animate-birds {
+          animation: birdFloat 9s ease-in-out infinite;
         }
       `}</style>
     </>

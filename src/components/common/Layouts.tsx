@@ -19,7 +19,7 @@ export const StudentLayout = () => {
     <DashboardLayout
       Sidebar={(props) => <Sidebar role="student" {...props} />}
       Navbar={() => <Navbar role="student" />}
-      roleTitle="Student Dashboard"
+      roleTitle="Student"
       profileLink="/profile"
     />
   )

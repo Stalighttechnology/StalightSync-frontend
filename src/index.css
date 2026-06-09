@@ -379,3 +379,41 @@ button {
   animation: floatSlow 7s ease-in-out infinite;
 }
 }
+
+/* Custom Scrollbar Styles (Light, Subtle, Modern) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(108, 62, 244, 0.12);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 62, 244, 0.3);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.15);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.35);
+}
+
+/* Standard scrollbar-width for Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(108, 62, 244, 0.12) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(124, 58, 237, 0.15) transparent;
+}
