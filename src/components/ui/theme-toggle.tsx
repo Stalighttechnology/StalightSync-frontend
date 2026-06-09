@@ -1,34 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { useEffect } from 'react'
 
 export const ThemeToggle = () => {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light'
-    document.documentElement.classList.toggle('dark', initialTheme === 'dark')
-    setTheme(initialTheme)
+    document.documentElement.classList.remove('dark')
+    localStorage.setItem('theme', 'light')
   }, [])
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'light' ? 'dark' : 'light'
-    document.documentElement.classList.toggle('dark', nextTheme === 'dark')
-    localStorage.setItem('theme', nextTheme)
-    setTheme(nextTheme)
-  }
-
-  return (
-    <button
-      onClick={toggleTheme}
-      className="p-2 rounded-md bg-white border border-gray-200 hover:shadow-md hover:scale-[1.02] transition-all duration-200"
-      aria-label="Toggle theme"
-    >
-      {theme === 'light' ? (
-        <Moon className="h-5 w-5 text-gray-500" />
-      ) : (
-        <Sun className="h-5 w-5 text-gray-500" />
-      )}
-    </button>
-  )
+  return null
 }

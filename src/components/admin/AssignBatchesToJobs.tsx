@@ -37,6 +37,15 @@ export default function AssignBatchesToJobs() {
   const [assigning, setAssigning]   = useState(false);
   const [removing, setRemoving]     = useState<number | null>(null);
 
+  // Assignment filters
+  const [assignBatchId, setAssignBatchId] = useState<number | null>(null);
+  const [assignBranch, setAssignBranch] = useState("");
+  const [assignSemester, setAssignSemester] = useState("");
+
+  const [availableBranches, setAvailableBranches] = useState<string[]>([]);
+  const [availableSemesters, setAvailableSemesters] = useState<string[]>([]);
+  const [fetchingFilters, setFetchingFilters] = useState(false);
+
   // Job pagination states
   const [showJobSelector, setShowJobSelector] = useState(false);
   const [jobPage, setJobPage] = useState(1);
@@ -71,8 +80,32 @@ export default function AssignBatchesToJobs() {
     const job = jobs.find(j => j.id === parseInt(selectedJob));
     setAssigned(job?.allowed_batches || []);
     setSelectedBatchIds([]);
+    setAssignBatchId(null);
     setBatchPage(1);
   }, [selectedJob, jobs]);
+
+  // Fetch branches and semesters when batch is selected
+  useEffect(() => {
+    if (!assignBatchId) {
+      setAvailableBranches([]);
+      setAvailableSemesters([]);
+      setAssignBranch("");
+      setAssignSemester("");
+      return;
+    }
+    
+    setFetchingFilters(true);
+    setAssignBranch("");
+    setAssignSemester("");
+    
+    API.get(`/admin/batch/${assignBatchId}/filters/`)
+      .then(res => {
+        setAvailableBranches(res.data.branches || []);
+        setAvailableSemesters(res.data.semesters || []);
+      })
+      .catch(() => toast.error("Failed to load batch filters"))
+      .finally(() => setFetchingFilters(false));
+  }, [assignBatchId]);
 
   // Smart pagination indexing for jobs
   const getJobPageNumbers = () => {
@@ -120,18 +153,21 @@ export default function AssignBatchesToJobs() {
     setSelectedBatchIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
   const handleAssign = async () => {
-    if (!selectedJob || selectedJob === "all" || selectedBatchIds.length === 0) return;
+    if (!selectedJob || selectedJob === "all" || !assignBatchId || !assignBranch || !assignSemester) return;
     setAssigning(true);
     try {
       const res = await API.post("/admin/assign-batches/", {
-        jobId: parseInt(selectedJob), batchIds: selectedBatchIds,
+        jobId: parseInt(selectedJob), 
+        batchIds: [assignBatchId],
+        branch: assignBranch.trim() || undefined,
+        semester: assignSemester.trim() || undefined,
       });
-      toast.success(res.data?.message || "Batches assigned!");
-      const newBatches = batches.filter(b => selectedBatchIds.includes(b.id));
+      toast.success(res.data?.message || "Batch assigned!");
+      const newBatches = batches.filter(b => b.id === assignBatchId);
       const updated    = [...assigned, ...newBatches.filter(b => !assignedIds.has(b.id))];
       setAssigned(updated);
       setJobs(prev => prev.map(j => j.id === parseInt(selectedJob) ? { ...j, allowed_batches: updated } : j));
-      setSelectedBatchIds([]);
+      setAssignBatchId(null);
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Assignment failed");
     } finally {
@@ -335,98 +371,83 @@ export default function AssignBatchesToJobs() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <GraduationCap className="w-5 h-5 text-purple-600" /> {selectedJob === "all" ? "All Available Batches" : "Select Batches to Add"}
+                  <GraduationCap className="w-5 h-5 text-purple-600" /> {selectedJob === "all" ? "All Available Batches" : "Select Batch to Add"}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <Input value={search} onChange={(e) => { setSearch(e.target.value); setBatchPage(1); }}
-                    placeholder="Search batches..." className="pl-9" />
-                </div>
-
-                {filteredAvail.length === 0 ? (
+                {available.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
                     <GraduationCap className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    <p className="font-medium text-sm">
-                      {available.length === 0 ? "All batches are already assigned" : "No batches match your search"}
-                    </p>
+                    <p className="font-medium text-sm">All batches are already assigned</p>
                   </div>
                 ) : (
-                  <>
-                    <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                      {paginatedBatches.map(batch => {
-                        const isSel = selectedBatchIds.includes(batch.id);
-                        return (
-                          <label key={batch.id}
-                            className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer border-2 transition-all ${
-                              isSel ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20" : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
-                            }`}>
-                            <Checkbox checked={isSel} onCheckedChange={() => toggle(batch.id)} />
-                            <span className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                              <GraduationCap className="w-4 h-4 text-purple-500" />{batch.name}
-                            </span>
-                          </label>
-                        );
-                      })}
+                  <div className="flex flex-col gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Select Batch</label>
+                      <Select
+                        value={assignBatchId ? String(assignBatchId) : undefined}
+                        onValueChange={(val) => setAssignBatchId(Number(val))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a batch..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {available.map(batch => (
+                            <SelectItem key={batch.id} value={String(batch.id)}>
+                              {batch.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
-                    {/* Pagination Controls */}
-                    {totalBatchPages > 1 && (
-                      <div className="border-t pt-3 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="text-xs text-gray-600 dark:text-gray-400">
-                            Page <span className="font-semibold">{batchPage}</span> of <span className="font-semibold">{totalBatchPages}</span>
-                            <span className="ml-2">({filteredAvail.length} batches available)</span>
-                          </div>
-                          <div className="flex gap-1">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setBatchPage(Math.max(1, batchPage - 1))}
-                              disabled={batchPage <= 1}
-                              className="h-7 w-7 p-0"
-                            >
-                              <ChevronLeft className="w-3 h-3" />
-                            </Button>
-
-                            {/* Indexed Page Numbers */}
-                            {getBatchPageNumbers().map(pageNum => (
-                              <Button
-                                key={pageNum}
-                                variant={pageNum === batchPage ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => setBatchPage(pageNum)}
-                                className="h-7 w-7 p-0 text-xs"
-                              >
-                                {pageNum}
-                              </Button>
+                    <div className="flex gap-4">
+                      <div className="space-y-2 flex-1">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Select Branch</label>
+                        <Select
+                          value={assignBranch || undefined}
+                          onValueChange={(val) => setAssignBranch(val)}
+                          disabled={!assignBatchId || fetchingFilters || availableBranches.length === 0}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select a branch..."} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableBranches.map(branch => (
+                              <SelectItem key={branch} value={branch}>{branch}</SelectItem>
                             ))}
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setBatchPage(Math.min(totalBatchPages, batchPage + 1))}
-                              disabled={batchPage >= totalBatchPages}
-                              className="h-7 w-7 p-0"
-                            >
-                              <ChevronRight className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        </div>
+                          </SelectContent>
+                        </Select>
                       </div>
-                    )}
 
-                    {selectedBatchIds.length > 0 && (
-                      <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
-                        <span className="text-sm text-gray-600">{selectedBatchIds.length} batch(es) selected</span>
-                        <Button onClick={handleAssign} disabled={assigning} className="gap-2">
+                      <div className="space-y-2 flex-1">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Select Semester</label>
+                        <Select
+                          value={assignSemester || undefined}
+                          onValueChange={(val) => setAssignSemester(val)}
+                          disabled={!assignBatchId || fetchingFilters || availableSemesters.length === 0}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select a semester..."} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableSemesters.map(semester => (
+                              <SelectItem key={String(semester)} value={String(semester)}>{semester}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {assignBatchId && (
+                      <div className="flex items-center justify-end pt-3 border-t border-gray-200 dark:border-gray-700">
+                        <Button onClick={handleAssign} disabled={assigning || !assignBranch || !assignSemester} className="gap-2">
                           {assigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                           Assign to Job
                         </Button>
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
               </CardContent>
             </Card>
