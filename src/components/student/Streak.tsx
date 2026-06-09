@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo, useRef } from 'react'
+import React, { useEffect, useState, useMemo, useRef } from 'react'
 import { fetchCurrentUserProblemSubmissions } from '@/lib/api'
 
 type StreakProps = { days?: number }
@@ -245,7 +245,6 @@ export default function Streak({ days = 365 }: StreakProps) {
                   return (
                     <div
                       key={key}
-                      title={`${d.toDateString()} — ${c} submission${c !== 1 ? 's' : ''}`}
                       onMouseEnter={(e) => setHover({ x: (e as any).clientX, y: (e as any).clientY, date: key, count: c })}
                       onMouseLeave={() => setHover(null)}
                       onClick={() => !isFuture && openDayModal(key)}

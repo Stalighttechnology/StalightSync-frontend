@@ -62,11 +62,27 @@ export default {
           payment:     'var(--brand-payment)',
         },
       },
-      borderRadius: {
-        '4xl': '2rem',
+      fontFamily: {
+        sans: [
+          'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont',
+          '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif',
+        ],
+        brand: ['Montserrat', 'sans-serif'],
       },
       fontSize: {
-        md: '1rem',
+        md:   ['1rem', { lineHeight: '1.6', letterSpacing: '-0.011em' }],
+        xs:   ['0.75rem',   { lineHeight: '1.5',  letterSpacing: '0em' }],
+        sm:   ['0.8125rem', { lineHeight: '1.55', letterSpacing: '-0.006em' }],
+        base: ['0.9375rem', { lineHeight: '1.6',  letterSpacing: '-0.011em' }],
+        lg:   ['1.0625rem', { lineHeight: '1.55', letterSpacing: '-0.014em' }],
+        xl:   ['1.1875rem', { lineHeight: '1.45', letterSpacing: '-0.017em' }],
+        '2xl':['1.375rem',  { lineHeight: '1.35', letterSpacing: '-0.021em' }],
+        '3xl':['1.625rem',  { lineHeight: '1.25', letterSpacing: '-0.025em' }],
+        '4xl':['1.875rem',  { lineHeight: '1.15', letterSpacing: '-0.03em'  }],
+        '5xl':['2.25rem',   { lineHeight: '1.1',  letterSpacing: '-0.035em' }],
+      },
+      borderRadius: {
+        '4xl': '2rem',
       },
       gridTemplateColumns: {
         53: 'repeat(53, minmax(0, 1fr))',

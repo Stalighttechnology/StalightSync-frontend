@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { Suspense, useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -333,10 +333,21 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
 
       setLeaderboardData(
         students.slice(0, 3).map((u: any) => {
+          const rawImage = u.profile_picture_url ?? u.image ?? null;
+          let imageResolved = null;
+          if (rawImage) {
+            if (rawImage.startsWith('http') || rawImage.startsWith('data:')) {
+              imageResolved = rawImage;
+            } else {
+              const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+              const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
+              imageResolved = `${baseUrl}${rawImage}`;
+            }
+          }
           return {
             id: String(u.id ?? ''),
             name: u.name ?? u.first_name ?? u.username ?? null,
-            image: u.profile_picture_url ?? u.image ?? null,
+            image: imageResolved,
             totalScore: u.total_score // Use score directly (already a percentage 0-100)
           };
         })
@@ -386,7 +397,7 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
                 `}
                 style={{ backgroundColor: item.bg }}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
                     {item.image ? (
                       <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
@@ -394,10 +405,12 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
                       <div className="bg-white/20 rounded-full w-full h-full flex items-center justify-center text-xs font-bold">?</div>
                     )}
                   </div>
-                  <span className="truncate font-semibold tracking-wide">{item.label}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px]">{item.label}</span>
+                    <span className="text-xs text-white/80 font-medium">{item.score}% Score</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="font-bold">{item.score}%</span>
+                <div className="flex items-center flex-shrink-0">
                   <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-12 md:h-12 object-contain' alt="medal" />
                 </div>
               </div>
@@ -798,56 +811,24 @@ const Dashboard = () => {
             <LeaderBoard leaderboard={Data?.leaderboard} />
           </div>
 
-          {/* Redesigned Premium Daily Inspiration Section (Ultra-Compact Horizontal Banner with Animations) */}
-          <Card className="relative overflow-hidden bg-gradient-to-r from-indigo-50/80 via-purple-50/60 to-pink-50/40 dark:from-slate-900/95 dark:via-purple-950/20 dark:to-slate-900/95 py-3.5 px-6 rounded-2xl border border-indigo-100/60 dark:border-indigo-950/30 shadow-sm min-h-[72px] flex items-center group transition-all duration-300 hover:scale-[1.005] hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-900/60">
-            {/* Native Inline SVG Mountain & Flag Vector Illustration */}
-            <svg viewBox="0 0 200 120" className="absolute right-0 bottom-0 h-full w-auto opacity-35 dark:opacity-15 pointer-events-none z-0">
-              <defs>
-                <linearGradient id="sun-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="mountain-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
-                </linearGradient>
-                <linearGradient id="flag-fill" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#9333ea" />
-                  <stop offset="100%" stopColor="#d946ef" />
-                </linearGradient>
-              </defs>
-              {/* Sun/Glow */}
-              <circle cx="120" cy="60" r="30" fill="url(#sun-glow)" className="animate-sun" />
-              
-              {/* Stylized Birds */}
-              <path d="M35 50 Q38 47 41 50 Q44 47 47 50" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="0.8" fill="none" className="animate-birds" />
-              
-              {/* Mountain Peak */}
-              <path d="M80 120 L120 45 L160 120 Z" fill="url(#mountain-fill)" />
-              
-              {/* Flagpole & Flag */}
-              <line x1="120" y1="45" x2="120" y2="25" stroke="#9333ea" strokeWidth="1" />
-              <path d="M120 25 L132 29 L120 33 Z" fill="url(#flag-fill)" className="animate-flag" />
-            </svg>
-
-            {/* Gradient Mask to ensure text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-indigo-50/10 dark:to-transparent pointer-events-none z-0"></div>
+          {/* Premium Daily Inspiration Section */}
+          <Card className="relative overflow-hidden bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-950 py-5 px-6 rounded-2xl border border-purple-500/20 shadow-xl min-h-[80px] flex items-center group transition-all duration-300 hover:shadow-purple-500/10 hover:border-purple-500/30">
+            {/* Abstract Premium Glow Background */}
+            <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-purple-600/15 rounded-full blur-3xl pointer-events-none z-0"></div>
+            <div className="absolute -bottom-10 left-1/4 w-[150px] h-[150px] bg-indigo-600/10 rounded-full blur-2xl pointer-events-none z-0"></div>
             
-            <div className="relative flex items-center justify-between gap-4 w-full z-10">
-              <div className="flex items-center gap-4 min-w-0 flex-1">
-                {/* Compact Quote Icon badge */}
-                <div className="flex-shrink-0 p-2 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
-                  <Quote className="w-4 h-4" />
-                </div>
-                
-                {/* Content all inline */}
-                <div className="flex flex-col md:flex-row md:items-center gap-1.5 md:gap-3 min-w-0">
-                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-100/50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full border border-indigo-200/10 self-start md:self-auto">
-                    Daily Inspiration
-                  </span>
-                  <div className="text-xs md:text-sm lg:text-base font-medium font-serif italic text-slate-800 dark:text-slate-100 leading-normal">
-                    <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
-                  </div>
+            <div className="relative flex items-center gap-4 w-full z-10">
+              {/* Premium Quote Icon badge */}
+              <div className="flex-shrink-0 p-3 rounded-xl bg-purple-500/10 text-purple-300 dark:text-purple-300 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:bg-purple-500/20">
+                <Quote className="w-5 h-5 text-[#ff59f9]" />
+              </div>
+              
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#ff59f9] bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20 w-fit">
+                  Daily Inspiration
+                </span>
+                <div className="text-xs sm:text-sm md:text-base font-semibold font-serif italic text-white leading-relaxed tracking-wide">
+                  <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
                 </div>
               </div>
             </div>

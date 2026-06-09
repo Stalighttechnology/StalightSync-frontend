@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface NavbarProps {
   role: 'admin' | 'student' | 'batch-admin' | 'company';
@@ -9,22 +9,16 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    const userData = localStorage.getItem('user_data');
-    if (userData) {
-      try { setUser(JSON.parse(userData)); } catch (e) { console.error(e); }
-    }
-
-    const handleUserUpdate = () => {
-      const freshData = localStorage.getItem('user_data');
-      if (freshData) {
-        try { setUser(JSON.parse(freshData)); } catch (e) { console.error(e); }
-      }
+    const load = () => {
+      const raw = localStorage.getItem('user_data');
+      if (raw) { try { setUser(JSON.parse(raw)); } catch (e) {} }
     };
-    window.addEventListener('storage', handleUserUpdate);
-    window.addEventListener('user_data:updated', handleUserUpdate);
+    load();
+    window.addEventListener('storage', load);
+    window.addEventListener('user_data:updated', load);
     return () => {
-      window.removeEventListener('storage', handleUserUpdate);
-      window.removeEventListener('user_data:updated', handleUserUpdate);
+      window.removeEventListener('storage', load);
+      window.removeEventListener('user_data:updated', load);
     };
   }, []);
 
@@ -32,15 +26,19 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
     ? String(user.first_name).trim()
     : (user?.name ? String(user.name).split(' ')[0] : (userName || 'Student'));
 
-  // Role subtitle based on user role
-  const subtitle = role === 'student' ? 'STUDENT DASHBOARD' : `${role.replace('-', ' ').toUpperCase()} PORTAL`;
+  const subtitle = role === 'student'
+    ? 'STUDENT DASHBOARD'
+    : `${role.replace('-', ' ').toUpperCase()} PORTAL`;
 
   return (
     <div className="flex flex-col items-start select-none">
-      <h2 className="student-heading text-xl lg:text-2xl font-extrabold text-slate-800 dark:text-slate-200 m-0 leading-tight">
-        Welcome, <span className="text-[#9333ea] dark:text-indigo-400">{displayName}</span>
-      </h2>
-      <span className="text-[9px] md:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mt-1">
+      {/* Matches image: "Welcome, admin" — "Welcome," light, name bold purple */}
+      <p className="m-0 text-[15px] font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+        Welcome,{' '}
+        <span className="text-[#9333ea] dark:text-purple-400">{displayName}</span>
+      </p>
+      {/* Subtitle: small caps, muted */}
+      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mt-0.5">
         {subtitle}
       </span>
     </div>

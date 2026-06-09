@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
@@ -459,108 +459,120 @@ export default function CodingProblemPage() {
   const nextProblem = currentProblemIndex >= 0 ? topicProblems[currentProblemIndex + 1] : null
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans pb-12">
       {problem?.solved && (
-        <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 border-b border-[#e9d5ff] dark:border-purple-700 px-4 py-4">
-          <div className="container mx-auto">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">✓</span>
-              <div>
-                <p className="font-semibold text-purple-900 dark:text-purple-200">Previously Solved</p>
-                <p className="text-sm text-[#9333ea] dark:text-purple-300">You can re-solve this problem to practice or improve your solution.</p>
-              </div>
+        <div className="bg-purple-50/80 dark:bg-purple-950/20 border-b border-purple-100 dark:border-purple-900/40 px-6 py-3.5 transition-all duration-300">
+          <div className="max-w-7xl mx-auto flex items-center gap-3">
+            <Check className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" strokeWidth={3} />
+            <div>
+              <p className="font-semibold text-sm text-purple-900 dark:text-purple-200">Previously Solved</p>
+              <p className="text-xs text-purple-700/80 dark:text-purple-400/80">You have completed this challenge. You can re-solve this problem to practice or improve your solution.</p>
             </div>
           </div>
         </div>
       )}
       
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {/* Navigation & Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Coding Problem</h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">{problem.title}</p>
+            <div className="flex items-center gap-2 text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+              <span>Coding Practice</span>
+              <span>•</span>
+              <span>{formattedTopicName}</span>
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight mt-1 text-slate-900 dark:text-white">{problem.title}</h1>
           </div>
           <Link to={`/learn-practice/${topic}`}>
-            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700">Back to {formattedTopicName}</Button>
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-slate-50 !text-slate-700 !border-slate-200 hover:!border-purple-500 hover:!text-purple-600 dark:!bg-slate-900 dark:!text-slate-300 dark:!border-slate-800 dark:hover:!bg-slate-800 dark:hover:!text-white transition-all duration-200 rounded-xl px-5 py-2.5 font-semibold shadow-sm">
+              ← Back to {formattedTopicName}
+            </Button>
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{problem.title}</h2>
-                {isCompleted && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                    Completed
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          {/* Left Column: Problem details */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-md p-6 sm:p-8 flex flex-col gap-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Problem Description</h2>
+                <div className="flex gap-2">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
+                    problem.difficulty === 'Easy' ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50' :
+                    problem.difficulty === 'Medium' ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/50' :
+                    'bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/50'
+                  }`}>
+                    {problem.difficulty}
                   </span>
-                )}
+                  {isCompleted && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800/50">
+                      Completed
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${
-                problem.difficulty === 'Easy' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700' :
-                problem.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
-                'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
-              }`}>
-                {problem.difficulty}
-              </span>
 
-              <div className="space-y-4 mt-6">
-                <div>
-                  <h3 className="font-semibold mb-2">Problem Explanation</h3>
-                  <p className="text-gray-700 dark:text-gray-300">{problemDetails.explanation}</p>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border">
-                    <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Input Format</h4>
-                    <p className="text-sm">{problemDetails.inputFormat}</p>
+              <div className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-medium">
+                {problemDetails.explanation}
+              </div>
+              
+              <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800/60">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-4 bg-slate-50 dark:bg-slate-950/40 rounded-xl border border-slate-100 dark:border-slate-800/60">
+                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Input Format</h4>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">{problemDetails.inputFormat}</p>
                   </div>
-                  <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border">
-                    <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Output Format</h4>
-                    <p className="text-sm">{problemDetails.outputFormat}</p>
+                  <div className="p-4 bg-slate-50 dark:bg-slate-950/40 rounded-xl border border-slate-100 dark:border-slate-800/60">
+                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Output Format</h4>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">{problemDetails.outputFormat}</p>
                   </div>
                 </div>
 
-                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-                  <h4 className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-2">Sample Input</h4>
-                  <pre className="text-sm font-mono">{problemDetails.sampleInput}</pre>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                  <div className="p-4 bg-slate-950 dark:bg-slate-950 rounded-xl border border-slate-800 text-slate-100 font-mono">
+                    <h4 className="text-[10px] font-bold text-[#ff59f9] uppercase tracking-widest mb-2 font-sans">Sample Input</h4>
+                    <pre className="text-xs leading-normal whitespace-pre-wrap">{problemDetails.sampleInput}</pre>
+                  </div>
+
+                  <div className="p-4 bg-slate-950 dark:bg-slate-950 rounded-xl border border-slate-800 text-slate-100 font-mono">
+                    <h4 className="text-[10px] font-bold text-[#22c55e] uppercase tracking-widest mb-2 font-sans">Sample Output</h4>
+                    <pre className="text-xs leading-normal whitespace-pre-wrap">{problemDetails.sampleOutput}</pre>
+                  </div>
                 </div>
 
-                <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-100 dark:border-green-800">
-                  <h4 className="text-xs font-bold text-green-600 dark:text-green-400 uppercase tracking-wider mb-2">Sample Output</h4>
-                  <pre className="text-sm font-mono">{problemDetails.sampleOutput}</pre>
+                <div className="pt-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 p-0 h-auto hover:bg-transparent font-bold text-xs gap-1.5 cursor-pointer"
+                    onClick={() => setShowHint(!showHint)}
+                  >
+                    💡 {showHint ? 'Hide Hint' : 'Need a Hint?'}
+                  </Button>
                 </div>
-
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="w-fit text-blue-600 dark:text-blue-400 p-0 h-auto hover:bg-transparent"
-                  onClick={() => setShowHint(!showHint)}
-                >
-                  {showHint ? 'Hide Hint' : 'Need a Hint?'}
-                </Button>
               </div>
           </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between mb-2">
+ 
+          {/* Right Column: Code Editor & Execution */}
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-5 py-3 rounded-2xl border border-slate-100 dark:border-slate-800/60 shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Language:</span>
-                <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded uppercase">{language}</span>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Language:</span>
+                <span className="text-xs font-bold px-2.5 py-1 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 rounded-lg uppercase tracking-wide">{language}</span>
               </div>
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setIsFullscreen(!isFullscreen)}
-                className="text-xs"
+                className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
-                {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                {isFullscreen ? 'Exit Fullscreen' : '💻 Fullscreen Mode'}
               </Button>
             </div>
-
-            <div className={`bg-white dark:bg-gray-800 border rounded-lg overflow-hidden mt-4 ${isFullscreen ? 'h-[calc(100vh-120px)]' : ''}`}>
+ 
+            <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-md ${isFullscreen ? 'fixed inset-0 z-50 h-screen pt-4' : ''}`}>
               <Editor
                 key={`${topic}-${id}-${language}`}
-                height={isFullscreen ? "100%" : "400px"}
+                height={isFullscreen ? "calc(100vh - 100px)" : "420px"}
                 language={language}
                 value={code}
                 onChange={handleCodeChange}
@@ -570,33 +582,39 @@ export default function CodingProblemPage() {
                   minimap: { enabled: false },
                   fontSize,
                   lineNumbers: 'on',
-                  roundedSelection: false,
+                  roundedSelection: true,
                   scrollBeyondLastLine: false,
                   automaticLayout: true,
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
                 }}
               />
             </div>
-
+ 
             {!isFullscreen && (
               <>
-                <Card className="mt-4">
-                  <CardHeader>
-                    <CardTitle className="text-sm">Output</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <pre className="bg-black border border-slate-700 p-4 rounded-md text-sm font-mono whitespace-pre-wrap break-words max-h-[280px] overflow-y-auto">
+                {/* Console Output Terminal */}
+                <Card className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-md">
+                  <div className="bg-slate-900 dark:bg-slate-950 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <span className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Execution Output</span>
+                    <div className="flex gap-1.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                    </div>
+                  </div>
+                  <CardContent className="p-0 bg-slate-950">
+                    <pre className="p-5 text-xs font-mono text-slate-100 whitespace-pre-wrap break-words max-h-[200px] overflow-y-auto min-h-[80px] leading-relaxed">
                       {output.split('\n').map((line, i) => {
                         const lower = String(line).toLowerCase();
                         const isFailed = lower.includes('failed') || lower.includes('error');
                         const isPassed = lower.includes('passed');
-
+ 
                         return (
                           <div
                             key={i}
-                            className={isFailed ? 'text-red-400' : 'text-white'}
+                            className={isFailed ? 'text-red-400' : 'text-slate-300'}
                             style={
-                              // Use a direct inline color for PASSED lines so parent styles can't override it.
-                              isPassed && !isFailed ? { color: '#4ade80' } : undefined
+                              isPassed && !isFailed ? { color: '#22c55e', fontWeight: 'bold' } : undefined
                             }
                           >
                             {line}
@@ -606,20 +624,21 @@ export default function CodingProblemPage() {
                     </pre>
                   </CardContent>
                 </Card>
-
-                <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border mt-4">
+ 
+                {/* Action buttons & Editor controls */}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-md">
                   <div className="flex flex-wrap items-center gap-3">
                     <Button
                       onClick={runCode}
                       disabled={isRunning}
-                      className="!bg-blue-600 hover:!bg-blue-700 !text-white"
+                      className="!bg-[#3b82f6] hover:!bg-[#2563eb] !text-white rounded-xl font-bold px-6 py-2.5 shadow-md active:scale-95 transition-all duration-150 cursor-pointer"
                     >
                       {isRunning ? 'Running...' : 'Run Code'}
                     </Button>
                     <Button
                       disabled={isRunning || isSubmitting || code.trim().length === 0 || !allPassed}
                       onClick={submitCode}
-                      className="!bg-green-600 hover:!bg-green-700 !text-white"
+                      className="!bg-[#9333ea] hover:!bg-[#a855f7] !text-white disabled:!bg-slate-200 dark:disabled:!bg-slate-800 disabled:!text-slate-400 rounded-xl font-bold px-6 py-2.5 shadow-md active:scale-95 transition-all duration-150 cursor-pointer"
                       title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}
                     >
                       {isSubmitting
@@ -634,7 +653,7 @@ export default function CodingProblemPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="!bg-gray-700 !text-white hover:!bg-gray-800"
+                        className="!bg-slate-100 dark:!bg-slate-800 !text-slate-700 dark:!text-slate-300 hover:!bg-slate-200 dark:hover:!bg-slate-700 rounded-xl px-4 py-2 font-bold cursor-pointer"
                         onClick={() => {
                           setCode('')
                           setAllPassed(false)
@@ -644,23 +663,23 @@ export default function CodingProblemPage() {
                           setShowSuccessPopup(false)
                         }}
                       >
-                        Clear & Start Over
+                        Clear & Restart
                       </Button>
                     )}
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <button onClick={() => setFontSize(Math.max(10, fontSize - 2))} className="text-gray-600 hover:text-gray-800">A-</button>
-                      <span className="text-sm">{fontSize}px</span>
-                      <button onClick={() => setFontSize(Math.min(24, fontSize + 2))} className="text-gray-600 hover:text-gray-800">A+</button>
+ 
+                  <div className="flex items-center justify-between sm:justify-end gap-5">
+                    <div className="flex items-center gap-2.5 bg-slate-100/80 dark:bg-slate-950/40 px-3 py-1.5 rounded-xl border border-slate-200/40">
+                      <button onClick={() => setFontSize(Math.max(10, fontSize - 2))} className="text-slate-500 hover:text-slate-850 dark:hover:text-white text-xs font-black select-none">A-</button>
+                      <span className="text-xs font-semibold select-none">{fontSize}px</span>
+                      <button onClick={() => setFontSize(Math.min(24, fontSize + 2))} className="text-slate-500 hover:text-slate-850 dark:hover:text-white text-xs font-black select-none">A+</button>
                     </div>
-
+ 
                     <Select value={language} onValueChange={(value) => setLanguage(value as SupportedExecutionLanguage)}>
-                      <SelectTrigger className="w-40">
+                      <SelectTrigger className="w-36 rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="rounded-xl">
                         <SelectItem value="python">Python</SelectItem>
                         <SelectItem value="javascript">JavaScript</SelectItem>
                       </SelectContent>
@@ -672,7 +691,7 @@ export default function CodingProblemPage() {
           </div>
         </div>
       </div>
-
+ 
       <SubmissionSuccessPopup
         isOpen={showSuccessPopup}
         onClose={() => setShowSuccessPopup(false)}
@@ -684,19 +703,19 @@ export default function CodingProblemPage() {
         secondaryActionHref={nextProblem ? `/coding-problem/${topic}/${nextProblem.id}` : undefined}
         onSecondaryAction={nextProblem ? () => setShowSuccessPopup(false) : undefined}
       />
-
+ 
       {submissionModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))} />
-          <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl border p-5">
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))} />
+          <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 p-6 z-10">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${submissionModal.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'}`}>
+                <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${submissionModal.status === 'failed' ? 'bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800/40' : 'bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800/40'}`}>
                   {submissionModal.status === 'failed' ? 'Wrong Answer' : 'Submission Error'}
                 </div>
-                {submissionModal.message && <div className="mt-3 text-sm text-gray-700">{submissionModal.message}</div>}
+                {submissionModal.message && <div className="mt-4 text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">{submissionModal.message}</div>}
               </div>
-              <button type="button" onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))} className="text-gray-500 hover:text-gray-800 text-sm">Close</button>
+              <button type="button" onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))} className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-bold cursor-pointer">Close</button>
             </div>
           </div>
         </div>

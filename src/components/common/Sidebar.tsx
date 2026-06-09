@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  LayoutDashboard, Users, Building2, X, Calendar, Mail, 
-  Code2, Briefcase, Star, CheckCircle2, Target, GraduationCap, 
+import {
+  LayoutDashboard, Users, Building2, X, Calendar, Mail,
+  Code2, Briefcase, Star, CheckCircle2, Target, GraduationCap,
   BookOpen, Award, Activity, Plus
 } from "lucide-react";
 import { SignOutButton } from "@/components/common/SignOutButton";
@@ -106,10 +106,10 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
   return (
     <div className="h-full w-full overflow-y-auto flex flex-col bg-white dark:bg-slate-900">
       <div className="flex items-center justify-center shrink-0 h-20 border-b border-slate-200 dark:border-slate-800 gap-3">
-        <img src="/applogo.png" alt="Stalight Sync" className="w-10 h-10 object-contain rounded-xl shadow-sm" />
-        <span className="text-2xl font-extrabold tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
+        <img src="/applogo.png" alt="" className="w-10 h-10 object-contain rounded-xl shadow-sm" />
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }} className="text-2xl tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
       </div>
-      
+
       <nav className="flex-1 w-full px-3 lg:px-4 py-6 flex flex-col gap-2 overflow-y-auto">
         {navItems.map((item, index) => {
           const Icon = item.icon;
@@ -118,11 +118,10 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
               key={index}
               to={item.to}
               onClick={() => callBack(false)}
-              className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium ${
-                isActive(item.to)
+              className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium ${isActive(item.to)
                   ? 'bg-[#9333ea] text-white shadow-md'
                   : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#9333ea] dark:text-gray-300 dark:hover:bg-slate-800'
-              }`}
+                }`}
             >
               {Icon && <Icon className="w-5 h-5" />}
               {item.value}
@@ -130,7 +129,7 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
           );
         })}
       </nav>
-      
+
       <section className="shrink-0 w-full p-6 border-t border-[#E5E7EB] bg-[#F5F6FA] dark:bg-slate-900 flex justify-center">
         <SignOutButton className="w-full max-w-[200px] py-3 text-lg font-semibold rounded-xl bg-[#9333ea] text-white hover:bg-[#9147e0] transition-all duration-200 shadow-lg" />
       </section>
