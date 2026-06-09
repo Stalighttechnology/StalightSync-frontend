@@ -65,7 +65,6 @@ const Login = () => {
         throw new Error(data.error || 'Invalid email or password')
       }
 
-      // data contains: access, refresh, user, requires_password_change
       signIn(data)
 
       const redirect = getDefaultRedirectPath(data.user?.role)
@@ -79,197 +78,159 @@ const Login = () => {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#F7F4FF]">
+    <main className="relative min-h-screen w-full flex items-center justify-center bg-[#F7F4FF] p-4 sm:p-6 overflow-hidden">
 
-      {/* Background */}
-      <div className="absolute inset-0 overflow-hidden">
-
-        {/* Blur */}
+      {/* Background Blur Effects */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute left-[-120px] top-[-120px] h-[320px] w-[320px] rounded-full bg-[#7C3AED]/10 blur-3xl"></div>
-
         <div className="absolute bottom-[-120px] right-[-120px] h-[320px] w-[320px] rounded-full bg-[#8B5CF6]/10 blur-3xl"></div>
-
       </div>
 
-      {/* Main Layout */}
-      <div className="relative z-10 flex min-h-screen items-center justify-center p-4 lg:p-8">
+      {/* Main Split Card - Adjusted for 100% visibility without scrolling */}
+      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row overflow-hidden rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] max-h-[95vh] lg:max-h-[700px]">
 
-        {/* Main Split Card */}
-        <div className="grid w-full max-w-7xl overflow-hidden rounded-[40px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] lg:grid-cols-2">
+        {/* LEFT SIDE: Illustration */}
+        <section className="relative hidden lg:flex lg:w-1/2 items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
+          {/* Decorative Shapes */}
+          <div className="absolute right-[-150px] top-[-150px] h-[400px] w-[400px] rounded-full bg-white/10"></div>
+          <div className="absolute bottom-[-150px] left-[-100px] h-[400px] w-[400px] rounded-full bg-white/5"></div>
 
-          {/* LEFT SIDE */}
-          <section className="relative hidden min-h-[760px] overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9] lg:flex items-center justify-center">
-
-            {/* Shapes */}
-            <div className="absolute right-[-180px] top-[-180px] h-[500px] w-[500px] rounded-full bg-white/10"></div>
-
-            <div className="absolute bottom-[-220px] left-[-120px] h-[500px] w-[500px] rounded-full bg-white/5"></div>
-
-            {/* Floating Image */}
+          {/* Illustration Container */}
+          <div className="relative z-10 w-full max-w-md p-8">
             <AuthIllustration />
+          </div>
+        </section>
 
-          </section>
+        {/* RIGHT SIDE: Form */}
+        <section className="relative flex w-full lg:w-1/2 flex-col justify-center bg-[#FCFAFF] px-6 py-8 sm:px-10 lg:px-12">
+          {/* Soft Shape */}
+          <div className="absolute right-[-80px] top-[-80px] h-[200px] w-[200px] rounded-full bg-[#7C3AED]/5 pointer-events-none"></div>
 
-          {/* RIGHT SIDE */}
-          <section className="relative flex items-center justify-center bg-[#FCFAFF] px-6 py-12 sm:px-10 lg:px-14">
+          {/* Form Container */}
+          <div className="relative z-10 w-full max-w-[380px] mx-auto">
 
-            {/* Soft Shape */}
-            <div className="absolute right-[-100px] top-[-100px] h-[250px] w-[250px] rounded-full bg-[#7C3AED]/5"></div>
-
-            {/* Form Container */}
-            <div className="relative z-10 w-full max-w-md">
-
-              {/* Mobile Image */}
-              <div className="mb-8 flex justify-center lg:hidden">
-                <div className="w-[240px]">
-                  <AuthIllustration />
-                </div>
+            {/* Mobile Image */}
+            <div className="mb-4 flex justify-center lg:hidden">
+              <div className="w-[160px]">
+                <AuthIllustration />
               </div>
-
-              {/* Logo */}
-              <div className="flex justify-center">
-
-                <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-8 py-3 shadow-[0_10px_30px_rgba(124,58,237,0.28)]">
-
-                  <h1 className="text-3xl font-black text-white">
-                    Stalight Sync
-                  </h1>
-
-                </div>
-              </div>
-
-              {/* Heading */}
-              <div className="mt-10 text-center">
-
-                <h2 className="text-4xl font-black text-gray-900">
-                  Welcome Back
-                </h2>
-
-                <p className="mt-3 text-gray-500">
-                  Sign in to continue
-                </p>
-
-              </div>
-
-              {/* Form */}
-              <form
-                onSubmit={handleSubmit}
-                className="mt-10 space-y-6"
-              >
-
-                {/* Email */}
-                <div>
-
-                  <label className="mb-2 block text-sm font-semibold text-gray-700">
-                    Email Address
-                  </label>
-
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
-                  />
-
-                </div>
-
-                {/* Password */}
-                <div>
-
-                  <label className="mb-2 block text-sm font-semibold text-gray-700">
-                    Password
-                  </label>
-
-                  <div className="relative">
-
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      name="password"
-                      placeholder="Enter your password"
-                      required
-                      value={formData.password}
-                      onChange={handleChange}
-                      className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 pr-12 text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPassword(!showPassword)
-                      }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors duration-300 hover:text-[#7C3AED]"
-                    >
-                      {showPassword ? (
-                        <EyeOff size={20} />
-                      ) : (
-                        <Eye size={20} />
-                      )}
-                    </button>
-
-                  </div>
-                </div>
-
-                {/* Forgot Password */}
-                <div className="flex justify-end">
-
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm font-medium text-[#7C3AED] transition-colors duration-300 hover:text-[#8B5CF6]"
-                  >
-                    Forgot Password?
-                  </Link>
-
-                </div>
-
-                {/* Error message */}
-                {error && (
-                  <div className="rounded-2xl border border-red-200 bg-red-50/80 px-5 py-4 text-sm text-red-600 shadow-sm backdrop-blur-sm">
-                    <p className="font-semibold">{error}</p>
-                    
-                    {error.includes('not purchased Stalight Sync') && (
-                      <div className="mt-4 border-t border-red-200/60 pt-3">
-                        <Link
-                          to="/signup"
-                          className="inline-flex items-center rounded-lg bg-red-100 px-3 py-1.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-200"
-                        >
-                          Enable Sync for your Organization
-                          <span className="ml-1 text-sm leading-none">→</span>
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Sign In */}
-                <button
-                  type="submit"
-                  disabled={pending}
-                  className="w-full rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-4 font-semibold text-white shadow-[0_12px_35px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_45px_rgba(124,58,237,0.38)] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {pending ? 'Signing In...' : 'Sign In'}
-                </button>
-
-                {/* Footer */}
-                <p className="pt-4 text-center text-sm text-gray-600">
-
-                  Don&apos;t have an account?{' '}
-
-                  <Link
-                    to="/signup"
-                    className="font-semibold text-[#7C3AED] hover:text-[#8B5CF6]"
-                  >
-                    Sign Up
-                  </Link>
-
-                </p>
-
-              </form>
             </div>
-          </section>
-        </div>
+
+            {/* Logo */}
+            <div className="flex justify-center mb-6">
+              <div className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-6 py-2 shadow-[0_8px_20px_rgba(124,58,237,0.25)]">
+                <h1 className="text-xl sm:text-2xl font-black text-white">
+                  Stalight Sync
+                </h1>
+              </div>
+            </div>
+
+            {/* Heading */}
+            <div className="text-center mb-6">
+              <h2 className="text-2xl sm:text-3xl font-black text-gray-900">
+                Welcome Back
+              </h2>
+              <p className="mt-1.5 text-gray-500 text-sm">
+                Sign in to continue
+              </p>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+
+              {/* Email */}
+              <div>
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold text-gray-700">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 sm:py-3 text-sm text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
+                />
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold text-gray-700">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 sm:py-3 pr-12 text-sm text-gray-900 shadow-sm outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#7C3AED] focus:ring-4 focus:ring-[#7C3AED]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors duration-300 hover:text-[#7C3AED]"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Forgot Password */}
+              <div className="flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs sm:text-sm font-medium text-[#7C3AED] transition-colors duration-300 hover:text-[#8B5CF6]"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
+
+              {/* Error message */}
+              {error && (
+                <div className="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-xs sm:text-sm text-red-600 shadow-sm backdrop-blur-sm">
+                  <p className="font-semibold">{error}</p>
+
+                  {error.includes('not purchased Stalight Sync') && (
+                    <div className="mt-2.5 border-t border-red-200/60 pt-2.5">
+                      <Link
+                        to="/signup"
+                        className="inline-flex items-center rounded-lg bg-red-100 px-3 py-1.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-200"
+                      >
+                        Enable Sync for your Organization
+                        <span className="ml-1 text-sm leading-none">→</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Sign In Button */}
+              <button
+                type="submit"
+                disabled={pending}
+                className="w-full mt-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] py-3 text-sm sm:text-base font-semibold text-white shadow-[0_8px_25px_rgba(124,58,237,0.28)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_12px_30px_rgba(124,58,237,0.38)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {pending ? 'Signing In...' : 'Sign In'}
+              </button>
+
+              {/* Footer */}
+              <p className="pt-2 text-center text-xs sm:text-sm text-gray-600">
+                Don&apos;t have an account?{' '}
+                <Link
+                  to="/signup"
+                  className="font-semibold text-[#7C3AED] hover:text-[#8B5CF6]"
+                >
+                  Sign Up
+                </Link>
+              </p>
+
+            </form>
+          </div>
+        </section>
       </div>
     </main>
   )
