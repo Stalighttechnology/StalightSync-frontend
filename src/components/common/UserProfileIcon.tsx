@@ -41,11 +41,20 @@ const UserProfileIcon = ({ isOptionEnabled = true }: UserProfileTypes) => {
     return null
   }
 
+  const getAvatarUrl = () => {
+    const pic = user.image || (user as any).profile_picture_url || (user as any).profilePictureUrl;
+    if (!pic) return '/logo.png';
+    if (pic.startsWith('http')) return pic;
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+    const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
+    return `${baseUrl}${pic}`;
+  }
+
   if (isOptionEnabled === false) {
     return (
       <img
-        src={user.image ?? '/logo.png'}
-        className="rounded-full object-center"
+        src={getAvatarUrl()}
+        className="rounded-full object-center object-cover"
         height={42}
         width={42}
         alt="user image"
@@ -57,8 +66,8 @@ const UserProfileIcon = ({ isOptionEnabled = true }: UserProfileTypes) => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <img
-          src={user.image ?? '/logo.png'}
-          className="rounded-full object-center cursor-pointer"
+          src={getAvatarUrl()}
+          className="rounded-full object-center object-cover cursor-pointer hover:opacity-85 transition-opacity"
           height={42}
           width={42}
           alt="user image"

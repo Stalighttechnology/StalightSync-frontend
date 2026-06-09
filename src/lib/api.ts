@@ -17,8 +17,11 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
 
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string>),
-    'Content-Type': 'application/json',
   };
+
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   // If the frontend has a stored user payload with an organization, include
   // it as a header so backend middleware can scope the request reliably.

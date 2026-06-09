@@ -133,9 +133,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const handleStorageChange = () => refreshAuth()
     window.addEventListener('storage', handleStorageChange)
+    window.addEventListener('user_data_updated', handleStorageChange)
 
     return () => {
       window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('user_data_updated', handleStorageChange)
     }
   }, [])
 

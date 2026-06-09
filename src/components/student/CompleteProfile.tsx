@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,21 +9,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
   User, Briefcase, Code, Award, GraduationCap,
-  FileText, Lock, Shield, Edit3, ChevronRight,
-  Activity, CheckCircle2, Sparkles, Save
+  Lock, Edit3, Sparkles, Save, Camera, Loader2,
+  Phone, Mail, MapPin, Hash, CheckCircle2, ChevronRight
 } from "lucide-react";
-import { apiFetch, getCurrentUser, fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from "@/lib/api";
+import { apiFetch, getCurrentUser } from "@/lib/api";
 import { toast } from "sonner";
-import { problemsData } from "@/lib/problems-data";
 
 interface ProfileData {
-  summary?: string
-  workExperience?: string
-  projects?: string
-  skills?: string
-  education?: string
-  certifications?: string
-  batch?: string
+  summary?: string;
+  workExperience?: string;
+  projects?: string;
+  skills?: string;
+  education?: string;
+  certifications?: string;
+  batch?: string;
+  roll_number?: string;
+  branch?: string;
+  semester?: string;
+  section?: string;
+  phone?: string;
 }
 
 interface ScoreData {
@@ -44,539 +48,797 @@ interface ScoreData {
 }
 
 const CompleteProfile = () => {
-  const [isEditing, setIsEditing] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [rawProfileText, setRawProfileText] = useState('')
-  const [isParsing, setIsParsing] = useState(false)
-  const [userData, setUserData] = useState<any>(null)
-  const [interviewStats, setInterviewStats] = useState({ total: 0, completed: 0, inProgress: 0 })
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userData, setUserData] = useState<any>(null);
+  const [interviewStats, setInterviewStats] = useState({ total: 0, completed: 0, inProgress: 0 });
   const [formData, setFormData] = useState<ProfileData>({
-    summary: '', workExperience: '', projects: '', skills: '', education: '', certifications: '', batch: ''
-  })
-  const [scoreData, setScoreData] = useState<ScoreData | null>(null)
-  const [codingPerformancePct, setCodingPerformancePct] = useState<number | null>(null)
-  const [interviewPerformancePct, setInterviewPerformancePct] = useState<number | null>(null)
-  const [isScoring, setIsScoring] = useState(false)
-  const [passwords, setPasswords] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' })
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [batchDetails, setBatchDetails] = useState<any>(null)
+    summary: "", workExperience: "", projects: "", skills: "", education: "", certifications: "", batch: "",
+    roll_number: "", branch: "", semester: "", section: "", phone: ""
+  });
+  const [codingPerformancePct, setCodingPerformancePct] = useState<number | null>(null);
+  const [interviewPerformancePct, setInterviewPerformancePct] = useState<number | null>(null);
+  const [passwords, setPasswords] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" });
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [batchDetails, setBatchDetails] = useState<any>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadProfile()
-    loadUserData()
-  }, [])
+    setImageError(false);
+  }, [userData?.profile_picture_url]);
+
+  useEffect(() => {
+    loadProfile();
+    loadUserData();
+  }, []);
 
   const loadProfile = async () => {
     try {
-      const response = await apiFetch('/profile/get/')
+      const response = await apiFetch("/profile/get/");
       if (response.ok) {
-        const data = await response.json()
+        const data = await response.json();
         if (data.profile) {
           const normalizedProfile = {
-            summary: data.profile.summary || '',
-            workExperience: data.profile.work_experience || data.profile.workExperience || '',
-            projects: data.profile.projects || '',
-            skills: data.profile.skills || '',
-            education: data.profile.education || '',
-            certifications: data.profile.certifications || '',
-            batch: data.profile.batch || ''
-          }
-          setFormData(normalizedProfile)
-          const currentUser = await getCurrentUser()
-          setUserData({ ...currentUser, ...data.profile })
+            summary: data.profile.summary || "",
+            workExperience: data.profile.work_experience || data.profile.workExperience || "",
+            projects: data.profile.projects || "",
+            skills: data.profile.skills || "",
+            education: data.profile.education || "",
+            certifications: data.profile.certifications || "",
+            batch: data.profile.batch || "",
+            roll_number: data.profile.roll_number || "",
+            branch: data.profile.branch || "",
+            semester: data.profile.semester ? String(data.profile.semester) : "",
+            section: data.profile.section || "",
+            phone: data.profile.phone || ""
+          };
+          setFormData(normalizedProfile);
+          const currentUser = await getCurrentUser();
+          setUserData({ ...currentUser, ...data.profile });
           if (currentUser?.batch?.id) {
-            const batchRes = await apiFetch(`/batches/${currentUser.batch.id}/`)
-            if (batchRes.ok) setBatchDetails(await batchRes.json())
+            const batchRes = await apiFetch(`/batches/${currentUser.batch.id}/`);
+            if (batchRes.ok) setBatchDetails(await batchRes.json());
           }
         }
       }
     } catch (error) {
-      console.error('Error loading profile:', error)
+      console.error("Error loading profile:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const loadUserData = async () => {
     try {
-      const res = await apiFetch('/dashboard/')
+      const res = await apiFetch("/dashboard/");
       if (res.ok) {
-        const payload = await res.json()
-        const stats = payload?.user_stats?.interviews ?? { total: 0, completed: 0, in_progress: 0 }
-        setInterviewStats({ total: stats.total, completed: stats.completed, inProgress: stats.in_progress })
-
-        // Practice & Interview Perf calculation (simplified version)
-        setCodingPerformancePct(75) // Mock or calculate as needed
-        setInterviewPerformancePct(82) // Mock or calculate as needed
+        const payload = await res.json();
+        const stats = payload?.user_stats?.interviews ?? { total: 0, completed: 0, in_progress: 0 };
+        setInterviewStats({ total: stats.total, completed: stats.completed, inProgress: stats.in_progress });
+        setCodingPerformancePct(75);
+        setInterviewPerformancePct(82);
       }
     } catch (error) {
-      console.error('Error loading user data:', error)
+      console.error("Error loading user data:", error);
     }
-  }
+  };
+
+  const syncLocalUserData = async () => {
+    try {
+      const res = await apiFetch("/auth/me/");
+      if (res.ok) {
+        const freshUser = await res.json();
+        localStorage.setItem("user_data", JSON.stringify(freshUser));
+        window.dispatchEvent(new Event("user_data_updated"));
+      }
+    } catch (e) {
+      console.error("Failed to sync local user data", e);
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/jpg", "image/webp"].includes(file.type)) {
+      toast.error("Only JPG, PNG, and WEBP images are allowed.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be under 5MB.");
+      return;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append("photo", file);
+
+    setUploadingPhoto(true);
+    try {
+      const response = await apiFetch("/profile/upload-photo/", {
+        method: "POST",
+        body: uploadData
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        toast.success("Profile picture updated!");
+        setUserData((prev: any) => ({ ...prev, profile_picture_url: result.profile_picture_url }));
+        await syncLocalUserData();
+      } else {
+        const err = await response.json();
+        toast.error(err.error || "Failed to upload photo");
+      }
+    } catch (error) {
+      console.error("Error uploading photo:", error);
+      toast.error("Error uploading profile photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (passwords.newPassword !== passwords.confirmPassword) {
-      toast.error('New passwords do not match')
-      return
+      toast.error("New passwords do not match");
+      return;
     }
-    setChangingPassword(true)
+    setChangingPassword(true);
     try {
-      const response = await apiFetch('/auth/change-password/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await apiFetch("/auth/change-password/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ oldPassword: passwords.oldPassword, newPassword: passwords.newPassword })
-      })
+      });
       if (response.ok) {
-        toast.success('Password changed successfully')
-        setPasswords({ oldPassword: '', newPassword: '', confirmPassword: '' })
+        toast.success("Password changed successfully");
+        setPasswords({ oldPassword: "", newPassword: "", confirmPassword: "" });
       } else {
-        toast.error('Failed to change password')
+        const errorData = await response.json();
+        toast.error(errorData.error || "Failed to change password");
       }
     } catch (error) {
-      toast.error('Error changing password')
+      toast.error("Error changing password");
     } finally {
-      setChangingPassword(false)
+      setChangingPassword(false);
     }
-  }
+  };
 
   const saveProfile = async (data: ProfileData) => {
     try {
-      const response = await apiFetch('/profile/update/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await apiFetch("/profile/update/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
-      })
-      return response.ok
-    } catch (error) {
-      return false
-    }
-  }
-
-  const handleAIParsing = async () => {
-    if (!rawProfileText.trim()) return
-    setIsParsing(true)
-    try {
-      const response = await apiFetch('/profile/structure/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rawProfileText })
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setFormData(data.structuredProfile)
-        await saveProfile(data.structuredProfile)
-        toast.success('Profile auto-filled!')
+      });
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to update profile");
       }
-    } catch (error) {
-      toast.error('Parsing failed')
-    } finally {
-      setIsParsing(false)
+      return true;
+    } catch (error: any) {
+      toast.error(error.message || "Error saving profile");
+      return false;
     }
-  }
+  };
+
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const validateForm = () => {
+    if (formData.roll_number) {
+      const usnReg = /^[A-Z0-9]{8,15}$/i;
+      if (!usnReg.test(formData.roll_number.trim())) {
+        toast.error("Invalid USN Format. It should be 8-15 alphanumeric characters (e.g. 1AM22CI062)");
+        return false;
+      }
+    }
+
+    if (formData.semester) {
+      const sem = parseInt(formData.semester);
+      if (isNaN(sem) || sem < 1 || sem > 8) {
+        toast.error("Semester must be a number between 1 and 8");
+        return false;
+      }
+    }
+
+    if (formData.section) {
+      if (formData.section.trim().length > 10) {
+        toast.error("Section must be under 10 characters");
+        return false;
+      }
+    }
+
+    if (formData.phone) {
+      const phoneReg = /^[0-9]{10}$/;
+      if (!phoneReg.test(formData.phone.trim())) {
+        toast.error("Phone number must be exactly 10 digits");
+        return false;
+      }
+    }
+
+    return true;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
+    if (!validateForm()) return;
+
     if (await saveProfile(formData)) {
-      toast.success('Profile saved!')
-      setIsEditing(false)
+      toast.success("Profile saved!");
+      await syncLocalUserData();
+      setIsEditing(false);
     }
-  }
+  };
 
-  const calculateResumeScore = async () => {
-    setIsScoring(true)
-    try {
-      const response = await apiFetch('/profile/score/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profileData: formData })
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setScoreData(data.scoreResult)
-      }
-    } catch (error) {
-      toast.error('Scoring failed')
-    } finally {
-      setIsScoring(false)
-    }
-  }
 
-  if (loading) return <div className="flex justify-center p-12"><Loader /></div>
 
-  const hasData = Object.values(formData).some(v => typeof v === 'string' && v.trim() !== '')
-  const progressPercentage = Math.round((Object.values(formData).filter(v => typeof v === 'string' && v.trim() !== '').length / 7) * 100)
+  const getProfilePictureUrl = () => {
+    const pic = userData?.profile_picture_url || userData?.profilePictureUrl;
+    if (!pic) return null;
+    if (pic.startsWith("http")) return pic;
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || "http://localhost:8001/api";
+    const baseUrl = apiBaseUrl.replace(/\/api\/?$/, "");
+    return `${baseUrl}${pic}`;
+  };
+
+  const getInitials = () => {
+    const first = userData?.first_name || "";
+    const last = userData?.last_name || "";
+    if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
+    if (userData?.username) return userData.username.slice(0, 2).toUpperCase();
+    return "ST";
+  };
+
+  if (loading) return <div className="flex justify-center p-12"><Loader /></div>;
+
+  const filledFieldsCount = Object.values(formData).filter(v => typeof v === "string" && v.trim() !== "").length;
+  const progressPercentage = Math.round((filledFieldsCount / 12) * 100);
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700">
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Professional Profile</h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-2">Manage your identity and track your career growth.</p>
-          {(userData?.roll_number || userData?.branch || userData?.semester || userData?.section || userData?.batch_name) && (
-            <div className="flex flex-wrap items-center gap-2 text-sm text-indigo-700 dark:text-indigo-300 font-medium bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1.5 rounded-lg w-fit">
-              <GraduationCap className="w-4 h-4" />
-              {userData?.roll_number && <span>USN: {userData.roll_number}</span>}
-              {userData?.batch_name && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>{userData.batch_name}</span></>}
-              {userData?.branch && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>{userData.branch}</span></>}
-              {userData?.semester && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>Sem {userData.semester}</span></>}
-              {userData?.section && <><span className="text-indigo-300 dark:text-indigo-700">•</span><span>Sec {userData.section}</span></>}
-            </div>
-          )}
+      {/* Header Panel */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 to-indigo-800 dark:from-slate-900 dark:to-indigo-950 p-8 rounded-3xl border border-indigo-700/30 shadow-lg text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="absolute inset-0 bg-grid-white/[0.03] bg-[size:16px_16px] pointer-events-none" />
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-3xl font-extrabold tracking-tight">Professional Profile</h1>
+          <p className="text-indigo-200/90 font-medium">Manage your identity, academic details, and track your career growth.</p>
         </div>
-        <Button onClick={() => setIsEditing(!isEditing)} className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white rounded-xl px-6 py-2.5">
-          {isEditing ? 'Cancel' : 'Edit Profile'}
+        <Button
+          onClick={() => setIsEditing(!isEditing)}
+          className="relative z-10 bg-white hover:bg-indigo-50 text-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+        >
+          {isEditing ? "Cancel" : "Edit Profile"}
         </Button>
       </div>
 
-      {!isEditing && hasData ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column: Stats & Security */}
-          <div className="space-y-8">
-            <Card className="rounded-3xl border-none bg-indigo-50 dark:bg-indigo-900/20 p-6">
-              <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-4">Profile Strength</p>
-              <div className="text-4xl font-black text-indigo-900 dark:text-white mb-2">{progressPercentage}%</div>
-              <div className="w-full bg-white dark:bg-gray-800 h-2 rounded-full overflow-hidden">
-                <div className="bg-indigo-600 h-full" style={{ width: `${progressPercentage}%` }} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {/* Left Column: Avatar, Academics & Account Info */}
+        <div className="space-y-8 sticky top-4">
+          
+          {/* Avatar Card */}
+          <Card className="rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden bg-white dark:bg-gray-900">
+            <div className="h-24 bg-gradient-to-r from-indigo-500 to-purple-500" />
+            <div className="px-6 pb-6 text-center relative">
+              
+              {/* Photo Ring */}
+              <div className="relative -mt-16 mb-4 inline-block group">
+                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-gray-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-indigo-500 dark:group-hover:ring-indigo-400">
+                  {uploadingPhoto ? (
+                    <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-white z-10 backdrop-blur-xs">
+                      <Loader2 className="w-8 h-8 animate-spin" />
+                    </div>
+                  ) : null}
+                  {getProfilePictureUrl() && !imageError ? (
+                    <img
+                      src={getProfilePictureUrl()!}
+                      alt="Student Profile"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      onError={() => setImageError(true)}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white text-3xl font-extrabold tracking-wider transition-transform duration-300 group-hover:scale-110">
+                      {getInitials()}
+                    </div>
+                  )}
+
+                  {/* Camera Icon Hover overlay */}
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    type="button"
+                    className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white cursor-pointer z-20 backdrop-blur-xs"
+                  >
+                    <Camera className="w-5 h-5 mb-1 text-slate-200 animate-bounce" />
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-200">Change Photo</span>
+                  </button>
+                </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={(e) => {
+                    setImageError(false);
+                    handlePhotoUpload(e);
+                  }}
+                  accept="image/*"
+                  className="hidden"
+                />
               </div>
-            </Card>
 
-            {/* Stats Cards */}
-            <Card className="rounded-3xl border-none bg-emerald-50 dark:bg-emerald-900/20 p-6">
-              <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">Coding Performance</p>
-              <div className="text-3xl font-black text-emerald-900 dark:text-white">{codingPerformancePct ?? 0}%</div>
-            </Card>
+              {/* Basic Info Display */}
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {userData?.first_name ? `${userData.first_name} ${userData.last_name || ""}`.trim() : userData?.username || "Student"}
+              </h2>
+              <div className="flex items-center justify-center gap-1.5 mt-1 text-gray-500 dark:text-gray-400 text-sm">
+                <Mail className="w-4 h-4 text-indigo-500" />
+                <span>{userData?.email || "Not Provided"}</span>
+              </div>
 
-            <Card className="rounded-3xl border-none bg-orange-50 dark:bg-orange-900/20 p-6">
-              <p className="text-sm font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2">Interview Performance</p>
-              <div className="text-3xl font-black text-orange-900 dark:text-white">{interviewPerformancePct ?? 0}%</div>
-            </Card>
-
-            {/* Batch Details */}
-            {batchDetails && (
-              <Card className="rounded-3xl border-none bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <GraduationCap className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                  <h3 className="font-bold text-lg text-gray-900 dark:text-white">{batchDetails.name}</h3>
-                </div>
-                {batchDetails.description && (
-                  <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{batchDetails.description}</p>
+              {/* Dynamic Academic Details (Sidebar) */}
+              <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 text-left space-y-4">
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Academic & Contact</h3>
+                
+                {isEditing ? (
+                  /* Editable Academic Inputs */
+                  <div className="space-y-3">
+                    <div>
+                      <Label htmlFor="roll_number" className="text-xs text-gray-400">USN / Roll Number</Label>
+                      <Input
+                        id="roll_number"
+                        name="roll_number"
+                        value={formData.roll_number}
+                        onChange={handleChange}
+                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        placeholder="e.g. 1AM22CI062"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="branch" className="text-xs text-gray-400">Branch</Label>
+                      <Input
+                        id="branch"
+                        name="branch"
+                        value={formData.branch}
+                        onChange={handleChange}
+                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        placeholder="e.g. Computer Science"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="semester" className="text-xs text-gray-400">Semester</Label>
+                        <select
+                          id="semester"
+                          name="semester"
+                          value={formData.semester}
+                          onChange={e => setFormData({ ...formData, semester: e.target.value })}
+                          className="w-full h-9 px-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent text-sm mt-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                          <option value="">Select</option>
+                          {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
+                            <option key={s} value={String(s)} className="text-black">Sem {s}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <Label htmlFor="section" className="text-xs text-gray-400">Section</Label>
+                        <Input
+                          id="section"
+                          name="section"
+                          value={formData.section}
+                          onChange={handleChange}
+                          className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                          placeholder="e.g. A"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="phone" className="text-xs text-gray-400">Phone Number</Label>
+                      <Input
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        placeholder="10-digit number"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  /* Static Academic Details Display */
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-3 text-sm">
+                      <Hash className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-400">USN / Roll Number</p>
+                        <p className="font-semibold text-gray-800 dark:text-gray-200">{formData.roll_number || "Not set"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm">
+                      <GraduationCap className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-xs text-gray-400">Education Details</p>
+                        <p className="font-semibold text-gray-800 dark:text-gray-200">
+                          {formData.branch ? formData.branch : "Not set"}
+                          {formData.semester ? ` • Sem ${formData.semester}` : ""}
+                          {formData.section ? ` • Sec ${formData.section}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    {formData.phone && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <Phone className="w-4 h-4 text-indigo-500 shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-xs text-gray-400">Phone</p>
+                          <p className="font-semibold text-gray-800 dark:text-gray-200">{formData.phone}</p>
+                        </div>
+                      </div>
+                    )}
+                    {userData?.batch_name && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <Hash className="w-4 h-4 text-indigo-500 shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-xs text-gray-400">Active Batch</p>
+                          <p className="font-semibold text-gray-800 dark:text-gray-200">{userData.batch_name}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
-                <div className="space-y-2 text-sm">
-                  {batchDetails.start_date && (
-                    <div className="flex justify-between">
-                      <span className="text-gray-600 dark:text-gray-400">Start:</span>
-                      <span className="font-semibold">{new Date(batchDetails.start_date).toLocaleDateString()}</span>
-                    </div>
-                  )}
-                  {batchDetails.end_date && (
-                    <div className="flex justify-between">
-                      <span className="text-gray-600 dark:text-gray-400">End:</span>
-                      <span className="font-semibold">{new Date(batchDetails.end_date).toLocaleDateString()}</span>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            )}
-
-            <Card className="p-6 rounded-3xl border border-gray-100 dark:border-gray-700">
-              <h3 className="font-bold mb-4 flex items-center gap-2"><Lock className="w-4 h-4" /> Security</h3>
-              <form onSubmit={handlePasswordChange} className="space-y-4">
-                <Input type="password" placeholder="Old Password" value={passwords.oldPassword} onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })} />
-                <Input type="password" placeholder="New Password" value={passwords.newPassword} onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })} />
-                <Input type="password" placeholder="Confirm Password" value={passwords.confirmPassword} onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })} />
-                <Button type="submit" disabled={changingPassword} className="w-full bg-gray-900 dark:bg-white dark:text-gray-900 text-white rounded-xl">
-                  Update Password
-                </Button>
-              </form>
-            </Card>
-          </div>
-
-          {/* Right Column: Profile Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {scoreData ? (
-              <Card className="p-8 rounded-3xl bg-white dark:bg-gray-800 border-2 border-indigo-100 dark:border-indigo-900/50">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold">Resume Analysis</h2>
-                  <div className="text-3xl font-black text-indigo-600">{scoreData.score}/{scoreData.maxScore}</div>
-                </div>
-                <p className="text-gray-600 dark:text-gray-400 mb-6">{scoreData.analysis}</p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-emerald-50 dark:bg-emerald-900/10 p-4 rounded-2xl">
-                    <h4 className="font-bold text-emerald-700 mb-2">Strengths</h4>
-                    <ul className="text-sm space-y-1">{scoreData.strengths.map((s, i) => <li key={i}>✓ {s}</li>)}</ul>
-                  </div>
-                  <div className="bg-amber-50 dark:bg-amber-900/10 p-4 rounded-2xl">
-                    <h4 className="font-bold text-amber-700 mb-2">Improvements</h4>
-                    <ul className="text-sm space-y-1">{scoreData.weaknesses.map((s, i) => <li key={i}>→ {s}</li>)}</ul>
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="p-8 rounded-3xl bg-indigo-600 text-white flex flex-col md:flex-row justify-between items-center gap-6">
-                <div>
-                  <h3 className="text-xl font-bold">AI Resume Scorer</h3>
-                  <p className="opacity-80 text-sm mt-1">Get instant feedback on your profile strength.</p>
-                </div>
-                <Button onClick={calculateResumeScore} disabled={isScoring} className="bg-white text-indigo-600 hover:bg-gray-100 rounded-xl px-8 py-6 font-bold">
-                  {isScoring ? 'Analyzing...' : 'Run Analysis'}
-                </Button>
-              </Card>
-            )}
-
-            <div className='space-y-8'>
-              <Card className='shadow-lg bg-linear-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-0'>
-                <CardHeader className='text-center pb-2'>
-                  <CardTitle className='text-3xl text-gray-800 dark:text-white flex items-center justify-center gap-3'>
-                    <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                    Your Professional Profile
-                  </CardTitle>
-                  <p className='text-gray-600 dark:text-gray-400 mt-2'>A comprehensive view of your career journey and expertise</p>
-                </CardHeader>
-              </Card>
-
-              {/* Professional Summary Section */}
-              {formData.summary && (
-                <Card className='shadow-md border-l-4 border-blue-500 bg-linear-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-blue-800 dark:text-blue-400 flex items-center gap-2'>
-                      <User className="w-5 h-5" />
-                      Professional Summary
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-blue-100 dark:border-blue-800'>
-                      <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-base'>{formData.summary}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Work Experience Section */}
-              {formData.workExperience && (
-                <Card className='shadow-md border-l-4 border-green-500 bg-linear-to-r from-green-50 to-white dark:from-green-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-green-800 dark:text-green-400 flex items-center gap-2'>
-                      <Briefcase className="w-5 h-5" />
-                      Work Experience
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='space-y-4'>
-                      {formData.workExperience.split('\n\n').filter(exp => exp.trim()).map((experience, index) => (
-                        <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-5 shadow-sm border border-green-100 dark:border-green-800 hover:shadow-md transition-shadow duration-200'>
-                          <div className='flex items-start gap-3'>
-                            <div className='shrink-0 w-3 h-3 rounded-full bg-green-500 dark:bg-green-400 mt-2'></div>
-                            <div className='flex-1'>
-                              <div className='whitespace-pre-line text-gray-700 dark:text-gray-300 leading-relaxed'>{experience.trim()}</div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Projects Section */}
-              {formData.projects && (
-                <Card className='shadow-md border-l-4 border-purple-500 bg-linear-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-purple-800 dark:text-purple-400 flex items-center gap-2'>
-                      <Code className="w-5 h-5" />
-                      Projects
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='grid gap-4'>
-                      {formData.projects.split('\n\n').filter(project => project.trim()).map((project, index) => {
-                        const lines = project.trim().split('\n');
-                        const title = lines[0] || 'Untitled Project';
-                        const description = lines.slice(1).join('\n').trim();
-
-                        return (
-                          <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-purple-100 dark:border-purple-800 hover:shadow-lg transition-all duration-300'>
-                            <div className='flex items-start gap-3 mb-3'>
-                              <div className='shrink-0 w-4 h-4 rounded-full bg-purple-500 dark:bg-purple-400 mt-1'></div>
-                              <h4 className='text-lg font-bold text-gray-800 dark:text-white leading-tight'>{title}</h4>
-                            </div>
-                            {description && (
-                              <div className='ml-7'>
-                                <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-sm'>{description}</p>
-                              </div>
-                            )}
-                            <div className='ml-7 mt-3 flex flex-wrap gap-2'>
-                              <span className='inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-700'>
-                                <Code className="w-3 h-3 mr-1" />
-                                Project
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Skills Section */}
-              {formData.skills && (
-                <Card className='shadow-md border-l-4 border-yellow-500 bg-linear-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-yellow-800 dark:text-yellow-400 flex items-center gap-2'>
-                      <Award className="w-5 h-5" />
-                      Technical Skills
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-yellow-100 dark:border-yellow-800'>
-                      <div className='flex flex-wrap gap-3'>
-                        {formData.skills.split(',').filter(skill => skill.trim()).map((skill, index) => (
-                          <span key={index} className='inline-flex items-center px-4 py-2 bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300 rounded-full text-sm font-medium border border-yellow-200 dark:border-yellow-700 hover:bg-yellow-200 dark:hover:bg-yellow-800/50 transition-colors duration-200'>
-                            {skill.trim()}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Education Section */}
-              {formData.education && (
-                <Card className='shadow-md border-l-4 border-red-500 bg-linear-to-r from-red-50 to-white dark:from-red-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-red-800 dark:text-red-400 flex items-center gap-2'>
-                      <GraduationCap className="w-5 h-5" />
-                      Education
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='space-y-4'>
-                      {formData.education.split('\n\n').filter(edu => edu.trim()).map((education, index) => (
-                        <div key={index} className='bg-white dark:bg-gray-700 rounded-lg p-5 shadow-sm border border-red-100 dark:border-red-800 hover:shadow-md transition-shadow duration-200'>
-                          <div className='flex items-start gap-3'>
-                            <div className='shrink-0 w-3 h-3 rounded-full bg-red-500 dark:bg-red-400 mt-2'></div>
-                            <div className='flex-1'>
-                              <div className='whitespace-pre-line text-gray-700 dark:text-gray-300 leading-relaxed'>{education.trim()}</div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Certifications Section */}
-              {formData.certifications && (
-                <Card className='shadow-md border-l-4 border-indigo-500 bg-linear-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-indigo-800 dark:text-indigo-400 flex items-center gap-2'>
-                      <Award className="w-5 h-5" />
-                      Certifications
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='bg-white dark:bg-gray-700 rounded-lg p-6 shadow-sm border border-indigo-100 dark:border-indigo-800'>
-                      <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
-                        {formData.certifications.split('\n').filter(cert => cert.trim()).map((certification, index) => (
-                          <div key={index} className='flex items-center p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 transition-colors duration-200'>
-                            <div className='mr-3 text-indigo-600 dark:text-indigo-400'>
-                              <svg xmlns='http://www.w3.org/2000/svg' className='h-5 w-5' viewBox='0 0 20 20' fill='currentColor'>
-                                <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clipRule='evenodd' />
-                              </svg>
-                            </div>
-                            <span className='text-gray-700 dark:text-gray-300 font-medium'>{certification.trim()}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Batch Information Section */}
-              {formData.batch && (
-                <Card className='shadow-md border-l-4 border-indigo-600 bg-linear-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800'>
-                  <CardHeader className='pb-3'>
-                    <CardTitle className='text-xl text-indigo-800 dark:text-indigo-400 flex items-center gap-2'>
-                      <GraduationCap className="w-5 h-5" />
-                      Batch Details
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm border border-indigo-100 dark:border-indigo-800'>
-                      <p className='text-gray-700 dark:text-gray-300 whitespace-pre-line leading-relaxed text-base'>{formData.batch}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              </div>
             </div>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <Card className="p-8 rounded-3xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm">
-            <h3 className="font-bold mb-4 flex items-center gap-2 text-indigo-600"><Sparkles className="w-5 h-5" /> Smart Auto-Fill</h3>
-            <Textarea
-              placeholder="Paste your LinkedIn profile or Resume text here..."
-              value={rawProfileText}
-              onChange={e => setRawProfileText(e.target.value)}
-              className="h-32 rounded-2xl"
-            />
-            <Button type="button" onClick={handleAIParsing} disabled={isParsing} className="mt-4 bg-indigo-600 text-white rounded-xl">
-              {isParsing ? 'Parsing...' : 'Fill Profile with AI'}
-            </Button>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <Label>Professional Summary</Label>
-              <Textarea name="summary" value={formData.summary} onChange={handleChange} rows={5} className="rounded-2xl" placeholder="Write a compelling summary highlighting your key strengths..." />
+          {/* Profile Strength Indicator */}
+          <Card className="rounded-3xl border-none bg-indigo-50/50 dark:bg-indigo-950/20 p-6">
+            <div className="flex justify-between items-center mb-3">
+              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Profile Strength</p>
+              <span className="text-sm font-black text-indigo-900 dark:text-indigo-300">{progressPercentage}%</span>
             </div>
-            <div className="space-y-4">
-              <Label>Skills (comma separated)</Label>
-              <Textarea name="skills" value={formData.skills} onChange={handleChange} rows={5} className="rounded-2xl" placeholder="JavaScript, React, Node.js, Python..." />
+            <div className="w-full bg-indigo-100 dark:bg-indigo-950 h-2.5 rounded-full overflow-hidden">
+              <div
+                className="bg-indigo-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-500"
+                style={{ width: `${progressPercentage}%` }}
+              />
             </div>
-            <div className="space-y-4">
-              <Label>Work Experience</Label>
-              <Textarea name="workExperience" value={formData.workExperience} onChange={handleChange} rows={8} className="rounded-2xl" placeholder="List your work experience with company names, positions, dates..." />
-            </div>
-            <div className="space-y-4">
-              <Label>Projects</Label>
-              <Textarea name="projects" value={formData.projects} onChange={handleChange} rows={8} className="rounded-2xl" placeholder="Describe your key projects..." />
-            </div>
-            <div className="space-y-4">
-              <Label>Education</Label>
-              <Textarea name="education" value={formData.education} onChange={handleChange} rows={5} className="rounded-2xl" placeholder="List your educational background..." />
-            </div>
-            <div className="space-y-4">
-              <Label>Certifications</Label>
-              <Textarea name="certifications" value={formData.certifications} onChange={handleChange} rows={5} className="rounded-2xl" placeholder="List your professional certifications..." />
-            </div>
-            <div className="space-y-4 md:col-span-2">
-              <Label>Batch Information</Label>
-              <Textarea name="batch" value={formData.batch} onChange={handleChange} rows={4} className="rounded-2xl" placeholder="Add details about your batch or training program..." />
-            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              {progressPercentage === 100
+                ? "Excellent! Your profile is complete and optimized."
+                : "Fill more profile fields to increase your resume rank."}
+            </p>
+          </Card>
+
+          {/* Performance Summary Cards */}
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="rounded-2xl border-none bg-emerald-50 dark:bg-emerald-900/10 p-4 text-center">
+              <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Coding Perf</p>
+              <div className="text-2xl font-black text-emerald-900 dark:text-emerald-400">{codingPerformancePct ?? 0}%</div>
+            </Card>
+            <Card className="rounded-2xl border-none bg-purple-50 dark:bg-purple-900/10 p-4 text-center">
+              <p className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-1">Interview Perf</p>
+              <div className="text-2xl font-black text-purple-900 dark:text-purple-400">{interviewPerformancePct ?? 0}%</div>
+            </Card>
           </div>
 
-          <div className="flex justify-end pt-8">
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-12 py-6 text-lg font-bold">
-              Save Profile
-            </Button>
-          </div>
-        </form>
-      )}
+          {/* Account Security Change Password */}
+          <Card className="p-6 rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+            <h3 className="font-bold text-md text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-gray-400" /> Account Security
+            </h3>
+            <form onSubmit={handlePasswordChange} className="space-y-4">
+              <Input
+                type="password"
+                placeholder="Old Password"
+                value={passwords.oldPassword}
+                onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                className="h-10 rounded-xl"
+                required
+              />
+              <Input
+                type="password"
+                placeholder="New Password"
+                value={passwords.newPassword}
+                onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
+                className="h-10 rounded-xl"
+                required
+              />
+              <Input
+                type="password"
+                placeholder="Confirm Password"
+                value={passwords.confirmPassword}
+                onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                className="h-10 rounded-xl"
+                required
+              />
+              <Button
+                type="submit"
+                disabled={changingPassword}
+                className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 text-white rounded-xl h-10 font-bold transition-all duration-200"
+              >
+                {changingPassword ? "Updating..." : "Update Password"}
+              </Button>
+            </form>
+          </Card>
+        </div>
+
+        {/* Right Column: Profile details & AI parsing */}
+        <div className="lg:col-span-2 space-y-8">
+          
+          {/* Profile Form Content */}
+          <form onSubmit={handleSubmit} className="space-y-8">
+
+            {/* Structured Content Sections */}
+            <div className="space-y-6">
+              
+              {/* Professional Summary */}
+              {(isEditing || formData.summary) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <User className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Professional Summary</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <Textarea
+                        name="summary"
+                        value={formData.summary}
+                        onChange={handleChange}
+                        rows={4}
+                        className="rounded-xl text-sm"
+                        placeholder="Write a professional bio highlighting your key expertise..."
+                      />
+                    ) : (
+                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">{formData.summary}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Technical Skills */}
+              {(isEditing || formData.skills) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <Award className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Technical Skills</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <Textarea
+                          name="skills"
+                          value={formData.skills}
+                          onChange={handleChange}
+                          rows={2}
+                          className="rounded-xl text-sm"
+                          placeholder="JavaScript, React, Node.js, Python, SQL (comma-separated)..."
+                        />
+                        <p className="text-xs text-gray-400">Provide comma-separated values to display clean tags.</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {formData.skills?.split(",").map((s, i) => s.trim()).filter(Boolean).map((skill, index) => (
+                          <Badge
+                            key={index}
+                            className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 rounded-lg px-3 py-1 font-semibold hover:bg-indigo-100 transition-colors"
+                          >
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Work Experience */}
+              {(isEditing || formData.workExperience) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <Briefcase className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Work Experience</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <Textarea
+                        name="workExperience"
+                        value={formData.workExperience}
+                        onChange={handleChange}
+                        rows={6}
+                        className="rounded-xl text-sm"
+                        placeholder="Detail your internships or work placements (company, position, date, key activities)..."
+                      />
+                    ) : (
+                      <div className="space-y-4">
+                        {formData.workExperience?.split("\n\n").filter(Boolean).map((exp, index) => (
+                          <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                            <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
+                            <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{exp.trim()}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Projects */}
+              {(isEditing || formData.projects) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <Code className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Key Projects</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <Textarea
+                        name="projects"
+                        value={formData.projects}
+                        onChange={handleChange}
+                        rows={6}
+                        className="rounded-xl text-sm"
+                        placeholder="List your coding projects, technical challenges, and achievements..."
+                      />
+                    ) : (
+                      <div className="grid gap-4 grid-cols-1">
+                        {formData.projects?.split("\n\n").filter(Boolean).map((proj, index) => {
+                          const lines = proj.trim().split("\n");
+                          const title = lines[0] || "Project Details";
+                          const desc = lines.slice(1).join("\n");
+                          return (
+                            <div key={index} className="bg-gray-50/50 dark:bg-gray-950/10 p-5 rounded-2xl border border-gray-100 dark:border-gray-850 hover:shadow-sm transition-all">
+                              <h4 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> {title}
+                              </h4>
+                              {desc && <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed ml-3.5 whitespace-pre-wrap">{desc}</p>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Education */}
+              {(isEditing || formData.education) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Education History</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <Textarea
+                        name="education"
+                        value={formData.education}
+                        onChange={handleChange}
+                        rows={4}
+                        className="rounded-xl text-sm"
+                        placeholder="List your schooling, high school and college degrees with graduation dates..."
+                      />
+                    ) : (
+                      <div className="space-y-4">
+                        {formData.education?.split("\n\n").filter(Boolean).map((edu, index) => (
+                          <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                            <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
+                            <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{edu.trim()}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Certifications */}
+              {(isEditing || formData.certifications) && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <Award className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">Certifications & Accreditations</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <Textarea
+                        name="certifications"
+                        value={formData.certifications}
+                        onChange={handleChange}
+                        rows={4}
+                        className="rounded-xl text-sm"
+                        placeholder="e.g. AWS Certified Solutions Architect, Google Cloud Developer..."
+                      />
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {formData.certifications?.split("\n").filter(Boolean).map((cert, index) => (
+                          <div key={index} className="flex items-center gap-3 p-3 bg-gray-50/50 dark:bg-gray-950/10 border border-gray-100 dark:border-gray-850 rounded-xl">
+                            <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0" />
+                            <span className="text-gray-800 dark:text-gray-200 text-sm font-medium">{cert.trim()}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Batch Details Section */}
+              {batchDetails && (
+                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                  <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold">{batchDetails.name || "Batch details"}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {batchDetails.description && (
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">{batchDetails.description}</p>
+                    )}
+                    <div className="grid grid-cols-2 gap-4 text-sm bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                      {batchDetails.start_date && (
+                        <div>
+                          <span className="text-gray-400 block text-xs">Start Date</span>
+                          <span className="font-semibold text-gray-800 dark:text-gray-200">{new Date(batchDetails.start_date).toLocaleDateString()}</span>
+                        </div>
+                      )}
+                      {batchDetails.end_date && (
+                        <div>
+                          <span className="text-gray-400 block text-xs">End Date</span>
+                          <span className="font-semibold text-gray-800 dark:text-gray-200">{new Date(batchDetails.end_date).toLocaleDateString()}</span>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Bottom Actions Form Submissions */}
+            {isEditing && (
+              <div className="flex justify-end pt-4 gap-4">
+                <Button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="bg-gray-100 hover:bg-gray-200 dark:bg-gray-850 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl px-8 py-5 font-bold transition-all duration-200"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-10 py-5 font-bold shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all duration-200"
+                >
+                  <Save className="w-4 h-4 mr-2" /> Save Profile
+                </Button>
+              </div>
+            )}
+          </form>
+        </div>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-const Loader = () => <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" />
+const Loader = () => (
+  <div className="py-24 text-center space-y-4">
+    <Loader2 className="animate-spin rounded-full h-10 w-10 text-indigo-600 mx-auto" />
+    <p className="text-sm text-gray-500 font-medium animate-pulse">Loading Profile...</p>
+  </div>
+);
 
 export default CompleteProfile;
