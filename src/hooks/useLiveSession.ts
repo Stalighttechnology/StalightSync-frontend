@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { ConnectionState } from '../lib/types';
+import { apiFetch } from '../lib/api';
 
 export const useLiveSession = (onMessage?: (message: string, isUser: boolean) => void) => {
   const [connectionState, setConnectionState] = useState<ConnectionState>(ConnectionState.DISCONNECTED);
@@ -35,7 +36,7 @@ export const useLiveSession = (onMessage?: (message: string, isUser: boolean) =>
       }
       if (sessionIdRef.current) {
         // call complete (proxy)
-        await fetch('/api/interview/live/complete/', {
+        await apiFetch('/interview/live/complete/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sessionId: sessionIdRef.current })
@@ -57,7 +58,7 @@ export const useLiveSession = (onMessage?: (message: string, isUser: boolean) =>
       setConnectionState(ConnectionState.CONNECTING);
 
       // Start server-side live interview (proxy through Next.js server)
-      const res = await fetch('/api/interview/live/start/', {
+      const res = await apiFetch('/interview/live/start/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(startParams)
@@ -93,7 +94,7 @@ export const useLiveSession = (onMessage?: (message: string, isUser: boolean) =>
               return;
             }
 
-            const askRes = await fetch('/api/interview/live/ask/', {
+            const askRes = await apiFetch('/interview/live/ask/', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ sessionId: sessionIdRef.current, userTranscript: transcript })
