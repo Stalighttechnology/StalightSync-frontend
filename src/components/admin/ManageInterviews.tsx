@@ -279,62 +279,88 @@ const ManageInterviewsTab = () => {
     })
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64">Loading interviews...</div>
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading interviews…</p>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Manage Interviews ({interviews.length})
-          </CardTitle>
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-[#9333ea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">Manage Interviews</h1>
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">{interviews.length} interviews total</p>
+              </div>
+            </div>
+            {totalInterviews !== null && (
+              <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
+                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                {totalInterviews} Total
+              </span>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {interviews.length === 0 ? (
-            <p className="text-muted-foreground">No interviews found.</p>
+            <div className="flex flex-col items-center justify-center py-16 gap-4
+              bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 m-4">
+              <FileText className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">No interviews found.</p>
+            </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 p-2">
               {interviews.map((interview) => (
                 <div
                   key={interview.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:border-blue-300 transition-colors"
+                  className="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-700
+                    rounded-xl hover:border-[#9333ea]/40 hover:shadow-sm transition-all duration-200 bg-white dark:bg-slate-800 group"
                 >
                   <div className="flex-1">
-                    <h3 className="font-medium">{interview.title || interview.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <h3 className="font-bold text-slate-900 dark:text-white text-sm
+                      group-hover:text-[#9333ea] transition-colors">
+                      {interview.title || interview.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
                       {interview.description || 'No description'}
                     </p>
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <div className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
                         <User className="h-3 w-3" />
                         {creatorLabel(interview)}
                       </div>
-                      <div className="flex items-center gap-1">
-  <Calendar className="h-3 w-3" />
-  {interview.createdAt || (interview as any).created_at
-    ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
-    : 'N/A'}
-</div>
+                      <div className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
+                        <Calendar className="h-3 w-3" />
+                        {interview.createdAt || (interview as any).created_at
+                          ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                          : 'N/A'}
+                      </div>
                       {interview.interview_type && (
-                        <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900 rounded">
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-[#9333ea]/10 text-[#9333ea] rounded-full border border-[#9333ea]/20">
                           {interview.interview_type}
                         </span>
                       )}
                       {interview.role && (
-                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded">
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">
                           {interview.role}
                         </span>
                       )}
                       {(interview.difficulty || interview.difficulty_level) && (
-                        <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full">
                           {interview.difficulty || interview.difficulty_level}
                         </span>
                       )}
                       {interview.questionsCount !== undefined && (
-                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded">
-                          {interview.questionsCount} Questions
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-full">
+                          {interview.questionsCount} Qs
                         </span>
                       )}
                     </div>

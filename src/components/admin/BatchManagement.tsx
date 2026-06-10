@@ -318,27 +318,37 @@ const fetchBatches = async (pageNumber: number = 1) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading batches…</p>
       </div>
     )
   }
 
   return (
     <div className="w-full space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Batch Management</h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            Create and manage student batches with assigned administrators
-          </p>
+      {/* ── Page Header ── */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+            <Calendar className="w-5 h-5 text-[#9333ea]" />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Batch Management</h1>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              Create and manage student batches with assigned administrators
+            </p>
+          </div>
         </div>
         <div className="flex gap-3">
           {/* Create Batch */}
           <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
+              <Button
+                className="flex items-center gap-2 text-white font-bold rounded-xl shadow-sm
+                  transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)' }}
+              >
                 <Plus className="w-4 h-4" />
                 Create Batch
               </Button>
@@ -440,68 +450,58 @@ const fetchBatches = async (pageNumber: number = 1) => {
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Calendar className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Total Batches</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{batches.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                <Users className="w-6 h-6 text-green-600 dark:text-green-400" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Total Students</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalStudents}</p>
+        {[
+          { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, from: '#9333ea', to: '#7e22ce', bg: 'rgba(147,51,234,0.10)', text: '#9333ea' },
+          { label: 'Total Students', value: totalStudents, icon: Users, from: '#3b82f6', to: '#6366f1', bg: 'rgba(59,130,246,0.10)', text: '#3b82f6' },
+          { label: 'Batches with Admin', value: assignedBatchCount, icon: UserCheck, from: '#22c55e', to: '#16a34a', bg: 'rgba(34,197,94,0.10)', text: '#22c55e' },
+        ].map(({ label, value, icon: Icon, from, to, bg, text }) => (
+          <div key={label}
+            className="relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+              shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
+            <div className="absolute inset-x-0 top-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              style={{ background: `linear-gradient(90deg, ${from}, ${to})` }} />
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">{label}</p>
+                  <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">{value}</div>
+                </div>
+                <div className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center
+                  group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shadow-sm"
+                  style={{ backgroundColor: bg }}>
+                  <Icon className="w-5 h-5" style={{ color: text }} />
+                </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                <UserCheck className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Batches with Admin</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{assignedBatchCount}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        ))}
       </div>
 
-      {/* Batches List */}
-      <Card>
-        <CardHeader>
+      {/* ── Batches List ── */}
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
           <div className="flex items-center justify-between">
-            <CardTitle>All Batches</CardTitle>
-            <div className="relative w-64">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Search batches..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value)
-                  setPage(1)
-                }}
-                onBlur={() => fetchBatches(1)}
-                className="pl-10"
-              />
+            <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">All Batches</CardTitle>
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Input
+                  placeholder="Search batches..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value)
+                    setPage(1)
+                  }}
+                  onBlur={() => fetchBatches(1)}
+                  className="pl-9 w-64 border-slate-200 dark:border-slate-700 focus:border-[#9333ea]"
+                />
+              </div>
+              <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
+                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                {totalBatchesServer ?? batches.length} Active
+              </span>
             </div>
           </div>
         </CardHeader>

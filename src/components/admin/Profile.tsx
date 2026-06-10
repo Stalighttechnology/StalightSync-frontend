@@ -1,17 +1,37 @@
 "use client";
 
-import React, { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { User, Mail, Shield, Lock, Building2, Badge, CalendarDays, CheckCircle2, XCircle } from 'lucide-react'
+import {
+  User, Mail, Shield, Lock, CalendarDays,
+  Camera, Eye, EyeOff, KeyRound,
+  ShieldCheck, Phone, Globe, GraduationCap,
+  Clock, Activity, FileText, Check, Edit2, X, Laptop
+} from 'lucide-react'
 import { apiFetch, getCurrentUser } from '@/lib/api'
+
+const Linkedin = ({ className, ...props }: { className?: string } & React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+)
 
 function getDisplayName(user: any | null) {
   if (!user) return null
-  // Prefer explicit name fields if present, fall back to first/last name, username, or email
   if (user.name) return user.name
   if (user.full_name) return user.full_name
   const first = user.first_name || user.firstName || ''
@@ -22,6 +42,199 @@ function getDisplayName(user: any | null) {
   return user.email || null
 }
 
+function getInitials(name: string | null): string {
+  if (!name) return 'A'
+  const parts = name.trim().split(' ')
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+  return name[0].toUpperCase()
+}
+
+function getDeviceDetails(): string {
+  if (typeof window === 'undefined' || !navigator || !navigator.userAgent) {
+    return 'Unknown Device'
+  }
+  const ua = navigator.userAgent
+  let os = 'Unknown OS'
+  let browser = 'Unknown Browser'
+
+  if (ua.indexOf('Win') !== -1) os = 'Windows'
+  else if (ua.indexOf('Mac') !== -1) os = 'macOS'
+  else if (ua.indexOf('Linux') !== -1) os = 'Linux'
+  else if (ua.indexOf('Android') !== -1) os = 'Android'
+  else if (ua.indexOf('like Mac') !== -1) os = 'iOS'
+
+  if (ua.indexOf('Chrome') !== -1) browser = 'Chrome'
+  else if (ua.indexOf('Safari') !== -1) browser = 'Safari'
+  else if (ua.indexOf('Firefox') !== -1) browser = 'Firefox'
+  else if (ua.indexOf('Edge') !== -1) browser = 'Edge'
+
+  return `${os} (${browser})`
+}
+
+/* ── Info Row ───────────────────────────────────────────────────── */
+const InfoRow = ({
+  icon: Icon, label, value, accent = false, pill = false,
+}: {
+  icon: React.ElementType; label: string; value: React.ReactNode;
+  accent?: boolean; pill?: boolean;
+}) => (
+  <div className="flex items-start gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-0">
+    <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#9333ea]/10 flex items-center justify-center flex-shrink-0">
+      <Icon className="w-4 h-4 text-[#9333ea]" />
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-0.5">{label}</p>
+      {pill ? (
+        <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${accent
+          ? 'bg-[#9333ea]/10 text-[#9333ea]'
+          : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'}`}>
+          {value}
+        </span>
+      ) : (
+        <p className={`text-sm font-semibold truncate ${accent
+          ? 'text-[#9333ea]'
+          : 'text-slate-800 dark:text-slate-100'}`}>
+          {value || <span className="text-slate-400 font-normal italic font-semibold">Not set</span>}
+        </p>
+      )}
+    </div>
+  </div>
+)
+
+/* ── Form Field ─────────────────────────────────────────────────── */
+const FormField = ({
+  icon: Icon, label, id, value, onChange, type = 'text', isSelect = false, isTextarea = false, selectOptions = [], readOnly = false
+}: {
+  icon: React.ElementType; label: string; id: string; value: string;
+  onChange: (v: string) => void; type?: string; isSelect?: boolean; isTextarea?: boolean;
+  selectOptions?: string[]; readOnly?: boolean;
+}) => (
+  <div className="flex items-start gap-3 py-2.5 border-b border-slate-100 dark:border-slate-700/60 last:border-0">
+    <div className="mt-1.5 w-8 h-8 rounded-lg bg-[#9333ea]/10 flex items-center justify-center flex-shrink-0">
+      <Icon className="w-4 h-4 text-[#9333ea]" />
+    </div>
+    <div className="flex-1 min-w-0">
+      <label htmlFor={id} className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
+        {label}
+      </label>
+      {readOnly ? (
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 px-1 py-1">
+          {value || <span className="italic">Not set</span>}
+        </p>
+      ) : isTextarea ? (
+        <textarea
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          rows={3}
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all resize-none"
+        />
+      ) : isSelect ? (
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all"
+        >
+          {selectOptions.map(opt => (
+            <option key={opt} value={opt} className="dark:bg-slate-800">{opt}</option>
+          ))}
+        </select>
+      ) : (
+        <Input
+          id={id}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+        />
+      )}
+    </div>
+  </div>
+)
+
+/* ── Profile Field Switcher ─────────────────────────────────────── */
+const ProfileField = ({
+  icon: Icon, label, id, value, onChange, isEditing, type = 'text', isSelect = false, isTextarea = false, selectOptions = [], readOnly = false, pill = false, accent = false
+}: {
+  icon: React.ElementType; label: string; id: string; value: string;
+  onChange?: (v: string) => void; isEditing: boolean; type?: string; isSelect?: boolean; isTextarea?: boolean;
+  selectOptions?: string[]; readOnly?: boolean; pill?: boolean; accent?: boolean;
+}) => {
+  if (isEditing) {
+    return (
+      <FormField
+        icon={Icon}
+        label={label}
+        id={id}
+        value={value}
+        onChange={onChange || (() => {})}
+        type={type}
+        isSelect={isSelect}
+        isTextarea={isTextarea}
+        selectOptions={selectOptions}
+        readOnly={readOnly}
+      />
+    )
+  }
+  return (
+    <InfoRow
+      icon={Icon}
+      label={label}
+      value={value}
+      pill={pill}
+      accent={accent}
+    />
+  )
+}
+
+/* ── Section Header ─────────────────────────────────────────────── */
+const SectionHeading = ({ icon: Icon, title }: { icon: React.ElementType; title: string }) => (
+  <div className="flex items-center gap-2.5 mb-4">
+    <div className="w-7 h-7 rounded-lg bg-[#9333ea]/10 flex items-center justify-center">
+      <Icon className="w-3.5 h-3.5 text-[#9333ea]" />
+    </div>
+    <h2 className="text-sm font-black uppercase tracking-widest text-slate-700 dark:text-slate-200">
+      {title}
+    </h2>
+  </div>
+)
+
+/* ── Password Field ─────────────────────────────────────────────── */
+const PasswordField = ({
+  id, label, value, onChange, required = true,
+}: {
+  id: string; label: string; value: string;
+  onChange: (v: string) => void; required?: boolean;
+}) => {
+  const [show, setShow] = useState(false)
+  return (
+    <div>
+      <Label htmlFor={id} className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
+        {label}
+      </Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={show ? 'text' : 'password'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          className="pr-10 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+        />
+        <button
+          type="button"
+          onClick={() => setShow(s => !s)}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#9333ea] transition-colors"
+        >
+          {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ── Main Component ─────────────────────────────────────────────── */
 const AdminProfileTab = () => {
   const [userData, setUserData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -31,23 +244,82 @@ const AdminProfileTab = () => {
     confirmPassword: ''
   })
   const [changingPassword, setChangingPassword] = useState(false)
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
+  
+  const [isEditing, setIsEditing] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [activeSubTab, setActiveSubTab] = useState<string>('Details')
+
+  const [profileDetails, setProfileDetails] = useState({
+    fullName: '',
+    gender: 'Male',
+    dateOfBirth: '1992-08-24',
+    qualification: 'MBA in Human Resources & Marketing',
+    officialEmail: '',
+    alternateEmail: 'placement.officer@gmail.com',
+    mobileNumber: '+91 93809 37502',
+    linkedinProfile: 'https://linkedin.com/in/placement-officer-stalight',
+    portfolioWebsite: 'https://stalightsync.com',
+    professionalBio: 'Dedicated Placement Officer with 5+ years of experience in establishing strong industry relations, organizing recruitment drives, and coaching students for career success.',
+    role: 'Placement Officer',
+    lastLogin: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+    accountStatus: 'Active',
+    photoUrl: ''
+  })
+
+  const [deviceDetails, setDeviceDetails] = useState('Unknown Device')
 
   useEffect(() => {
     loadUserData()
+    setDeviceDetails(getDeviceDetails())
   }, [])
+
+  const displayName = getDisplayName(userData)
+
+  useEffect(() => {
+    if (userData) {
+      const stored = localStorage.getItem(`admin_profile_details_${userData.id}`)
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored)
+          setProfileDetails(prev => ({
+            ...prev,
+            ...parsed,
+            fullName: displayName || parsed.fullName || prev.fullName,
+            officialEmail: userData.email || parsed.officialEmail || prev.officialEmail,
+            photoUrl: userData.profile_picture_url || userData.image || parsed.photoUrl || prev.photoUrl,
+            mobileNumber: userData.phone || parsed.mobileNumber || prev.mobileNumber,
+            professionalBio: userData.summary || parsed.professionalBio || prev.professionalBio,
+            role: userData.role === 'admin' ? 'Placement Officer' : (userData.role || 'Placement Officer')
+          }))
+        } catch (e) {
+          console.error(e)
+        }
+      } else {
+        setProfileDetails(prev => ({
+          ...prev,
+          fullName: displayName || prev.fullName,
+          officialEmail: userData.email || prev.officialEmail,
+          photoUrl: userData.profile_picture_url || userData.image || prev.photoUrl,
+          mobileNumber: userData.phone || prev.mobileNumber,
+          professionalBio: userData.summary || prev.professionalBio,
+          role: userData.role === 'admin' ? 'Placement Officer' : (userData.role || 'Placement Officer')
+        }))
+      }
+    }
+  }, [userData, displayName])
 
   const loadUserData = async () => {
     try {
       const currentUser = await getCurrentUser()
       if (currentUser) {
         setUserData(currentUser)
-        // Fetch fresh data from backend to get updated org details
         try {
           const res = await apiFetch('/auth/me/')
           if (res.ok) {
             const freshData = await res.json()
             setUserData(freshData)
-            // Optionally update localStorage if needed
             if (typeof window !== 'undefined') {
               localStorage.setItem('user_data', JSON.stringify(freshData))
             }
@@ -63,10 +335,152 @@ const AdminProfileTab = () => {
     }
   }
 
+  const handleSaveProfile = async () => {
+    if (typeof window !== 'undefined' && userData) {
+      try {
+        const response = await apiFetch('/profile/update/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: profileDetails.fullName,
+            phone: profileDetails.mobileNumber,
+            mobileNumber: profileDetails.mobileNumber,
+            summary: profileDetails.professionalBio,
+            professionalBio: profileDetails.professionalBio,
+            gender: profileDetails.gender,
+            dateOfBirth: profileDetails.dateOfBirth,
+            qualification: profileDetails.qualification,
+            alternateEmail: profileDetails.alternateEmail,
+            linkedinProfile: profileDetails.linkedinProfile,
+            portfolioWebsite: profileDetails.portfolioWebsite,
+          })
+        })
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}))
+          throw new Error(errData.error || 'Failed to save profile details to database')
+        }
+
+        localStorage.setItem(`admin_profile_details_${userData.id}`, JSON.stringify(profileDetails))
+        
+        const cachedUser = localStorage.getItem('user_data')
+        if (cachedUser) {
+          try {
+            const parsed = JSON.parse(cachedUser)
+            parsed.first_name = profileDetails.fullName
+            parsed.name = profileDetails.fullName
+            parsed.phone = profileDetails.mobileNumber
+            parsed.summary = profileDetails.professionalBio
+            parsed.image = profileDetails.photoUrl
+            localStorage.setItem('user_data', JSON.stringify(parsed))
+            window.dispatchEvent(new Event('user_data:updated'))
+          } catch (e) {
+            console.error(e)
+          }
+        }
+        
+        toast.success('Profile details updated successfully')
+        setIsEditing(false)
+        await loadUserData()
+      } catch (error: any) {
+        console.error('Error saving profile:', error)
+        toast.error(error?.message || 'Error updating profile')
+      }
+    }
+  }
+
+  const handleCancelProfile = () => {
+    if (userData) {
+      const stored = localStorage.getItem(`admin_profile_details_${userData.id}`)
+      if (stored) {
+        try {
+          setProfileDetails(JSON.parse(stored))
+        } catch (e) {
+          console.error(e)
+        }
+      } else {
+        setProfileDetails(prev => ({
+          ...prev,
+          fullName: displayName || prev.fullName,
+          officialEmail: userData.email || prev.officialEmail,
+          photoUrl: userData.image || prev.photoUrl,
+        }))
+      }
+    }
+    setIsEditing(false)
+  }
+
+  const handlePhotoUpload = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('File size must be less than 2MB')
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('photo', file)
+
+      try {
+        const response = await apiFetch('/profile/upload-photo/', {
+          method: 'POST',
+          body: formData
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          const newPhotoUrl = data.profile_picture_url
+          
+          setProfileDetails(prev => ({
+            ...prev,
+            photoUrl: newPhotoUrl
+          }))
+          
+          if (typeof window !== 'undefined') {
+            const cachedUser = localStorage.getItem('user_data')
+            if (cachedUser) {
+              try {
+                const parsed = JSON.parse(cachedUser)
+                parsed.profile_picture_url = newPhotoUrl
+                parsed.image = newPhotoUrl
+                localStorage.setItem('user_data', JSON.stringify(parsed))
+                window.dispatchEvent(new Event('user_data:updated'))
+              } catch (err) {
+                console.error(err)
+              }
+            }
+          }
+          toast.success('Profile photo uploaded successfully')
+        } else {
+          const data = await response.json().catch(() => ({}))
+          toast.error(data.error || 'Failed to upload photo')
+        }
+      } catch (err) {
+        console.error(err)
+        toast.error('Error uploading photo')
+      }
+    }
+  }
+
+  const handleChange = (field: string, val: string) => {
+    setProfileDetails(prev => ({
+      ...prev,
+      [field]: val
+    }))
+  }
+
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
     if (passwords.newPassword !== passwords.confirmPassword) {
       toast.error('New passwords do not match')
+      return
+    }
+    if (passwords.newPassword.length < 8) {
+      toast.error('Password must be at least 8 characters')
       return
     }
 
@@ -84,6 +498,7 @@ const AdminProfileTab = () => {
       if (response.ok) {
         toast.success('Password changed successfully')
         setPasswords({ oldPassword: '', newPassword: '', confirmPassword: '' })
+        setIsPasswordModalOpen(false)
       } else {
         const data = await response.json()
         toast.error(data.error || 'Failed to change password')
@@ -98,204 +513,401 @@ const AdminProfileTab = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading profile…</p>
       </div>
     )
   }
 
-  return (
-    <div className="p-6 space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Basic Profile Info */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              Profile Information
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-3">
-              <User className="h-4 w-4 text-gray-500" />
-              <div>
-                <Label className="text-sm font-medium">Name</Label>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {getDisplayName(userData) || 'N/A'}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Mail className="h-4 w-4 text-gray-500" />
-              <div>
-                <Label className="text-sm font-medium">Email</Label>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {userData?.email || 'N/A'}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Shield className="h-4 w-4 text-gray-500" />
-              <div>
-                <Label className="text-sm font-medium">Role</Label>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {userData?.role || 'Admin'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+  const initials = getInitials(profileDetails.fullName)
 
-        {/* Change Password */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5" />
-              Change Password
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              <div>
-                <Label htmlFor="oldPassword">Current Password</Label>
-                <Input
-                  id="oldPassword"
-                  type="password"
-                  value={passwords.oldPassword}
-                  onChange={(e) => setPasswords(prev => ({ ...prev, oldPassword: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="newPassword">New Password</Label>
-                <Input
-                  id="newPassword"
-                  type="password"
-                  value={passwords.newPassword}
-                  onChange={(e) => setPasswords(prev => ({ ...prev, newPassword: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  value={passwords.confirmPassword}
-                  onChange={(e) => setPasswords(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={changingPassword}
-                className="w-full"
+  const tabItems = [
+    'Details',
+    'Other',
+    'Login Activity'
+  ]
+
+  return (
+    <div className="w-full space-y-6 pb-10">
+
+      {/* ── Page Header Section ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            Profile Information
+          </h1>
+          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
+            View and update your personal information
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          {isEditing ? (
+            <>
+              <button
+                onClick={handleCancelProfile}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-all duration-200"
               >
-                {changingPassword ? 'Changing...' : 'Change Password'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                <X className="w-3.5 h-3.5" />
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveProfile}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-md"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Save Changes
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setIsEditing(true)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-sm"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                Edit Profile
+              </button>
+              <button
+                onClick={() => setIsPasswordModalOpen(true)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-sm"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                Change Password
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Organization Details */}
-      {userData?.org && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
-              Organization Details
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {/* Org Name */}
-              <div className="flex items-start gap-3">
-                <Building2 className="h-4 w-4 text-gray-500 mt-0.5" />
-                <div>
-                  <Label className="text-sm font-medium">Organization</Label>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{userData.org.name}</p>
-                </div>
+      {/* ── Main 2-Column Grid Layout ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        {/* ── Left Column: Profile Illustration & Quick Info (col-span-3) ── */}
+        <div className="lg:col-span-3 flex flex-col space-y-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-6 flex flex-col items-center text-center">
+            {/* Profile Photo */}
+            <div className="relative mb-4 group">
+              <div className="w-28 h-28 rounded-full border-4 border-white dark:border-slate-800 shadow-xl
+                bg-gradient-to-br from-[#9333ea] to-[#7e22ce] flex items-center justify-center
+                overflow-hidden">
+                {profileDetails.photoUrl ? (
+                  <img
+                    src={profileDetails.photoUrl}
+                    alt={profileDetails.fullName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-3xl font-black text-white tracking-tight">{initials}</span>
+                )}
               </div>
-
-              {/* Plan */}
-              <div className="flex items-start gap-3">
-                <Badge className="h-4 w-4 text-gray-500 mt-0.5" />
-                <div>
-                  <Label className="text-sm font-medium">Plan</Label>
-                  <p className="text-sm font-semibold capitalize text-indigo-600 dark:text-indigo-400">
-                    {userData.org.plan_type || 'Basic'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Status */}
-              <div className="flex items-start gap-3">
-                {userData.org.is_active
-                  ? <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5" />
-                  : <XCircle className="h-4 w-4 text-red-500 mt-0.5" />}
-                <div>
-                  <Label className="text-sm font-medium">Status</Label>
-                  <p className={`text-sm font-semibold ${userData.org.is_active ? 'text-green-600' : 'text-red-500'}`}>
-                    {userData.org.is_active ? 'Active' : 'Inactive'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Trial ends */}
-              {userData.org.trial_ends_at && (
-                <div className="flex items-start gap-3">
-                  <CalendarDays className="h-4 w-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <Label className="text-sm font-medium">Trial Ends</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {new Date(userData.org.trial_ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Subscription expiry */}
-              {userData.org.subscription_expires_at && (
-                <div className="flex items-start gap-3">
-                  <CalendarDays className="h-4 w-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <Label className="text-sm font-medium">Subscription Expires</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {new Date(userData.org.subscription_expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
-              )}
-              
-              {/* Admin Name */}
-              {userData.org.admin_name && (
-                <div className="flex items-start gap-3">
-                  <User className="h-4 w-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <Label className="text-sm font-medium">Campus Admin Name</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {userData.org.admin_name}
-                    </p>
-                  </div>
-                </div>
-              )}
-              
-              {/* Admin Email */}
-              {userData.org.admin_email && (
-                <div className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <Label className="text-sm font-medium">Campus Admin Email</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {userData.org.admin_email}
-                    </p>
-                  </div>
-                </div>
-              )}
+              {/* Camera Badge */}
+              <button 
+                onClick={handlePhotoUpload}
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full
+                  bg-[#9333ea] hover:bg-[#a855f7] text-white flex items-center justify-center
+                  shadow-lg transition-all duration-200 hover:scale-110 border-2 border-white dark:border-slate-800">
+                <Camera className="w-4 h-4" />
+              </button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handlePhotoChange}
+                accept="image/*"
+                className="hidden"
+              />
             </div>
-          </CardContent>
-        </Card>
+            
+            <h2 className="text-lg font-black text-slate-800 dark:text-white tracking-tight">
+              {profileDetails.fullName || 'Administrator'}
+            </h2>
+            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
+              {profileDetails.role}
+            </p>
+          </div>
+
+          {/* Quick Info Box */}
+          <div className="space-y-3">
+            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
+              Quick Info
+            </p>
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5 space-y-4">
+              <div>
+                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
+                  Email
+                </label>
+                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2 rounded-full text-center text-xs break-all border border-[#9333ea]/10">
+                  {profileDetails.officialEmail}
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
+                  Mobile
+                </label>
+                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2 rounded-full text-center text-xs border border-[#9333ea]/10">
+                  {profileDetails.mobileNumber}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Right Column: Sub-Tabs & Details Panel (col-span-9) ── */}
+        <div className="lg:col-span-9 flex flex-col space-y-6">
+
+          {/* Sub Tab Switcher */}
+          <div className="border-b border-slate-200 dark:border-slate-700 pb-1 scrollbar-none overflow-x-auto">
+            <div className="flex items-center gap-1 py-1">
+              {tabItems.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveSubTab(tab)}
+                  className={`flex-shrink-0 px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ${
+                    activeSubTab === tab
+                      ? 'bg-[#9333ea] text-white rounded-xl shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-[#9333ea]'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Tab Panel */}
+          <div className="w-full">
+            
+            {/* Details Tab */}
+            {activeSubTab === 'Details' && (
+              <div className="space-y-6">
+                {/* Personal Details */}
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                  <SectionHeading icon={User} title="Personal Details" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                    <ProfileField
+                      icon={User}
+                      label="Full Name"
+                      id="fullName"
+                      value={profileDetails.fullName}
+                      onChange={(v) => handleChange('fullName', v)}
+                      isEditing={isEditing}
+                    />
+                    <ProfileField
+                      icon={User}
+                      label="Gender"
+                      id="gender"
+                      value={profileDetails.gender}
+                      onChange={(v) => handleChange('gender', v)}
+                      isEditing={isEditing}
+                      isSelect
+                      selectOptions={['Male', 'Female', 'Other']}
+                    />
+                    <ProfileField
+                      icon={CalendarDays}
+                      label="Date of Birth"
+                      id="dateOfBirth"
+                      value={profileDetails.dateOfBirth}
+                      onChange={(v) => handleChange('dateOfBirth', v)}
+                      isEditing={isEditing}
+                      type="date"
+                    />
+                    <div className="sm:col-span-2">
+                      <ProfileField
+                        icon={GraduationCap}
+                        label="Qualification"
+                        id="qualification"
+                        value={profileDetails.qualification}
+                        onChange={(v) => handleChange('qualification', v)}
+                        isEditing={isEditing}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact Information */}
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                  <SectionHeading icon={Phone} title="Contact Information" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                    <ProfileField
+                      icon={Mail}
+                      label="Official Email"
+                      id="officialEmail"
+                      value={profileDetails.officialEmail}
+                      isEditing={isEditing}
+                      readOnly={true}
+                    />
+                    <ProfileField
+                      icon={Mail}
+                      label="Alternate Email"
+                      id="alternateEmail"
+                      value={profileDetails.alternateEmail}
+                      onChange={(v) => handleChange('alternateEmail', v)}
+                      isEditing={isEditing}
+                      type="email"
+                    />
+                    <div className="sm:col-span-2">
+                      <ProfileField
+                        icon={Phone}
+                        label="Mobile Number"
+                        id="mobileNumber"
+                        value={profileDetails.mobileNumber}
+                        onChange={(v) => handleChange('mobileNumber', v)}
+                        isEditing={isEditing}
+                        type="tel"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Other Tab */}
+            {activeSubTab === 'Other' && (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <SectionHeading icon={Globe} title="Social & Professional Links" />
+                <div className="space-y-1">
+                  <ProfileField
+                    icon={Linkedin}
+                    label="LinkedIn Profile"
+                    id="linkedinProfile"
+                    value={profileDetails.linkedinProfile}
+                    onChange={(v) => handleChange('linkedinProfile', v)}
+                    isEditing={isEditing}
+                    type="url"
+                  />
+                  <ProfileField
+                    icon={Globe}
+                    label="Portfolio/Website"
+                    id="portfolioWebsite"
+                    value={profileDetails.portfolioWebsite}
+                    onChange={(v) => handleChange('portfolioWebsite', v)}
+                    isEditing={isEditing}
+                    type="url"
+                  />
+                  <ProfileField
+                    icon={FileText}
+                    label="Professional Bio"
+                    id="professionalBio"
+                    value={profileDetails.professionalBio}
+                    onChange={(v) => handleChange('professionalBio', v)}
+                    isEditing={isEditing}
+                    isTextarea
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Login Activity Tab */}
+            {activeSubTab === 'Login Activity' && (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <SectionHeading icon={ShieldCheck} title="Permissions & System Details" />
+                <div className="space-y-0">
+                  <InfoRow
+                    icon={Shield}
+                    label="Role"
+                    value={profileDetails.role}
+                    accent
+                  />
+                  <InfoRow
+                    icon={Clock}
+                    label="Last Login"
+                    value={profileDetails.lastLogin}
+                  />
+                  <InfoRow
+                    icon={Laptop}
+                    label="Logged in Device"
+                    value={deviceDetails}
+                  />
+                  <InfoRow
+                    icon={Activity}
+                    label="Account Status"
+                    value={profileDetails.accountStatus}
+                    pill
+                    accent
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Change Password Modal ── */}
+      {isPasswordModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 dark:border-slate-700 animate-in zoom-in duration-200">
+            <div className="flex items-center justify-between mb-4">
+              <SectionHeading icon={KeyRound} title="Change Password" />
+              <button 
+                onClick={() => setIsPasswordModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePasswordChange} className="space-y-4">
+              <PasswordField
+                id="oldPassword"
+                label="Current Password"
+                value={passwords.oldPassword}
+                onChange={(v) => setPasswords(prev => ({ ...prev, oldPassword: v }))}
+              />
+              <PasswordField
+                id="newPassword"
+                label="New Password"
+                value={passwords.newPassword}
+                onChange={(v) => setPasswords(prev => ({ ...prev, newPassword: v }))}
+              />
+              <PasswordField
+                id="confirmPassword"
+                label="Confirm New Password"
+                value={passwords.confirmPassword}
+                onChange={(v) => setPasswords(prev => ({ ...prev, confirmPassword: v }))}
+              />
+
+              {/* Password strength hint */}
+              {passwords.newPassword && (
+                <div className="flex gap-1.5">
+                  {[...Array(4)].map((_, i) => {
+                    const strength = passwords.newPassword.length >= 12
+                      ? 4 : passwords.newPassword.length >= 8 ? 3
+                      : passwords.newPassword.length >= 6 ? 2 : 1
+                    return (
+                      <div key={i}
+                        className="flex-1 h-1 rounded-full transition-all duration-300"
+                        style={{
+                          backgroundColor: i < strength
+                            ? strength >= 4 ? '#22c55e' : strength >= 3 ? '#9333ea' : '#f59e0b'
+                            : '#e5e7eb'
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={changingPassword}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] shadow-md transition-all disabled:opacity-60"
+                >
+                  {changingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -318,32 +318,46 @@ const ManageUsersTab = () => {
   /* ── Render ──────────────────────────────────────────────────────── */
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64">Loading users…</div>
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading users…</p>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
           <div className="flex items-center justify-between mb-4">
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              Manage Users ({totalUsers ?? users.length})
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="ml-4 gap-2"
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+                <User className="w-5 h-5 text-[#9333ea]" />
+              </div>
+              <div>
+                <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+                  Manage Users
+                </h1>
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                  {totalUsers ?? users.length} users total
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300
+                  hover:border-[#9333ea] hover:text-[#9333ea] transition-colors"
                 onClick={handleSyncCampusData}
                 disabled={isSyncing}
               >
                 {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
                 Sync from Campus DB
               </Button>
-            </CardTitle>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Filter by role:</span>
               <Select value={selectedRole} onValueChange={handleRoleChange}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40 border-slate-200 dark:border-slate-700">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -357,17 +371,17 @@ const ManageUsersTab = () => {
             </div>
           </div>
           <div className="relative">
-            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${searching ? 'text-blue-500 animate-pulse' : 'text-gray-400'}`} />
+            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${searching ? 'text-[#9333ea] animate-pulse' : 'text-slate-400'}`} />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by username, first name, or last name…"
-              className="pl-9"
+              className="pl-9 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
               disabled={loading}
             />
             {searching && (
               <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                <div className="h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                <div className="h-4 w-4 border-2 border-[#9333ea] border-t-transparent rounded-full animate-spin"></div>
               </div>
             )}
           </div>

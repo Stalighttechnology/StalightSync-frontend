@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -208,23 +207,38 @@ const AssignInterviewTab = () => {
   const stats = getAssignmentStats()
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64">Loading assignments...</div>
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading assignments…</p>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Assign Interview to Users</CardTitle>
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+              <svg className="w-5 h-5 text-[#9333ea]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">Assign Interview</h1>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 p-6">
           {/* Interview Selection */}
           <div className="space-y-2">
-            <Label htmlFor="interview-select">Select Interview</Label>
+            <Label htmlFor="interview-select" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Interview</Label>
             <Select value={selectedInterview} onValueChange={setSelectedInterview}>
               <SelectTrigger
                 id="interview-select"
-                className="w-full h-auto min-h-12 rounded-xl border-slate-200 bg-white px-4 py-3 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900"
+                className="w-full h-auto min-h-12 rounded-xl border-slate-200 bg-white px-4 py-3 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900 focus:border-[#9333ea]"
               >
                 <SelectValue placeholder="Choose an interview to assign" />
               </SelectTrigger>
@@ -247,83 +261,85 @@ const AssignInterviewTab = () => {
                 )}
               </SelectContent>
             </Select>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-slate-400 dark:text-slate-500">
               Scroll the interview list if you have many assignments available.
             </p>
           </div>
 
           {selectedInterview && (
             <>
-              {/* Assignment Statistics */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
-                  <p className="text-sm text-muted-foreground">Total Assigned</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
-                  <p className="text-sm text-muted-foreground">Completed</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-purple-600">{stats.averageScore || 0}</p>
-                  <p className="text-sm text-muted-foreground">Avg Score</p>
-                </div>
+              {/* Assignment Stats */}
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { label: 'Total Assigned', value: stats.total, color: '#3b82f6', bg: 'rgba(59,130,246,0.10)' },
+                  { label: 'Completed', value: stats.completed, color: '#22c55e', bg: 'rgba(34,197,94,0.10)' },
+                  { label: 'Avg Score', value: stats.averageScore || 0, color: '#9333ea', bg: 'rgba(147,51,234,0.10)' },
+                ].map(({ label, value, color, bg }) => (
+                  <div key={label} className="rounded-xl border border-slate-100 dark:border-slate-700 p-4 text-center"
+                    style={{ backgroundColor: bg }}>
+                    <p className="text-2xl font-black" style={{ color }}>{value}</p>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{label}</p>
+                  </div>
+                ))}
               </div>
 
               {/* User Selection */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Select Users to Assign</h3>
-                <div className="max-h-96 overflow-y-auto border rounded-lg p-4">
-                  <div className="space-y-3">
-                    {users.map(user => (
-                      <div key={user.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded">
-                        <Checkbox
-                          id={`user-${user.id}`}
-                          checked={!!selectedUsers[user.id]}
-                          onCheckedChange={(checked: boolean) => handleUserSelection(user.id, checked)}
-                        />
-                        <Label
-                          htmlFor={`user-${user.id}`}
-                          className="flex items-center space-x-3 cursor-pointer flex-1"
-                        >
-                          {user.image ? (
-                            <img
-                              src={user.image}
-                              alt={user.name}
-                              className="w-8 h-8 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                              <span className="text-sm font-medium">
-                                {user.name.charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                          )}
-                          <div>
-                            <p className="font-medium">{user.name}</p>
-                            <p className="text-sm text-muted-foreground">{user.email}</p>
-                          </div>
-                          {assignments.find(a => a.userId === user.id)?.completed && (
-                            <span className="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
-                              Completed
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Select Users to Assign</h3>
+                <div className="max-h-96 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-3 space-y-2">
+                  {users.map(user => (
+                    <div key={user.id} className="flex items-center space-x-3 p-2.5
+                      hover:bg-[#9333ea]/5 dark:hover:bg-[#9333ea]/10 rounded-xl transition-colors cursor-pointer">
+                      <Checkbox
+                        id={`user-${user.id}`}
+                        checked={!!selectedUsers[user.id]}
+                        onCheckedChange={(checked: boolean) => handleUserSelection(user.id, checked)}
+                        className="border-[#9333ea] data-[state=checked]:bg-[#9333ea] data-[state=checked]:border-[#9333ea]"
+                      />
+                      <Label
+                        htmlFor={`user-${user.id}`}
+                        className="flex items-center space-x-3 cursor-pointer flex-1"
+                      >
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name}
+                            className="w-8 h-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#9333ea] to-[#7e22ce] flex items-center justify-center flex-shrink-0">
+                            <span className="text-xs font-bold text-white">
+                              {user.name.charAt(0).toUpperCase()}
                             </span>
-                          )}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{user.name}</p>
+                          <p className="text-xs text-slate-400 dark:text-slate-500">{user.email}</p>
+                        </div>
+                        {assignments.find(a => a.userId === user.id)?.completed && (
+                          <span className="ml-auto text-[10px] font-bold bg-emerald-50 text-emerald-700
+                            dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+                            Completed
+                          </span>
+                        )}
+                      </Label>
+                    </div>
+                  ))}
                 </div>
               </div>
 
               {/* Save Button */}
               <div className="flex justify-end">
-                <Button
+                <button
                   onClick={handleSaveAssignments}
                   disabled={saving}
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="px-6 py-2.5 rounded-xl font-bold text-sm text-white
+                    transition-all duration-200 disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-lg"
+                  style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)', boxShadow: '0 2px 12px rgba(147,51,234,0.3)' }}
                 >
-                  {saving ? 'Saving...' : 'Save Assignments'}
-                </Button>
+                  {saving ? 'Saving…' : 'Save Assignments'}
+                </button>
               </div>
             </>
           )}
@@ -332,43 +348,58 @@ const AssignInterviewTab = () => {
 
       {/* Assigned Users List */}
       {assignments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Currently Assigned Users</CardTitle>
+        <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+          <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">Currently Assigned Users</CardTitle>
+              <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
+                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                {assignments.length} Assigned
+              </span>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+          <CardContent className="p-4">
+            <div className="space-y-2">
               {assignments.map(assignment => (
-                <div key={assignment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div key={assignment.id}
+                  className="flex items-center justify-between p-3.5
+                    border border-slate-100 dark:border-slate-700 rounded-xl
+                    hover:border-[#9333ea]/30 transition-all duration-200 bg-white dark:bg-slate-800">
                   <div className="flex items-center space-x-3">
                     {assignment.user?.image ? (
                       <img
                         src={assignment.user.image}
                         alt={assignment.user.name}
-                        className="w-10 h-10 rounded-full object-cover"
+                        className="w-10 h-10 rounded-xl object-cover"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                        <span className="text-sm font-medium">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9333ea] to-[#7e22ce] flex items-center justify-center">
+                        <span className="text-sm font-bold text-white">
                           {assignment.user?.name?.charAt(0).toUpperCase() || '?'}
                         </span>
                       </div>
                     )}
                     <div>
-                      <p className="font-medium">{assignment.user?.name || 'Unknown User'}</p>
-                      <p className="text-sm text-muted-foreground">{assignment.user?.email}</p>
+                      <p className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                        {assignment.user?.name || 'Unknown User'}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">{assignment.user?.email}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm">
-                      Assigned: {new Date(assignment.assignedAt).toLocaleDateString()}
+                    <p className="text-xs text-slate-400">
+                      {new Date(assignment.assignedAt).toLocaleDateString()}
                     </p>
                     {assignment.completed ? (
-                      <p className="text-sm font-medium text-green-600">
-                        Completed {assignment.score ? `(Score: ${assignment.score})` : ''}
-                      </p>
+                      <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700
+                        dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+                        Completed {assignment.score ? `· ${assignment.score}pts` : ''}
+                      </span>
                     ) : (
-                      <p className="text-sm text-yellow-600">In Progress</p>
+                      <span className="text-[10px] font-bold bg-amber-50 text-amber-700
+                        dark:bg-amber-900/30 dark:text-amber-400 px-2 py-0.5 rounded-full">
+                        In Progress
+                      </span>
                     )}
                   </div>
                 </div>

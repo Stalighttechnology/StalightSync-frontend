@@ -277,80 +277,96 @@ export default function CompanyProcess() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Job Applications Pipeline
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            Full pipeline overview of all job applications
-          </p>
+      {/* ── Page Header ── */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-[#9333ea]" />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              Company Requests
+            </h1>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              Full pipeline overview of all job applications
+            </p>
+          </div>
         </div>
         <Button
           variant="outline"
           size="sm"
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 border-slate-200 dark:border-slate-700
+            text-slate-600 dark:text-slate-300 hover:border-[#9333ea] hover:text-[#9333ea] transition-colors"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#9333ea]" : ""}`} />
           Refresh
         </Button>
       </div>
 
-      {/* ── Stat cards — display only, no click filtering ── */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {STAT_CARDS.map(({ key, label, bg, color, icon: Icon }) => (
-          <Card key={key}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className={`p-3 ${bg} rounded-lg`}>
-                  <Icon className={`w-6 h-6 ${color}`} />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {stats[key]}
-                  </p>
+      {/* ── Stat Cards ── */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {STAT_CARDS.map(({ key, label, icon: Icon }) => {
+          const colorMap: Record<string, { from: string; to: string; bg: string; text: string }> = {
+            applied:     { from: '#f59e0b', to: '#d97706', bg: 'rgba(245,158,11,0.10)', text: '#f59e0b' },
+            shortlisted: { from: '#3b82f6', to: '#2563eb', bg: 'rgba(59,130,246,0.10)', text: '#3b82f6' },
+            selected:    { from: '#22c55e', to: '#16a34a', bg: 'rgba(34,197,94,0.10)',  text: '#22c55e' },
+            rejected:    { from: '#ef4444', to: '#dc2626', bg: 'rgba(239,68,68,0.10)',  text: '#ef4444' },
+          }
+          const c = colorMap[key]
+          return (
+            <div key={key}
+              className="relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+                shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
+              <div className="absolute inset-x-0 top-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{ background: `linear-gradient(90deg, ${c.from}, ${c.to})` }} />
+              <div className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                      {label}
+                    </p>
+                    <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+                      {stats[key]}
+                    </div>
+                  </div>
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center
+                    group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shadow-sm"
+                    style={{ backgroundColor: c.bg }}>
+                    <Icon className="w-5 h-5" style={{ color: c.text }} />
+                  </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+          )
+        })}
       </div>
 
-      {/* ── Filters row — search + company + status all together ── */}
+      {/* ── Filters Row ── */}
       <div className="flex flex-col sm:flex-row gap-3">
-        {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search student or company…"
-            className="pl-9"
+            className="pl-9 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
           />
         </div>
-
-        {/* Company filter */}
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48 border-slate-200 dark:border-slate-700">
             <SelectValue placeholder="All Companies" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Companies</SelectItem>
             {companies.map((c) => (
-              <SelectItem key={c.name} value={c.name}>
-                {c.name}
-              </SelectItem>
+              <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
-
-        {/* Status filter — moved here from the cards */}
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger className="w-full sm:w-44 border-slate-200 dark:border-slate-700">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -363,22 +379,26 @@ export default function CompanyProcess() {
         </Select>
       </div>
 
-      {/* Pipeline list */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            Job Applications
-            {statusFilter !== "all" && (
-              <span className="ml-2 text-sm font-normal text-gray-400 capitalize">
-                — {statusFilter}
+      {/* ── Pipeline List ── */}
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">
+              Job Applications
+              {statusFilter !== "all" && (
+                <span className="ml-2 text-xs font-semibold text-[#9333ea] capitalize">— {statusFilter}</span>
+              )}
+              {companyFilter !== "all" && (
+                <span className="ml-2 text-xs font-semibold text-slate-400">· {companyFilter}</span>
+              )}
+            </CardTitle>
+            {totalApplications !== null && (
+              <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
+                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                {totalApplications} Total
               </span>
             )}
-            {companyFilter !== "all" && (
-              <span className="ml-2 text-sm font-normal text-gray-400">
-                · {companyFilter}
-              </span>
-            )}
-          </CardTitle>
+          </div>
         </CardHeader>
         <CardContent>
           {loading ? (
