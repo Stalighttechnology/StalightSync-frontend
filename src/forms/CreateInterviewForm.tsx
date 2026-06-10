@@ -1,9 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import Loader from '@/components/ui/loader'
@@ -11,496 +8,568 @@ import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
 import { authenticatedFetch, getCurrentUser } from '@/lib/api'
-import { Clock } from 'lucide-react'
+import {
+  Clock, Calendar, Layers, Cpu, BarChart2,
+  Hash, FileText, RefreshCw, Users, CheckSquare, Timer, AlertCircle,
+} from 'lucide-react'
 
-type Question = {
+/* ─── Field wrapper ──────────────────────────────────────────── */
+const Field: React.FC<{
   label: string
-  name: string
-  type: 'input' | 'select'
-  placeholder?: string
-  options?: string[]
-  defaultOption?: string
-}
+  hint?: string
+  error?: string
+  icon?: React.ReactNode
+  required?: boolean
+  children: React.ReactNode
+}> = ({ label, hint, error, icon, required, children }) => (
+  <div className="flex flex-col gap-1.5">
+    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+      {icon && <span className="text-[#9333ea]">{icon}</span>}
+      {label}
+      {required && <span className="text-red-400 ml-0.5">*</span>}
+    </label>
+    {children}
+    {hint && !error && (
+      <p className="text-[11px] text-slate-400 dark:text-slate-500">{hint}</p>
+    )}
+    {error && (
+      <p className="flex items-center gap-1 text-[11px] text-red-500 font-medium">
+        <AlertCircle className="w-3 h-3 flex-shrink-0" />
+        {error}
+      </p>
+    )}
+  </div>
+)
 
-const mockInterviewQuestions: (Question | Question[])[] = [
-  {
-    label: 'What type of interview would you like to practice?',
-    name: 'type',
-    type: 'select',
-    options: ['Technical', 'Behavioral', 'System Design', 'Mixed'],
-    defaultOption: 'Technical',
-  },
-  [
-    {
-      label: 'Which tech stack would you like to focus on?',
-      name: 'techStack',
-      type: 'input',
-      placeholder: 'e.g., React, Node.js, Python',
-    },
-  ],
-  [
-    {
-      label: 'How many years of experience do you have?',
-      name: 'experience',
-      type: 'select',
-      options: ['0-1 years', '1-3 years', '3-5 years', '5-8 years', '8+ years'],
-      defaultOption: '0-1 years',
-    },
-    {
-      label: 'Preferred difficulty level?',
-      name: 'difficultyLevel',
-      type: 'select',
-      options: ['Easy', 'Medium', 'Hard'],
-      defaultOption: 'Easy',
-    },
-  ],
-  [
-    {
-      label: 'Number of questions?',
-      name: 'numberOfQuestions',
-      type: 'select',
-      options: ['5', '8', '10', '15'],
-      defaultOption: '5',
-    },
-    {
-      label: 'Interview Title',
-      name: 'name',
-      type: 'input',
-      placeholder: 'e.g., Google Frontend Tech Interview',
-    },
-  ],
-]
+/* ─── Styled input ───────────────────────────────────────────── */
+const StyledInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }> = ({
+  hasError, className = '', ...props
+}) => (
+  <input
+    {...props}
+    className={`
+      w-full h-10 px-3.5 rounded-xl text-sm font-medium
+      bg-white dark:bg-slate-800/80
+      border transition-all duration-200 outline-none
+      text-slate-800 dark:text-slate-100
+      placeholder:text-slate-300 dark:placeholder:text-slate-600
+      focus:ring-2 focus:ring-[#9333ea]/30 focus:border-[#9333ea]
+      ${hasError
+        ? 'border-red-400 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20'
+        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+      }
+      ${className}
+    `}
+  />
+)
 
+/* ─── Styled select trigger ──────────────────────────────────── */
+const selectCls = `
+  w-full h-10 px-3.5 rounded-xl text-sm font-medium
+  bg-white dark:bg-slate-800/80
+  border border-slate-200 dark:border-slate-700
+  text-slate-800 dark:text-slate-100
+  hover:border-slate-300 dark:hover:border-slate-600
+  focus:ring-2 focus:ring-[#9333ea]/30 focus:border-[#9333ea]
+  transition-all duration-200
+`
+
+/* ─── Toggle chip ────────────────────────────────────────────── */
+const ToggleChip: React.FC<{
+  id: string
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}> = ({ id, label, checked, onChange }) => (
+  <label
+    htmlFor={id}
+    className={`
+      flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer
+      text-sm font-medium transition-all duration-200 select-none
+      ${checked
+        ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]'
+        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+      }
+    `}
+  >
+    <div
+      className={`
+        relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200
+        ${checked ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}
+      `}
+    >
+      <div
+        className={`
+          absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200
+          ${checked ? 'translate-x-4' : 'translate-x-0.5'}
+        `}
+      />
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="sr-only"
+      />
+    </div>
+    {label}
+  </label>
+)
+
+/* ─── Section header ─────────────────────────────────────────── */
+const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({
+  icon, title, subtitle,
+}) => (
+  <div className="flex items-center gap-3 mb-5">
+    <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+      <span className="text-[#9333ea]">{icon}</span>
+    </div>
+    <div>
+      <h3 className="text-sm font-bold text-slate-800 dark:text-white">{title}</h3>
+      <p className="text-xs text-slate-400 dark:text-slate-500">{subtitle}</p>
+    </div>
+  </div>
+)
+
+/* ─── Panel wrapper ──────────────────────────────────────────── */
+const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm ${className}`}>
+    {children}
+  </div>
+)
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN COMPONENT
+═══════════════════════════════════════════════════════════════ */
 const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { interviewType?: string }) => {
-  const [isPending, setIsPending] = useState(false)
   const queryClient = useQueryClient()
+  const [isPending, setIsPending] = useState(false)
 
-  // Timing & Scheduling Settings
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
-  const [duration, setDuration] = useState('30')
-  const [timeLimitPerQuestion, setTimeLimitPerQuestion] = useState('0')
-  const [autoSubmit, setAutoSubmit] = useState(true)
-  const [allowLateEntry, setAllowLateEntry] = useState('allow')
-  const [recurring, setRecurring] = useState('none')
-  const [candidateAccessTiming, setCandidateAccessTiming] = useState('window')
-  const [showCountdown, setShowCountdown] = useState(true)
+  /* ── Interview config ── */
+  const [type,             setType]             = useState('Technical')
+  const [techStack,        setTechStack]        = useState('')
+  const [experience,       setExperience]       = useState('0-1 years')
+  const [difficulty,       setDifficulty]       = useState('Easy')
+  const [numQuestions,     setNumQuestions]     = useState('5')
+  const [interviewTitle,   setInterviewTitle]   = useState('')
 
-  const [dateError, setDateError] = useState<string>('')
-  const [minDateTime, setMinDateTime] = useState<string>('')
+  /* ── Scheduling ── */
+  const [startDate,        setStartDate]        = useState('')
+  const [endDate,          setEndDate]          = useState('')
+  const [duration,         setDuration]         = useState('30')
+  const [allowLateEntry,   setAllowLateEntry]   = useState('allow')
+  const [recurring,        setRecurring]        = useState('none')
+  const [accessTiming,     setAccessTiming]     = useState('window')
+  const [autoSubmit,       setAutoSubmit]       = useState(true)
+  const [showCountdown,    setShowCountdown]    = useState(true)
+
+  /* ── Validation ── */
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [minDateTime, setMinDateTime] = useState('')
 
   useEffect(() => {
-    const updateMinTimeAndValidate = () => {
-      const now = new Date()
-      // format for datetime-local: YYYY-MM-DDThh:mm
-      const year = now.getFullYear()
-      const month = String(now.getMonth() + 1).padStart(2, '0')
-      const day = String(now.getDate()).padStart(2, '0')
-      const hours = String(now.getHours()).padStart(2, '0')
-      const minutes = String(now.getMinutes()).padStart(2, '0')
-      const currentDateTimeStr = `${year}-${month}-${day}T${hours}:${minutes}`
-      setMinDateTime(currentDateTimeStr)
+    const tick = () => {
+      const now  = new Date()
+      const pad  = (n: number) => String(n).padStart(2, '0')
+      setMinDateTime(
+        `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+      )
 
-      setDateError('')
-      
-      if (startDate) {
-        const selectedStart = new Date(startDate)
-        now.setSeconds(0, 0)
-        selectedStart.setSeconds(0, 0)
-        
-        if (selectedStart < now) {
-          const isToday = selectedStart.toDateString() === now.toDateString()
-          if (isToday) {
-            setDateError('Selected time has already passed.')
-          } else {
-            setDateError('Past dates are not allowed.')
-          }
+      setErrors(prev => {
+        const next = { ...prev }
+        if (startDate) {
+          const s = new Date(startDate); const n2 = new Date(); n2.setSeconds(0, 0); s.setSeconds(0, 0)
+          if (s < n2)         next.startDate = 'Start date/time cannot be in the past.'
+          else                delete next.startDate
         }
-      }
-      
-      if (endDate && startDate) {
-        if (new Date(endDate) <= new Date(startDate)) {
-          setDateError('End Date must be after Start Date.')
+        if (startDate && endDate) {
+          if (new Date(endDate) <= new Date(startDate)) next.endDate = 'End date must be after start date.'
+          else                                          delete next.endDate
         }
-      }
+        return next
+      })
     }
-
-    updateMinTimeAndValidate()
-    const interval = setInterval(updateMinTimeAndValidate, 60000)
-    return () => clearInterval(interval)
+    tick()
+    const id = setInterval(tick, 60_000)
+    return () => clearInterval(id)
   }, [startDate, endDate])
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const validate = (): boolean => {
+    const e: Record<string, string> = {}
+    if (!techStack.trim())          e.techStack     = 'Tech stack is required.'
+    if (!interviewTitle.trim())     e.title         = 'Interview title is required.'
+    if (startDate) {
+      const s = new Date(startDate); const now = new Date(); now.setMinutes(now.getMinutes() - 2)
+      if (s < now)                  e.startDate     = 'Start date/time cannot be in the past.'
+    }
+    if (startDate && endDate && new Date(endDate) <= new Date(startDate))
+                                    e.endDate       = 'End date must be after start date.'
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) {
+      toast.error('Please fix the errors before submitting.')
+      return
+    }
+
     setIsPending(true)
-
-    if (startDate && !isNaN(Date.parse(startDate))) {
-      const start = new Date(startDate)
-      const now = new Date()
-      now.setMinutes(now.getMinutes() - 2) // 2-min clock skew buffer
-      if (start < now) {
-        toast.error("Start date and time cannot be in the past.")
-        setIsPending(false)
-        return
-      }
-    }
-
-    if (startDate && endDate && !isNaN(Date.parse(startDate)) && !isNaN(Date.parse(endDate))) {
-      const start = new Date(startDate)
-      const end = new Date(endDate)
-      if (end <= start) {
-        toast.error("End date (deadline) must be after the start date.")
-        setIsPending(false)
-        return
-      }
-    }
-
     try {
-      const formData = new FormData(event.currentTarget)
       const currentUser = await getCurrentUser()
-      const numberOfQuestionsStr = formData.get('numberOfQuestions') as string
-      const noOfQuestions = numberOfQuestionsStr ? parseInt(numberOfQuestionsStr, 10) : 0
-
       const payload = {
-        name: formData.get('name'),
-        type: formData.get('type'),
-        techStack: formData.get('techStack'),
-        experience: formData.get('experience'),
-        difficultyLevel: formData.get('difficultyLevel'),
-        noOfQuestions: Number.isNaN(noOfQuestions) ? 0 : noOfQuestions,
+        name:               interviewTitle,
+        type,
+        techStack,
+        experience,
+        difficultyLevel:    difficulty,
+        noOfQuestions:      parseInt(numQuestions, 10),
         interviewType,
-        userId: currentUser?.id ? String(currentUser.id) : undefined,
-        startDate: (startDate && !isNaN(Date.parse(startDate))) ? new Date(startDate).toISOString() : null,
-        endDate: (endDate && !isNaN(Date.parse(endDate))) ? new Date(endDate).toISOString() : null,
-        duration: parseInt(duration, 10),
-        timeLimitPerQuestion: parseInt(timeLimitPerQuestion, 10),
-        autoSubmit: autoSubmit,
-        allowLateEntry: allowLateEntry,
-        recurring: recurring,
-        candidateAccessTiming: candidateAccessTiming,
-        showCountdown: showCountdown,
+        userId:             currentUser?.id ? String(currentUser.id) : undefined,
+        startDate:          startDate ? new Date(startDate).toISOString() : null,
+        endDate:            endDate   ? new Date(endDate).toISOString()   : null,
+        duration:           parseInt(duration, 10),
+        timeLimitPerQuestion: 0,
+        autoSubmit,
+        allowLateEntry,
+        recurring,
+        candidateAccessTiming: accessTiming,
+        showCountdown,
       }
 
-      const response = await authenticatedFetch('interview/gemini/', {
+      const res = await authenticatedFetch('interview/gemini/', {
         method: 'POST',
         body: JSON.stringify(payload),
       })
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Failed to create interview' }))
-        throw new Error(errorData.error || 'Failed to create interview')
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Failed to create interview' }))
+        throw new Error(err.error || 'Failed to create interview')
       }
 
-      toast.success('Interview Created Successfully!', {
+      toast.success('Interview created successfully!', {
         duration: 3000,
         position: 'top-right',
-        style: {
-          background: '#e7e9fb',
-          color: '#065f46',
-          padding: '14px 18px',
-          borderRadius: '8px',
-          fontSize: '15px',
-        },
-        className: 'shadow-lg',
+        style: { background: '#f0fdf4', color: '#166534', borderRadius: '12px', fontSize: '14px' },
       })
       queryClient.refetchQueries({ queryKey: [QueryKeys.fetch_interview] })
-      event.currentTarget.reset()
-      setStartDate('')
-      setEndDate('')
-      setDuration('30')
-      setTimeLimitPerQuestion('0')
-      setAutoSubmit(true)
-      setAllowLateEntry('allow')
-      setRecurring('none')
-      setCandidateAccessTiming('window')
-      setShowCountdown(true)
-    } catch (error) {
-      console.error('Create interview error:', error)
-      toast.error(error instanceof Error ? error.message : 'Error occurred, please try again')
+
+      /* reset */
+      setType('Technical'); setTechStack(''); setExperience('0-1 years')
+      setDifficulty('Easy'); setNumQuestions('5'); setInterviewTitle('')
+      setStartDate(''); setEndDate(''); setDuration('30')
+      setAllowLateEntry('allow'); setRecurring('none'); setAccessTiming('window')
+      setAutoSubmit(true); setShowCountdown(true); setErrors({})
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'An error occurred. Please try again.')
     } finally {
       setIsPending(false)
     }
   }
 
+  const hasErrors = Object.keys(errors).length > 0
+
   return (
-    <div className='relative w-full overflow-hidden'>
-      <Card className="flex flex-col w-full max-w-4xl z-50 p-4 bg-transparent border-none shadow-none">
-        <CardHeader className="p-0 mb-4">
-          <CardTitle className="text-dark dark:text-white text-xl md:text-2xl text-center md:text-left">
-            Customize your interview to suit your needs.
-          </CardTitle>
-        </CardHeader>
+    <form onSubmit={handleSubmit} className="w-full space-y-5" noValidate>
+      <input type="hidden" value={interviewType} />
 
-        <CardContent className="p-0">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-            <input type="hidden" name="interviewType" value={interviewType} />
-            {mockInterviewQuestions.map((item, index) => {
-              if (Array.isArray(item)) {
-                return (
-                  <section key={index} className="flex flex-col gap-4 md:flex-row md:gap-6 w-full">
-                    {item.map((question, subIndex) => (
-                      <div key={`${index}-${subIndex}`} className="flex flex-col justify-between w-full md:flex-1 gap-2">
-                        <Label className='leading-5 text-gray-900 dark:text-white' htmlFor={question.name}>{question.label}</Label>
-                        {question.type === 'input' ? (
-                          <Input
-                            type="text"
-                            name={question.name}
-                            className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                            placeholder={question.placeholder || ''}
-                            required
-                          />
-                        ) : (
-                          question.type === 'select' && Array.isArray(question.options) && (
-                            <Select name={question.name} required defaultValue={question.defaultOption}>
-                              <SelectTrigger className="w-full bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                                <SelectValue placeholder={question.defaultOption} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectGroup>
-                                  {question.options.map((option, i) => (
-                                    <SelectItem key={i} value={option}>
-                                      {option}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
-                          )
-                        )}
-                      </div>
-                    ))}
-                  </section>
-                )
-              }
+      {/* ── Section title ── */}
+      <div className="space-y-0.5">
+        <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+          Customize your interview
+        </h2>
+        <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+          Configure the interview format, difficulty, and scheduling settings below.
+        </p>
+      </div>
 
-              const question = item
-              return (
-                <section key={index} className="flex flex-col justify-between gap-2 w-full">
-                  <Label className='leading-5 text-gray-900 dark:text-white' htmlFor={question.name}>{question.label}</Label>
-                  {question.type === 'input' ? (
-                    <Input
-                      type="text"
-                      name={question.name}
-                      className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                      placeholder={question.placeholder || ''}
-                      required
-                    />
-                  ) : (
-                    question.type === 'select' &&
-                    Array.isArray(question.options) && (
-                      <Select name={question.name} required defaultValue={question.defaultOption}>
-                        <SelectTrigger className="w-full bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                          <SelectValue placeholder={question.options[0]} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {question.options.map((option, i) => (
-                              <SelectItem key={i} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    )
-                  )}
-                </section>
-              )
-            })}
+      {/* ════════════════════════════════
+          PANEL 1 — Interview Configuration
+      ════════════════════════════════ */}
+      <Panel>
+        <SectionHeader
+          icon={<Layers className="w-4 h-4" />}
+          title="Interview Configuration"
+          subtitle="Define the interview type, stack, and difficulty"
+        />
 
-            {/* Timing & Scheduling Settings */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                Timing & Scheduling Settings
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Start Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Start Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={startDate}
-                    min={minDateTime}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                {/* End Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    End Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={endDate}
-                    min={startDate || minDateTime}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
+          {/* Interview Type */}
+          <Field label="Interview Type" icon={<Cpu className="w-3 h-3" />} required>
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {['Technical', 'Behavioral', 'System Design', 'Mixed'].map(o => (
+                    <SelectItem key={o} value={o}>{o}</SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
 
-                {/* Duration */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Interview Duration
-                  </Label>
-                  <Select value={duration} onValueChange={setDuration}>
-                    <SelectTrigger className="w-full bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue placeholder="Select Duration" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="15">15 Minutes</SelectItem>
-                        <SelectItem value="30">30 Minutes</SelectItem>
-                        <SelectItem value="45">45 Minutes</SelectItem>
-                        <SelectItem value="60">60 Minutes</SelectItem>
-                        <SelectItem value="90">90 Minutes</SelectItem>
-                        <SelectItem value="120">120 Minutes</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+          {/* Tech Stack */}
+          <Field
+            label="Tech Stack / Focus Area"
+            icon={<Cpu className="w-3 h-3" />}
+            required
+            hint="e.g., React, Node.js, Python"
+            error={errors.techStack}
+          >
+            <StyledInput
+              type="text"
+              value={techStack}
+              onChange={e => { setTechStack(e.target.value); if (e.target.value.trim()) setErrors(p => { const n = {...p}; delete n.techStack; return n }) }}
+              placeholder="e.g., React, Node.js, Python"
+              hasError={!!errors.techStack}
+            />
+          </Field>
 
-                {/* Time Limit Per Question */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Time Limit Per Question (Minutes)
-                  </Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={timeLimitPerQuestion}
-                    onChange={(e) => setTimeLimitPerQuestion(e.target.value)}
-                    className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                    placeholder="0 for no limit"
-                  />
-                </div>
+          {/* Experience */}
+          <Field label="Years of Experience" icon={<BarChart2 className="w-3 h-3" />} required>
+            <Select value={experience} onValueChange={setExperience}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {['0-1 years', '1-3 years', '3-5 years', '5-8 years', '8+ years'].map(o => (
+                    <SelectItem key={o} value={o}>{o}</SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
 
-                {/* Late Entry Selection */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Late Entry Policy
-                  </Label>
-                  <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
-                    <SelectTrigger className="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="allow">Allow Late Entry (anytime within window)</SelectItem>
-                        <SelectItem value="restrict">Restrict Late Entry (must start within 10 min)</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+          {/* Difficulty */}
+          <Field label="Difficulty Level" icon={<BarChart2 className="w-3 h-3" />} required>
+            <Select value={difficulty} onValueChange={setDifficulty}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {['Easy', 'Medium', 'Hard'].map(o => (
+                    <SelectItem key={o} value={o}>{o}</SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
 
-                {/* Recurring Options */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Recurring Schedule
-                  </Label>
-                  <Select value={recurring} onValueChange={setRecurring}>
-                    <SelectTrigger className="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="none">One-time / Not Recurring</SelectItem>
-                        <SelectItem value="daily">Daily Assessment</SelectItem>
-                        <SelectItem value="weekly">Weekly Assessment</SelectItem>
-                        <SelectItem value="monthly">Monthly Assessment</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+          {/* Number of questions */}
+          <Field label="Number of Questions" icon={<Hash className="w-3 h-3" />} required>
+            <Select value={numQuestions} onValueChange={setNumQuestions}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {['5', '8', '10', '15'].map(o => (
+                    <SelectItem key={o} value={o}>{o} Questions</SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
 
-                {/* Access Timing */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Candidate Access Window
-                  </Label>
-                  <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
-                    <SelectTrigger className="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="window">Only during scheduled time window</SelectItem>
-                        <SelectItem value="always">Always accessible once created</SelectItem>
-                        <SelectItem value="10min">Allowed to enter 10 minutes early</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+          {/* Interview title */}
+          <Field
+            label="Interview Title"
+            icon={<FileText className="w-3 h-3" />}
+            required
+            hint="A unique name to identify this assessment"
+            error={errors.title}
+          >
+            <StyledInput
+              type="text"
+              value={interviewTitle}
+              onChange={e => { setInterviewTitle(e.target.value); if (e.target.value.trim()) setErrors(p => { const n = {...p}; delete n.title; return n }) }}
+              placeholder="e.g., Google Frontend Tech Interview"
+              hasError={!!errors.title}
+            />
+          </Field>
 
-                {/* Toggle checkboxes container */}
-                <div className="flex flex-col justify-center gap-4 border border-gray-100 dark:border-gray-700 rounded-xl p-4 bg-gray-50/50 dark:bg-gray-800/30">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="autoSubmitCheckbox"
-                      checked={autoSubmit}
-                      onChange={(e) => setAutoSubmit(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="autoSubmitCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Enable auto-submit when time ends
-                    </Label>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="showCountdownCheckbox"
-                      checked={showCountdown}
-                      onChange={(e) => setShowCountdown(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="showCountdownCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Show countdown preview before interview starts
-                    </Label>
-                  </div>
-                </div>
-              </div>
-            </div>
+        </div>
+      </Panel>
 
-            {dateError && (
-              <div className="text-red-500 text-sm font-medium text-center pb-2">
-                {dateError}
-              </div>
-            )}
-            <Button
-              type="submit"
-              disabled={isPending || !!dateError}
-              className={`p-4 text-base md:text-lg flex font-medium transition-all duration-300 w-full md:w-auto ${dateError ? 'bg-gray-400 cursor-not-allowed opacity-70' : 'hover:bg-[#cfd5f0] dark:hover:bg-gray-700 hover:text-black dark:hover:text-white bg-blue-600 dark:bg-blue-700 text-white'}`}
-            >
-              {isPending ? (
-                <span className='flex-1'>
-                  Creating your Interview , Please Wait ...
-                </span>
-              ) : (
-                <span className='flex-1'>
-                  Create Interview
-                </span>
-              )}
+      {/* ════════════════════════════════
+          PANEL 2 — Timing & Scheduling
+      ════════════════════════════════ */}
+      <Panel>
+        <SectionHeader
+          icon={<Clock className="w-4 h-4" />}
+          title="Timing &amp; Scheduling"
+          subtitle="Set the interview window, duration, and access rules"
+        />
 
-              {isPending && (
-                <div className="flex w-10 relative items-center justify-center">
-                  <Loader />
-                </div>
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          {/* Start Date */}
+          <Field
+            label="Start Date &amp; Time"
+            icon={<Calendar className="w-3 h-3" />}
+            hint="Leave blank for no scheduled start"
+            error={errors.startDate}
+          >
+            <StyledInput
+              type="datetime-local"
+              value={startDate}
+              min={minDateTime}
+              onChange={e => setStartDate(e.target.value)}
+              hasError={!!errors.startDate}
+            />
+          </Field>
+
+          {/* End Date */}
+          <Field
+            label="End Date &amp; Time"
+            icon={<Calendar className="w-3 h-3" />}
+            hint="Deadline by which students must finish"
+            error={errors.endDate}
+          >
+            <StyledInput
+              type="datetime-local"
+              value={endDate}
+              min={startDate || minDateTime}
+              onChange={e => setEndDate(e.target.value)}
+              hasError={!!errors.endDate}
+            />
+          </Field>
+
+          {/* Duration */}
+          <Field label="Interview Duration" icon={<Timer className="w-3 h-3" />} required>
+            <Select value={duration} onValueChange={setDuration}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {[
+                    { v: '15',  l: '15 Minutes' },
+                    { v: '30',  l: '30 Minutes' },
+                    { v: '45',  l: '45 Minutes' },
+                    { v: '60',  l: '1 Hour' },
+                    { v: '90',  l: '1 Hour 30 Min' },
+                    { v: '120', l: '2 Hours' },
+                  ].map(({ v, l }) => (
+                    <SelectItem key={v} value={v}>{l}</SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          {/* Late Entry Policy */}
+          <Field label="Late Entry Policy" icon={<Users className="w-3 h-3" />}>
+            <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="allow">Allow Late Entry (anytime in window)</SelectItem>
+                  <SelectItem value="restrict">Restrict (must start within 10 min)</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          {/* Recurring */}
+          <Field label="Recurring Schedule" icon={<RefreshCw className="w-3 h-3" />}>
+            <Select value={recurring} onValueChange={setRecurring}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="none">One-time / Not Recurring</SelectItem>
+                  <SelectItem value="daily">Daily Assessment</SelectItem>
+                  <SelectItem value="weekly">Weekly Assessment</SelectItem>
+                  <SelectItem value="monthly">Monthly Assessment</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          {/* Candidate Access */}
+          <Field label="Candidate Access Window" icon={<Users className="w-3 h-3" />}>
+            <Select value={accessTiming} onValueChange={setAccessTiming}>
+              <SelectTrigger className={selectCls}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="window">Only during scheduled time window</SelectItem>
+                  <SelectItem value="always">Always accessible once created</SelectItem>
+                  <SelectItem value="10min">Allow entry 10 minutes early</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+
+        </div>
+
+        {/* Toggle chips */}
+        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
+          <ToggleChip
+            id="autoSubmit"
+            label="Auto-submit when time ends"
+            checked={autoSubmit}
+            onChange={setAutoSubmit}
+          />
+          <ToggleChip
+            id="showCountdown"
+            label="Show countdown before interview"
+            checked={showCountdown}
+            onChange={setShowCountdown}
+          />
+        </div>
+      </Panel>
+
+      {/* ── Global error banner ── */}
+      {hasErrors && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <p className="text-sm font-medium">
+            Please resolve the highlighted errors before submitting.
+          </p>
+        </div>
+      )}
+
+      {/* ── Submit ── */}
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={isPending || hasErrors}
+          className={`
+            flex items-center gap-2.5 h-11 px-8 rounded-xl text-sm font-bold
+            transition-all duration-200 shadow-sm
+            ${isPending || hasErrors
+              ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+              : 'bg-[#9333ea] hover:bg-[#7e22ce] text-white shadow-[#9333ea]/25 hover:shadow-[#9333ea]/40 hover:-translate-y-px'
+            }
+          `}
+        >
+          {isPending ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              Creating Interview…
+            </>
+          ) : (
+            <>
+              <CheckSquare className="w-4 h-4" />
+              Create Interview
+            </>
+          )}
+        </button>
+      </div>
+    </form>
   )
 }
 
 export default CreateInterviewForm
-

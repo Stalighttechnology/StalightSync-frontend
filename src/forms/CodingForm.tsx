@@ -1,817 +1,759 @@
 "use client";
 
 import React, { useState, useEffect } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { Code, TestTube, ChevronLeft, ChevronRight, CheckCircle, Clock } from 'lucide-react'
-import { authenticatedFetch } from '@/lib/api'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
+import { authenticatedFetch } from '@/lib/api'
+import {
+  Code2, TestTube2, ChevronLeft, ChevronRight, CheckCircle2,
+  Clock, Calendar, Layers, Hash, FileText, BarChart2,
+  RefreshCw, Users, Timer, AlertCircle, Plus, Trash2, ArrowLeft,
+} from 'lucide-react'
 
-interface TestCase {
-  input: string
-  expectedOutput: string
-}
-
+/* ───────────────────────── Types ──────────────────────────── */
+interface TestCase       { input: string; expectedOutput: string }
 interface CodingQuestion {
-  title: string
-  description: string
-  sampleInput: string
-  sampleOutput: string
-  constraints: string
-  testCases: TestCase[]
+  title: string; description: string
+  sampleInput: string; sampleOutput: string
+  constraints: string; testCases: TestCase[]
 }
 
+/* ───────────────────────── Shared UI Primitives ───────────── */
+
+/** Uppercase tiny label above every field */
+const FieldLabel: React.FC<{
+  children: React.ReactNode
+  icon?: React.ReactNode
+  required?: boolean
+  htmlFor?: string
+}> = ({ children, icon, required, htmlFor }) => (
+  <label
+    htmlFor={htmlFor}
+    className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5"
+  >
+    {icon && <span className="text-[#9333ea]">{icon}</span>}
+    {children}
+    {required && <span className="text-red-400">*</span>}
+  </label>
+)
+
+/** Inline error pill */
+const FieldError: React.FC<{ msg?: string }> = ({ msg }) =>
+  msg ? (
+    <p className="flex items-center gap-1 text-[11px] text-red-500 font-medium mt-1">
+      <AlertCircle className="w-3 h-3 flex-shrink-0" /> {msg}
+    </p>
+  ) : null
+
+/** Styled text / datetime input */
+const SI: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { err?: boolean }> = ({
+  err, className = '', ...p
+}) => (
+  <input
+    {...p}
+    className={`w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200
+      bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100
+      placeholder:text-slate-300 dark:placeholder:text-slate-600
+      border focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]
+      ${err
+        ? 'border-red-400 dark:border-red-600 bg-red-50/40 dark:bg-red-950/20'
+        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+      } ${className}`}
+  />
+)
+
+/** Styled textarea */
+const STA: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement> & { err?: boolean }> = ({
+  err, className = '', ...p
+}) => (
+  <textarea
+    {...p}
+    className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-medium outline-none resize-none transition-all duration-200
+      bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100
+      placeholder:text-slate-300 dark:placeholder:text-slate-600
+      border focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]
+      ${err
+        ? 'border-red-400 dark:border-red-600 bg-red-50/40 dark:bg-red-950/20'
+        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+      } ${className}`}
+  />
+)
+
+const selectCls = `w-full h-10 rounded-xl text-sm font-medium
+  bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700
+  text-slate-800 dark:text-slate-100
+  hover:border-slate-300 dark:hover:border-slate-600
+  focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]
+  transition-all duration-200`
+
+/** White bordered card panel */
+const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm ${className}`}>
+    {children}
+  </div>
+)
+
+/** Section header with icon */
+const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({ icon, title, subtitle }) => (
+  <div className="flex items-center gap-3 mb-5">
+    <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+      <span className="text-[#9333ea]">{icon}</span>
+    </div>
+    <div>
+      <h3 className="text-sm font-bold text-slate-800 dark:text-white">{title}</h3>
+      <p className="text-xs text-slate-400 dark:text-slate-500">{subtitle}</p>
+    </div>
+  </div>
+)
+
+/** Toggle chip */
+const ToggleChip: React.FC<{ id: string; label: string; checked: boolean; onChange: (v: boolean) => void }> = ({
+  id, label, checked, onChange,
+}) => (
+  <label
+    htmlFor={id}
+    className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none
+      ${checked
+        ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]'
+        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+      }`}
+  >
+    <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${checked ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+      <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? 'translate-x-4' : 'translate-x-0.5'}`} />
+      <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only" />
+    </div>
+    {label}
+  </label>
+)
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN COMPONENT
+═══════════════════════════════════════════════════════════════ */
 const CodingInterviewForm = () => {
   const queryClient = useQueryClient()
   const [step, setStep] = useState<'setup' | 'questions'>('setup')
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  
-  // Assignment details
+  const [currentIdx, setCurrentIdx] = useState(0)
+
+  /* ── Setup fields ── */
   const [assignmentName, setAssignmentName] = useState('')
-  const [numQuestions, setNumQuestions] = useState('5')
-  const [difficultyLevel, setDifficultyLevel] = useState<'Easy' | 'Medium' | 'Hard'>('Medium')
-  
-  const [questions, setQuestions] = useState<CodingQuestion[]>([])
+  const [numQuestions,   setNumQuestions]   = useState('5')
+  const [difficulty,     setDifficulty]     = useState<'Easy' | 'Medium' | 'Hard'>('Medium')
+
+  /* ── Scheduling ── */
+  const [startDate,    setStartDate]    = useState('')
+  const [endDate,      setEndDate]      = useState('')
+  const [duration,     setDuration]     = useState('30')
+  const [allowLate,    setAllowLate]    = useState('allow')
+  const [recurring,    setRecurring]    = useState('none')
+  const [accessWin,    setAccessWin]    = useState('window')
+  const [autoSubmit,   setAutoSubmit]   = useState(true)
+  const [countdown,    setCountdown]    = useState(true)
+
+  /* ── Questions state ── */
+  const [questions,    setQuestions]    = useState<CodingQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Timing & Scheduling Settings
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
-  const [duration, setDuration] = useState('30')
-  const [timeLimitPerQuestion, setTimeLimitPerQuestion] = useState('0')
-  const [autoSubmit, setAutoSubmit] = useState(true)
-  const [allowLateEntry, setAllowLateEntry] = useState('allow')
-  const [recurring, setRecurring] = useState('none')
-  const [candidateAccessTiming, setCandidateAccessTiming] = useState('window')
-  const [showCountdown, setShowCountdown] = useState(true)
-
-  const [dateError, setDateError] = useState<string>('')
-  const [minDateTime, setMinDateTime] = useState<string>('')
+  /* ── Validation ── */
+  const [errors,       setErrors]       = useState<Record<string, string>>({})
+  const [minDT,        setMinDT]        = useState('')
 
   useEffect(() => {
-    const updateMinTimeAndValidate = () => {
-      const now = new Date()
-      // format for datetime-local: YYYY-MM-DDThh:mm
-      const year = now.getFullYear()
-      const month = String(now.getMonth() + 1).padStart(2, '0')
-      const day = String(now.getDate()).padStart(2, '0')
-      const hours = String(now.getHours()).padStart(2, '0')
-      const minutes = String(now.getMinutes()).padStart(2, '0')
-      const currentDateTimeStr = `${year}-${month}-${day}T${hours}:${minutes}`
-      setMinDateTime(currentDateTimeStr)
-
-      setDateError('')
-      
-      if (startDate) {
-        const selectedStart = new Date(startDate)
-        now.setSeconds(0, 0)
-        selectedStart.setSeconds(0, 0)
-        
-        if (selectedStart < now) {
-          const isToday = selectedStart.toDateString() === now.toDateString()
-          if (isToday) {
-            setDateError('Selected time has already passed.')
-          } else {
-            setDateError('Past dates are not allowed.')
-          }
+    const tick = () => {
+      const n = new Date(); const p = (x: number) => String(x).padStart(2, '0')
+      setMinDT(`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}T${p(n.getHours())}:${p(n.getMinutes())}`)
+      setErrors(prev => {
+        const next = { ...prev }
+        if (startDate) {
+          const s = new Date(startDate); const now = new Date(); now.setSeconds(0,0); s.setSeconds(0,0)
+          if (s < now) next.startDate = 'Start date/time cannot be in the past.'
+          else delete next.startDate
         }
-      }
-      
-      if (endDate && startDate) {
-        if (new Date(endDate) <= new Date(startDate)) {
-          setDateError('End Date must be after Start Date.')
-        }
-      }
+        if (startDate && endDate && new Date(endDate) <= new Date(startDate))
+          next.endDate = 'End date must be after start date.'
+        else if (endDate) delete next.endDate
+        return next
+      })
     }
-
-    updateMinTimeAndValidate()
-    const interval = setInterval(updateMinTimeAndValidate, 60000)
-    return () => clearInterval(interval)
+    tick()
+    const id = setInterval(tick, 60_000)
+    return () => clearInterval(id)
   }, [startDate, endDate])
 
+  /* ── Setup validation & advance ── */
   const handleSetup = () => {
-    if (!assignmentName.trim()) {
-      toast.error('Please enter an assignment name')
-      return
+    const e: Record<string, string> = {}
+    if (!assignmentName.trim()) e.name = 'Assignment name is required.'
+    if (Object.keys(errors).some(k => k === 'startDate' || k === 'endDate')) {
+      e.dates = 'Fix the date errors above.'
     }
+    if (Object.keys(e).length) { setErrors(p => ({ ...p, ...e })); toast.error('Please fix the errors.'); return }
 
     const count = parseInt(numQuestions, 10)
-    const initialQuestions: CodingQuestion[] = Array.from({ length: count }, () => ({
-      title: '',
-      description: '',
-      sampleInput: '',
-      sampleOutput: '',
-      constraints: '',
-      testCases: [
-        { input: '', expectedOutput: '' },
-        { input: '', expectedOutput: '' },
-        { input: '', expectedOutput: '' },
-      ],
-    }))
-    setQuestions(initialQuestions)
+    setQuestions(Array.from({ length: count }, () => ({
+      title: '', description: '', sampleInput: '', sampleOutput: '',
+      constraints: '', testCases: [{ input: '', expectedOutput: '' }, { input: '', expectedOutput: '' }],
+    })))
     setStep('questions')
-    setCurrentQuestionIndex(0)
+    setCurrentIdx(0)
   }
 
-  const updateQuestion = (field: keyof CodingQuestion, value: string | TestCase[]) => {
-    const updatedQuestions = [...questions]
-    ;(updatedQuestions[currentQuestionIndex] as any)[field] = value
-    setQuestions(updatedQuestions)
+  /* ── Question helpers ── */
+  const updateQ = (field: keyof CodingQuestion, value: string | TestCase[]) => {
+    setQuestions(qs => { const n = [...qs]; (n[currentIdx] as any)[field] = value; return n })
+  }
+  const updateTC = (ti: number, field: keyof TestCase, value: string) => {
+    setQuestions(qs => {
+      const n = [...qs]; n[currentIdx].testCases[ti][field] = value; return n
+    })
+  }
+  const addTC = () => setQuestions(qs => {
+    const n = [...qs]; n[currentIdx].testCases.push({ input: '', expectedOutput: '' }); return n
+  })
+  const removeTC = (ti: number) => {
+    if (questions[currentIdx].testCases.length <= 1) { toast.error('At least one test case is required'); return }
+    setQuestions(qs => { const n = [...qs]; n[currentIdx].testCases.splice(ti, 1); return n })
   }
 
-  const updateTestCase = (testCaseIndex: number, field: keyof TestCase, value: string) => {
-    const updatedQuestions = [...questions]
-    updatedQuestions[currentQuestionIndex].testCases[testCaseIndex][field] = value
-    setQuestions(updatedQuestions)
-  }
-
-  const addTestCase = () => {
-    const updatedQuestions = [...questions]
-    updatedQuestions[currentQuestionIndex].testCases.push({ input: '', expectedOutput: '' })
-    setQuestions(updatedQuestions)
-  }
-
-  const removeTestCase = (testCaseIndex: number) => {
-    if (questions[currentQuestionIndex].testCases.length <= 1) {
-      toast.error('At least one test case is required')
-      return
-    }
-    const updatedQuestions = [...questions]
-    updatedQuestions[currentQuestionIndex].testCases.splice(testCaseIndex, 1)
-    setQuestions(updatedQuestions)
-  }
-
-  const validateCurrentQuestion = () => {
-    const q = questions[currentQuestionIndex]
-    if (!q.title.trim()) {
-      toast.error('Question title is required')
-      return false
-    }
-    if (!q.description.trim()) {
-      toast.error('Question description is required')
-      return false
-    }
+  const validateQ = (idx = currentIdx): boolean => {
+    const q = questions[idx]
+    if (!q.title.trim())       { toast.error('Question title is required');                return false }
+    if (!q.description.trim()) { toast.error('Problem description is required');           return false }
     if (!q.sampleInput.trim() || !q.sampleOutput.trim()) {
-      toast.error('Sample input and output are required')
-      return false
-    }
-    
-    const hasValidTestCase = q.testCases.some(tc => tc.input.trim() && tc.expectedOutput.trim())
-    if (!hasValidTestCase) {
-      toast.error('At least one complete test case is required')
-      return false
-    }
-    
+                                 toast.error('Sample input and output are required');       return false }
+    if (!q.testCases.some(tc => tc.input.trim() && tc.expectedOutput.trim())) {
+                                 toast.error('At least one complete test case is required'); return false }
     return true
   }
 
   const handleNext = () => {
-    if (!validateCurrentQuestion()) return
-    
-    if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1)
-    }
+    if (!validateQ()) return
+    if (currentIdx < questions.length - 1) setCurrentIdx(currentIdx + 1)
   }
-
-  const handlePrevious = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1)
-    }
-  }
+  const handlePrev = () => { if (currentIdx > 0) setCurrentIdx(currentIdx - 1) }
 
   const handleSubmit = async () => {
-    if (!validateCurrentQuestion()) return
-    
-    // Validate all questions
+    if (!validateQ()) return
     for (let i = 0; i < questions.length; i++) {
-      const q = questions[i]
-      if (!q.title.trim() || !q.description.trim()) {
-        toast.error(`Question ${i + 1} is incomplete. Please fill all required fields.`)
-        setCurrentQuestionIndex(i)
-        return
+      if (!questions[i].title.trim() || !questions[i].description.trim()) {
+        toast.error(`Question ${i + 1} is incomplete.`); setCurrentIdx(i); return
       }
     }
 
     if (startDate && !isNaN(Date.parse(startDate))) {
-      const start = new Date(startDate)
-      const now = new Date()
-      now.setMinutes(now.getMinutes() - 2) // 2-min clock skew buffer
-      if (start < now) {
-        toast.error("Start date and time cannot be in the past.")
-        return
-      }
+      const s = new Date(startDate); const now = new Date(); now.setMinutes(now.getMinutes() - 2)
+      if (s < now) { toast.error('Start date/time cannot be in the past.'); return }
     }
-
-    if (startDate && endDate && !isNaN(Date.parse(startDate)) && !isNaN(Date.parse(endDate))) {
-      const start = new Date(startDate)
-      const end = new Date(endDate)
-      if (end <= start) {
-        toast.error("End date (deadline) must be after the start date.")
-        return
-      }
+    if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
+      toast.error('End date must be after start date.'); return
     }
 
     setIsSubmitting(true)
-
     try {
       const payload = {
-        name: assignmentName.trim(),
-        description: `Coding assessment with ${questions.length} questions`,
-        difficultyLevel: difficultyLevel,
-        interviewType: 'Coding Round',
-        startDate: (startDate && !isNaN(Date.parse(startDate))) ? new Date(startDate).toISOString() : null,
-        endDate: (endDate && !isNaN(Date.parse(endDate))) ? new Date(endDate).toISOString() : null,
-        duration: parseInt(duration, 10),
-        timeLimitPerQuestion: parseInt(timeLimitPerQuestion, 10),
-        autoSubmit: autoSubmit,
-        allowLateEntry: allowLateEntry,
-        recurring: recurring,
-        candidateAccessTiming: candidateAccessTiming,
-        showCountdown: showCountdown,
-        questions: questions.map((q, index) => ({
-          id: (index + 1).toString(),
-          title: q.title,
-          description: q.description,
-          difficulty: difficultyLevel,
-          inputFormat: 'Standard input',
-          outputFormat: 'Standard output',
+        name:                  assignmentName.trim(),
+        description:           `Coding assessment with ${questions.length} questions`,
+        difficultyLevel:       difficulty,
+        interviewType:         'Coding Round',
+        startDate:             startDate ? new Date(startDate).toISOString() : null,
+        endDate:               endDate   ? new Date(endDate).toISOString()   : null,
+        duration:              parseInt(duration, 10),
+        timeLimitPerQuestion:  0,
+        autoSubmit, allowLateEntry: allowLate, recurring,
+        candidateAccessTiming: accessWin, showCountdown: countdown,
+        questions: questions.map((q, i) => ({
+          id: (i + 1).toString(), title: q.title, description: q.description,
+          difficulty, inputFormat: 'Standard input', outputFormat: 'Standard output',
           constraints: q.constraints || 'No specific constraints',
-          sampleTestCases: [
-            { 
-              input: q.sampleInput, 
-              output: q.sampleOutput,
-              explanation: `Sample test case for ${q.title}`
-            }
-          ],
+          sampleTestCases: [{ input: q.sampleInput, output: q.sampleOutput, explanation: `Sample for ${q.title}` }],
           hiddenTestCases: q.testCases
-            .filter((tc) => tc.input.trim() && tc.expectedOutput.trim())
+            .filter(tc => tc.input.trim() && tc.expectedOutput.trim())
             .map(tc => ({ input: tc.input, output: tc.expectedOutput })),
         })),
       }
 
-      const response = await authenticatedFetch('interview/create/', {
-        method: 'POST',
-        body: JSON.stringify(payload),
+      const res = await authenticatedFetch('interview/create/', {
+        method: 'POST', body: JSON.stringify(payload),
       })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Failed to create interview' }))
-        throw new Error(errorData.error || 'Failed to create interview')
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Failed to create assignment' }))
+        throw new Error(err.error || 'Failed to create assignment')
       }
 
-      const data = await response.json()
-
-      toast.success(`Assignment "${assignmentName}" created successfully!`, {
-        duration: 3000,
-        position: 'top-right',
-        style: {
-          background: '#e7e9fb',
-          color: '#065f46',
-          padding: '14px 18px',
-          borderRadius: '8px',
-          fontSize: '15px',
-        },
+      toast.success(`"${assignmentName}" created successfully!`, {
+        duration: 3000, position: 'top-right',
+        style: { background: '#f0fdf4', color: '#166534', borderRadius: '12px', fontSize: '14px' },
       })
-
       queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] })
-      
-      // Reset form
-      setStep('setup')
-      setAssignmentName('')
-      setNumQuestions('5')
-      setDifficultyLevel('Medium')
-      setQuestions([])
-      setCurrentQuestionIndex(0)
-      setStartDate('')
-      setEndDate('')
-      setDuration('30')
-      setTimeLimitPerQuestion('0')
-      setAutoSubmit(true)
-      setAllowLateEntry('allow')
-      setRecurring('none')
-      setCandidateAccessTiming('window')
-      setShowCountdown(true)
 
-    } catch (error) {
-      console.error('Error creating coding interview:', error)
-      toast.error(error instanceof Error ? error.message : 'Failed to create coding assignment')
+      /* reset */
+      setStep('setup'); setAssignmentName(''); setNumQuestions('5'); setDifficulty('Medium')
+      setQuestions([]); setCurrentIdx(0); setStartDate(''); setEndDate('')
+      setDuration('30'); setAllowLate('allow'); setRecurring('none')
+      setAccessWin('window'); setAutoSubmit(true); setCountdown(true); setErrors({})
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create assignment')
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  // Setup Step
+  const hasDateErrors = !!(errors.startDate || errors.endDate)
+
+  /* ══════════════════════════════════════════════════════════
+     STEP 1 — SETUP
+  ══════════════════════════════════════════════════════════ */
   if (step === 'setup') {
     return (
-      <div className='relative w-full overflow-hidden'>
-        <Card className="flex flex-col w-full max-w-3xl mx-auto z-50 p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg rounded-2xl">
-          <CardHeader className="p-0 mb-6">
-            <CardTitle className="text-dark dark:text-white text-2xl md:text-3xl font-bold">
-              Assignment Setup
-            </CardTitle>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Configure your coding assignment details
-            </p>
-          </CardHeader>
+      <div className="w-full space-y-5 pb-6">
 
-          <CardContent className="p-0 space-y-6">
-            <div className="flex flex-col gap-2">
-              <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-                Assignment Name <span className="text-red-500">*</span>
-              </Label>
-              <Input
+        {/* Page header */}
+        <div className="space-y-0.5">
+          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+            Assignment Setup
+          </h2>
+          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Configure your coding assignment details, then add questions on the next step.
+          </p>
+        </div>
+
+        {/* ── Panel 1: Assignment Config ── */}
+        <Panel>
+          <SectionHeader
+            icon={<Layers className="w-4 h-4" />}
+            title="Assignment Configuration"
+            subtitle="Name, question count, and difficulty"
+          />
+
+          <div className="space-y-4">
+            {/* Assignment Name */}
+            <div>
+              <FieldLabel icon={<FileText className="w-3 h-3" />} required>
+                Assignment Name
+              </FieldLabel>
+              <SI
                 type="text"
                 value={assignmentName}
-                onChange={(e) => setAssignmentName(e.target.value)}
-                className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                placeholder="e.g., Array Problems - Week 1, DSA Fundamentals"
-                required
+                onChange={e => {
+                  setAssignmentName(e.target.value)
+                  if (e.target.value.trim()) setErrors(p => { const n={...p}; delete n.name; return n })
+                }}
+                placeholder="e.g., Array Problems — Week 1, DSA Fundamentals"
+                err={!!errors.name}
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                This name will be displayed to students in their dashboard
+              <FieldError msg={errors.name} />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                Displayed to students in their dashboard
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex flex-col gap-2">
-                <Label className='text-base font-semibold text-gray-900 dark:text-white'>Number of Questions (Max 10)</Label>
-                <Input
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Num questions */}
+              <div>
+                <FieldLabel icon={<Hash className="w-3 h-3" />} required>
+                  Number of Questions
+                </FieldLabel>
+                <SI
                   type="number"
                   min={1}
                   max={10}
                   value={numQuestions}
-                  onChange={(e) => {
-                    let value = parseInt(e.target.value || "1", 10)
-
-                    if (value > 10) {
-                      toast.error("Maximum 10 questions allowed")
-                      value = 10
-                    }
-
-                    if (value < 1) value = 1
-
-                    setNumQuestions(String(value))
+                  onChange={e => {
+                    let v = parseInt(e.target.value || '1', 10)
+                    if (v > 10) { toast.error('Maximum 10 questions allowed'); v = 10 }
+                    if (v < 1) v = 1
+                    setNumQuestions(String(v))
                   }}
-                  className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  placeholder="Enter number (1-10)"
+                  placeholder="1 – 10"
                 />
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                   You can create up to 10 coding questions
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Label className='text-base font-semibold text-gray-900 dark:text-white'>Difficulty Level</Label>
-                <Select value={difficultyLevel} onValueChange={(val) => setDifficultyLevel(val as 'Easy' | 'Medium' | 'Hard')}>
-                  <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                    <SelectValue />
-                  </SelectTrigger>
+              {/* Difficulty */}
+              <div>
+                <FieldLabel icon={<BarChart2 className="w-3 h-3" />} required>
+                  Difficulty Level
+                </FieldLabel>
+                <Select value={difficulty} onValueChange={v => setDifficulty(v as any)}>
+                  <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="Easy">Easy</SelectItem>
-                      <SelectItem value="Medium">Medium</SelectItem>
-                      <SelectItem value="Hard">Hard</SelectItem>
+                      {['Easy', 'Medium', 'Hard'].map(o => (
+                        <SelectItem key={o} value={o}>{o}</SelectItem>
+                      ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
             </div>
+          </div>
+        </Panel>
 
+        {/* ── Panel 2: Timing & Scheduling ── */}
+        <Panel>
+          <SectionHeader
+            icon={<Clock className="w-4 h-4" />}
+            title="Timing &amp; Scheduling"
+            subtitle="Set the assessment window, duration, and access rules"
+          />
 
-
-            {/* Timing & Scheduling Settings */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                Timing & Scheduling Settings
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Start Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Start Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={startDate}
-                    min={minDateTime}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
-
-                {/* End Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    End Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={endDate}
-                    min={startDate || minDateTime}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
-
-                {/* Duration */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Interview Duration
-                  </Label>
-                  <Select value={duration} onValueChange={setDuration}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue placeholder="Select Duration" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="15">15 Minutes</SelectItem>
-                        <SelectItem value="30">30 Minutes</SelectItem>
-                        <SelectItem value="45">45 Minutes</SelectItem>
-                        <SelectItem value="60">60 Minutes</SelectItem>
-                        <SelectItem value="90">90 Minutes</SelectItem>
-                        <SelectItem value="120">120 Minutes</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Time Limit Per Question */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Time Limit Per Question (Minutes)
-                  </Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={timeLimitPerQuestion}
-                    onChange={(e) => setTimeLimitPerQuestion(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                    placeholder="0 for no limit"
-                  />
-                </div>
-
-                {/* Late Entry Selection */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Late Entry Policy
-                  </Label>
-                  <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="allow">Allow Late Entry (anytime within window)</SelectItem>
-                        <SelectItem value="restrict">Restrict Late Entry (must start within 10 min)</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Recurring Options */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Recurring Schedule
-                  </Label>
-                  <Select value={recurring} onValueChange={setRecurring}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="none">One-time / Not Recurring</SelectItem>
-                        <SelectItem value="daily">Daily Assessment</SelectItem>
-                        <SelectItem value="weekly">Weekly Assessment</SelectItem>
-                        <SelectItem value="monthly">Monthly Assessment</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Access Timing */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Candidate Access Window
-                  </Label>
-                  <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="window">Only during scheduled time window</SelectItem>
-                        <SelectItem value="always">Always accessible once created</SelectItem>
-                        <SelectItem value="10min">Allowed to enter 10 minutes early</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Toggle checkboxes container */}
-                <div className="flex flex-col justify-center gap-4 border border-gray-100 dark:border-gray-700 rounded-xl p-4 bg-gray-50/50 dark:bg-gray-800/30">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="autoSubmitCheckbox"
-                      checked={autoSubmit}
-                      onChange={(e) => setAutoSubmit(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="autoSubmitCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Enable auto-submit when time ends
-                    </Label>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="showCountdownCheckbox"
-                      checked={showCountdown}
-                      onChange={(e) => setShowCountdown(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="showCountdownCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Show countdown preview before interview starts
-                    </Label>
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Start Date */}
+            <div>
+              <FieldLabel icon={<Calendar className="w-3 h-3" />}>Start Date &amp; Time</FieldLabel>
+              <SI type="datetime-local" value={startDate} min={minDT}
+                onChange={e => setStartDate(e.target.value)} err={!!errors.startDate} />
+              <FieldError msg={errors.startDate} />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Leave blank for no scheduled start</p>
             </div>
 
-            <Button
-              onClick={handleSetup}
-              disabled={!assignmentName.trim()}
-              className="w-full py-6 text-lg font-semibold bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white transition-all duration-300"
-            >
-              Continue to Add Questions →
-            </Button>
-          </CardContent>
-        </Card>
+            {/* End Date */}
+            <div>
+              <FieldLabel icon={<Calendar className="w-3 h-3" />}>End Date &amp; Time</FieldLabel>
+              <SI type="datetime-local" value={endDate} min={startDate || minDT}
+                onChange={e => setEndDate(e.target.value)} err={!!errors.endDate} />
+              <FieldError msg={errors.endDate} />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Deadline by which students must finish</p>
+            </div>
+
+            {/* Duration */}
+            <div>
+              <FieldLabel icon={<Timer className="w-3 h-3" />} required>Interview Duration</FieldLabel>
+              <Select value={duration} onValueChange={setDuration}>
+                <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {[['15','15 Minutes'],['30','30 Minutes'],['45','45 Minutes'],
+                      ['60','1 Hour'],['90','1 Hour 30 Min'],['120','2 Hours']].map(([v,l]) => (
+                      <SelectItem key={v} value={v}>{l}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Late Entry */}
+            <div>
+              <FieldLabel icon={<Users className="w-3 h-3" />}>Late Entry Policy</FieldLabel>
+              <Select value={allowLate} onValueChange={setAllowLate}>
+                <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="allow">Allow Late Entry (anytime in window)</SelectItem>
+                    <SelectItem value="restrict">Restrict (must start within 10 min)</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Recurring */}
+            <div>
+              <FieldLabel icon={<RefreshCw className="w-3 h-3" />}>Recurring Schedule</FieldLabel>
+              <Select value={recurring} onValueChange={setRecurring}>
+                <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="none">One-time / Not Recurring</SelectItem>
+                    <SelectItem value="daily">Daily Assessment</SelectItem>
+                    <SelectItem value="weekly">Weekly Assessment</SelectItem>
+                    <SelectItem value="monthly">Monthly Assessment</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Access Window */}
+            <div>
+              <FieldLabel icon={<Users className="w-3 h-3" />}>Candidate Access Window</FieldLabel>
+              <Select value={accessWin} onValueChange={setAccessWin}>
+                <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="window">Only during scheduled time window</SelectItem>
+                    <SelectItem value="always">Always accessible once created</SelectItem>
+                    <SelectItem value="10min">Allow entry 10 minutes early</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Toggle chips */}
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
+            <ToggleChip id="autoSubmit2" label="Auto-submit when time ends"         checked={autoSubmit} onChange={setAutoSubmit} />
+            <ToggleChip id="countdown2"  label="Show countdown before interview"    checked={countdown}  onChange={setCountdown}  />
+          </div>
+        </Panel>
+
+        {/* Error banner */}
+        {hasDateErrors && (
+          <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <p className="text-sm font-medium">Fix the date errors above before continuing.</p>
+          </div>
+        )}
+
+        {/* CTA */}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSetup}
+            disabled={!assignmentName.trim() || hasDateErrors}
+            className={`flex items-center gap-2.5 h-11 px-8 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+              ${!assignmentName.trim() || hasDateErrors
+                ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                : 'bg-[#9333ea] hover:bg-[#7e22ce] text-white shadow-[#9333ea]/25 hover:shadow-[#9333ea]/40 hover:-translate-y-px'
+              }`}
+          >
+            Continue to Add Questions
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     )
   }
 
-  // Questions Step with Pagination
-  const currentQuestion = questions[currentQuestionIndex]
-  const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+  /* ══════════════════════════════════════════════════════════
+     STEP 2 — QUESTIONS
+  ══════════════════════════════════════════════════════════ */
+  const q        = questions[currentIdx]
+  const progress = ((currentIdx + 1) / questions.length) * 100
 
   return (
-    <div className='relative w-full overflow-hidden'>
-      <Card className="flex flex-col w-full max-w-5xl mx-auto z-50 p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg rounded-2xl">
-        <CardHeader className="p-0 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <CardTitle className="text-dark dark:text-white text-2xl md:text-3xl font-bold">
-                {assignmentName}
-              </CardTitle>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                Question {currentQuestionIndex + 1} of {questions.length}
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="text-sm font-medium text-gray-600 dark:text-gray-400">Progress</div>
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{Math.round(progress)}%</div>
-            </div>
-          </div>
+    <div className="w-full space-y-5 pb-6">
 
-          {/* Progress Bar */}
-          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-            <div 
-              className="bg-blue-600 dark:bg-blue-500 h-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
+      {/* Back to setup */}
+      <button
+        type="button"
+        onClick={() => setStep('setup')}
+        className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500
+          hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        Back to Setup
+      </button>
+
+      {/* Progress header */}
+      <Panel className="!p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-base font-black text-slate-900 dark:text-white">{assignmentName}</h2>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+              Question {currentIdx + 1} of {questions.length}
+              <span className="ml-2 text-[#9333ea] font-bold">{difficulty}</span>
+            </p>
+          </div>
+          <span className="text-2xl font-black text-[#9333ea]">{Math.round(progress)}%</span>
+        </div>
+
+        {/* Progress bar */}
+        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
+          <div className="h-full bg-[#9333ea] rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+        </div>
+
+        {/* Dot nav */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {questions.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentIdx(i)}
+              title={`Question ${i + 1}`}
+              className={`rounded-full transition-all duration-200 ${
+                i === currentIdx
+                  ? 'w-7 h-2.5 bg-[#9333ea]'
+                  : i < currentIdx
+                  ? 'w-2.5 h-2.5 bg-emerald-500 dark:bg-emerald-400'
+                  : 'w-2.5 h-2.5 bg-slate-200 dark:bg-slate-600'
+              }`}
             />
-          </div>
+          ))}
+        </div>
+      </Panel>
 
-          {/* Question Navigation Dots */}
-          <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
-            {questions.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentQuestionIndex(index)}
-                className={`w-3 h-3 rounded-full transition-all duration-200 ${
-                  index === currentQuestionIndex
-                    ? 'bg-blue-600 dark:bg-blue-500 w-8'
-                    : index < currentQuestionIndex
-                    ? 'bg-green-500 dark:bg-green-600'
-                    : 'bg-gray-300 dark:bg-gray-600'
-                }`}
-                title={`Question ${index + 1}`}
-              />
-            ))}
-          </div>
-        </CardHeader>
+      {/* ── Question panel ── */}
+      <Panel>
+        <SectionHeader
+          icon={<Code2 className="w-4 h-4" />}
+          title={`Question ${currentIdx + 1}`}
+          subtitle="Fill in the problem details below"
+        />
 
-        <CardContent className="p-0 space-y-6">
-          {/* Question Title */}
-          <div className="flex flex-col gap-2">
-            <Label className='text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2'>
-              <Code className="w-5 h-5" />
-              Question Title <span className="text-red-500">*</span>
-            </Label>
-            <Input
+        <div className="space-y-4">
+          {/* Title */}
+          <div>
+            <FieldLabel icon={<FileText className="w-3 h-3" />} required>Question Title</FieldLabel>
+            <SI
               type="text"
-              value={currentQuestion.title}
-              onChange={(e) => updateQuestion('title', e.target.value)}
-              className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+              value={q.title}
+              onChange={e => updateQ('title', e.target.value)}
               placeholder="e.g., Two Sum, Reverse Linked List"
-              required
             />
           </div>
 
-
-
-          {/* Problem Description */}
-          <div className="flex flex-col gap-2">
-            <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-              Problem Description <span className="text-red-500">*</span>
-            </Label>
-            <Textarea
-              value={currentQuestion.description}
-              onChange={(e) => updateQuestion('description', e.target.value)}
-              className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white min-h-[120px]"
-              placeholder="Describe the coding problem in detail. Include what the function should do, input parameters, and expected output..."
-              required
+          {/* Description */}
+          <div>
+            <FieldLabel required>Problem Description</FieldLabel>
+            <STA
+              value={q.description}
+              onChange={e => updateQ('description', e.target.value)}
+              placeholder="Describe the coding problem in detail — what the function should do, input parameters, and expected output…"
+              rows={4}
             />
           </div>
 
-          {/* Sample Input/Output */}
+          {/* Sample I/O */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-2">
-              <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-                Sample Input <span className="text-red-500">*</span>
-              </Label>
-              <Textarea
-                value={currentQuestion.sampleInput}
-                onChange={(e) => updateQuestion('sampleInput', e.target.value)}
-                className="text-sm bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white min-h-[100px] font-mono"
-                placeholder="[2, 7, 11, 15]&#10;target = 9"
-                required
+            <div>
+              <FieldLabel required>Sample Input</FieldLabel>
+              <STA
+                value={q.sampleInput}
+                onChange={e => updateQ('sampleInput', e.target.value)}
+                placeholder={"[2, 7, 11, 15]\ntarget = 9"}
+                rows={3}
+                className="font-mono text-xs"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-                Sample Output <span className="text-red-500">*</span>
-              </Label>
-              <Textarea
-                value={currentQuestion.sampleOutput}
-                onChange={(e) => updateQuestion('sampleOutput', e.target.value)}
-                className="text-sm bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white min-h-[100px] font-mono"
-                placeholder="[0, 1]"
-                required
+            <div>
+              <FieldLabel required>Sample Output</FieldLabel>
+              <STA
+                value={q.sampleOutput}
+                onChange={e => updateQ('sampleOutput', e.target.value)}
+                placeholder={"[0, 1]"}
+                rows={3}
+                className="font-mono text-xs"
               />
             </div>
           </div>
 
           {/* Constraints */}
-          <div className="flex flex-col gap-2">
-            <Label className='text-base font-semibold text-gray-900 dark:text-white'>Constraints (Optional)</Label>
-            <Textarea
-              value={currentQuestion.constraints}
-              onChange={(e) => updateQuestion('constraints', e.target.value)}
-              className="text-sm bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white min-h-[80px] font-mono"
-              placeholder="- 2 <= nums.length <= 10^4&#10;- -10^9 <= nums[i] <= 10^9&#10;- Only one valid answer exists"
+          <div>
+            <FieldLabel>Constraints <span className="text-slate-300 dark:text-slate-600 font-normal normal-case tracking-normal">(optional)</span></FieldLabel>
+            <STA
+              value={q.constraints}
+              onChange={e => updateQ('constraints', e.target.value)}
+              placeholder={"- 2 ≤ nums.length ≤ 10^4\n- -10^9 ≤ nums[i] ≤ 10^9"}
+              rows={3}
+              className="font-mono text-xs"
             />
           </div>
+        </div>
+      </Panel>
 
-          {/* Hidden Test Cases */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label className='text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2'>
-                <TestTube className="w-5 h-5" />
-                Hidden Test Cases <span className="text-red-500">*</span>
-              </Label>
-              <Button
-                type="button"
-                onClick={addTestCase}
-                variant="outline"
-                size="sm"
-                className="text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-600"
-              >
-                + Add Test Case
-              </Button>
-            </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              These test cases will be used to evaluate student submissions (not visible to students)
-            </p>
+      {/* ── Hidden test cases ── */}
+      <Panel>
+        <div className="flex items-center justify-between mb-5">
+          <SectionHeader
+            icon={<TestTube2 className="w-4 h-4" />}
+            title="Hidden Test Cases"
+            subtitle="Used to evaluate student submissions — not visible to students"
+          />
+          <button
+            type="button"
+            onClick={addTC}
+            className="flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-bold
+              border border-[#9333ea]/30 text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10
+              hover:bg-[#9333ea] hover:text-white transition-all duration-200"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Test Case
+          </button>
+        </div>
 
-            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
-              {currentQuestion.testCases.map((testCase, testIndex) => (
-                <div key={testIndex} className="border-2 border-gray-200 dark:border-gray-600 rounded-lg p-4 bg-gray-50 dark:bg-gray-700/50">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                      Test Case {testIndex + 1}
-                    </div>
-                    {currentQuestion.testCases.length > 1 && (
-                      <Button
-                        type="button"
-                        onClick={() => removeTestCase(testIndex)}
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1">
-                      <Label className='text-sm text-gray-600 dark:text-gray-400'>Input</Label>
-                      <Textarea
-                        value={testCase.input}
-                        onChange={(e) => updateTestCase(testIndex, 'input', e.target.value)}
-                        className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white font-mono min-h-[80px]"
-                        placeholder="Test input data..."
-                        required
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <Label className='text-sm text-gray-600 dark:text-gray-400'>Expected Output</Label>
-                      <Textarea
-                        value={testCase.expectedOutput}
-                        onChange={(e) => updateTestCase(testIndex, 'expectedOutput', e.target.value)}
-                        className="text-sm bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white font-mono min-h-[80px]"
-                        placeholder="Expected output..."
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Navigation Buttons */}
-          <div className="flex gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <Button
-              type="button"
-              onClick={() => setStep('setup')}
-              variant="outline"
-              className="px-6"
-            >
-              ← Back to Setup
-            </Button>
-            
-            <div className="flex-1" />
-
-            {currentQuestionIndex > 0 && (
-              <Button
-                type="button"
-                onClick={handlePrevious}
-                variant="outline"
-                className="px-6"
-              >
-                <ChevronLeft className="w-4 h-4 mr-2" />
-                Previous
-              </Button>
-            )}
-
-            {currentQuestionIndex < questions.length - 1 ? (
-              <Button
-                type="button"
-                onClick={handleNext}
-                className="px-6 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white"
-              >
-                Next Question
-                <ChevronRight className="w-4 h-4 ml-2" />
-              </Button>
-            ) : (
-              <div className="flex flex-col items-end">
-                {dateError && (
-                  <div className="text-red-500 text-sm font-medium mb-2">
-                    {dateError}
-                  </div>
+        <div className="space-y-3">
+          {q.testCases.map((tc, ti) => (
+            <div key={ti} className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/40">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  Test Case {ti + 1}
+                </span>
+                {q.testCases.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeTC(ti)}
+                    className="flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold
+                      text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 border border-transparent
+                      hover:border-red-200 dark:hover:border-red-800 transition-all duration-200"
+                  >
+                    <Trash2 className="w-3 h-3" /> Remove
+                  </button>
                 )}
-                <Button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={isSubmitting || !!dateError}
-                  className={`px-8 !text-white font-semibold ${dateError ? 'bg-gray-400 cursor-not-allowed opacity-70 hover:bg-gray-400 dark:hover:bg-gray-400' : '!bg-green-600 hover:!bg-green-700 dark:!bg-green-700 dark:hover:!bg-green-800'}`}
-                >
-                  {isSubmitting ? (
-                    'Creating Assignment...'
-                  ) : (
-                    <>
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      Submit Assignment
-                    </>
-                  )}
-                </Button>
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel>Input</FieldLabel>
+                  <STA
+                    value={tc.input}
+                    onChange={e => updateTC(ti, 'input', e.target.value)}
+                    placeholder="Test input…"
+                    rows={3}
+                    className="font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <FieldLabel>Expected Output</FieldLabel>
+                  <STA
+                    value={tc.expectedOutput}
+                    onChange={e => updateTC(ti, 'expectedOutput', e.target.value)}
+                    placeholder="Expected output…"
+                    rows={3}
+                    className="font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {/* ── Navigation ── */}
+      <div className="flex items-center justify-between pt-1">
+        <button
+          type="button"
+          onClick={handlePrev}
+          disabled={currentIdx === 0}
+          className={`flex items-center gap-1.5 h-10 px-5 rounded-xl text-sm font-semibold border transition-all duration-200
+            ${currentIdx === 0
+              ? 'border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-600 cursor-not-allowed'
+              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800'
+            }`}
+        >
+          <ChevronLeft className="w-4 h-4" /> Previous
+        </button>
+
+        {currentIdx < questions.length - 1 ? (
+          <button
+            type="button"
+            onClick={handleNext}
+            className="flex items-center gap-1.5 h-10 px-6 rounded-xl text-sm font-bold
+              bg-[#9333ea] hover:bg-[#7e22ce] text-white shadow-sm shadow-[#9333ea]/25
+              hover:shadow-[#9333ea]/40 hover:-translate-y-px transition-all duration-200"
+          >
+            Next Question <ChevronRight className="w-4 h-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className={`flex items-center gap-2 h-10 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+              ${isSubmitting
+                ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed'
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:-translate-y-px'
+              }`}
+          >
+            {isSubmitting ? (
+              <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creating…</>
+            ) : (
+              <><CheckCircle2 className="w-4 h-4" /> Submit Assignment</>
             )}
-          </div>
-        </CardContent>
-      </Card>
+          </button>
+        )}
+      </div>
     </div>
   )
 }
 
 export default CodingInterviewForm
-

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -308,35 +308,40 @@ const CompleteProfile = () => {
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700">
       {/* Header Panel */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 to-indigo-800 dark:from-slate-900 dark:to-indigo-950 p-8 rounded-3xl border border-indigo-700/30 shadow-lg text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="absolute inset-0 bg-grid-white/[0.03] bg-[size:16px_16px] pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
+        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
         <div className="relative z-10 space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight">Professional Profile</h1>
-          <p className="text-indigo-200/90 font-medium">Manage your identity, academic details, and track your career growth.</p>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-200 bg-white/10 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-white/20">
+              Identity Portal
+            </span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Professional Profile</h1>
+          <p className="text-purple-100/90 text-sm font-medium">Manage your identity, academic details, and track your career growth.</p>
         </div>
         <Button
           onClick={() => setIsEditing(!isEditing)}
-          className="relative z-10 bg-white hover:bg-indigo-50 text-indigo-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+          className="relative z-10 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer"
         >
-          {isEditing ? "Cancel" : "Edit Profile"}
+          {isEditing ? "Cancel Edit" : "Edit Profile"}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: Avatar, Academics & Account Info */}
-        <div className="space-y-8 sticky top-4">
+        <div className="space-y-8 lg:sticky lg:top-4">
           
           {/* Avatar Card */}
-          <Card className="rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden bg-white dark:bg-gray-900">
-            <div className="h-24 bg-gradient-to-r from-indigo-500 to-purple-500" />
+          <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg">
+            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
             <div className="px-6 pb-6 text-center relative">
               
               {/* Photo Ring */}
               <div className="relative -mt-16 mb-4 inline-block group">
-                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-gray-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-indigo-500 dark:group-hover:ring-indigo-400">
+                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
                   {uploadingPhoto ? (
                     <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-white z-10 backdrop-blur-xs">
-                      <Loader2 className="w-8 h-8 animate-spin" />
+                      <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
                     </div>
                   ) : null}
                   {getProfilePictureUrl() && !imageError ? (
@@ -347,7 +352,7 @@ const CompleteProfile = () => {
                       onError={() => setImageError(true)}
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white text-3xl font-extrabold tracking-wider transition-transform duration-300 group-hover:scale-110">
+                    <div className="w-full h-full bg-gradient-to-tr from-violet-650 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold tracking-wider transition-transform duration-300 group-hover:scale-110">
                       {getInitials()}
                     </div>
                   )}
@@ -356,7 +361,7 @@ const CompleteProfile = () => {
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     type="button"
-                    className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white cursor-pointer z-20 backdrop-blur-xs"
+                    className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white cursor-pointer z-20 backdrop-blur-xs border-none"
                   >
                     <Camera className="w-5 h-5 mb-1 text-slate-200 animate-bounce" />
                     <span className="text-[10px] uppercase font-bold tracking-wider text-slate-200">Change Photo</span>
@@ -375,98 +380,102 @@ const CompleteProfile = () => {
               </div>
 
               {/* Basic Info Display */}
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-extrabold text-slate-900 dark:text-white leading-tight">
                 {userData?.first_name ? `${userData.first_name} ${userData.last_name || ""}`.trim() : userData?.username || "Student"}
               </h2>
-              <div className="flex items-center justify-center gap-1.5 mt-1 text-gray-500 dark:text-gray-400 text-sm">
-                <Mail className="w-4 h-4 text-indigo-500" />
-                <span>{userData?.email || "Not Provided"}</span>
+              <div className="flex items-center justify-center gap-1.5 mt-1.5 text-slate-500 dark:text-slate-400 text-xs font-semibold">
+                <Mail className="w-3.5 h-3.5 text-[#7c3aed] shrink-0" />
+                <span className="truncate max-w-[200px]">{userData?.email || "Not Provided"}</span>
               </div>
 
               {/* Dynamic Academic Details (Sidebar) */}
-              <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 text-left space-y-4">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Academic & Contact</h3>
+              <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-left space-y-4">
+                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Academic & Contact</h3>
                 
                 {isEditing ? (
                   /* Editable Academic Inputs */
-                  <div className="space-y-3">
-                    <div>
-                      <Label htmlFor="roll_number" className="text-xs text-gray-400">USN / Roll Number</Label>
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="roll_number" className="text-xs font-bold text-slate-500 dark:text-slate-400">USN / Roll Number</Label>
                       <Input
                         id="roll_number"
                         name="roll_number"
                         value={formData.roll_number}
                         onChange={handleChange}
-                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
                         placeholder="e.g. 1AM22CI062"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="branch" className="text-xs text-gray-400">Branch</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="branch" className="text-xs font-bold text-slate-500 dark:text-slate-400">Branch</Label>
                       <Input
                         id="branch"
                         name="branch"
                         value={formData.branch}
                         onChange={handleChange}
-                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
                         placeholder="e.g. Computer Science"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="semester" className="text-xs text-gray-400">Semester</Label>
+                      <div className="space-y-1">
+                        <Label htmlFor="semester" className="text-xs font-bold text-slate-500 dark:text-slate-400">Semester</Label>
                         <select
                           id="semester"
                           name="semester"
                           value={formData.semester}
                           onChange={e => setFormData({ ...formData, semester: e.target.value })}
-                          className="w-full h-9 px-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent text-sm mt-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-[#7c3aed] dark:text-white"
                         >
                           <option value="">Select</option>
                           {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                            <option key={s} value={String(s)} className="text-black">Sem {s}</option>
+                            <option key={s} value={String(s)} className="text-slate-900">Sem {s}</option>
                           ))}
                         </select>
                       </div>
-                      <div>
-                        <Label htmlFor="section" className="text-xs text-gray-400">Section</Label>
+                      <div className="space-y-1">
+                        <Label htmlFor="section" className="text-xs font-bold text-slate-500 dark:text-slate-400">Section</Label>
                         <Input
                           id="section"
                           name="section"
                           value={formData.section}
                           onChange={handleChange}
-                          className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                          className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
                           placeholder="e.g. A"
                         />
                       </div>
                     </div>
-                    <div>
-                      <Label htmlFor="phone" className="text-xs text-gray-400">Phone Number</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="phone" className="text-xs font-bold text-slate-500 dark:text-slate-400">Phone Number</Label>
                       <Input
                         id="phone"
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="h-9 rounded-xl text-sm border-gray-200 dark:border-gray-800 mt-0.5"
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
                         placeholder="10-digit number"
                       />
                     </div>
                   </div>
                 ) : (
                   /* Static Academic Details Display */
-                  <div className="space-y-3.5">
-                    <div className="flex items-center gap-3 text-sm">
-                      <Hash className="w-4 h-4 text-indigo-500 shrink-0" />
-                      <div className="flex-1">
-                        <p className="text-xs text-gray-400">USN / Roll Number</p>
-                        <p className="font-semibold text-gray-800 dark:text-gray-200">{formData.roll_number || "Not set"}</p>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 text-sm p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl">
+                        <Hash className="w-4 h-4 text-[#7c3aed]" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">USN / Roll Number</p>
+                        <p className="font-bold text-slate-800 dark:text-slate-200 text-sm truncate">{formData.roll_number || "Not set"}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <GraduationCap className="w-4 h-4 text-indigo-500 shrink-0" />
-                      <div className="flex-1">
-                        <p className="text-xs text-gray-400">Education Details</p>
-                        <p className="font-semibold text-gray-800 dark:text-gray-200">
+                    <div className="flex items-center gap-3 text-sm p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl">
+                        <GraduationCap className="w-4 h-4 text-[#7c3aed]" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Education Details</p>
+                        <p className="font-bold text-slate-800 dark:text-slate-200 text-sm truncate">
                           {formData.branch ? formData.branch : "Not set"}
                           {formData.semester ? ` • Sem ${formData.semester}` : ""}
                           {formData.section ? ` • Sec ${formData.section}` : ""}
@@ -474,20 +483,24 @@ const CompleteProfile = () => {
                       </div>
                     </div>
                     {formData.phone && (
-                      <div className="flex items-center gap-3 text-sm">
-                        <Phone className="w-4 h-4 text-indigo-500 shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-xs text-gray-400">Phone</p>
-                          <p className="font-semibold text-gray-800 dark:text-gray-200">{formData.phone}</p>
+                      <div className="flex items-center gap-3 text-sm p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl">
+                          <Phone className="w-4 h-4 text-[#7c3aed]" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Phone</p>
+                          <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">{formData.phone}</p>
                         </div>
                       </div>
                     )}
                     {userData?.batch_name && (
-                      <div className="flex items-center gap-3 text-sm">
-                        <Hash className="w-4 h-4 text-indigo-500 shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-xs text-gray-400">Active Batch</p>
-                          <p className="font-semibold text-gray-800 dark:text-gray-200">{userData.batch_name}</p>
+                      <div className="flex items-center gap-3 text-sm p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl">
+                          <Hash className="w-4 h-4 text-[#7c3aed]" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Active Batch</p>
+                          <p className="font-bold text-slate-800 dark:text-slate-200 text-sm truncate">{userData.batch_name}</p>
                         </div>
                       </div>
                     )}
@@ -498,18 +511,18 @@ const CompleteProfile = () => {
           </Card>
 
           {/* Profile Strength Indicator */}
-          <Card className="rounded-3xl border-none bg-indigo-50/50 dark:bg-indigo-950/20 p-6">
+          <Card className="rounded-3xl border border-purple-100 dark:border-purple-900/40 bg-gradient-to-br from-purple-50/40 to-white dark:from-slate-900/40 dark:to-slate-950 p-6 shadow-sm">
             <div className="flex justify-between items-center mb-3">
-              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Profile Strength</p>
-              <span className="text-sm font-black text-indigo-900 dark:text-indigo-300">{progressPercentage}%</span>
+              <p className="text-[10px] font-black text-[#7c3aed] dark:text-purple-400 uppercase tracking-widest">Profile Strength</p>
+              <span className="text-sm font-black text-slate-900 dark:text-slate-200">{progressPercentage}%</span>
             </div>
-            <div className="w-full bg-indigo-100 dark:bg-indigo-950 h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-purple-100/60 dark:bg-purple-950/80 h-3 rounded-full overflow-hidden">
               <div
-                className="bg-indigo-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-500"
+                className="bg-[#7c3aed] dark:bg-purple-500 h-full rounded-full transition-all duration-500 relative shadow-[0_0_10px_rgba(124,58,237,0.3)]"
                 style={{ width: `${progressPercentage}%` }}
               />
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
               {progressPercentage === 100
                 ? "Excellent! Your profile is complete and optimized."
                 : "Fill more profile fields to increase your resume rank."}
@@ -518,50 +531,53 @@ const CompleteProfile = () => {
 
           {/* Performance Summary Cards */}
           <div className="grid grid-cols-2 gap-4">
-            <Card className="rounded-2xl border-none bg-emerald-50 dark:bg-emerald-900/10 p-4 text-center">
-              <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">Coding Perf</p>
-              <div className="text-2xl font-black text-emerald-900 dark:text-emerald-400">{codingPerformancePct ?? 0}%</div>
+            <Card className="rounded-3xl border border-emerald-100 dark:border-emerald-950/50 bg-gradient-to-br from-emerald-50/50 to-white dark:from-slate-900/40 dark:to-slate-950 p-5 text-center shadow-xs">
+              <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1.5">Coding Perf</p>
+              <div className="text-2xl font-black text-emerald-800 dark:text-emerald-400">{codingPerformancePct ?? 0}%</div>
             </Card>
-            <Card className="rounded-2xl border-none bg-[#f3e8ff] dark:bg-purple-900/10 p-4 text-center">
-              <p className="text-[10px] font-bold text-[#9333ea] dark:text-purple-400 uppercase tracking-wider mb-1">Interview Perf</p>
-              <div className="text-2xl font-black text-purple-900 dark:text-purple-400">{interviewPerformancePct ?? 0}%</div>
+            <Card className="rounded-3xl border border-purple-100 dark:border-purple-950/30 bg-gradient-to-br from-purple-50/50 to-white dark:from-slate-900/40 dark:to-slate-950 p-5 text-center shadow-xs">
+              <p className="text-[9px] font-black text-[#7c3aed] dark:text-purple-400 uppercase tracking-widest mb-1.5">Interview Perf</p>
+              <div className="text-2xl font-black text-purple-800 dark:text-purple-400">{interviewPerformancePct ?? 0}%</div>
             </Card>
           </div>
 
           {/* Account Security Change Password */}
-          <Card className="p-6 rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
-            <h3 className="font-bold text-md text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-gray-400" /> Account Security
+          <Card className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/85 bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
+            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#7c3aed] shrink-0" />
+              <span>Account Security</span>
             </h3>
             <form onSubmit={handlePasswordChange} className="space-y-4">
-              <Input
-                type="password"
-                placeholder="Old Password"
-                value={passwords.oldPassword}
-                onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })}
-                className="h-10 rounded-xl"
-                required
-              />
-              <Input
-                type="password"
-                placeholder="New Password"
-                value={passwords.newPassword}
-                onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
-                className="h-10 rounded-xl"
-                required
-              />
-              <Input
-                type="password"
-                placeholder="Confirm Password"
-                value={passwords.confirmPassword}
-                onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-                className="h-10 rounded-xl"
-                required
-              />
+              <div className="space-y-3.5">
+                <Input
+                  type="password"
+                  placeholder="Old Password"
+                  value={passwords.oldPassword}
+                  onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })}
+                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                  required
+                />
+                <Input
+                  type="password"
+                  placeholder="New Password"
+                  value={passwords.newPassword}
+                  onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
+                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                  required
+                />
+                <Input
+                  type="password"
+                  placeholder="Confirm Password"
+                  value={passwords.confirmPassword}
+                  onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                  required
+                />
+              </div>
               <Button
                 type="submit"
                 disabled={changingPassword}
-                className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 text-white rounded-xl h-10 font-bold transition-all duration-200"
+                className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-purple-600 dark:hover:bg-purple-700 text-white rounded-xl h-10 font-bold text-xs transition-all duration-200 active:scale-[0.98] border-none cursor-pointer"
               >
                 {changingPassword ? "Updating..." : "Update Password"}
               </Button>
@@ -569,7 +585,7 @@ const CompleteProfile = () => {
           </Card>
         </div>
 
-        {/* Right Column: Profile details & AI parsing */}
+        {/* Right Column: Profile details & structured content */}
         <div className="lg:col-span-2 space-y-8">
           
           {/* Profile Form Content */}
@@ -579,40 +595,40 @@ const CompleteProfile = () => {
             <div className="space-y-6">
               
               {/* Professional Summary */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <User className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Professional Summary</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Professional Summary</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <Textarea
                       name="summary"
                       value={formData.summary}
                       onChange={handleChange}
                       rows={4}
-                      className="rounded-xl text-sm"
+                      className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                       placeholder="Write a professional bio highlighting your key expertise..."
                     />
                   ) : formData.summary ? (
-                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">{formData.summary}</p>
+                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm whitespace-pre-wrap">{formData.summary}</p>
                   ) : (
-                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">Write a professional bio highlighting your key expertise...</p>
+                    <p className="text-slate-400 dark:text-slate-500 italic text-sm">Write a professional bio highlighting your key expertise...</p>
                   )}
                 </CardContent>
               </Card>
 
               {/* Technical Skills */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <Award className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Technical Skills</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Technical Skills</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <div className="space-y-2">
                       <Textarea
@@ -620,17 +636,17 @@ const CompleteProfile = () => {
                         value={formData.skills}
                         onChange={handleChange}
                         rows={2}
-                        className="rounded-xl text-sm"
+                        className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                         placeholder="JavaScript, React, Node.js, Python, SQL (comma-separated)..."
                       />
-                      <p className="text-xs text-gray-400">Provide comma-separated values to display clean tags.</p>
+                      <p className="text-[10px] font-semibold text-slate-400">Provide comma-separated values to display clean tags.</p>
                     </div>
                   ) : formData.skills?.trim() ? (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2.5">
                       {formData.skills?.split(",").map((s, i) => s.trim()).filter(Boolean).map((skill, index) => (
                         <Badge
                           key={index}
-                          className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 rounded-lg px-3 py-1 font-semibold hover:bg-indigo-100 transition-colors"
+                          className="bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/40 rounded-xl px-3 py-1.5 font-bold hover:bg-purple-100 dark:hover:bg-purple-900/60 transition-all duration-200 shadow-xs text-xs"
                         >
                           {skill}
                         </Badge>
@@ -638,62 +654,62 @@ const CompleteProfile = () => {
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <p className="text-gray-400 dark:text-gray-500 italic text-sm">JavaScript, React, Node.js, Python, SQL (comma-separated)...</p>
-                      <p className="text-xs text-gray-400 font-medium">Provide comma-separated values to display clean tags.</p>
+                      <p className="text-slate-400 dark:text-slate-500 italic text-sm">JavaScript, React, Node.js, Python, SQL (comma-separated)...</p>
+                      <p className="text-[10px] text-slate-400 font-semibold">Provide comma-separated values to display clean tags.</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
               {/* Work Experience */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <Briefcase className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Work Experience</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Work Experience</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <Textarea
                       name="workExperience"
                       value={formData.workExperience}
                       onChange={handleChange}
                       rows={6}
-                      className="rounded-xl text-sm"
+                      className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                       placeholder="Detail your internships or work placements (company, position, date, key activities)..."
                     />
                   ) : formData.workExperience?.trim() ? (
                     <div className="space-y-4">
                       {formData.workExperience?.split("\n\n").filter(Boolean).map((exp, index) => (
-                        <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
-                          <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
-                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{exp.trim()}</p>
+                        <div key={index} className="flex gap-4 items-start bg-slate-50/50 dark:bg-slate-950/10 p-5 rounded-2xl border border-slate-100 dark:border-slate-850 hover:shadow-xs transition-shadow">
+                          <div className="shrink-0 w-2.5 h-2.5 rounded-full bg-[#7c3aed] mt-1.5 shadow-[0_0_8px_rgba(124,58,237,0.4)]" />
+                          <p className="text-slate-650 dark:text-slate-350 leading-relaxed text-sm whitespace-pre-wrap flex-1 font-medium">{exp.trim()}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">Detail your internships or work placements (company, position, date, key activities)...</p>
+                    <p className="text-slate-400 dark:text-slate-500 italic text-sm">Detail your internships or work placements (company, position, date, key activities)...</p>
                   )}
                 </CardContent>
               </Card>
 
               {/* Projects */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <Code className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Key Projects</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Key Projects</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <Textarea
                       name="projects"
                       value={formData.projects}
                       onChange={handleChange}
                       rows={6}
-                      className="rounded-xl text-sm"
+                      className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                       placeholder="List your coding projects, technical challenges, and achievements..."
                     />
                   ) : formData.projects?.trim() ? (
@@ -703,101 +719,101 @@ const CompleteProfile = () => {
                         const title = lines[0] || "Project Details";
                         const desc = lines.slice(1).join("\n");
                         return (
-                          <div key={index} className="bg-gray-50/50 dark:bg-gray-950/10 p-5 rounded-2xl border border-gray-100 dark:border-gray-850 hover:shadow-sm transition-all">
-                            <h4 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" /> {title}
+                          <div key={index} className="bg-slate-50/50 dark:bg-slate-950/10 p-5 rounded-2xl border border-slate-100 dark:border-slate-850 hover:shadow-xs transition-all">
+                            <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#7c3aed]" /> {title}
                             </h4>
-                            {desc && <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed ml-3.5 whitespace-pre-wrap">{desc}</p>}
+                            {desc && <p className="text-slate-600 dark:text-slate-350 text-sm leading-relaxed ml-3.5 whitespace-pre-wrap font-medium">{desc}</p>}
                           </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">List your coding projects, technical challenges, and achievements...</p>
+                    <p className="text-slate-400 dark:text-slate-500 italic text-sm">List your coding projects, technical challenges, and achievements...</p>
                   )}
                 </CardContent>
               </Card>
 
               {/* Education */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <GraduationCap className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Education History</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Education History</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <Textarea
                       name="education"
                       value={formData.education}
                       onChange={handleChange}
                       rows={4}
-                      className="rounded-xl text-sm"
+                      className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                       placeholder="List your schooling, high school and college degrees with graduation dates..."
                     />
                   ) : formData.education?.trim() ? (
                     <div className="space-y-4">
                       {formData.education?.split("\n\n").filter(Boolean).map((edu, index) => (
-                        <div key={index} className="flex gap-4 items-start bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
-                          <div className="shrink-0 w-2 h-2 rounded-full bg-indigo-500 mt-2" />
-                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap flex-1">{edu.trim()}</p>
+                        <div key={index} className="flex gap-4 items-start bg-slate-50/50 dark:bg-slate-950/10 p-5 rounded-2xl border border-slate-100 dark:border-slate-850 hover:shadow-xs transition-shadow">
+                          <div className="shrink-0 w-2.5 h-2.5 rounded-full bg-[#7c3aed] mt-1.5 shadow-[0_0_8px_rgba(124,58,237,0.4)]" />
+                          <p className="text-slate-650 dark:text-slate-350 leading-relaxed text-sm whitespace-pre-wrap flex-1 font-medium">{edu.trim()}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">List your schooling, high school and college degrees with graduation dates...</p>
+                    <p className="text-slate-400 dark:text-slate-500 italic text-sm">List your schooling, high school and college degrees with graduation dates...</p>
                   )}
                 </CardContent>
               </Card>
 
               {/* Certifications */}
-              <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                     <Award className="w-5 h-5" />
                   </div>
-                  <CardTitle className="text-lg font-bold">Certifications & Accreditations</CardTitle>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Certifications & Accreditations</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pt-2">
                   {isEditing ? (
                     <Textarea
                       name="certifications"
                       value={formData.certifications}
                       onChange={handleChange}
                       rows={4}
-                      className="rounded-xl text-sm"
+                      className="rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed]"
                       placeholder="e.g. AWS Certified Solutions Architect, Google Cloud Developer..."
                     />
                   ) : formData.certifications?.trim() ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       {formData.certifications?.split("\n").filter(Boolean).map((cert, index) => (
-                        <div key={index} className="flex items-center gap-3 p-3 bg-gray-50/50 dark:bg-gray-950/10 border border-gray-100 dark:border-gray-850 rounded-xl">
-                          <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0" />
-                          <span className="text-gray-800 dark:text-gray-200 text-sm font-medium">{cert.trim()}</span>
+                        <div key={index} className="flex items-center gap-3 p-4 bg-slate-50/50 dark:bg-slate-950/10 border border-slate-100 dark:border-slate-850 rounded-2xl hover:shadow-xs transition-shadow">
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                          <span className="text-slate-800 dark:text-slate-200 text-sm font-semibold leading-snug">{cert.trim()}</span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-gray-400 dark:text-gray-500 italic text-sm">e.g. AWS Certified Solutions Architect, Google Cloud Developer...</p>
+                    <p className="text-slate-400 dark:text-slate-500 italic text-sm">e.g. AWS Certified Solutions Architect, Google Cloud Developer...</p>
                   )}
                 </CardContent>
               </Card>
 
               {/* Batch Details Section */}
               {batchDetails && (
-                <Card className="shadow-sm border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
+                <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md">
                   <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
+                    <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
                       <GraduationCap className="w-5 h-5" />
                     </div>
-                    <CardTitle className="text-lg font-bold">{batchDetails.name || "Batch details"}</CardTitle>
+                    <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">{batchDetails.name || "Batch details"}</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-4 pt-2">
                     {batchDetails.description && (
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">{batchDetails.description}</p>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-medium">{batchDetails.description}</p>
                     )}
-                    <div className="grid grid-cols-2 gap-4 text-sm bg-gray-50/50 dark:bg-gray-950/10 p-4 rounded-2xl border border-gray-100 dark:border-gray-850">
+                    <div className="grid grid-cols-2 gap-4 text-sm bg-slate-50/50 dark:bg-slate-950/10 p-5 rounded-2xl border border-slate-100 dark:border-slate-850">
                       {batchDetails.start_date && (
                         <div>
                           <span className="text-gray-400 block text-xs">Start Date</span>
