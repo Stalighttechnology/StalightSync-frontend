@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { QueryKeys } from "@/hooks/react-query/keys";
 import { FetchMockInterviews } from "@/hooks/react-query/functions";
 import { ColumnDef, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, PaginationState, SortingState, useReactTable } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Trash2, Calendar, ShieldAlert, Award } from "lucide-react";
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import Loader from "@/components/ui/loader";
@@ -66,7 +66,7 @@ function CountdownBadge({ targetDate }: { targetDate: Date }) {
   }, [targetDate])
 
   return (
-    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 animate-pulse">
+    <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 animate-pulse">
       Opens in {timeLeft}
     </span>
   )
@@ -143,29 +143,37 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
     {
       accessorKey: "name",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} className="flex items-center gap-1">
-          Name <ArrowUpDown className="w-4 h-4 opacity-50" />
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} className="flex items-center gap-1 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 -ml-4 font-semibold text-slate-700 dark:text-slate-300">
+          Name <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
         </Button>
       ),
-      cell: ({ row }) => <div className="capitalize">{row.getValue("name")}</div>,
+      cell: ({ row }) => <div className="font-semibold text-slate-800 dark:text-slate-200 capitalize">{row.getValue("name")}</div>,
     },
     {
       accessorKey: "createdAt",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} className="flex items-center gap-1">
-          Created Date <ArrowUpDown className="w-4 h-4 opacity-50" />
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} className="flex items-center gap-1 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 -ml-4 font-semibold text-slate-700 dark:text-slate-300">
+          Created Date <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
         </Button>
       ),
-      cell: ({ row }) => <div className="lowercase">{new Date(row.getValue<string>("createdAt")).toLocaleDateString()}</div>,
+      cell: ({ row }) => <div className="text-slate-500 dark:text-slate-400">{new Date(row.getValue<string>("createdAt")).toLocaleDateString()}</div>,
     },
-    { accessorKey: "role", header: "Role" },
-    { accessorKey: "interviewType", header: "Interview Type" },
+    { 
+      accessorKey: "role", 
+      header: "Role",
+      cell: ({ row }) => <span className="text-slate-600 dark:text-slate-300 font-medium">{row.getValue("role")}</span>
+    },
+    { 
+      accessorKey: "interviewType", 
+      header: "Interview Type",
+      cell: ({ row }) => <span className="text-slate-600 dark:text-slate-300 font-medium">{row.getValue("interviewType")}</span>
+    },
     {
       accessorKey: "durationMinutes",
       header: "Duration",
       cell: ({ row }) => {
         const duration = row.original.durationMinutes;
-        return <div className="font-medium text-gray-700 dark:text-gray-300">{duration ? `${duration} mins` : "30 mins"}</div>;
+        return <div className="font-semibold text-slate-700 dark:text-slate-300">{duration ? `${duration} mins` : "30 mins"}</div>;
       }
     },
     {
@@ -173,14 +181,14 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
       header: "Deadline",
       cell: ({ row }) => {
         const endDate = row.original.endDate;
-        if (!endDate) return <div className="text-gray-400">No deadline</div>;
+        if (!endDate) return <div className="text-slate-400 italic">No deadline</div>;
         const dateObj = new Date(endDate);
         return (
           <div className="flex flex-col">
-            <span className="font-medium text-gray-700 dark:text-gray-300">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">
               {dateObj.toLocaleDateString()}
             </span>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-slate-400">
               {dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
@@ -192,10 +200,18 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
       header: "Difficulty",
       cell: ({ row }) => {
         const type = row.getValue("difficultyLevel")
+        const getDiffStyles = (lvl: string) => {
+          switch (lvl) {
+            case "Easy": return "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30"
+            case "Medium": return "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/30"
+            case "Hard": return "bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/30"
+            default: return "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-100"
+          }
+        }
         return (
-          <div className={`flex rounded-full max-w-[120px] justify-center items-center text-center text-white ${type === "Easy" ? "bg-emerald-500" : type === "Medium" ? "bg-amber-500" : "bg-red-500"}`}>
-            <span className="p-2 text-xs font-bold">{String(type)}</span>
-          </div>
+          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${getDiffStyles(String(type))}`}>
+            {String(type)}
+          </span>
         )
       }
     },
@@ -214,14 +230,14 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
 
           if (isBeforeStart) {
             return (
-              <div className="flex flex-col items-start gap-1">
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+              <div className="flex flex-col items-start gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-100 dark:border-amber-900/30">
                   Starts: {startDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                 </span>
                 {row.original.showCountdown !== false && (
                   <CountdownBadge targetDate={startDate} />
                 )}
-                <Button disabled className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 text-sm font-semibold text-gray-400 cursor-not-allowed">
+                <Button disabled className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-200/40 dark:border-slate-700/40">
                   Locked
                 </Button>
               </div>
@@ -231,8 +247,10 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
           if (isAfterEnd) {
             return (
               <div className="flex flex-col items-start gap-1">
-                <span className="text-xs font-bold text-red-500">Deadline Passed</span>
-                <Button disabled className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 text-sm font-semibold text-gray-400 cursor-not-allowed">
+                <span className="text-xs font-bold text-red-500 flex items-center gap-1">
+                  <ShieldAlert className="w-3.5 h-3.5" /> Overdue
+                </span>
+                <Button disabled className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-200/40 dark:border-slate-700/40">
                   Locked
                 </Button>
               </div>
@@ -240,8 +258,8 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
           }
 
           return (
-            <Link to={"/interview/" + row.original.id} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1d243c] text-sm font-semibold text-white hover:bg-black transition-all">
-              Take Interview
+            <Link to={"/interview/" + row.original.id} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1d243c] text-xs font-bold text-white hover:bg-black transition-all hover:scale-102 hover:shadow-sm">
+              <span>Take Interview</span>
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-200 opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-sky-400" />
@@ -249,13 +267,17 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
             </Link>
           )
         }
-        return <div className="text-xs font-bold text-green-600">Submitted</div>
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            Submitted
+          </span>
+        )
       }
     },
     {
       id: "actions",
       cell: ({ row }) => canDelete(row.original) ? (
-        <Button variant="ghost" size="sm" onClick={() => handleDelete(row.original)} disabled={deletingId === row.original.id} className="text-red-500 hover:text-red-700">
+        <Button variant="ghost" size="sm" onClick={() => handleDelete(row.original)} disabled={deletingId === row.original.id} className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 p-2 rounded-lg transition-colors">
           <Trash2 className="w-4 h-4" />
         </Button>
       ) : null,
@@ -276,30 +298,52 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
   })
 
   return (
-    <div className="space-y-4 bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm">
+    <div className="space-y-4 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)] transition-all duration-300">
       {query.isLoading ? <Loader /> : (
         <>
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map((hg) => (
-                <TableRow key={hg.id}>
-                  {hg.headers.map((h) => <TableHead key={h.id}>{flexRender(h.column.columnDef.header, h.getContext())}</TableHead>)}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  {row.getVisibleCells().map((cell) => <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>)}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <div className="flex justify-between items-center mt-4">
-            <span className="text-sm text-gray-500">Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</span>
+          <div className="overflow-x-auto no-scrollbar">
+            <Table>
+              <TableHeader className="bg-slate-50/50 dark:bg-slate-800/30">
+                {table.getHeaderGroups().map((hg) => (
+                  <TableRow key={hg.id} className="hover:bg-transparent border-slate-100 dark:border-slate-800/60">
+                    {hg.headers.map((h) => (
+                      <TableHead key={h.id} className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-3">
+                        {flexRender(h.column.columnDef.header, h.getContext())}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} className="text-center py-12 text-slate-400 dark:text-slate-500">
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <Award className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+                        <span className="font-semibold text-sm">No active mock interviews found.</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id} className="border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/40 dark:hover:bg-slate-800/30 transition-colors">
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className="py-4 text-slate-700 dark:text-slate-350 text-sm font-medium">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          
+          <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/60">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</Button>
-              <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</Button>
+              <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} className="rounded-xl border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold">Previous</Button>
+              <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} className="rounded-xl border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold">Next</Button>
             </div>
           </div>
         </>
@@ -325,18 +369,20 @@ const AttendInterview = () => {
   });
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8">
-      <div className="flex flex-col md:flex-row justify-between items-end gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Attend Interview</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Select an assigned interview to begin your session.</p>
+    <div className="py-4 max-w-7xl mx-auto space-y-6 px-0 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)]">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Attend Interview</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Select an assigned interview to begin your session.</p>
         </div>
-        <Input
-          className="max-w-xs rounded-xl bg-white dark:bg-gray-800"
-          placeholder="Search interviews..."
-          value={globalFilter}
-          onChange={(e) => setGlobalFilter(e.target.value)}
-        />
+        <div className="relative w-full sm:w-auto sm:min-w-64">
+          <Input
+            className="w-full rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 focus:ring-purple-500 focus:border-purple-500"
+            placeholder="Search interviews..."
+            value={globalFilter}
+            onChange={(e) => setGlobalFilter(e.target.value)}
+          />
+        </div>
       </div>
       <MockInterviewTable globalFilterValue={globalFilter} query={queryResult} />
     </div>
