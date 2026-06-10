@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 import React from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -1011,106 +1011,68 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
 
       {/* SUBMISSION RESULT MODAL (matches coding success UI) */}
       {showSuccessPopup && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div
             className="absolute inset-0"
             onClick={() => setShowSuccessPopup(false)}
           />
 
-          <div className="relative z-10 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden max-w-md w-full">
-            <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-8 pt-8 pb-6 text-center relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 dark:bg-gray-700/10 rounded-full -mr-16 -mt-16" />
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 dark:bg-gray-700/10 rounded-full -ml-12 -mb-12" />
-
-              <div className="relative z-10 flex justify-center mb-4">
-                <div
-                  className={`relative w-20 h-20 transition-all duration-500 ${
-                    showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-                  }`}
-                >
-                  <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Check
-                      className="w-12 h-12 text-[#9333ea] font-bold"
-                      strokeWidth={3}
-                    />
-                  </div>
-                </div>
+          <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-w-[320px] w-full p-6 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+            
+            {/* Floating Cute Checkmark Icon */}
+            <div className="mb-4 relative">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
+              } bg-[#f5f3ff] dark:bg-purple-950/40 border-2 border-[#e9d5ff] dark:border-purple-800/80`}>
+                <Check className="w-5 h-5 text-[#7c3aed] dark:text-[#a855f7] font-black" strokeWidth={3.5} />
               </div>
-
-              <h2
-                className={`text-3xl font-bold text-white transition-all duration-500 transform ${
-                  showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}
-              >
-                SQL Query Solved!
-              </h2>
+              {/* Subtle surrounding decorative ring */}
+              <div className="absolute -inset-1 border border-purple-400/20 rounded-full animate-ping pointer-events-none" />
             </div>
 
-            <div className="px-8 py-8 text-center space-y-6">
-              <div
-                className={`transition-all duration-500 transform ${
-                  showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}
-              >
-                <p className="text-2xl font-bold text-[#9333ea] mb-2">
-                  Query Executed Successfully! ✨
-                </p>
-                <p className="text-gray-600">
-                  Your SQL query has been saved and marked as completed. Great job on mastering SQL!
-                </p>
-              </div>
-
-              <div
-                className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
-                  showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}
-                style={{ transitionDelay: '100ms' }}
-              >
-                <div className="flex items-center justify-center gap-2 text-[#9333ea]">
-                  <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
-                  <span className="font-medium">All test cases passed</span>
-                  <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
-                </div>
-              </div>
-
-              <div
-                className={`space-y-3 transition-all duration-500 transform ${
-                  showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}
-                style={{ transitionDelay: '200ms' }}
-              >
-                <button
-                  onClick={() => setShowSuccessPopup(false)}
-                  className="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 transform hover:scale-105"
-                >
-                  Continue
-                </button>
-
-                {(() => {
-                  const idx = section.problems.findIndex(p => p.id === selectedProblem.id)
-                  const next = idx >= 0 ? section.problems[idx + 1] : null
-                  if (!next) return null
-                  return (
-                    <button
-                      onClick={() => {
-                        setShowSuccessPopup(false)
-                        navigate(`/learn-practice/sql/${sectionId}?problem=${next.id}`)
-                      }}
-                      className="w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
-                    >
-                      Next Question →
-                    </button>
-                  )
-                })()}
-
-                <p className="text-xs text-gray-500">
-                  You can run and submit again if you want to improve your solution
-                </p>
-              </div>
+            {/* Content Section */}
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">SQL Query Solved!</h3>
+            
+            {/* Subtle Status Pill */}
+            <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 text-[10px] font-bold mb-3">
+              Query Executed Successfully
             </div>
 
-            <div className="absolute top-0 right-0 w-1 h-20 bg-gradient-to-b from-purple-400 to-transparent" />
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4 px-1">
+              Your SQL query has been saved and marked as completed. Great job on mastering SQL!
+            </p>
+
+            {/* Action Button Container */}
+            <div className="w-full space-y-2">
+              <button
+                onClick={() => setShowSuccessPopup(false)}
+                className="w-full h-9 bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
+              >
+                Continue
+              </button>
+              
+              {(() => {
+                const idx = section.problems.findIndex(p => p.id === selectedProblem.id)
+                const next = idx >= 0 ? section.problems[idx + 1] : null
+                if (!next) return null
+                return (
+                  <button
+                    onClick={() => {
+                      setShowSuccessPopup(false)
+                      navigate(`/learn-practice/sql/${sectionId}?problem=${next.id}`)
+                    }}
+                    className="flex items-center justify-center w-full h-9 bg-white dark:bg-slate-800 text-[#7c3aed] dark:text-purple-400 font-bold text-xs rounded-xl border border-[#e9d5ff] dark:border-slate-700 hover:bg-[#f5f3ff] dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
+                  >
+                    Next Question →
+                  </button>
+                )
+              })()}
+
+              <p className="text-[9px] text-slate-400 dark:text-slate-500 font-medium pt-1">
+                You can run and submit again if you want to improve your solution
+              </p>
+            </div>
+
           </div>
         </div>
       )}

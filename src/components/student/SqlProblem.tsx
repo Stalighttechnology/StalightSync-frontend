@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import React, { useState, useEffect } from 'react'
 import { Check } from 'lucide-react'
@@ -36,7 +36,7 @@ const SubmissionSuccessPopup = ({
   useEffect(() => {
     if (isOpen) {
       setShowCheckmark(false);
-      const timer = setTimeout(() => setShowCheckmark(true), 200);
+      const timer = setTimeout(() => setShowCheckmark(true), 150);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
@@ -44,110 +44,65 @@ const SubmissionSuccessPopup = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-          <div
-            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
-              showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
-            }`}
-            style={{
-              filter: 'blur(40px)',
-            }}
-          />
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-w-[320px] w-full p-6 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+        
+        {/* Floating Cute Checkmark Icon */}
+        <div className="mb-4 relative">
+          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+            showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
+          } bg-[#f5f3ff] dark:bg-purple-950/40 border-2 border-[#e9d5ff] dark:border-purple-800/80`}>
+            <Check className="w-5 h-5 text-[#7c3aed] dark:text-[#a855f7] font-black" strokeWidth={3.5} />
+          </div>
+          {/* Subtle surrounding decorative ring */}
+          <div className="absolute -inset-1 border border-purple-400/20 rounded-full animate-ping pointer-events-none" />
         </div>
-      </div>
 
-      <div className="relative z-10 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden max-w-md w-full">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-8 pt-8 pb-6 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 dark:bg-gray-700/10 rounded-full -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 dark:bg-gray-700/10 rounded-full -ml-12 -mb-12" />
+        {/* Content Section */}
+        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">{title}</h3>
+        
+        {/* Subtle Status Pill */}
+        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 text-[10px] font-bold mb-3">
+          {subtitle}
+        </div>
 
-          <div className="relative z-10 flex justify-center mb-4">
-            <div
-              className={`relative w-20 h-20 transition-all duration-500 ${
-                showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-              }`}
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4 px-1">
+          {message}
+        </p>
+
+        {/* Action Button Container */}
+        <div className="w-full space-y-2">
+          <button
+            onClick={onClose}
+            className="w-full h-9 bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          >
+            {primaryButtonText}
+          </button>
+          
+          {secondaryButtonText && secondaryActionHref ? (
+            <Link
+              to={secondaryActionHref}
+              onClick={onSecondaryAction}
+              className="flex items-center justify-center w-full h-9 bg-white dark:bg-slate-800 text-[#7c3aed] dark:text-purple-400 font-bold text-xs rounded-xl border border-[#e9d5ff] dark:border-slate-700 hover:bg-[#f5f3ff] dark:hover:bg-slate-700/50 transition-all duration-200"
             >
-              <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Check className="w-12 h-12 text-[#9333ea] font-bold" strokeWidth={3} />
-              </div>
-            </div>
-          </div>
-
-          <h2
-            className={`text-3xl font-bold text-white transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
-          >
-            {title}
-          </h2>
-        </div>
-
-        <div className="px-8 py-8 text-center space-y-6">
-          <div
-            className={`transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
-          >
-            <p className="text-2xl font-bold text-[#9333ea] mb-2">{subtitle}</p>
-            <p className="text-gray-600">{message}</p>
-          </div>
-
-          <div
-            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
-            style={{
-              transitionDelay: '100ms',
-            }}
-          >
-            <div className="flex items-center justify-center gap-2 text-[#9333ea]">
-              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
-              <span className="font-medium">All test cases passed</span>
-              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
-            </div>
-          </div>
-
-          <div
-            className={`space-y-3 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
-            style={{
-              transitionDelay: '200ms',
-            }}
-          >
+              {secondaryButtonText}
+            </Link>
+          ) : null}
+          
+          {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
             <button
-              onClick={onClose}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+              onClick={onSecondaryAction}
+              className="w-full h-9 bg-white dark:bg-slate-800 text-[#7c3aed] dark:text-purple-400 font-bold text-xs rounded-xl border border-[#e9d5ff] dark:border-slate-700 hover:bg-[#f5f3ff] dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
             >
-              {primaryButtonText}
+              {secondaryButtonText}
             </button>
-            {secondaryButtonText && secondaryActionHref ? (
-              <Link
-                to={secondaryActionHref}
-                onClick={onSecondaryAction}
-                className="block w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
-              >
-                {secondaryButtonText}
-              </Link>
-            ) : null}
-            {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
-              <button
-                onClick={onSecondaryAction}
-                className="w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
-              >
-                {secondaryButtonText}
-              </button>
-            ) : null}
-            <p className="text-xs text-gray-500">
-              You can code and submit again if you want to improve your solution
-            </p>
-          </div>
+          ) : null}
+
+          <p className="text-[9px] text-slate-400 dark:text-slate-500 font-medium pt-1">
+            You can run and submit again if you want to improve your solution
+          </p>
         </div>
 
-        <div className="absolute top-0 right-0 w-1 h-20 bg-gradient-to-b from-purple-400 to-transparent" />
       </div>
     </div>
   );
@@ -509,7 +464,7 @@ const SqlProblemPage = () => {
         isOpen={showSuccessPopup}
         onClose={() => setShowSuccessPopup(false)}
         title="SQL Query Solved!"
-        subtitle="Query Executed Successfully! ✨"
+        subtitle="Query Executed Successfully"
         message="Your SQL query has been saved and marked as completed. Great job on mastering SQL!"
       />
     </div>

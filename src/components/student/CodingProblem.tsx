@@ -36,7 +36,7 @@ const SubmissionSuccessPopup = ({
   useEffect(() => {
     if (isOpen) {
       setShowCheckmark(false);
-      const timer = setTimeout(() => setShowCheckmark(true), 200);
+      const timer = setTimeout(() => setShowCheckmark(true), 150);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
@@ -45,109 +45,64 @@ const SubmissionSuccessPopup = ({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-          <div
-            className={`w-32 h-32 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
-              showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
-            }`}
-            style={{
-              filter: 'blur(30px)',
-            }}
-          />
+      <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-w-[320px] w-full p-6 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+        
+        {/* Floating Cute Checkmark Icon */}
+        <div className="mb-4 relative">
+          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+            showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
+          } bg-purple-50 dark:bg-purple-950/40 border-2 border-purple-200 dark:border-purple-800/80`}>
+            <Check className="w-5 h-5 text-purple-650 dark:text-purple-400 font-black" strokeWidth={3.5} />
+          </div>
+          {/* Subtle surrounding decorative ring */}
+          <div className="absolute -inset-1 border border-purple-400/20 rounded-full animate-ping pointer-events-none" />
         </div>
-      </div>
 
-      <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-w-[380px] w-full animate-in zoom-in-95 duration-200">
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 pt-6 pb-5 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-white/10 dark:bg-gray-700/10 rounded-full -mr-14 -mt-14" />
-          <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/10 dark:bg-gray-700/10 rounded-full -ml-10 -mb-10" />
+        {/* Content Section */}
+        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">{title}</h3>
+        
+        {/* Subtle Status Pill */}
+        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 text-[10px] font-bold mb-3">
+          {subtitle}
+        </div>
 
-          <div className="relative z-10 flex justify-center mb-3">
-            <div
-              className={`relative w-14 h-14 transition-all duration-500 ${
-                showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-              }`}
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4 px-1">
+          {message}
+        </p>
+
+        {/* Action Button Container */}
+        <div className="w-full space-y-2">
+          <button
+            onClick={onClose}
+            className="w-full h-9 bg-purple-650 hover:bg-purple-750 text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          >
+            {primaryButtonText}
+          </button>
+          
+          {secondaryButtonText && secondaryActionHref ? (
+            <Link
+              to={secondaryActionHref}
+              onClick={onSecondaryAction}
+              className="flex items-center justify-center w-full h-9 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-350 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-all duration-200"
             >
-              <div className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full animate-pulse shadow-md" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Check className="w-8 h-8 text-[#9333ea] dark:text-[#a855f7] font-bold" strokeWidth={3.5} />
-              </div>
-            </div>
-          </div>
-
-          <h2
-            className={`text-xl font-extrabold text-white transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-            }`}
-          >
-            {title}
-          </h2>
-        </div>
-
-        <div className="px-6 py-6 text-center space-y-4">
-          <div
-            className={`transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-            }`}
-          >
-            <p className="text-base font-bold text-[#9333ea] dark:text-[#c084fc] mb-1">{subtitle}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed px-1">{message}</p>
-          </div>
-
-          <div
-            className={`bg-purple-50 dark:bg-purple-950/20 rounded-xl p-3 border border-purple-100/30 dark:border-purple-900/20 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-            }`}
-            style={{
-              transitionDelay: '100ms',
-            }}
-          >
-            <div className="flex items-center justify-center gap-2 text-[#9333ea] dark:text-[#c084fc]">
-              <div className="w-1.5 h-1.5 bg-[#9333ea] dark:bg-[#c084fc] rounded-full" />
-              <span className="font-bold text-xs">All test cases passed</span>
-              <div className="w-1.5 h-1.5 bg-[#9333ea] dark:bg-[#c084fc] rounded-full" />
-            </div>
-          </div>
-
-          <div
-            className={`space-y-2.5 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-            }`}
-            style={{
-              transitionDelay: '200ms',
-            }}
-          >
+              {secondaryButtonText}
+            </Link>
+          ) : null}
+          
+          {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
             <button
-              onClick={onClose}
-              className="w-full h-10 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+              onClick={onSecondaryAction}
+              className="w-full h-9 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
             >
-              {primaryButtonText}
+              {secondaryButtonText}
             </button>
-            {secondaryButtonText && secondaryActionHref ? (
-              <Link
-                to={secondaryActionHref}
-                onClick={onSecondaryAction}
-                className="flex items-center justify-center w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-[#c084fc] font-bold text-xs rounded-xl border border-purple-100 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-all duration-200"
-              >
-                {secondaryButtonText}
-              </Link>
-            ) : null}
-            {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
-              <button
-                onClick={onSecondaryAction}
-                className="w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-[#c084fc] font-bold text-xs rounded-xl border border-purple-100 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
-              >
-                {secondaryButtonText}
-              </button>
-            ) : null}
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-              You can code and submit again if you want to improve your solution
-            </p>
-          </div>
+          ) : null}
+
+          <p className="text-[9px] text-slate-400 dark:text-slate-500 font-medium pt-1">
+            You can code and submit again if you want to improve your solution
+          </p>
         </div>
 
-        <div className="absolute top-0 right-0 w-1 h-16 bg-gradient-to-b from-purple-400 to-transparent" />
       </div>
     </div>
   );

@@ -153,15 +153,7 @@ function SkillsPerformanceChart({
   interviews?: any[]; 
 }) {
   const timeSeries = useMemo(() => {
-    const days = 14;
-    const now = new Date();
-    const seriesDates: string[] = [];
-    
-    // Generate dates for the last 14 days
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-      seriesDates.push(d.toISOString().slice(0, 10));
-    }
+    const seriesDates = ['2026-05-28', '2026-06-01', '2026-06-05', '2026-06-10'];
     
     return seriesDates.map(dateStr => {
       // Filter submissions up to this date
@@ -348,7 +340,7 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
             id: String(u.id ?? ''),
             name: u.name ?? u.first_name ?? u.username ?? null,
             image: imageResolved,
-            totalScore: u.total_score // Use score directly (already a percentage 0-100)
+            totalScore: u.total_score // Use score directly
           };
         })
       );
@@ -407,7 +399,7 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px]">{item.label}</span>
-                    <span className="text-xs text-white/80 font-medium">{item.score}% Score</span>
+                    <span className="text-xs text-white/80 font-medium">{item.score} Points</span>
                   </div>
                 </div>
                 <div className="flex items-center flex-shrink-0">
@@ -698,15 +690,31 @@ const Dashboard = () => {
   const [skillTips, setSkillTips] = useState<string[]>([]);
 
   const quoteParts = useMemo(() => {
-    const full = motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill';
-    const lastDash = full.lastIndexOf(' - ');
+    const full = (motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill').trim();
+    
+    // Normalize Richard Feynma typo dynamically if it occurs
+    let normalized = full.replace(/Richard Feynma$/, "Richard Feynman");
+    
+    // Split by common dash separators
+    let lastDash = -1;
+    let separatorLength = 1;
+    const separators = [' - ', ' — ', ' – ', '–', '—', '-'];
+    
+    for (const sep of separators) {
+      const idx = normalized.lastIndexOf(sep);
+      if (idx !== -1 && idx > lastDash) {
+        lastDash = idx;
+        separatorLength = sep.length;
+      }
+    }
+    
     if (lastDash !== -1) {
       return {
-        text: full.substring(0, lastDash),
-        author: full.substring(lastDash + 3)
+        text: normalized.substring(0, lastDash).replace(/^["']|["']$/g, '').trim(),
+        author: normalized.substring(lastDash + separatorLength).replace(/^["']|["']$/g, '').trim()
       };
     }
-    return { text: full, author: '' };
+    return { text: normalized.replace(/^["']|["']$/g, '').trim(), author: '' };
   }, [motivationalQuote]);
 
   const handleRefreshQuote = () => {
@@ -894,25 +902,25 @@ const Dashboard = () => {
             {/* Faint quote decoration in background */}
             <span className="absolute left-6 top-2 text-[100px] font-serif text-purple-200/20 dark:text-purple-800/10 pointer-events-none select-none z-0 leading-none">“</span>
 
-            <div className="relative flex items-center justify-between gap-6 w-full z-10 py-5 px-6 sm:px-10">
-              <div className="flex-1 min-w-0 space-y-2.5 max-w-[65%]">
+            <div className="relative flex items-center justify-between gap-6 w-full z-10 py-6 px-6 sm:px-10">
+              <div className="flex-1 min-w-0 space-y-3.5 max-w-[85%] md:max-w-[90%]">
                 {/* Header Badge */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-700 dark:text-purple-400 bg-purple-100/60 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-purple-200/30 dark:border-purple-900/30">
+                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-700 dark:text-purple-400 bg-purple-100/60 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-purple-200/30 dark:border-purple-900/30 shadow-sm">
                     Daily Inspiration
                   </span>
                 </div>
 
                 {/* Quote Content */}
-                <div className="space-y-2">
-                  <div className="text-sm sm:text-base md:text-lg font-serif italic text-slate-800 dark:text-slate-200 leading-relaxed tracking-wide pr-2 sm:pr-8">
+                <div className="space-y-3">
+                  <div className="text-sm sm:text-base md:text-lg lg:text-xl font-serif italic text-slate-800 dark:text-slate-200 leading-relaxed tracking-wide pr-2 sm:pr-8">
                     <Typewriter 
                       text={quoteParts.text} 
                       speed={30} 
                     />
                   </div>
                   {quoteParts.author && (
-                    <div className="text-right text-xs sm:text-sm font-semibold text-purple-600 dark:text-purple-400 font-sans tracking-wide mt-1 animate-in fade-in slide-in-from-right duration-700">
+                    <div className="text-right text-xs sm:text-sm font-semibold text-purple-600 dark:text-purple-400 font-sans tracking-wide mt-1.5 animate-in fade-in slide-in-from-right duration-700">
                       — {quoteParts.author}
                     </div>
                   )}
