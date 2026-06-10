@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
-import { Check } from 'lucide-react'
+import { Check, Sun, Moon } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -44,75 +44,75 @@ const SubmissionSuccessPopup = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <div
-            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
+            className={`w-32 h-32 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
               showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
             }`}
             style={{
-              filter: 'blur(40px)',
+              filter: 'blur(30px)',
             }}
           />
         </div>
       </div>
 
-      <div className="relative z-10 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden max-w-md w-full">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-8 pt-8 pb-6 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 dark:bg-gray-700/10 rounded-full -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 dark:bg-gray-700/10 rounded-full -ml-12 -mb-12" />
+      <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-w-[380px] w-full animate-in zoom-in-95 duration-200">
+        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 pt-6 pb-5 text-center relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-white/10 dark:bg-gray-700/10 rounded-full -mr-14 -mt-14" />
+          <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/10 dark:bg-gray-700/10 rounded-full -ml-10 -mb-10" />
 
-          <div className="relative z-10 flex justify-center mb-4">
+          <div className="relative z-10 flex justify-center mb-3">
             <div
-              className={`relative w-20 h-20 transition-all duration-500 ${
+              className={`relative w-14 h-14 transition-all duration-500 ${
                 showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
               }`}
             >
-              <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
+              <div className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full animate-pulse shadow-md" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Check className="w-12 h-12 text-[#9333ea] font-bold" strokeWidth={3} />
+                <Check className="w-8 h-8 text-[#9333ea] dark:text-[#a855f7] font-bold" strokeWidth={3.5} />
               </div>
             </div>
           </div>
 
           <h2
-            className={`text-3xl font-bold text-white transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+            className={`text-xl font-extrabold text-white transition-all duration-500 transform ${
+              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
             }`}
           >
             {title}
           </h2>
         </div>
 
-        <div className="px-8 py-8 text-center space-y-6">
+        <div className="px-6 py-6 text-center space-y-4">
           <div
             className={`transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
             }`}
           >
-            <p className="text-2xl font-bold text-[#9333ea] mb-2">{subtitle}</p>
-            <p className="text-gray-600">{message}</p>
+            <p className="text-base font-bold text-[#9333ea] dark:text-[#c084fc] mb-1">{subtitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed px-1">{message}</p>
           </div>
 
           <div
-            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+            className={`bg-purple-50 dark:bg-purple-950/20 rounded-xl p-3 border border-purple-100/30 dark:border-purple-900/20 transition-all duration-500 transform ${
+              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
             }`}
             style={{
               transitionDelay: '100ms',
             }}
           >
-            <div className="flex items-center justify-center gap-2 text-[#9333ea]">
-              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
-              <span className="font-medium">All test cases passed</span>
-              <div className="w-2 h-2 bg-[#9333ea] rounded-full" />
+            <div className="flex items-center justify-center gap-2 text-[#9333ea] dark:text-[#c084fc]">
+              <div className="w-1.5 h-1.5 bg-[#9333ea] dark:bg-[#c084fc] rounded-full" />
+              <span className="font-bold text-xs">All test cases passed</span>
+              <div className="w-1.5 h-1.5 bg-[#9333ea] dark:bg-[#c084fc] rounded-full" />
             </div>
           </div>
 
           <div
-            className={`space-y-3 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+            className={`space-y-2.5 transition-all duration-500 transform ${
+              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
             }`}
             style={{
               transitionDelay: '200ms',
@@ -120,7 +120,7 @@ const SubmissionSuccessPopup = ({
           >
             <button
               onClick={onClose}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+              className="w-full h-10 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 transform hover:scale-[1.02] active:scale-95 cursor-pointer"
             >
               {primaryButtonText}
             </button>
@@ -128,7 +128,7 @@ const SubmissionSuccessPopup = ({
               <Link
                 to={secondaryActionHref}
                 onClick={onSecondaryAction}
-                className="block w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
+                className="flex items-center justify-center w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-[#c084fc] font-bold text-xs rounded-xl border border-purple-100 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-all duration-200"
               >
                 {secondaryButtonText}
               </Link>
@@ -136,18 +136,18 @@ const SubmissionSuccessPopup = ({
             {secondaryButtonText && !secondaryActionHref && onSecondaryAction ? (
               <button
                 onClick={onSecondaryAction}
-                className="w-full px-6 py-3 bg-white text-[#9333ea] font-semibold rounded-xl border border-[#e9d5ff] hover:bg-[#f3e8ff] transition-all duration-300"
+                className="w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-[#c084fc] font-bold text-xs rounded-xl border border-purple-100 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
               >
                 {secondaryButtonText}
               </button>
             ) : null}
-            <p className="text-xs text-gray-500">
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
               You can code and submit again if you want to improve your solution
             </p>
           </div>
         </div>
 
-        <div className="absolute top-0 right-0 w-1 h-20 bg-gradient-to-b from-purple-400 to-transparent" />
+        <div className="absolute top-0 right-0 w-1 h-16 bg-gradient-to-b from-purple-400 to-transparent" />
       </div>
     </div>
   );
@@ -200,6 +200,8 @@ export default function CodingProblemPage() {
   const [testResults, setTestResults] = useState<{ passed: number; total: number } | null>(null)
   const [fontSize, setFontSize] = useState(14)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [fullscreenTheme, setFullscreenTheme] = useState<'dark' | 'light'>('light')
+  const isLightMode = isFullscreen && fullscreenTheme === 'light'
   const [allPassed, setAllPassed] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
   const [showHint, setShowHint] = useState(false)
@@ -554,106 +556,96 @@ export default function CodingProblemPage() {
  
           {/* Right Column: Code Editor & Execution */}
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-5 py-3 rounded-2xl border border-slate-100 dark:border-slate-800/60 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Language:</span>
-                <span className="text-xs font-bold px-2.5 py-1 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 rounded-lg uppercase tracking-wide">{language}</span>
-              </div>
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => setIsFullscreen(!isFullscreen)}
-                className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-              >
-                {isFullscreen ? 'Exit Fullscreen' : '💻 Fullscreen Mode'}
-              </Button>
-            </div>
- 
-            <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-md ${isFullscreen ? 'fixed inset-0 z-50 h-screen pt-4' : ''}`}>
-              <Editor
-                key={`${topic}-${id}-${language}`}
-                height={isFullscreen ? "calc(100vh - 100px)" : "420px"}
-                language={language}
-                value={code}
-                onChange={handleCodeChange}
-                onMount={handleEditorDidMount}
-                theme="vs-dark"
-                options={{
-                  minimap: { enabled: false },
-                  fontSize,
-                  lineNumbers: 'on',
-                  roundedSelection: true,
-                  scrollBeyondLastLine: false,
-                  automaticLayout: true,
-                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
-                }}
-              />
-            </div>
- 
-            {!isFullscreen && (
-              <>
-                {/* Console Output Terminal */}
-                <Card className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-md">
-                  <div className="bg-slate-900 dark:bg-slate-950 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Execution Output</span>
-                    <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+            {/* Integrated IDE Container */}
+            <div className={`overflow-hidden shadow-lg flex ${
+              isFullscreen
+                ? 'fixed inset-0 z-50 h-screen w-screen rounded-none border-none flex-row'
+                : 'bg-slate-950 border border-slate-800 rounded-2xl flex-col'
+            } ${isLightMode ? 'bg-slate-50 text-slate-900' : 'bg-slate-950 text-slate-100'}`}>
+              
+              {/* Fullscreen Description Panel (Left Side) */}
+              {isFullscreen && (
+                <div className={`w-full md:w-[45%] h-full border-r overflow-y-auto p-6 flex flex-col gap-5 shadow-sm ${
+                  isLightMode
+                    ? 'border-slate-300 bg-white text-slate-800'
+                    : 'border-slate-850 bg-slate-900/40 text-slate-300'
+                }`}>
+                  <div className={`flex items-center justify-between border-b pb-4 ${isLightMode ? 'border-slate-150' : 'border-slate-800'}`}>
+                    <div>
+                      <span className={`text-[10px] font-bold uppercase tracking-widest ${isLightMode ? 'text-purple-650' : 'text-purple-400'}`}>{formattedTopicName}</span>
+                      <h2 className={`text-xl font-extrabold mt-1 ${isLightMode ? 'text-slate-900' : 'text-white'}`}>{problem.title}</h2>
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      isLightMode
+                        ? problem.difficulty === 'Easy' ? 'bg-emerald-50 text-emerald-700 border-emerald-205' : problem.difficulty === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-205' : 'bg-rose-50 text-rose-700 border-rose-205'
+                        : problem.difficulty === 'Easy' ? 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30' : problem.difficulty === 'Medium' ? 'bg-amber-950/20 text-amber-400 border-amber-900/30' : 'bg-rose-950/20 text-rose-400 border-rose-900/30'
+                    }`}>
+                      {problem.difficulty}
+                    </span>
+                  </div>
+
+                  <div className={`text-sm leading-relaxed whitespace-pre-wrap font-medium ${isLightMode ? 'text-slate-700' : 'text-slate-300'}`}>
+                    {problemDetails.explanation}
+                  </div>
+
+                  <div className={`space-y-4 pt-4 border-t ${isLightMode ? 'border-slate-150' : 'border-slate-800'}`}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className={`p-3 rounded-xl border ${isLightMode ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-slate-950/50 border-slate-800 text-slate-350'}`}>
+                        <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1.5 ${isLightMode ? 'text-slate-400' : 'text-slate-500'}`}>Input Format</h4>
+                        <p className="text-xs font-medium leading-relaxed">{problemDetails.inputFormat}</p>
+                      </div>
+                      <div className={`p-3 rounded-xl border ${isLightMode ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-slate-950/50 border-slate-800 text-slate-350'}`}>
+                        <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1.5 ${isLightMode ? 'text-slate-400' : 'text-slate-500'}`}>Output Format</h4>
+                        <p className="text-xs font-medium leading-relaxed">{problemDetails.outputFormat}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3">
+                      <div className={`p-3 rounded-xl border font-mono ${isLightMode ? 'bg-slate-50 border-slate-200 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-100'}`}>
+                        <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1 font-sans ${isLightMode ? 'text-purple-600' : 'text-[#ff59f9]'}`}>Sample Input</h4>
+                        <pre className="text-xs leading-normal whitespace-pre-wrap">{problemDetails.sampleInput}</pre>
+                      </div>
+
+                      <div className={`p-3 rounded-xl border font-mono ${isLightMode ? 'bg-slate-50 border-slate-200 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-100'}`}>
+                        <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1 font-sans ${isLightMode ? 'text-emerald-600' : 'text-[#22c55e]'}`}>Sample Output</h4>
+                        <pre className="text-xs leading-normal whitespace-pre-wrap">{problemDetails.sampleOutput}</pre>
+                      </div>
                     </div>
                   </div>
-                  <CardContent className="p-0 bg-slate-950">
-                    <pre className="p-5 text-xs font-mono text-slate-100 whitespace-pre-wrap break-words max-h-[200px] overflow-y-auto min-h-[80px] leading-relaxed">
-                      {output.split('\n').map((line, i) => {
-                        const lower = String(line).toLowerCase();
-                        const isFailed = lower.includes('failed') || lower.includes('error');
-                        const isPassed = lower.includes('passed');
- 
-                        return (
-                          <div
-                            key={i}
-                            className={isFailed ? 'text-red-400' : 'text-slate-300'}
-                            style={
-                              isPassed && !isFailed ? { color: '#22c55e', fontWeight: 'bold' } : undefined
-                            }
-                          >
-                            {line}
-                          </div>
-                        )
-                      })}
-                    </pre>
-                  </CardContent>
-                </Card>
- 
-                {/* Action buttons & Editor controls */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-md">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      onClick={runCode}
-                      disabled={isRunning}
-                      className="!bg-[#3b82f6] hover:!bg-[#2563eb] !text-white rounded-xl font-bold px-6 py-2.5 shadow-md active:scale-95 transition-all duration-150 cursor-pointer"
-                    >
-                      {isRunning ? 'Running...' : 'Run Code'}
-                    </Button>
-                    <Button
-                      disabled={isRunning || isSubmitting || code.trim().length === 0 || !allPassed}
-                      onClick={submitCode}
-                      className="!bg-[#9333ea] hover:!bg-[#a855f7] !text-white disabled:!bg-slate-200 dark:disabled:!bg-slate-800 disabled:!text-slate-400 rounded-xl font-bold px-6 py-2.5 shadow-md active:scale-95 transition-all duration-150 cursor-pointer"
-                      title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}
-                    >
-                      {isSubmitting
-                        ? 'Submitting...'
-                        : !allPassed
-                        ? 'Run & Pass Tests to Submit'
-                        : isCompleted
-                        ? 'Submit Code'
-                        : 'Save & Submit'}
-                    </Button>
+                </div>
+              )}
+
+              {/* Editor + Console Panel (Right Side) */}
+              <div className={`flex flex-col flex-1 h-full ${isFullscreen ? 'h-screen overflow-hidden' : ''} ${isLightMode ? 'bg-slate-50' : 'bg-slate-950'}`}>
+                
+                {/* IDE Header */}
+                <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 select-none shrink-0 border-b ${isLightMode ? 'bg-slate-100 border-slate-300' : 'bg-slate-900 border-slate-800'}`}>
+                  <div className="flex items-center gap-3">
+                    {/* Language Selector */}
+                    <Select value={language} onValueChange={(value) => setLanguage(value as SupportedExecutionLanguage)}>
+                      <SelectTrigger className={`w-32 font-bold text-xs h-8 focus:ring-0 focus:outline-none ${isLightMode ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-slate-950 border-slate-800 text-slate-200'}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={`rounded-xl ${isLightMode ? 'bg-white border-slate-300 text-slate-700' : 'bg-slate-900 border-slate-800 text-slate-200'}`}>
+                        <SelectItem value="python">Python</SelectItem>
+                        <SelectItem value="javascript">JavaScript</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    {/* Font Size controls */}
+                    <div className={`flex items-center gap-2 px-2.5 py-1 rounded-lg border ${isLightMode ? 'bg-white border-slate-300' : 'bg-slate-950/60 border-slate-800/80'}`}>
+                      <button onClick={() => setFontSize(Math.max(10, fontSize - 2))} className={`${isLightMode ? 'text-slate-500 hover:text-slate-800' : 'text-slate-400 hover:text-white'} text-[10px] font-black select-none px-1`}>A-</button>
+                      <span className={`text-[10px] font-bold select-none ${isLightMode ? 'text-slate-600' : 'text-slate-350'}`}>{fontSize}px</span>
+                      <button onClick={() => setFontSize(Math.min(24, fontSize + 2))} className={`${isLightMode ? 'text-slate-500 hover:text-slate-800' : 'text-slate-400 hover:text-white'} text-[10px] font-black select-none px-1`}>A+</button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
                     {isCompleted && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="!bg-slate-100 dark:!bg-slate-800 !text-slate-700 dark:!text-slate-300 hover:!bg-slate-200 dark:hover:!bg-slate-700 rounded-xl px-4 py-2 font-bold cursor-pointer"
+                        className={`rounded-lg px-3 h-8 text-xs font-bold border cursor-pointer ${isLightMode ? 'bg-white hover:bg-slate-50 text-slate-600 border-slate-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700/60'}`}
                         onClick={() => {
                           setCode('')
                           setAllPassed(false)
@@ -666,27 +658,168 @@ export default function CodingProblemPage() {
                         Clear & Restart
                       </Button>
                     )}
-                  </div>
- 
-                  <div className="flex items-center justify-between sm:justify-end gap-5">
-                    <div className="flex items-center gap-2.5 bg-slate-100/80 dark:bg-slate-950/40 px-3 py-1.5 rounded-xl border border-slate-200/40">
-                      <button onClick={() => setFontSize(Math.max(10, fontSize - 2))} className="text-slate-500 hover:text-slate-850 dark:hover:text-white text-xs font-black select-none">A-</button>
-                      <span className="text-xs font-semibold select-none">{fontSize}px</span>
-                      <button onClick={() => setFontSize(Math.min(24, fontSize + 2))} className="text-slate-500 hover:text-slate-850 dark:hover:text-white text-xs font-black select-none">A+</button>
-                    </div>
- 
-                    <Select value={language} onValueChange={(value) => setLanguage(value as SupportedExecutionLanguage)}>
-                      <SelectTrigger className="w-36 rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="python">Python</SelectItem>
-                        <SelectItem value="javascript">JavaScript</SelectItem>
-                      </SelectContent>
-                    </Select>
+
+                    {isFullscreen && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setFullscreenTheme(fullscreenTheme === 'light' ? 'dark' : 'light')}
+                        className={`h-8 w-8 p-0 border rounded-lg cursor-pointer flex items-center justify-center transition-colors duration-200 ${
+                          isLightMode
+                            ? 'text-slate-600 hover:text-slate-850 bg-white hover:bg-slate-50 border-slate-300'
+                            : 'text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 border-slate-800/60'
+                        }`}
+                        title={fullscreenTheme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
+                      >
+                        {fullscreenTheme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                      </Button>
+                    )}
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => setIsFullscreen(!isFullscreen)}
+                      className={`text-xs font-bold px-3 h-8 border rounded-lg cursor-pointer ${isLightMode ? 'text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border-slate-300' : 'text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 border-slate-800/60'}`}
+                    >
+                      {isFullscreen ? 'Exit Fullscreen' : '💻 Fullscreen'}
+                    </Button>
                   </div>
                 </div>
-              </>
+
+                {/* Editor Content Area (Split Editor vs Console if Fullscreen) */}
+                <div className={`flex flex-1 min-h-0 ${isFullscreen ? 'flex-row' : 'flex-col'}`}>
+                  <div className="relative flex-1 min-h-0">
+                    <Editor
+                      key={`${topic}-${id}-${language}`}
+                      height={isFullscreen ? "100%" : "400px"}
+                      language={language}
+                      value={code}
+                      onChange={handleCodeChange}
+                      onMount={handleEditorDidMount}
+                      theme={isLightMode ? "light" : "vs-dark"}
+                      options={{
+                        minimap: { enabled: false },
+                        fontSize,
+                        lineNumbers: 'on',
+                        roundedSelection: true,
+                        scrollBeyondLastLine: false,
+                        automaticLayout: true,
+                        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+                        padding: { top: 10 }
+                      }}
+                    />
+                  </div>
+
+                  {/* If fullscreen, render the output drawer directly inside the split editor pane */}
+                  {isFullscreen && (
+                    <div className={`w-[35%] border-l flex flex-col h-full shrink-0 ${isLightMode ? 'border-slate-300 bg-white' : 'border-slate-800 bg-slate-950'}`}>
+                      <div className={`px-4 py-2.5 border-b flex items-center justify-between shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300' : 'bg-slate-900 border-slate-800'}`}>
+                        <span className={`text-[10px] font-black uppercase tracking-widest ${isLightMode ? 'text-slate-500' : 'text-slate-400'}`}>Execution Output</span>
+                        <div className="flex gap-1.5">
+                          <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                        </div>
+                      </div>
+                      <pre className={`p-4 text-xs font-mono whitespace-pre-wrap break-words overflow-y-auto flex-1 leading-relaxed ${isLightMode ? 'bg-white text-slate-800' : 'bg-slate-950 text-slate-100'}`}>
+                        {output.split('\n').map((line, i) => {
+                          const lower = String(line).toLowerCase();
+                          const isFailed = lower.includes('failed') || lower.includes('error');
+                          const isPassed = lower.includes('passed');
+
+                          return (
+                            <div
+                              key={i}
+                              className={isFailed ? (isLightMode ? 'text-red-600 font-semibold' : 'text-red-400') : (isLightMode ? 'text-slate-700' : 'text-slate-350')}
+                              style={
+                                isPassed && !isFailed ? { color: isLightMode ? '#16a34a' : '#22c55e', fontWeight: 'bold' } : undefined
+                              }
+                            >
+                              {line}
+                            </div>
+                          )
+                        })}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+
+                {/* Editor Bottom Actions */}
+                <div className={`border-t px-4 py-2.5 flex items-center justify-between select-none shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-slate-900 border-slate-800 text-slate-100'}`}>
+                  <div>
+                    {testResults ? (
+                      <span className={`text-xs font-bold ${allPassed ? (isLightMode ? 'text-emerald-600' : 'text-emerald-500') : (isLightMode ? 'text-rose-600' : 'text-rose-500')}`}>
+                        {testResults.passed} / {testResults.total} Tests Passed
+                      </span>
+                    ) : (
+                      <span className={`text-xs font-semibold uppercase tracking-wider ${isLightMode ? 'text-slate-400' : 'text-slate-450'}`}>
+                        Ready
+                      </span>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={runCode}
+                      disabled={isRunning}
+                      className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs h-8 px-4 shadow-sm cursor-pointer"
+                    >
+                      {isRunning ? 'Running...' : 'Run Code'}
+                    </Button>
+                    <Button
+                      disabled={isRunning || isSubmitting || code.trim().length === 0 || !allPassed}
+                      onClick={submitCode}
+                      className={`rounded-lg font-bold text-xs h-8 px-4 shadow-sm cursor-pointer transition-colors duration-200 ${
+                        isLightMode
+                          ? 'bg-purple-650 hover:bg-purple-750 text-white disabled:bg-slate-200 disabled:text-slate-400'
+                          : 'bg-purple-600 hover:bg-purple-700 text-white disabled:bg-slate-800 disabled:text-slate-500'
+                      }`}
+                      title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}
+                    >
+                      {isSubmitting
+                        ? 'Submitting...'
+                        : !allPassed
+                        ? 'Run & Pass Tests'
+                        : 'Submit Solution'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Console Output Terminal */}
+            {!isFullscreen && (
+              <Card className="rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div className="bg-slate-900 dark:bg-slate-950 px-5 py-3 border-b border-slate-150 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">Execution Output</span>
+                  <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                  </div>
+                </div>
+                <CardContent className="p-0 bg-slate-950">
+                  <pre className="p-5 text-xs font-mono text-slate-100 whitespace-pre-wrap break-words max-h-[180px] overflow-y-auto min-h-[80px] leading-relaxed">
+                    {output.split('\n').map((line, i) => {
+                      const lower = String(line).toLowerCase();
+                      const isFailed = lower.includes('failed') || lower.includes('error');
+                      const isPassed = lower.includes('passed');
+
+                      return (
+                        <div
+                          key={i}
+                          className={isFailed ? 'text-red-400' : 'text-slate-350'}
+                          style={
+                            isPassed && !isFailed ? { color: '#22c55e', fontWeight: 'bold' } : undefined
+                          }
+                        >
+                          {line}
+                        </div>
+                      )
+                    })}
+                  </pre>
+                </CardContent>
+              </Card>
             )}
           </div>
         </div>
