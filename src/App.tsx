@@ -55,6 +55,7 @@ import CompanyProcess from "@/components/admin/CompanyProcess";
 import CompanyJobs from "@/components/company/Jobs";
 import CompanyJobApplications from "@/components/company/JobApplications";
 import CompanyOrganizations from "@/components/company/Organizations";
+import CompanyAssignInterview from "@/components/company/CompanyAssignInterview";
 import StudentJobs from "@/components/student/Jobs";
 import StudentMyApplications from "@/components/student/MyApplications";
 import AdminJobs from "@/components/admin/AdminJobsDashboard";
@@ -128,7 +129,9 @@ function App(): ReactElement {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="manage-users" element={<AdminManageUsers />} />
           <Route path="batch-management" element={<AdminBatchManagement />} />
-          <Route path="manage-interviews" element={<AdminManageInterviews />} />
+          <Route path="create-interview" element={<BatchAdminCreateInterview />} />
+          <Route path="assign-interview" element={<BatchAdminAssignInterview />} />
+          <Route path="manage-interviews" element={<BatchAdminManageInterviews />} />
           <Route path="onboarding-requests" element={<OnboardingRequests />} />
           <Route path="jobs-dashboard" element={<AdminJobsDashboard />} />
           <Route path="assign-batches" element={<AssignBatchesToJobs />} />
@@ -171,6 +174,9 @@ function App(): ReactElement {
           <Route path="applications" element={<CompanyApplicationsPage />} />
           <Route path="interviews" element={<CompanyInterviews />} />
           <Route path="organizations" element={<CompanyOrganizations />} />
+          <Route path="create-interview" element={<BatchAdminCreateInterview />} />
+          <Route path="assign-interview" element={<CompanyAssignInterview />} />
+          <Route path="manage-interviews" element={<BatchAdminManageInterviews />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

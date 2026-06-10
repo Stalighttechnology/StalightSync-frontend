@@ -405,8 +405,350 @@ const normalizeInterviewType = (value?: string) => {
     })
   }
 
+  const [userRole, setUserRole] = useState<string>('')
+  
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      const user = await getCurrentUser()
+      if (user?.role) {
+        setUserRole(user.role)
+      }
+    }
+    fetchUserRole()
+  }, [])
+
+  // Nested Request component for the admin tab
+  const InterviewRequestsSection = () => {
+    const [reqs, setReqs] = useState<any[]>([])
+    const [loadingReqs, setLoadingReqs] = useState(true)
+    const [remarks, setRemarks] = useState<string>('')
+    const [selectedReqId, setSelectedReqId] = useState<number | null>(null)
+    const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
+
+    const fetchReqs = async () => {
+      try {
+        setLoadingReqs(true)
+        const res = await apiFetch('/admin/interview-requests/')
+        if (res.ok) {
+          const data = await res.json()
+          setReqs(data)
+        }
+      } catch (error) {
+        console.error('Error fetching interview requests:', error)
+      } finally {
+        setLoadingReqs(false)
+      }
+    }
+
+    useEffect(() => {
+      fetchReqs()
+    }, [])
+
+    const handleApprove = async (id: number) => {
+      try {
+        const res = await apiFetch(`/admin/interview-requests/${id}/approve/`, { method: 'POST' })
+        const data = await res.json()
+        if (res.ok) {
+          toast.success(data.message || 'Interview assignment request approved.')
+          fetchReqs()
+        } else {
+          toast.error(data.error || 'Failed to approve request')
+        }
+      } catch (error) {
+        console.error('Approve error:', error)
+        toast.error('Failed to approve request')
+      }
+    }
+
+    const handleRejectSubmit = async () => {
+      if (!selectedReqId) return
+      try {
+        const res = await apiFetch(`/admin/interview-requests/${selectedReqId}/reject/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_remarks: remarks })
+        })
+        const data = await res.json()
+        if (res.ok) {
+          toast.success(data.message || 'Interview assignment request rejected.')
+          setRejectDialogOpen(false)
+          setRemarks('')
+          setSelectedReqId(null)
+          fetchReqs()
+        } else {
+          toast.error(data.error || 'Failed to reject request')
+        }
+      } catch (error) {
+        console.error('Reject error:', error)
+        toast.error('Failed to reject request')
+      }
+    }
+
+    const openRejectDialog = (id: number) => {
+      setSelectedReqId(id)
+      setRejectDialogOpen(true)
+    }
+
+    const getStatusBadge = (status: string) => {
+      switch (status.toLowerCase()) {
+        case 'pending':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">Pending</span>
+        case 'approved':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">Approved</span>
+        case 'rejected':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">Rejected</span>
+        default:
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200">{status}</span>
+      }
+    }
+
+    if (loadingReqs) {
+      return <div className="text-center py-8">Loading requests...</div>
+    }
+
+    return (
+      <div className="space-y-4">
+        {reqs.length === 0 ? (
+          <p className="text-muted-foreground py-4 text-center">No interview requests found.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
+                  <th className="py-3 px-4">Interview</th>
+                  <th className="py-3 px-4">Company</th>
+                  <th className="py-3 px-4">Job Role</th>
+                  <th className="py-3 px-4">Applicant Type</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Created Date</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                {reqs.map((req) => (
+                  <tr key={req.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-200">{req.interview_name}</td>
+                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.company_name}</td>
+                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.job_role_title}</td>
+                    <td className="py-3.5 px-4 capitalize">{req.applicant_type}</td>
+                    <td className="py-3.5 px-4">{getStatusBadge(req.status)}</td>
+                    <td className="py-3.5 px-4 text-slate-500">
+                      {new Date(req.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="py-3.5 px-4 text-right space-x-2">
+                      {req.status === 'pending' && (
+                        <>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleApprove(req.id)}
+                            className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 rounded-lg text-xs"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openRejectDialog(req.id)}
+                            className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200 rounded-lg text-xs"
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Reject Dialog */}
+        <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Reject Assignment Request</DialogTitle>
+              <DialogDescription>
+                Provide feedback or reason for rejecting this assignment request.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label htmlFor="remarks">Admin Remarks</Label>
+                <Textarea
+                  id="remarks"
+                  placeholder="e.g. Candidates do not meet CGPA criteria."
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                  className="min-h-24"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleRejectSubmit}>
+                Confirm Reject
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    )
+  }
+
   if (loading) {
     return <div className="flex justify-center items-center h-64">Loading interviews...</div>
+  }
+
+  // Render setup with tab layouts for admin
+  if (userRole === 'admin') {
+    return (
+      <div className="space-y-6">
+        <Tabs defaultValue="manage" className="w-full">
+          <TabsList className="grid w-[400px] grid-cols-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <TabsTrigger value="manage" className="rounded-lg">Manage Interviews</TabsTrigger>
+            <TabsTrigger value="requests" className="rounded-lg">Interview Requests</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="manage">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <FileText className="h-5 w-5" />
+                      Manage Interviews ({totalCount})
+                    </CardTitle>
+                    {totalCount > 0 && (
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, totalCount)} of {totalCount} total • Page {totalPages > 0 ? page : 0} of {totalPages}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {interviews.length === 0 ? (
+                  <p className="text-muted-foreground">No interviews found.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {interviews.map((interview, index) => {
+                      const rowNumber = (page - 1) * pageSize + index + 1
+                      return (
+                      <div key={interview.id} className="flex items-center justify-between p-4 border rounded-lg hover:border-blue-300 transition-colors">
+                        {/* Row Number */}
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0 mr-4">
+                          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            #{rowNumber}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-medium">
+                            {interview.name || interview.title}
+                          </h3>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {interview.description || 'No description'}
+                          </p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {interview.createdAt || (interview as any).created_at
+                                ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                                : 'N/A'}
+                            </div>
+                            {interview.difficulty && (
+                              <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs">
+                                {interview.difficulty}
+                              </span>
+                            )}
+                            {interview.questionsCount !== undefined && (
+                              <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded text-xs">
+                                {interview.questionsCount} Questions
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleViewInterview(interview)}
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
+                            View
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleEditInterview(interview)}
+                          >
+                            <Pencil className="h-4 w-4 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteInterview(interview.id, interview.title)}
+                            disabled={deleting === interview.id}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            {deleting === interview.id ? 'Deleting...' : 'Delete'}
+                          </Button>
+                        </div>
+                      </div>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* Pagination Controls */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage(page - 1)}
+                        disabled={page <= 1 || loading}
+                        className="flex items-center gap-1"
+                      >
+                        ← Previous
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage(page + 1)}
+                        disabled={page >= totalPages || loading}
+                        className="flex items-center gap-1"
+                      >
+                        Next →
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="requests">
+            <Card>
+              <CardHeader>
+                <CardTitle>Interview Requests</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <InterviewRequestsSection />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    )
   }
 
   return (

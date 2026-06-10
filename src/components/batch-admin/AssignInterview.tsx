@@ -178,41 +178,28 @@ const AssignInterviewTab = () => {
           throw new Error('Current user not found')
         }
 
-        // Fetch interviews first, then users
+        // Fetch interviews first
         const interviewsRes = await apiFetch('/admin/interviews/')
         if (!interviewsRes.ok) {
           throw new Error('Failed to fetch interviews')
         }
 
-          const usersRes = await apiFetch('/admin/users-for-assignment/?page=1&page_size=10')
-        if (!usersRes.ok) {
-          throw new Error('Failed to fetch users')
+        // Fetch batches
+        const batchesRes = await apiFetch('/batches/')
+        let batches: { id: string; name: string }[] = []
+        if (batchesRes.ok) {
+          const batchesJson = await batchesRes.json()
+          const batchesData = Array.isArray(batchesJson) ? batchesJson : batchesJson.batches || batchesJson.results || []
+          batches = batchesData.map((b: any) => ({ id: String(b.id), name: b.name }))
         }
+        setAvailableBatches(batches)
 
         const interviewsJson = await interviewsRes.json()
-        const usersJson = await usersRes.json()
-
         const interviewsData = Array.isArray(interviewsJson) ? interviewsJson : interviewsJson.interviews || []
-        const usersData = Array.isArray(usersJson) ? usersJson : usersJson.users || []
-        // Build unique list of batches with names from the users payload
-        const batchMap = new Map<string, string>()
-        usersData.forEach((u: any) => {
-          if (u.batchId) {
-            const name = u.batch_name ?? (u.batch ? String(u.batch) : String(u.batchId))
-            batchMap.set(String(u.batchId), name)
-          }
-        })
-        const batches = Array.from(batchMap.entries()).map(([id, name]) => ({ id, name }))
-        setAvailableBatches(batches)
-        const usersPaginationData = usersJson.total_users || 0
-        const usersTotalPagesData = usersJson.total_pages || 0
 
         setCurrentUser(currentUserData)
 
         setInterviews(normalizeVisibleInterviews(interviewsData, currentUserData))
-        setUsers(normalizeAssignableUsers(usersData, currentUserData))
-        setTotalUsers(usersPaginationData)
-        setUsersTotalPages(usersTotalPagesData)
       } catch (error) {
         console.error('Error fetching data:', error)
         toast.error('Failed to load data')
@@ -282,11 +269,8 @@ const AssignInterviewTab = () => {
       [userId]: checked
     }))
   }
-  // filteredUsers must be defined outside JSX
-  const filteredUsers: User[] =
-    batchFilter === 'all'
-      ? users
-      : users.filter((user: User) => user.batchId === batchFilter)
+  // filteredUsers is now filtered server-side
+  const filteredUsers: User[] = users
 
   const handleSelectAll = (checked: boolean) => {
     const updated: Record<string, boolean> = {}
@@ -383,31 +367,11 @@ const AssignInterviewTab = () => {
     return items.slice(start, end)
   }
 
-  const handleUserPageChange = async (direction: 'prev' | 'next') => {
-    let newPage = userPageIndex
+  const handleUserPageChange = (direction: 'prev' | 'next') => {
     if (direction === 'prev' && userPageIndex > 0) {
-      newPage = userPageIndex - 1
+      setUserPageIndex(userPageIndex - 1)
     } else if (direction === 'next' && userPageIndex < usersTotalPages - 1) {
-      newPage = userPageIndex + 1
-    }
-    
-    if (newPage !== userPageIndex) {
-      setUserPageIndex(newPage)
-      setLoadingUsers(true)
-      try {
-          const res = await apiFetch(`/admin/users-for-assignment/?page=${newPage + 1}&page_size=10`)
-        if (!res.ok) throw new Error('Failed to fetch users')
-        const json = await res.json()
-        const usersData = json.users || []
-        setUsers(normalizeAssignableUsers(usersData, currentUser))
-        setTotalUsers(json.total_users || 0)
-        setUsersTotalPages(json.total_pages || 0)
-      } catch (error) {
-        console.error('Error fetching users:', error)
-        toast.error('Failed to load users')
-      } finally {
-        setLoadingUsers(false)
-      }
+      setUserPageIndex(userPageIndex + 1)
     }
   }
 
@@ -430,12 +394,13 @@ const AssignInterviewTab = () => {
     setAssignmentPageIndex(0)
   }, [selectedInterview])
 
-  // Fetch initial users on mount
+  // Fetch users when page or batch changes
   useEffect(() => {
-    const fetchInitialUsers = async () => {
+    const fetchFilteredUsers = async () => {
+      if (!currentUser) return
       try {
         setLoadingUsers(true)
-          const res = await apiFetch('/admin/users-for-assignment/?page=1&page_size=10')
+        const res = await apiFetch(`/admin/users-for-assignment/?page=${userPageIndex + 1}&page_size=10&batch=${batchFilter}`)
         if (!res.ok) throw new Error('Failed to fetch users')
         const json = await res.json()
         setUsers(normalizeAssignableUsers(json.users || [], currentUser))
@@ -448,8 +413,8 @@ const AssignInterviewTab = () => {
       }
     }
 
-    fetchInitialUsers()
-  }, [currentUser])
+    fetchFilteredUsers()
+  }, [currentUser, userPageIndex, batchFilter])
 
   const stats = getAssignmentStats()
 
@@ -530,7 +495,7 @@ const AssignInterviewTab = () => {
                   <h3 className="text-lg font-medium">Select Users to Assign</h3>
                                   <div className="flex items-center gap-3">
                                     <Label>Batch:</Label>
-                                    <Select value={batchFilter} onValueChange={setBatchFilter}>
+                                    <Select value={batchFilter} onValueChange={(val) => { setBatchFilter(val); setUserPageIndex(0); }}>
                                       <SelectTrigger
                                         className="w-[180px] h-auto min-h-10 rounded-xl border-slate-200 bg-white px-3 py-2 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900"
                                       >
