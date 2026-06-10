@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Trash2, FileText, Calendar, User, Eye, Pencil, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, getCurrentUser } from '@/lib/api'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -409,9 +409,19 @@ const normalizeInterviewType = (value?: string) => {
   
   useEffect(() => {
     const fetchUserRole = async () => {
-      const user = await getCurrentUser()
-      if (user?.role) {
-        setUserRole(user.role)
+      try {
+        const user = await getCurrentUser()
+        if (user?.role) {
+          setUserRole(user.role)
+        } else {
+          const res = await apiFetch('/auth/me/')
+          if (res.ok) {
+            const data = await res.json()
+            setUserRole(data.role)
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching user role:', error)
       }
     }
     fetchUserRole()

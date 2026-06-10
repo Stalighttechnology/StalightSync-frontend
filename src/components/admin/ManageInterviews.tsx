@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface Interview {
   id: string
@@ -278,104 +279,306 @@ const ManageInterviewsTab = () => {
       difficultyLevel: 'Medium',
     })
 
+  // Nested Request component for the admin tab
+  const InterviewRequestsSection = () => {
+    const [reqs, setReqs] = useState<any[]>([])
+    const [loadingReqs, setLoadingReqs] = useState(true)
+    const [remarks, setRemarks] = useState<string>('')
+    const [selectedReqId, setSelectedReqId] = useState<number | null>(null)
+    const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
+
+    const fetchReqs = async () => {
+      try {
+        setLoadingReqs(true)
+        const res = await apiFetch('/admin/interview-requests/')
+        if (res.ok) {
+          const data = await res.json()
+          setReqs(data)
+        }
+      } catch (error) {
+        console.error('Error fetching interview requests:', error)
+      } finally {
+        setLoadingReqs(false)
+      }
+    }
+
+    useEffect(() => {
+      fetchReqs()
+    }, [])
+
+    const handleApprove = async (id: number) => {
+      try {
+        const res = await apiFetch(`/admin/interview-requests/${id}/approve/`, { method: 'POST' })
+        const data = await res.json()
+        if (res.ok) {
+          toast.success(data.message || 'Interview assignment request approved.')
+          fetchReqs()
+        } else {
+          toast.error(data.error || 'Failed to approve request')
+        }
+      } catch (error) {
+        console.error('Approve error:', error)
+        toast.error('Failed to approve request')
+      }
+    }
+
+    const handleRejectSubmit = async () => {
+      if (!selectedReqId) return
+      try {
+        const res = await apiFetch(`/admin/interview-requests/${selectedReqId}/reject/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_remarks: remarks })
+        })
+        const data = await res.json()
+        if (res.ok) {
+          toast.success(data.message || 'Interview assignment request rejected.')
+          setRejectDialogOpen(false)
+          setRemarks('')
+          setSelectedReqId(null)
+          fetchReqs()
+        } else {
+          toast.error(data.error || 'Failed to reject request')
+        }
+      } catch (error) {
+        console.error('Reject error:', error)
+        toast.error('Failed to reject request')
+      }
+    }
+
+    const openRejectDialog = (id: number) => {
+      setSelectedReqId(id)
+      setRejectDialogOpen(true)
+    }
+
+    const getStatusBadge = (status: string) => {
+      switch (status.toLowerCase()) {
+        case 'pending':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">Pending</span>
+        case 'approved':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">Approved</span>
+        case 'rejected':
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">Rejected</span>
+        default:
+          return <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200">{status}</span>
+      }
+    }
+
+    if (loadingReqs) {
+      return <div className="text-center py-8">Loading requests...</div>
+    }
+
+    return (
+      <div className="space-y-4">
+        {reqs.length === 0 ? (
+          <p className="text-muted-foreground py-4 text-center">No interview requests found.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
+                  <th className="py-3 px-4">Interview</th>
+                  <th className="py-3 px-4">Company</th>
+                  <th className="py-3 px-4">Job Role</th>
+                  <th className="py-3 px-4">Applicant Type</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Created Date</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                {reqs.map((req) => (
+                  <tr key={req.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-200">{req.interview_name}</td>
+                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.company_name}</td>
+                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.job_role_title}</td>
+                    <td className="py-3.5 px-4 capitalize">{req.applicant_type}</td>
+                    <td className="py-3.5 px-4">{getStatusBadge(req.status)}</td>
+                    <td className="py-3.5 px-4 text-slate-500">
+                      {new Date(req.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="py-3.5 px-4 text-right space-x-2">
+                      {req.status === 'pending' && (
+                        <>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleApprove(req.id)}
+                            className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 rounded-lg text-xs"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openRejectDialog(req.id)}
+                            className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200 rounded-lg text-xs"
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Reject Dialog */}
+        <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Reject Assignment Request</DialogTitle>
+              <DialogDescription>
+                Provide feedback or reason for rejecting this assignment request.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label htmlFor="remarks">Admin Remarks</Label>
+                <Textarea
+                  id="remarks"
+                  placeholder="e.g. Candidates do not meet CGPA criteria."
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                  className="min-h-24"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleRejectSubmit}>
+                Confirm Reject
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    )
+  }
+
   if (loading) {
     return <div className="flex justify-center items-center h-64">Loading interviews...</div>
   }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Manage Interviews ({interviews.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {interviews.length === 0 ? (
-            <p className="text-muted-foreground">No interviews found.</p>
-          ) : (
-            <div className="space-y-4">
-              {interviews.map((interview) => (
-                <div
-                  key={interview.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:border-blue-300 transition-colors"
-                >
-                  <div className="flex-1">
-                    <h3 className="font-medium">{interview.title || interview.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {interview.description || 'No description'}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {creatorLabel(interview)}
-                      </div>
-                      <div className="flex items-center gap-1">
-  <Calendar className="h-3 w-3" />
-  {interview.createdAt || (interview as any).created_at
-    ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
-    : 'N/A'}
-</div>
-                      {interview.interview_type && (
-                        <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900 rounded">
-                          {interview.interview_type}
-                        </span>
-                      )}
-                      {interview.role && (
-                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded">
-                          {interview.role}
-                        </span>
-                      )}
-                      {(interview.difficulty || interview.difficulty_level) && (
-                        <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
-                          {interview.difficulty || interview.difficulty_level}
-                        </span>
-                      )}
-                      {interview.questionsCount !== undefined && (
-                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded">
-                          {interview.questionsCount} Questions
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 ml-4">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() =>
-                        handleDeleteInterview(
-                          interview.id,
-                          interview.title || interview.name || ''
-                        )
-                      }
-                      disabled={deleting === interview.id}
-                    >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      {deleting === interview.id ? 'Deleting...' : 'Delete'}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <Tabs defaultValue="manage" className="w-full">
+        <TabsList className="grid w-[400px] grid-cols-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <TabsTrigger value="manage" className="rounded-lg">Manage Interviews</TabsTrigger>
+          <TabsTrigger value="requests" className="rounded-lg">Interview Requests</TabsTrigger>
+        </TabsList>
 
-        {/* Pagination controls */}
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-muted-foreground">Page {page} of {totalPages}{totalInterviews ? ` — ${totalInterviews} interviews` : ''}</p>
+        <TabsContent value="manage">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Manage Interviews ({interviews.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {interviews.length === 0 ? (
+                <p className="text-muted-foreground">No interviews found.</p>
+              ) : (
+                <div className="space-y-4">
+                  {interviews.map((interview) => (
+                    <div
+                      key={interview.id}
+                      className="flex items-center justify-between p-4 border rounded-lg hover:border-blue-300 transition-colors"
+                    >
+                      <div className="flex-1">
+                        <h3 className="font-medium">{interview.title || interview.name}</h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {interview.description || 'No description'}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <User className="h-3 w-3" />
+                            {creatorLabel(interview)}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {interview.createdAt || (interview as any).created_at
+                              ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                              : 'N/A'}
+                          </div>
+                          {interview.interview_type && (
+                            <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900 rounded">
+                              {interview.interview_type}
+                            </span>
+                          )}
+                          {interview.role && (
+                            <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded">
+                              {interview.role}
+                            </span>
+                          )}
+                          {(interview.difficulty || interview.difficulty_level) && (
+                            <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                              {interview.difficulty || interview.difficulty_level}
+                            </span>
+                          )}
+                          {interview.questionsCount !== undefined && (
+                            <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded">
+                              {interview.questionsCount} Questions
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 ml-4">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() =>
+                            handleDeleteInterview(
+                              interview.id,
+                              interview.title || interview.name || ''
+                            )
+                          }
+                          disabled={deleting === interview.id}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          {deleting === interview.id ? 'Deleting...' : 'Delete'}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Pagination controls */}
+          <div className="flex items-center justify-between mt-4">
+            <div>
+              <p className="text-sm text-muted-foreground">Page {page} of {totalPages}{totalInterviews ? ` — ${totalInterviews} interviews` : ''}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={() => { if (page > 1) { fetchInterviews(page - 1) } }} disabled={page <= 1}>
+                Previous
+              </Button>
+              <Button onClick={() => { if (page < totalPages) { fetchInterviews(page + 1) } }} disabled={page >= totalPages}>
+                Next
+              </Button>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button onClick={() => { if (page > 1) { fetchInterviews(page - 1) } }} disabled={page <= 1}>
-              Previous
-            </Button>
-            <Button onClick={() => { if (page < totalPages) { fetchInterviews(page + 1) } }} disabled={page >= totalPages}>
-              Next
-            </Button>
-          </div>
-        </div>
+        </TabsContent>
+
+        <TabsContent value="requests">
+          <Card>
+            <CardHeader>
+              <CardTitle>Interview Requests</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <InterviewRequestsSection />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* ── Delete confirmation ───────────────────────────────────────── */}
       <ConfirmationDialog
