@@ -5,6 +5,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { problemsData } from '@/lib/problems-data'
 import { fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from '@/lib/api'
+import { ArrowLeft, CheckCircle2, Award, Sparkles, BookOpen, ChevronRight, GraduationCap } from 'lucide-react'
 
 // Define the topics and their slugs
 const topics = [
@@ -101,10 +102,10 @@ export default function TopicPracticePage() {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'Easy': return 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-900/50'
-      case 'Medium': return 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-700 hover:bg-yellow-100 dark:hover:bg-yellow-900/50'
-      case 'Hard': return 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/50'
-      default: return 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+      case 'Easy': return 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50'
+      case 'Medium': return 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50'
+      case 'Hard': return 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50'
+      default: return 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
     }
   }
 
@@ -119,158 +120,185 @@ export default function TopicPracticePage() {
 
   if (!topicData && topic) {
     return (
-      <div className='w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-12 border border-gray-200/50 dark:border-gray-700/50 shadow-sm">
-          <div className="text-center">
-            <p className="text-gray-600 dark:text-gray-400">Topic not found.</p>
-          </div>
+      <div className='w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 border border-slate-200 dark:border-slate-800 shadow-xl text-center">
+          <p className="text-slate-600 dark:text-slate-400 text-lg">Topic not found.</p>
         </div>
       </div>
     )
   }
 
+  const percent = total > 0 ? Math.round((solved / total) * 100) : 0
+
   return (
-    <div className='w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
-      {/* Header Section */}
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-gray-200/50 dark:border-gray-700/50 shadow-sm mb-8">
-        <div className="flex flex-col gap-6">
-          {/* Top Row: Title and Back Button */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{topicData!.name}</h1>
-              <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg mt-1">
-                {isSqlTopic ? 'Practice SQL queries to master this topic' : 'Practice coding problems to master this topic'}
-              </p>
-            </div>
-            <div className="flex-shrink-0">
-              <Link to={backHref}>
-                <Button variant="outline" size="sm" className="cursor-pointer hover:bg-blue-50 hover:border-blue-300 border-gray-300 transition-all duration-200 hover:shadow-sm">
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
-                  {backText}
-                </Button>
-              </Link>
-            </div>
-          </div>
+    <div className='w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300'>
+      
+      {/* Navigation & Header card */}
+      <div className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-md">
+        {/* Subtle decorative background gradient */}
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
+        
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-col gap-6">
+            
+            {/* Top row with Back button & Topic info */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  {isSqlTopic ? 'SQL Track' : 'Coding Track'}
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  {topicData!.name}
+                </h1>
+                <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base">
+                  {isSqlTopic ? 'Practice structured queries to master data retrieval' : 'Sharpen your algorithmic thinking and coding implementation'}
+                </p>
+              </div>
 
-          {/* Progress Stats */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
-            <div className="flex items-center gap-4">
-              <div className="text-3xl font-bold text-gray-900 dark:text-white">{solved}</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                <div className="font-medium">Completed</div>
-                <div>of {total} problems</div>
+              <div>
+                <Link to={backHref}>
+                  <Button variant="outline" size="sm" className="w-full sm:w-auto font-medium hover:bg-slate-50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 transition-all duration-200 shadow-sm gap-2">
+                    <ArrowLeft className="w-4 h-4" />
+                    {backText}
+                  </Button>
+                </Link>
               </div>
             </div>
 
-            <div className="flex-1 max-w-md">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Progress</span>
-                <span className="text-sm text-gray-500 dark:text-gray-400">{total > 0 ? Math.round((solved / total) * 100) : 0}%</span>
+            {/* Progress stats widget */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-100 dark:border-slate-800/60">
+                <div className="p-3 bg-emerald-100 dark:bg-emerald-950/40 rounded-lg text-emerald-600 dark:text-emerald-400">
+                  <Award className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-slate-950 dark:text-white">{solved} / {total}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Problems Completed</div>
+                </div>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
-                <div
-                  className="h-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-700 ease-out"
-                  style={{ width: `${total > 0 ? (solved / total) * 100 : 0}%` }}
-                ></div>
+
+              <div className="md:col-span-2 flex flex-col justify-center bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-100 dark:border-slate-800/60">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Progress</span>
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{percent}%</span>
+                </div>
+                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-700 ease-out"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
 
+      {/* Problems List section header */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>Problem Set</span>
+          <span className="text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 py-0.5 px-2 rounded-full">
+            {problems.length} challenge{problems.length !== 1 ? 's' : ''}
+          </span>
+        </h2>
+      </div>
+
       {/* Problems List */}
-      <div className="space-y-6">
+      <div className="space-y-3">
         {problems.length === 0 ? (
-          <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-12 border border-gray-200/50 dark:border-gray-700/50 shadow-sm">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No problems available</h3>
-              <p className="text-gray-500 dark:text-gray-400">Problems for this topic are coming soon. Check back later!</p>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200/80 dark:border-slate-800/80 shadow-md text-center">
+            <div className="w-14 h-14 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-200 dark:border-slate-700">
+              <GraduationCap className="w-7 h-7 text-slate-400 dark:text-slate-500" />
             </div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">No problems available</h3>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-sm mx-auto">
+              Problems for this topic are being curated. Check back shortly for new challenges!
+            </p>
           </div>
         ) : (
           problems.map((problem, index) => (
             <div
               key={problem.id}
-              className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-sm hover:shadow-lg hover:border-gray-300/50 dark:hover:border-gray-600/50 transition-all duration-300 group"
+              className={`bg-white dark:bg-slate-900 border rounded-xl transition-all duration-200 shadow-sm hover:shadow-md group overflow-hidden ${
+                problem.solved
+                  ? 'border-emerald-100 dark:border-emerald-950/30 hover:border-emerald-200 dark:hover:border-emerald-900/50'
+                  : 'border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-800/50'
+              }`}
             >
-              <div className="p-6 sm:p-8">
-                <div className="flex items-start justify-between gap-6">
-                  <div className="flex items-start gap-6 flex-1 min-w-0">
-                    {/* Problem Number */}
-                    <div className="flex-shrink-0">
-                      <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-lg sm:text-xl font-bold transition-all duration-200 ${
-                        problem.solved
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-2 border-green-200 dark:border-green-700'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-2 border-gray-200 dark:border-gray-600 group-hover:border-blue-300 dark:group-hover:border-blue-500 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20'
-                      }`}>
-                        {problem.id}
-                      </div>
-                    </div>
-
-                    {/* Problem Content */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-3 leading-tight group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-                        {problem.title}
-                      </h3>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 ${getDifficultyColor(problem.difficulty)}`}>
-                          {problem.difficulty}
-                        </span>
-                        {problem.solved && (
-                          <span className="inline-flex items-center gap-2 text-sm text-green-600 dark:text-green-400 font-medium">
-                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            Completed
-                          </span>
-                        )}
-                      </div>
-                    </div>
+              <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                
+                {/* Left side: status/index & details */}
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm sm:text-base font-bold shrink-0 transition-colors ${
+                    problem.solved
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/40'
+                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60 group-hover:bg-indigo-50/50 dark:group-hover:bg-indigo-950/20 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
+                  }`}>
+                    {problem.id}
                   </div>
 
-                  {/* Action Button */}
-                  <div className="flex-shrink-0">
-                    <Link to={`${isSqlTopic ? '/sql-problem' : '/coding-problem'}/${topic}/${problem.id}`}>
-                      <Button
-                        size="sm"
-                        className={`font-medium px-6 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 hover:scale-105 ${
-                          problem.solved
-                            ? '!bg-green-600 hover:!bg-green-700 !text-white'
-                            : '!bg-blue-600 hover:!bg-blue-700 !text-white'
-                        }`}
-                      >
-                        {problem.solved ? 'Review Problem →' : 'Solve Problem →'}
-                      </Button>
-                    </Link>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white truncate leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {problem.title}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border ${getDifficultyColor(problem.difficulty)}`}>
+                        {problem.difficulty}
+                      </span>
+                      {problem.solved && (
+                        <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-bold">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Completed
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                {/* Right side: Action Button */}
+                <div className="shrink-0 flex items-center justify-end">
+                  <Link to={`${isSqlTopic ? '/sql-problem' : '/coding-problem'}/${topic}/${problem.id}`} className="w-full sm:w-auto">
+                    <Button
+                      size="sm"
+                      className={`w-full sm:w-auto font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 hover:scale-102 flex items-center justify-center gap-1.5 ${
+                        problem.solved
+                          ? '!bg-green-600 hover:!bg-green-700 !text-white'
+                          : '!bg-blue-600 hover:!bg-blue-700 !text-white'
+                      }`}
+                    >
+                      <span>{problem.solved ? 'Review Problem' : 'Solve Problem'}</span>
+                      <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </Button>
+                  </Link>
+                </div>
+
               </div>
             </div>
           ))
         )}
       </div>
 
-      {/* Footer */}
+      {/* Practice tips footer card */}
       {problems.length > 0 && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-6 sm:p-8 border border-blue-200/50 dark:border-blue-700/50 mt-8">
-          <div className="text-center">
-            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+        <div className="relative overflow-hidden bg-gradient-to-r from-slate-50 to-indigo-50/30 dark:from-slate-900 dark:to-indigo-950/10 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/80">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+            <div className="p-3 bg-indigo-100/80 dark:bg-indigo-950/40 rounded-xl text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Practice Tips</h3>
-            <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              Focus on understanding the problem requirements first. Write clean, efficient code and test your solution thoroughly before moving to the next problem.
-            </p>
+            <div className="space-y-1">
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Pro Practice Tip</h3>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-3xl">
+                Always trace the recursive steps manually on a sheet of paper or whiteboard first. Visualizing tree nodes and their respective left/right pointers will save you substantial debugging time when writing tree traversals or structural edits.
+              </p>
+            </div>
           </div>
         </div>
       )}
+
     </div>
   )
 }
+

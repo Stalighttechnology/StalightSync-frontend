@@ -138,7 +138,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
         {/* ── Content ── */}
         <main className="flex-1 pt-16">
-          <div className="p-4 pt-0 mt-3">
+          <div className="px-6 lg:px-8 py-6">
             <Suspense fallback={<Loader />}>
               <Outlet />
             </Suspense>

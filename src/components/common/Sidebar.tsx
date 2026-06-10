@@ -105,9 +105,9 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
 
   return (
     <div className="h-full w-full overflow-y-auto flex flex-col bg-white dark:bg-slate-900">
-      <div className="flex items-center justify-center shrink-0 h-20 border-b border-slate-200 dark:border-slate-800 gap-3">
-        <img src="/applogo.png" alt="" className="w-10 h-10 object-contain rounded-xl shadow-sm" />
-        <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }} className="text-2xl tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
+      <div className="flex items-center justify-center shrink-0 h-16 border-b border-slate-200 dark:border-slate-800 gap-2 px-4">
+        <img src="/applogo.png" alt="" className="w-8 h-8 object-contain rounded-lg shadow-sm" />
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }} className="text-xl tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
       </div>
 
       <nav className="flex-1 w-full px-3 lg:px-4 py-6 flex flex-col gap-2 overflow-y-auto">

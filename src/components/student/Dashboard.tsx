@@ -8,7 +8,7 @@ import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import Loader from "@/components/ui/loader";
 import Streak from '@/components/student/Streak'
-import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote } from "lucide-react";
+import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote, RotateCw, Mountain, Sparkles, Trophy, Flag } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -624,9 +624,38 @@ console.log(solution([1, 2, 3])); // [2, 4, 6]`}
   );
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// AI-GENERATED CONTENT FUNCTIONS
-// ─────────────────────────────────────────────────────────────────────────────
+const MOTIVATIONAL_QUOTES = [
+  '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill',
+  '"The only way to do great work is to love what you do." - Steve Jobs',
+  '"Believe you can and you\'re halfway there." - Theodore Roosevelt',
+  '"It always seems impossible until it\'s done." - Nelson Mandela',
+  '"Don\'t watch the clock; do what it does. Keep going." - Sam Levenson',
+  '"The future depends on what you do today." - Mahatma Gandhi',
+  '"You miss 100% of the shots you don\'t take." - Wayne Gretzky',
+  '"The expert in anything was once a beginner." - Helen Hayes',
+  '"Success is the sum of small efforts, repeated day in and day out." - Robert Collier',
+  '"Opportunities don\'t happen, you create them." - Chris Grosser',
+  '"The path to success is to take massive, determined action." - Tony Robbins',
+  '"Study hard what interests you the most in the most undisciplined, irreverent and original manner possible." - Richard Feynman',
+  '"What we learn with pleasure we never forget." - Alfred Mercier',
+  '"The mind is not a vessel to be filled, but a fire to be kindled." - Plutarch',
+  '"Perseverance is not a long race; it is many short races one after the other." - Walter Elliot',
+  '"The beautiful thing about learning is that no one can take it away from you." - B.B. King',
+  '"Don\'t let what you cannot do interfere with what you can do." - John Wooden',
+  '"Strive for continuous improvement, instead of perfection." - Kim Collins',
+  '"There are no shortcuts to any place worth going." - Beverly Sills',
+  '"Make each day your masterpiece." - John Wooden',
+  '"The mind is everything. What you think you become." - Buddha',
+  '"An investment in knowledge pays the best interest." - Benjamin Franklin',
+  '"You are never too old to set another goal or to dream a new dream." - C.S. Lewis',
+  '"Action is the foundational key to all success." - Pablo Picasso',
+  '"It is during our darkest moments that we must focus to see the light." - Aristotle',
+  '"Do not wait; the time will never be \'just right.\' Start where you stand." - Napoleon Hill',
+  '"I find that the harder I work, the more luck I seem to have." - Thomas Jefferson',
+  '"The only limit to our realization of tomorrow will be our doubts of today." - Franklin D. Roosevelt',
+  '"Go confidently in the direction of your dreams. Live the life you have imagined." - Henry David Thoreau',
+  '"We generate fears while we sit. We overcome them by action." - Dr. Henry Link'
+];
 
 async function generateMotivationalQuote() {
   try {
@@ -636,7 +665,8 @@ async function generateMotivationalQuote() {
     });
     return text.trim();
   } catch (error) {
-    return '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill';
+    const index = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+    return MOTIVATIONAL_QUOTES[index];
   }
 }
 
@@ -664,8 +694,28 @@ async function generateSkillTips(weakSkills: string[]) {
 const Dashboard = () => {
   const [Data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [motivationalQuote, setMotivationalQuote] = useState<string>("");
+  const [motivationalQuote, setMotivationalQuote] = useState<string>(() => MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)]);
   const [skillTips, setSkillTips] = useState<string[]>([]);
+
+  const quoteParts = useMemo(() => {
+    const full = motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill';
+    const lastDash = full.lastIndexOf(' - ');
+    if (lastDash !== -1) {
+      return {
+        text: full.substring(0, lastDash),
+        author: full.substring(lastDash + 3)
+      };
+    }
+    return { text: full, author: '' };
+  }, [motivationalQuote]);
+
+  const handleRefreshQuote = () => {
+    let newQuote = motivationalQuote;
+    while (newQuote === motivationalQuote) {
+      newQuote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+    }
+    setMotivationalQuote(newQuote);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -723,7 +773,7 @@ const Dashboard = () => {
     }, [text, speed])
     const finished = pos >= (text?.length || 0)
     return (
-      <div className="text-base md:text-lg font-medium text-gray-800 dark:text-gray-100 leading-snug flex items-center gap-3">
+      <div className="text-base md:text-lg font-medium text-inherit leading-snug flex items-center gap-3">
         <div className="flex-1"><span>{text.slice(0, pos)}</span></div>
         {!finished && (
           <span className="inline-block ml-1 text-indigo-600 dark:text-indigo-300 animate-type-caret">&nbsp;</span>
@@ -787,6 +837,8 @@ const Dashboard = () => {
   const completionPercentage = parsedFeedback.length > 0 ? Math.round(parsedFeedback.reduce((sum: number, f: any) => sum + (f.score || 0), 0) / parsedFeedback.length) : 0;
   const weakestSkills = getWeakestSkills();
 
+
+
   return (
     <>
       <Suspense fallback={<Loader />}>
@@ -811,24 +863,59 @@ const Dashboard = () => {
             <LeaderBoard leaderboard={Data?.leaderboard} />
           </div>
 
-          {/* Premium Daily Inspiration Section */}
-          <Card className="relative overflow-hidden bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-950 py-5 px-6 rounded-2xl border border-purple-500/20 shadow-xl min-h-[80px] flex items-center group transition-all duration-300 hover:shadow-purple-500/10 hover:border-purple-500/30">
-            {/* Abstract Premium Glow Background */}
-            <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-purple-600/15 rounded-full blur-3xl pointer-events-none z-0"></div>
-            <div className="absolute -bottom-10 left-1/4 w-[150px] h-[150px] bg-indigo-600/10 rounded-full blur-2xl pointer-events-none z-0"></div>
+          {/* Premium Daily Inspiration Section - Elegant Theme */}
+          <Card className="relative overflow-hidden bg-gradient-to-r from-purple-50/60 via-indigo-50/30 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none min-h-[130px] flex items-center group transition-all duration-500 hover:shadow-[0_12px_40px_rgba(147,51,234,0.06)] hover:border-purple-300/60 rounded-3xl border-l-4 border-l-purple-600">
+            {/* Ambient Background Glow */}
+            <div className="absolute top-0 right-1/4 w-[200px] h-[200px] bg-purple-400/10 rounded-full blur-[60px] pointer-events-none z-0"></div>
             
-            <div className="relative flex items-center gap-4 w-full z-10">
-              {/* Premium Quote Icon badge */}
-              <div className="flex-shrink-0 p-3 rounded-xl bg-purple-500/10 text-purple-300 dark:text-purple-300 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:bg-purple-500/20">
-                <Quote className="w-5 h-5 text-[#ff59f9]" />
-              </div>
-              
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#ff59f9] bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20 w-fit">
-                  Daily Inspiration
-                </span>
-                <div className="text-xs sm:text-sm md:text-base font-semibold font-serif italic text-white leading-relaxed tracking-wide">
-                  <Typewriter text={motivationalQuote || '"Success is not final, failure is not fatal: It is the courage to continue that counts." - Winston Churchill'} />
+            {/* Animated Mountain & Waving Flag background illustration */}
+            <svg viewBox="0 0 200 120" className="absolute right-0 bottom-0 h-full w-auto opacity-35 dark:opacity-20 pointer-events-none z-0">
+              <defs>
+                <linearGradient id="sun-glow-insp" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#818cf8" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="mountain-fill-insp" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
+                </linearGradient>
+                <linearGradient id="flag-fill-insp" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#8b5cf6" />
+                  <stop offset="100%" stopColor="#d946ef" />
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="60" r="30" fill="url(#sun-glow-insp)" className="animate-sun" />
+              <path d="M35 50 Q38 47 41 50 Q44 47 47 50" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="0.8" fill="none" className="animate-birds" />
+              <path d="M80 120 L120 45 L160 120 Z" fill="url(#mountain-fill-insp)" />
+              <line x1="120" y1="45" x2="120" y2="25" stroke="#8b5cf6" strokeWidth="1" />
+              <path d="M120 25 L132 29 L120 33 Z" fill="url(#flag-fill-insp)" className="animate-flag" />
+            </svg>
+
+            {/* Faint quote decoration in background */}
+            <span className="absolute left-6 top-2 text-[100px] font-serif text-purple-200/20 dark:text-purple-800/10 pointer-events-none select-none z-0 leading-none">“</span>
+
+            <div className="relative flex items-center justify-between gap-6 w-full z-10 py-5 px-6 sm:px-10">
+              <div className="flex-1 min-w-0 space-y-2.5 max-w-[65%]">
+                {/* Header Badge */}
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-700 dark:text-purple-400 bg-purple-100/60 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-purple-200/30 dark:border-purple-900/30">
+                    Daily Inspiration
+                  </span>
+                </div>
+
+                {/* Quote Content */}
+                <div className="space-y-2">
+                  <div className="text-sm sm:text-base md:text-lg font-serif italic text-slate-800 dark:text-slate-200 leading-relaxed tracking-wide pr-2 sm:pr-8">
+                    <Typewriter 
+                      text={quoteParts.text} 
+                      speed={30} 
+                    />
+                  </div>
+                  {quoteParts.author && (
+                    <div className="text-right text-xs sm:text-sm font-semibold text-purple-600 dark:text-purple-400 font-sans tracking-wide mt-1 animate-in fade-in slide-in-from-right duration-700">
+                      — {quoteParts.author}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
