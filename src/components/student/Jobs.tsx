@@ -1,4 +1,4 @@
-﻿// src/pages/student/Jobs.tsx
+// src/pages/student/Jobs.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -81,10 +81,23 @@ export default function StudentJobs() {
   useEffect(() => {
     Promise.all([API.get("/jobs/"), API.get("/student/job-applications/")])
       .then(([jobsRes, appsRes]) => {
-        setJobs(jobsRes.data.jobs || []);
+        const jobsList = jobsRes.data.jobs || [];
+        setJobs(jobsList);
         const appliedIds: AppliedSet = {};
+        
+        // Populate from jobs list has_applied
+        jobsList.forEach((j: any) => {
+          if (j.has_applied) {
+            appliedIds[j.id] = true;
+          }
+        });
+
+        // Also populate from student job applications endpoint for safety
         (appsRes.data.applications || []).forEach((a: any) => {
-          appliedIds[a.job] = true;
+          const jobId = typeof a.job === 'object' && a.job !== null ? a.job.id : a.job;
+          if (jobId) {
+            appliedIds[jobId] = true;
+          }
         });
         setApplied(appliedIds);
       })
@@ -224,7 +237,7 @@ export default function StudentJobs() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {filtered.map((job) => {
-                const isApplied = applied[job.id];
+                const isApplied = job.has_applied || applied[job.id];
                 const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
                 const packageNum = formatPackage(job.package);
 
