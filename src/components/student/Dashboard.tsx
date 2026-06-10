@@ -37,7 +37,7 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
     
     return (
       <div className='flex gap-6 flex-col items-center lg:items-start px-4 lg:px-0 w-full'>
-        <div className='flex w-full items-center lg:flex-row flex-col gap-6 lg:items-start justify-between mt-6'>
+        <div className='flex w-full items-center lg:flex-row flex-col gap-6 lg:items-start justify-between mt-1'>
             <div className="flex justify-between items-center flex-col sm:flex-row gap-2">
                 <div className="flex z-10 gap-3 w-full flex-row sm:flex-col justify-between items-center sm:items-start">
                     <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
@@ -842,7 +842,7 @@ const Dashboard = () => {
   return (
     <>
       <Suspense fallback={<Loader />}>
-        <div className='w-full flex flex-col gap-8 p-4 md:p-8 max-w-7xl mx-auto'>
+        <div className='w-full flex flex-col gap-6 py-2 max-w-7xl mx-auto'>
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 
             totalInterViews={totalInterViews} 
