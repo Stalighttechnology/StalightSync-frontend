@@ -17,6 +17,12 @@ interface Interview {
 interface JobRole {
   id: number;
   title: string;
+  org_id: number;
+}
+
+interface Organization {
+  id: number;
+  name: string;
 }
 
 interface RequestItem {
@@ -32,8 +38,10 @@ const CompanyAssignInterview = () => {
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [jobRoles, setJobRoles] = useState<JobRole[]>([])
   const [requests, setRequests] = useState<RequestItem[]>([])
+  const [organizations, setOrganizations] = useState<Organization[]>([])
   
   const [selectedInterview, setSelectedInterview] = useState<string>('')
+  const [selectedOrg, setSelectedOrg] = useState<string>('')
   const [selectedJobRole, setSelectedJobRole] = useState<string>('')
   const [applicantType, setApplicantType] = useState<string>('all')
 
@@ -43,10 +51,11 @@ const CompanyAssignInterview = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const [interviewsRes, jobRolesRes, requestsRes] = await Promise.all([
+      const [interviewsRes, jobRolesRes, requestsRes, orgsRes] = await Promise.all([
         apiFetch('/company/interviews/'),
         apiFetch('/company/job-roles/'),
-        apiFetch('/company/interview-requests/')
+        apiFetch('/company/interview-requests/'),
+        apiFetch('/company/organizations/')
       ])
 
       if (interviewsRes.ok) {
@@ -55,11 +64,23 @@ const CompanyAssignInterview = () => {
       }
       if (jobRolesRes.ok) {
         const data = await jobRolesRes.json()
-        setJobRoles(data)
+        const resolvedRoles = Array.isArray(data) ? data : (data.jobs || data.results || [])
+        setJobRoles(resolvedRoles)
       }
       if (requestsRes.ok) {
         const data = await requestsRes.json()
         setRequests(data)
+      }
+      if (orgsRes.ok) {
+        const data = await orgsRes.json()
+        const orgsList = data.organizations || []
+        const approvedOrgs = orgsList
+          .filter((item: any) => item.status === 'approved' && item.access_enabled)
+          .map((item: any) => ({
+            id: item.organization_id,
+            name: item.organization_name
+          }))
+        setOrganizations(approvedOrgs)
       }
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -73,9 +94,18 @@ const CompanyAssignInterview = () => {
     fetchData()
   }, [])
 
+  const handleOrgChange = (orgId: string) => {
+    setSelectedOrg(orgId)
+    setSelectedJobRole('')
+  }
+
   const handleSubmitRequest = async () => {
     if (!selectedInterview) {
       toast.error('Please choose an interview')
+      return
+    }
+    if (!selectedOrg) {
+      toast.error('Please choose an organization')
       return
     }
     if (!selectedJobRole) {
@@ -97,10 +127,18 @@ const CompanyAssignInterview = () => {
         })
       })
 
-      const data = await res.json()
+      let data: any = {}
+      if (res.headers.get('content-type')?.includes('application/json')) {
+        data = await res.json()
+      } else {
+        const text = await res.text()
+        console.error('Non-JSON response received:', text)
+      }
+
       if (res.ok) {
         toast.success(data.message || 'Interview assignment request submitted for admin approval.')
         setSelectedInterview('')
+        setSelectedOrg('')
         setSelectedJobRole('')
         setApplicantType('all')
         // Refresh requests table
@@ -184,22 +222,45 @@ const CompanyAssignInterview = () => {
                 </Select>
               </div>
 
+              {/* Select Organization */}
+              <div className="space-y-2">
+                <Label htmlFor="organization" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Select Target Organization</Label>
+                <Select value={selectedOrg} onValueChange={handleOrgChange}>
+                  <SelectTrigger id="organization" className="rounded-xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 h-11">
+                    <SelectValue placeholder="Select an Organization" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                    {organizations.length === 0 ? (
+                      <SelectItem value="none" disabled>No approved organizations found</SelectItem>
+                    ) : (
+                      organizations.map((org) => (
+                        <SelectItem key={org.id} value={org.id.toString()}>
+                          {org.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
               {/* Job Role Filter */}
               <div className="space-y-2">
                 <Label htmlFor="job-role" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Job Role Filter</Label>
-                <Select value={selectedJobRole} onValueChange={setSelectedJobRole}>
+                <Select value={selectedJobRole} onValueChange={setSelectedJobRole} disabled={!selectedOrg}>
                   <SelectTrigger id="job-role" className="rounded-xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 h-11">
-                    <SelectValue placeholder="Select a Job Role" />
+                    <SelectValue placeholder={selectedOrg ? "Select a Job Role" : "Please select an organization first"} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
-                    {jobRoles.length === 0 ? (
-                      <SelectItem value="none" disabled>No job roles found</SelectItem>
+                    {jobRoles.filter(role => role.org_id?.toString() === selectedOrg).length === 0 ? (
+                      <SelectItem value="none" disabled>No job roles found for this organization</SelectItem>
                     ) : (
-                      jobRoles.map((role) => (
-                        <SelectItem key={role.id} value={role.id.toString()}>
-                          {role.title}
-                        </SelectItem>
-                      ))
+                      jobRoles
+                        .filter(role => role.org_id?.toString() === selectedOrg)
+                        .map((role) => (
+                          <SelectItem key={role.id} value={role.id.toString()}>
+                            {role.title}
+                          </SelectItem>
+                        ))
                     )}
                   </SelectContent>
                 </Select>

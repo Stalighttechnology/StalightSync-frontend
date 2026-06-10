@@ -409,9 +409,19 @@ const normalizeInterviewType = (value?: string) => {
   
   useEffect(() => {
     const fetchUserRole = async () => {
-      const user = await getCurrentUser()
-      if (user?.role) {
-        setUserRole(user.role)
+      try {
+        const user = await getCurrentUser()
+        if (user?.role) {
+          setUserRole(user.role)
+        } else {
+          const res = await apiFetch('/auth/me/')
+          if (res.ok) {
+            const data = await res.json()
+            setUserRole(data.role)
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching user role:', error)
       }
     }
     fetchUserRole()
