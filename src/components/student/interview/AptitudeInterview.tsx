@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Clock, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle, Clock, ChevronLeft, ChevronRight, AlertCircle, ShieldCheck, ArrowRight } from "lucide-react";
 import { apiFetch, authenticatedFetch } from "@/lib/api";
 import { useProctoringContext } from "@/components/proctoring";
 import { showProctoringToast } from "@/lib/proctoringToast";
@@ -362,54 +362,76 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
 
   if (submitted && score !== null) {
+    const totalViolations = proctoring.violations.totalViolations;
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 dark:from-slate-950 dark:to-slate-900">
-        <Card className="w-full max-w-2xl border-slate-200 shadow-2xl dark:border-slate-700">
-          <CardHeader className="border-b border-slate-100 bg-gradient-to-br from-emerald-50 to-white dark:border-slate-800 dark:from-emerald-950/20 dark:to-slate-900">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg">
-                  <CheckCircle className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl">Assessment Complete</CardTitle>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Your responses have been submitted</p>
-                </div>
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-purple-50/40 dark:from-[#0a0a12] dark:via-slate-950 dark:to-purple-950/10 p-4">
+        <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-300">
+          {/* Card */}
+          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+            {/* Gradient top bar */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
+
+            <div className="p-8 flex flex-col items-center">
+              {/* Graphic Icon */}
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#9333ea] to-purple-700 shadow-lg shadow-purple-500/20 text-white mb-4">
+                <CheckCircle className="h-7 w-7 text-white" />
               </div>
-              <Badge className="h-12 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 px-6 text-lg font-bold text-white shadow-lg">
-                {score}%
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="p-8">
-            <div className="mb-8 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-800/50">
-              <p className="text-lg font-medium text-slate-900 dark:text-slate-100">
-                You scored <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{score}%</span> on this assessment
-              </p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                {score >= 70 ? '🎉 Great job! You passed the assessment.' : 'Keep practicing to improve your score.'}
-              </p>
-            </div>
-            <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Proctoring Summary</p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                {proctoring.violations.totalViolations > 0
-                  ? `${proctoring.violations.totalViolations} policy violation${proctoring.violations.totalViolations > 1 ? 's' : ''} detected during your interview.`
-                  : 'No policy violations were recorded during your interview.'}
-              </p>
-            </div>
-            <div className="flex justify-center">
-              <Button 
-                onClick={() => navigate(interviewHistoryRoute)} 
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-blue-700 px-8 text-white shadow-lg hover:from-blue-700 hover:to-blue-800"
+
+              {/* Title & Subtitle */}
+              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Assessment Complete</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Your responses have been successfully submitted.</p>
+
+              {/* Score Display */}
+              <div className="w-full mt-6 py-6 border-y border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
+                <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Your Score</span>
+                <span className="mt-1.5 text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#9333ea] to-pink-500 tracking-tighter">
+                  {score}%
+                </span>
+                <span className={`mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-bold ${
+                  score >= 70
+                    ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-800/40'
+                    : 'text-[#9333ea] dark:text-purple-300 bg-purple-50 dark:bg-purple-950/20 border-purple-100 dark:border-purple-800/40'
+                }`}>
+                  {score >= 70 ? '🎉 Passed the assessment' : 'Keep practicing to improve'}
+                </span>
+              </div>
+
+              {/* Proctoring Summary */}
+              <div className="w-full mt-6">
+                {totalViolations > 0 ? (
+                  <div className="rounded-2xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/60 dark:bg-amber-950/20 p-4 flex items-start gap-3">
+                    <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">Proctoring Summary</p>
+                      <p className="text-xs text-amber-900 dark:text-amber-300 mt-1 leading-relaxed">
+                        {totalViolations} policy violation{totalViolations > 1 ? 's' : ''} detected during your interview.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/30 bg-emerald-50/60 dark:bg-emerald-950/20 p-4 flex items-start gap-3">
+                    <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-400">Proctoring Summary</p>
+                      <p className="text-xs text-emerald-900 dark:text-emerald-300 mt-1 leading-relaxed">
+                        No policy violations were recorded. Excellent job maintaining integrity!
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Button */}
+              <button
+                onClick={() => navigate(interviewHistoryRoute)}
+                className="w-full mt-8 flex items-center justify-center gap-2 px-6 h-11 text-sm font-bold text-white bg-gradient-to-r from-[#9333ea] to-purple-700 hover:from-purple-700 hover:to-purple-800 rounded-xl transition-all duration-200 shadow-md shadow-purple-500/20 hover:scale-[1.01]"
               >
-                <CheckCircle className="mr-2 h-4 w-4" />
                 View Interview History
-              </Button>
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }

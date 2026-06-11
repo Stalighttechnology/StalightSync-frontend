@@ -44,6 +44,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   const loadedFromStorage = useRef(false);
   const persistenceEnabledRef = useRef(true);
   const terminateSessionRef = useRef<(reason: string) => void>(() => {});
+  const autoStreamRequestedRef = useRef(false);
 
   const updatePermissionState = useCallback(() => {
     setPermissions({
@@ -371,6 +372,24 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   }, [config.enablePersistence, config.interviewId, config.sessionId, isMonitoring, terminated, startedAt, violations]);
 
   const cleanupRef = useRef(cleanup);
+  useEffect(() => {
+    if (!isMonitoring) {
+      autoStreamRequestedRef.current = false;
+    }
+  }, [isMonitoring]);
+
+  useEffect(() => {
+    if (isMonitoring && !permissionCheck.mediaStream && !terminated && !autoStreamRequestedRef.current) {
+      autoStreamRequestedRef.current = true;
+      permissionCheck.requestPermissions(
+        config.requireCamera !== false,
+        config.requireMicrophone !== false
+      ).then(() => {
+        updatePermissionState();
+      });
+    }
+  }, [isMonitoring, permissionCheck.mediaStream, terminated, config.requireCamera, config.requireMicrophone, permissionCheck, updatePermissionState]);
+
   useEffect(() => {
     cleanupRef.current = cleanup;
   }, [cleanup]);

@@ -12,6 +12,7 @@ import {
 } from './types';
 import { useProctoring } from './useProctoring';
 import PermissionBlockUI from './PermissionBlockUI';
+import WarningModal from './WarningModal';
 import { FaceDetection, Results } from '@mediapipe/face_detection';
 import SessionBlockedUI from './SessionBlockedUI';
 import { Button } from '../ui/button';
@@ -33,6 +34,7 @@ interface ProctoringWrapperProps {
   blockDeveloperTools?: boolean;
   onViolation?: (count: number) => void;
   onPermissionBlocked?: (missing: string[]) => void;
+  autoStart?: boolean;
 }
 
 interface ProctoringContextProps {
@@ -66,6 +68,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   blockDeveloperTools = true,
   onViolation,
   onPermissionBlocked,
+  autoStart = false,
 }) => {
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [blockedPermissions, setBlockedPermissions] = useState<string[]>([]);
@@ -73,6 +76,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [startError, setStartError] = useState<string | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
   const [violationToast, setViolationToast] = useState<{ title: string; description?: string; key: string } | null>(null);
+  const [showWarningModal, setShowWarningModal] = useState(false);
   const toastTimeoutRef = useRef<number | null>(null);
 
   const getViolationToastContent = useCallback((type: ViolationType) => {
@@ -127,6 +131,16 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         setViolationToast(null);
         toastTimeoutRef.current = null;
       }, 1700);
+
+      // Trigger the warning modal for face or focus violations
+      if (
+        violation.type === ViolationType.MULTIPLE_FACES ||
+        violation.type === ViolationType.NO_FACE ||
+        violation.type === ViolationType.TAB_SWITCH ||
+        violation.type === ViolationType.WINDOW_BLUR
+      ) {
+        setShowWarningModal(true);
+      }
 
       onViolation?.(1);
     },
@@ -206,7 +220,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       enableBeforeUnloadProtection: true,
       enablePersistence: true,
       allowNavigationAfterTermination: false,
-      globalViolationThreshold: 20,
+      globalViolationThreshold: 10,
       onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
       showWarnings: true,
@@ -240,7 +254,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       proctor.clearPersistedState?.();
     }
   }, [proctor.terminated, proctor, interviewId, sessionId]);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -310,8 +324,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       return;
     }
 
-    if (videoRef.current && videoRef.current.srcObject !== proctor.mediaStream) {
-      videoRef.current.srcObject = proctor.mediaStream;
+    if (videoElement && videoElement.srcObject !== proctor.mediaStream) {
+      videoElement.srcObject = proctor.mediaStream;
     }
 
     if (audioContextRef.current) {
@@ -370,7 +384,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     return () => {
       cleanupAudioMeter();
     };
-  }, [proctor.isMonitoring, proctor.mediaStream, proctor.recordViolation, cleanupAudioMeter]);
+  }, [proctor.isMonitoring, proctor.mediaStream, proctor.recordViolation, cleanupAudioMeter, videoElement]);
 
   useEffect(() => {
     if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined') {
@@ -390,7 +404,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       return;
     }
 
-    const videoEl = videoRef.current;
+    const videoEl = videoElement;
     if (!videoEl) return undefined;
 
     const faceDetection = new FaceDetection({
@@ -500,7 +514,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       faceDetectionRef.current = null;
       faceProcessingRef.current = false;
     };
-  }, [proctor.isMonitoring, proctor.mediaStream]);
+  }, [proctor.isMonitoring, proctor.mediaStream, videoElement]);
 
   // Fullscreen change handling: show a confirmation modal when the user
   // unexpectedly exits fullscreen during an active session. We avoid
@@ -604,7 +618,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           </div>
           <div className="relative aspect-video overflow-hidden bg-slate-950">
             <video
-              ref={videoRef}
+              ref={setVideoElement}
               autoPlay
               muted
               playsInline
@@ -621,6 +635,21 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                 <div className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${faceStatusClass}`}>
                   {faceStatusLabel}
                 </div>
+                {/* Real-time pulsing alert overlays for face issues */}
+                {faceStatus === 'multiple' && (
+                  <div className="absolute inset-0 bg-red-600/20 border-4 border-rose-500 rounded-xl flex items-center justify-center animate-pulse">
+                    <span className="bg-rose-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow-lg">
+                      ⚠️ Multiple Faces Detected!
+                    </span>
+                  </div>
+                )}
+                {faceStatus === 'none' && (
+                  <div className="absolute inset-0 bg-rose-600/10 border-2 border-rose-500 rounded-xl flex items-center justify-center">
+                    <span className="bg-rose-600/90 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md">
+                      ⚠️ Face Not Detected
+                    </span>
+                  </div>
+                )}
               </div>
             )}
             {!proctor.mediaStream && (
@@ -661,14 +690,14 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span>⚠ Violations: {totalViolations} / 20</span>
+              <span>⚠ Violations: {totalViolations} / 10</span>
             </div>
             <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-amber-600 px-2 text-[11px] font-bold text-white dark:bg-amber-500">
               {totalViolations}
             </span>
           </div>
           <p className="mt-2 text-[11px] leading-snug text-amber-800 dark:text-amber-300">
-            Interview auto-submits at 20 violations
+            Interview auto-submits at 10 violations
           </p>
         </div>
       </div>
@@ -712,89 +741,216 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     proctor.permissions.camera === PermissionStatus.GRANTED &&
     proctor.permissions.microphone === PermissionStatus.GRANTED;
 
-  const renderPreCheckScreen = () => (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 dark:from-slate-950 dark:to-slate-900">
-      <Card className="w-full max-w-2xl border-slate-200 shadow-2xl dark:border-slate-800">
-        <CardHeader className="border-b border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600">
-              <ShieldCheck className="h-5 w-5 text-white" />
-            </div>
-            <CardTitle className="text-xl">Interview Pre-Check</CardTitle>
-          </div>
-        </CardHeader>
+  const renderPreCheckScreen = () => {
+    const camGranted = proctor.permissions.camera === PermissionStatus.GRANTED;
+    const micGranted = proctor.permissions.microphone === PermissionStatus.GRANTED;
+    const camDenied  = proctor.permissions.camera === PermissionStatus.DENIED;
+    const micDenied  = proctor.permissions.microphone === PermissionStatus.DENIED;
 
-        <CardContent className="space-y-6 p-6">
-          <div className="space-y-2">
-            <p className="text-sm text-slate-700 dark:text-slate-300">
-              Complete the pre-check to begin your secure interview session.
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Browser permissions will be requested after you click the button below.
-            </p>
-          </div>
+    const PermissionCard = ({
+      icon: Icon,
+      label,
+      granted,
+      denied,
+      checking,
+    }: {
+      icon: React.ElementType;
+      label: string;
+      granted: boolean;
+      denied: boolean;
+      checking: boolean;
+    }) => {
+      const borderColor = granted
+        ? 'border-emerald-200 dark:border-emerald-800/60'
+        : denied
+        ? 'border-red-200 dark:border-red-800/60'
+        : 'border-slate-200 dark:border-slate-700';
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-              <div className="flex items-center gap-2 mb-2">
-                <Video className="h-4 w-4 text-slate-500" />
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Camera</p>
+      const bgColor = granted
+        ? 'bg-emerald-50/60 dark:bg-emerald-950/20'
+        : denied
+        ? 'bg-red-50/60 dark:bg-red-950/20'
+        : 'bg-slate-50 dark:bg-slate-800/40';
+
+      const statusLabel = granted ? 'granted' : denied ? 'denied' : checking ? 'checking…' : 'not requested';
+      const statusColor = granted
+        ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/40 border-emerald-200 dark:border-emerald-800/50'
+        : denied
+        ? 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/40 border-red-200 dark:border-red-800/50'
+        : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 border-slate-200 dark:border-slate-700';
+
+      const iconColor = granted
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : denied
+        ? 'text-red-500 dark:text-red-400'
+        : 'text-slate-400 dark:text-slate-500';
+
+      return (
+        <div className={`rounded-2xl border p-4 flex items-center gap-4 transition-all duration-300 ${borderColor} ${bgColor}`}>
+          <div className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border ${borderColor} bg-white dark:bg-slate-900/60`}>
+            {checking && !granted && !denied ? (
+              <span className="h-4 w-4 rounded-full border-2 border-t-transparent border-[#9333ea] animate-spin" />
+            ) : (
+              <Icon className={`h-5 w-5 ${iconColor}`} />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{label}</p>
+            <span className={`mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold uppercase tracking-wide ${statusColor}`}>
+              {granted && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />}
+              {denied  && <span className="h-1.5 w-1.5 rounded-full bg-red-500   inline-block" />}
+              {statusLabel}
+            </span>
+          </div>
+        </div>
+      );
+    };
+
+    const steps = [
+      { num: 1, text: <>Click <strong className="font-black">Allow Permissions</strong> to enable camera and microphone</> },
+      { num: 2, text: <>Once both are granted, click <strong className="font-black">Start Interview</strong> to begin</> },
+      { num: 3, text: 'Stay focused on this window throughout the interview' },
+    ];
+
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-purple-50/40 dark:from-[#0a0a12] dark:via-slate-950 dark:to-purple-950/10 p-4">
+        <div className="w-full max-w-xl">
+
+          {/* Header badge */}
+          <div className="mb-6 flex justify-center">
+            <div className="flex items-center gap-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md px-5 py-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#9333ea] to-purple-700">
+                <ShieldCheck className="h-4 w-4 text-white" />
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{proctor.permissions.camera}</p>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200 tracking-tight">Secure Interview Pre-Check</span>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
-              <div className="flex items-center gap-2 mb-2">
-                <Mic className="h-4 w-4 text-slate-500" />
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Microphone</p>
+          </div>
+
+          {/* Main card */}
+          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/60 dark:shadow-black/40 overflow-hidden">
+
+            {/* Purple gradient top bar */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
+
+            <div className="p-6 space-y-6">
+
+              {/* Intro text */}
+              <div className="text-center space-y-1">
+                <h1 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">Interview Pre-Check</h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Complete the pre-check to begin your secure interview session.
+                </p>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{proctor.permissions.microphone}</p>
+
+              {/* Permission cards */}
+              <div className="space-y-3">
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Permissions</p>
+                <PermissionCard
+                  icon={Video}
+                  label="Camera"
+                  granted={camGranted}
+                  denied={camDenied}
+                  checking={proctor.isChecking}
+                />
+                <PermissionCard
+                  icon={Mic}
+                  label="Microphone"
+                  granted={micGranted}
+                  denied={micDenied}
+                  checking={proctor.isChecking}
+                />
+              </div>
+
+              {/* Instructions */}
+              <div className="rounded-2xl border border-purple-100 dark:border-purple-900/40 bg-purple-50/60 dark:bg-purple-950/20 p-4 space-y-3">
+                <p className="text-xs font-black uppercase tracking-widest text-[#9333ea] dark:text-purple-400">Instructions</p>
+                <ol className="space-y-2.5">
+                  {steps.map(({ num, text }) => (
+                    <li key={num} className="flex items-start gap-3">
+                      <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#9333ea]/10 dark:bg-purple-900/40 border border-[#9333ea]/20 dark:border-purple-800/40 text-[10px] font-black text-[#9333ea] dark:text-purple-400 mt-px">
+                        {num}
+                      </span>
+                      <span className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">{text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Error message */}
+              {(precheckError || startError) && (
+                <div className="flex items-start gap-3 rounded-2xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-950/20 p-4">
+                  <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-red-700 dark:text-red-300 leading-snug">{precheckError || startError}</p>
+                </div>
+              )}
+
+              {/* Denied helper */}
+              {(camDenied || micDenied) && !proctor.isChecking && (
+                <div className="rounded-2xl border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-950/20 p-4">
+                  <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
+                    ⚠ {camDenied && micDenied ? 'Camera and microphone permissions were' : camDenied ? 'Camera permission was' : 'Microphone permission was'} denied.
+                    Open your browser's site settings and <strong>allow</strong> access, then click <strong>Allow Permissions</strong> again.
+                  </p>
+                </div>
+              )}
+
+              {/* Action buttons */}
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  id="allow-permissions-btn"
+                  onClick={handleAllowPermissions}
+                  disabled={proctor.isChecking}
+                  className="flex-1 flex items-center justify-center gap-2 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
+                >
+                  {proctor.isChecking ? (
+                    <>
+                      <span className="h-4 w-4 rounded-full border-2 border-t-transparent border-[#9333ea] animate-spin" />
+                      Checking…
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="h-4 w-4 text-[#9333ea]" />
+                      Allow Permissions
+                    </>
+                  )}
+                </button>
+
+                <button
+                  id="start-interview-btn"
+                  onClick={handleStartSecureInterview}
+                  disabled={!hasRequiredPermissions || proctor.isChecking}
+                  title={!hasRequiredPermissions ? 'Grant camera & microphone permissions first' : undefined}
+                  className="flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#9333ea] to-purple-700 hover:from-purple-700 hover:to-purple-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-md shadow-purple-500/20 disabled:shadow-none"
+                >
+                  {hasRequiredPermissions ? (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/70 animate-pulse" />
+                      Start Interview
+                    </>
+                  ) : (
+                    'Start Interview'
+                  )}
+                </button>
+              </div>
+
+              {/* Browser not supported */}
+              {!isBrowserSupported && (
+                <p className="text-xs text-center text-slate-400 dark:text-slate-500">
+                  ⚠ Your browser does not support required APIs. Please use Chrome or Edge.
+                </p>
+              )}
+
             </div>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/30 dark:bg-blue-950/20">
-            <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Instructions</p>
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-blue-800 dark:text-blue-200">
-              <li>Click <strong>Allow Permissions</strong> to enable camera and microphone</li>
-              <li>Once granted, click <strong>Start Interview</strong> to begin</li>
-              <li>Stay focused on this window throughout the interview</li>
-            </ol>
-          </div>
-
-          {(precheckError || startError) && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-200">
-              {precheckError || startError}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              onClick={handleAllowPermissions}
-              disabled={proctor.isChecking}
-              className="flex-1"
-              size="lg"
-            >
-              {proctor.isChecking ? 'Checking permissions...' : 'Allow Permissions'}
-            </Button>
-            <Button
-              variant="default"
-              onClick={handleStartSecureInterview}
-              disabled={!hasRequiredPermissions || proctor.isChecking}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
-              size="lg"
-            >
-              Start Interview
-            </Button>
-          </div>
-
-          {!isBrowserSupported && (
-            <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-              Your browser does not support required APIs. Please use a modern browser.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+          {/* Footer note */}
+          <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-600">
+            Your session is encrypted and monitored only for interview integrity.
+          </p>
+        </div>
+      </div>
+    );
+  };
 
   const completeSession = useCallback(() => {
     proctor.cleanup();
@@ -806,6 +962,12 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   useEffect(() => {
     completeSessionRef.current = completeSession;
   }, [completeSession]);
+
+  useEffect(() => {
+    if (autoStart && !proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
+      proctor.startMonitoring();
+    }
+  }, [autoStart, proctor, sessionEnded]);
 
   useEffect(() => {
     return () => {
@@ -874,6 +1036,15 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
               renderPreCheckScreen()
             )}
           </div>
+        )}
+
+        {/* Warning Alert Modal */}
+        {showWarningModal && proctor.isMonitoring && !sessionEnded && !proctor.terminated && (
+          <WarningModal
+            isOpen={showWarningModal}
+            violations={proctor.violations}
+            onClose={() => setShowWarningModal(false)}
+          />
         )}
 
         <div
