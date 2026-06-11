@@ -40,6 +40,7 @@ interface Job {
   company_name: string;
   applicant_count: number;
   created_at: string;
+  has_applied?: boolean;
 }
 
 interface AppliedSet {
