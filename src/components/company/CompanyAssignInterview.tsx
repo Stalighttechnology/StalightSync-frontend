@@ -96,9 +96,27 @@ const CompanyAssignInterview = () => {
     fetchData()
   }, [])
 
+  const fetchJobRolesForOrg = async (orgId: string) => {
+    try {
+      const res = await apiFetch(`/company/job-roles/?org_id=${orgId}`)
+      if (res.ok) {
+        const data = await res.json()
+        const resolvedRoles = Array.isArray(data) ? data : (data.jobs || data.results || [])
+        setJobRoles(resolvedRoles)
+      }
+    } catch (error) {
+      console.error('Error fetching job roles for org:', error)
+    }
+  }
+
   const handleOrgChange = (orgId: string) => {
     setSelectedOrg(orgId)
     setSelectedJobRole('')
+    if (orgId && orgId !== 'none') {
+      fetchJobRolesForOrg(orgId)
+    } else {
+      setJobRoles([])
+    }
   }
 
   const handleSubmitRequest = async () => {
@@ -140,7 +158,8 @@ const CompanyAssignInterview = () => {
         body: JSON.stringify({
           interview_id: parseInt(selectedInterview),
           job_role_id: parseInt(selectedJobRole),
-          applicant_type: applicantType
+          applicant_type: applicantType,
+          org_id: parseInt(selectedOrg)
         })
       })
 
