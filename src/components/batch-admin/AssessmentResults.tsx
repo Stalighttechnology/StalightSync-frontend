@@ -10,7 +10,7 @@ import { BarChart3, Calendar, Download, Search, Target, TrendingUp, Users, X, Lo
 import { apiFetch } from '@/lib/api'
 
 type InterviewTypeFilter = 'all' | 'coding' | 'aptitude' | 'coding + aptitude'
-type StatusFilter = 'all' | 'assigned' | 'in_progress' | 'completed'
+type StatusFilter = 'all' | 'shortlisted' | 'selected' | 'assigned' | 'in_progress' | 'completed'
 
 interface BatchOption {
   id: number
@@ -346,17 +346,17 @@ const AssessmentResultsTab = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* Batch Filter */}
+              {/* Job Filter */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Batch
+                  Job
                 </label>
                 <Select value={batchFilter} onValueChange={(value) => setBatchFilter(value)}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Batches</SelectItem>
+                    <SelectItem value="all">All Jobs</SelectItem>
                     {batches.map((batch) => (
                       <SelectItem key={batch.id} value={String(batch.id)}>
                         {batch.name}
@@ -366,17 +366,17 @@ const AssessmentResultsTab = () => {
                 </Select>
               </div>
 
-              {/* Interview Type Filter */}
+              {/* Interview Name Filter */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Interview Type
+                  Interview Name
                 </label>
                 <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as InterviewTypeFilter)}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="all">All Interviews</SelectItem>
                     <SelectItem value="coding">Coding</SelectItem>
                     <SelectItem value="aptitude">Aptitude</SelectItem>
                     <SelectItem value="coding + aptitude">Coding + Aptitude</SelectItem>
@@ -395,6 +395,8 @@ const AssessmentResultsTab = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                    <SelectItem value="selected">Selected</SelectItem>
                     <SelectItem value="assigned">Assigned</SelectItem>
                     <SelectItem value="in_progress">In Progress</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
