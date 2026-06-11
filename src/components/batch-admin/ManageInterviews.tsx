@@ -1139,12 +1139,11 @@ const ManageInterviewsTab = () => {
             {/* Meta info strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[
-                { label: 'Job Role', value: viewDialog.interview?.role || 'Not specified' },
+                { label: 'Job Title', value: (viewDialog.interview as any)?.job_title || (viewDialog.interview as any)?.job_role || viewDialog.interview?.role || 'Not specified' },
                 { label: 'Total Questions', value: String(viewDialog.interview?.questionsCount ?? (viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) ? viewDialog.interview.questions.length : 0)) },
                 { label: 'Duration', value: viewDialog.interview?.duration_minutes ? `${viewDialog.interview.duration_minutes} mins` : 'No limit' },
-                { label: 'Time Limit / Q', value: viewDialog.interview?.time_limit_per_question ? `${viewDialog.interview.time_limit_per_question} mins` : 'No limit' },
                 { label: 'Passing Criteria', value: (viewDialog.interview as any)?.passing_criteria ? `${(viewDialog.interview as any)?.passing_criteria}%` : 'Not set' },
-                { label: 'Deadline', value: (viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date) ? new Date(viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date).toLocaleDateString() : 'No deadline' },
+                { label: 'Deadline', value: (viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.end_date) ? new Date(viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.end_date).toLocaleDateString() : 'No deadline' },
                 { label: 'Created', value: (viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at) ? new Date(viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at).toLocaleDateString() : 'N/A' },
               ].map(({ label, value }) => (
                 <div key={label} className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800 min-w-0">
@@ -1197,15 +1196,10 @@ const ManageInterviewsTab = () => {
                     </p>
                   </div>
                   <div className="rounded-xl border border-orange-100/60 dark:border-orange-900/30 bg-orange-50/60 dark:bg-orange-950/15 p-3.5">
-                    <p className="text-[9px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400 mb-2">Batches</p>
-                    <div className="flex flex-wrap gap-1">
-                      {(viewDialog.interview as any).assigned_batches?.length > 0
-                        ? (viewDialog.interview as any).assigned_batches.map((b: string) => (
-                            <span key={b} className="px-1.5 py-0.5 rounded text-[9px] font-black bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300">{b}</span>
-                          ))
-                        : <span className="text-sm font-black text-slate-400">None</span>
-                      }
-                    </div>
+                    <p className="text-[9px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400 mb-2">Job Title</p>
+                    <p className="text-sm font-extrabold text-slate-800 dark:text-slate-200 truncate" title={(viewDialog.interview as any).job_title || (viewDialog.interview as any).job_role || viewDialog.interview?.role || 'Not specified'}>
+                      {(viewDialog.interview as any).job_title || (viewDialog.interview as any).job_role || viewDialog.interview?.role || 'Not specified'}
+                    </p>
                   </div>
                 </div>
 
