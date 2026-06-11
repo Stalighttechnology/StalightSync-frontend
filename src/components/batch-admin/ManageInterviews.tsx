@@ -92,14 +92,14 @@ const ManageInterviewsTab = () => {
   useEffect(() => {
     fetchInterviews(page)
   }, [page])
-  
+
   const fetchInterviews = async (pageNumber: number = 1) => {
     try {
       setLoading(true)
       const params = new URLSearchParams()
       params.set('page', String(pageNumber))
       params.set('page_size', String(pageSize))
-      
+
       const res = await apiFetch(`/admin/interviews/?${params.toString()}`)
       if (!res.ok) throw new Error('Failed to fetch interviews')
       const data = await res.json()
@@ -249,28 +249,28 @@ const ManageInterviewsTab = () => {
   const addQuestion = () => {
     const newQuestion = editDialog.interviewType === 'Aptitude Round'
       ? {
-          id: Date.now(),
-          question: '',
-          options: ['', ''],
-          correctAnswer: '',
-          type: 'aptitude'
-        }
+        id: Date.now(),
+        question: '',
+        options: ['', ''],
+        correctAnswer: '',
+        type: 'aptitude'
+      }
       : editDialog.interviewType === 'Coding Round'
-      ? {
+        ? {
           id: Date.now(),
           title: '',
           description: '',
           difficulty: editDialog.difficultyLevel,
           sampleTestCases: []
         }
-      : {
+        : {
           id: Date.now(),
           question: '',
           topic: '',
           difficulty: editDialog.difficultyLevel,
           followUpPrompt: ''
         }
-    
+
     setEditDialog(current => ({
       ...current,
       questions: [...current.questions, newQuestion]
@@ -387,21 +387,21 @@ const ManageInterviewsTab = () => {
         current.map((interview) =>
           interview.id === editDialog.interview?.id
             ? {
-                ...interview,
-                ...updatedInterview,
-                title: updatedInterview.title || updatedInterview.name || editDialog.name.trim(),
-                description: updatedInterview.description ?? editDialog.description,
-                role: updatedInterview.role ?? editDialog.role,
-                difficulty: updatedInterview.difficulty || updatedInterview.difficulty_level || editDialog.difficultyLevel,
-                difficulty_level: updatedInterview.difficulty_level || editDialog.difficultyLevel,
-                interview_type: updatedInterview.interview_type || editDialog.interviewType,
-                questions: editDialog.questions,
-                questionsCount: editDialog.questions.length,
-                deadline: updatedInterview.deadline ?? editDialog.deadline,
-                duration_minutes: updatedInterview.duration_minutes ?? (editDialog.durationMinutes ? parseInt(editDialog.durationMinutes) : null),
-                time_limit_per_question: updatedInterview.time_limit_per_question ?? (editDialog.timeLimitPerQuestion ? parseInt(editDialog.timeLimitPerQuestion) : 0),
-                passing_criteria: updatedInterview.passing_criteria ?? editDialog.passingCriteria.trim(),
-              }
+              ...interview,
+              ...updatedInterview,
+              title: updatedInterview.title || updatedInterview.name || editDialog.name.trim(),
+              description: updatedInterview.description ?? editDialog.description,
+              role: updatedInterview.role ?? editDialog.role,
+              difficulty: updatedInterview.difficulty || updatedInterview.difficulty_level || editDialog.difficultyLevel,
+              difficulty_level: updatedInterview.difficulty_level || editDialog.difficultyLevel,
+              interview_type: updatedInterview.interview_type || editDialog.interviewType,
+              questions: editDialog.questions,
+              questionsCount: editDialog.questions.length,
+              deadline: updatedInterview.deadline ?? editDialog.deadline,
+              duration_minutes: updatedInterview.duration_minutes ?? (editDialog.durationMinutes ? parseInt(editDialog.durationMinutes) : null),
+              time_limit_per_question: updatedInterview.time_limit_per_question ?? (editDialog.timeLimitPerQuestion ? parseInt(editDialog.timeLimitPerQuestion) : 0),
+              passing_criteria: updatedInterview.passing_criteria ?? editDialog.passingCriteria.trim(),
+            }
             : interview
         )
       )
@@ -493,7 +493,7 @@ const ManageInterviewsTab = () => {
   }
 
   const [userRole, setUserRole] = useState<string>('')
-  
+
   useEffect(() => {
     const fetchUserRole = async () => {
       try {
@@ -740,125 +740,122 @@ const ManageInterviewsTab = () => {
                       const rowNumber = (page - 1) * pageSize + index + 1
                       const isAttended = interview.is_attended || false
                       return (
-                      <div
-                        key={interview.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
+                        <div
+                          key={interview.id}
+                          className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
                           rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
-                      >
-                        <div className="flex items-start gap-4 flex-1 min-w-0">
-                          {/* Row Number */}
-                          <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
-                            <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
-                              #{rowNumber}
-                            </span>
-                          </div>
-                          
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                              <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base tracking-tight truncate">
-                                {interview.name || interview.title}
-                              </h3>
-                              {isAttended && (
-                                <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/30">
-                                  Attended
-                                </span>
-                              )}
+                        >
+                          <div className="flex items-start gap-4 flex-1 min-w-0">
+                            {/* Row Number */}
+                            <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
+                              <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
+                                #{rowNumber}
+                              </span>
                             </div>
-                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
-                              {interview.description || 'No description'}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-3 text-xs">
-                              <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
-                                <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
-                                <span>
-                                  {interview.createdAt || (interview as any).created_at
-                                    ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
-                                    : 'N/A'}
-                                </span>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base tracking-tight truncate">
+                                  {interview.name || interview.title}
+                                </h3>
+                                {isAttended && (
+                                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/30">
+                                    Attended
+                                  </span>
+                                )}
                               </div>
-                              {interview.interview_type && (
-                                <>
-                                  <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                  <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
-                                    {interview.interview_type}
+                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
+                                {interview.description || 'No description'}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-3 text-xs">
+                                <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
+                                  <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
+                                  <span>
+                                    {interview.createdAt || (interview as any).created_at
+                                      ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                                      : 'N/A'}
                                   </span>
-                                </>
-                              )}
-                              {interview.role && (
-                                <>
-                                  <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                  <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
-                                    {interview.role}
-                                  </span>
-                                </>
-                              )}
-                              {(interview.difficulty || interview.difficulty_level) && (
-                                <>
-                                  <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                  <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-                                    {interview.difficulty || interview.difficulty_level}
-                                  </span>
-                                </>
-                              )}
-                              {interview.questionsCount !== undefined && (
-                                <>
-                                  <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                  <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
-                                    {interview.questionsCount} Questions
-                                  </span>
-                                </>
-                              )}
+                                </div>
+                                {interview.interview_type && (
+                                  <>
+                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
+                                      {interview.interview_type}
+                                    </span>
+                                  </>
+                                )}
+                                {interview.role && (
+                                  <>
+                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                                      {interview.role}
+                                    </span>
+                                  </>
+                                )}
+                                {(interview.difficulty || interview.difficulty_level) && (
+                                  <>
+                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
+                                      {interview.difficulty || interview.difficulty_level}
+                                    </span>
+                                  </>
+                                )}
+                                {interview.questionsCount !== undefined && (
+                                  <>
+                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
+                                      {interview.questionsCount} Questions
+                                    </span>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleViewInterview(interview)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-slate-400" />
-                            View
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEditInterview(interview)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
-                          >
-                            <Pencil className="w-3.5 h-3.5 text-slate-400" />
-                            Edit
-                          </Button>
-                          {isAttended ? (
-                            <div className="group relative cursor-not-allowed">
+
+                          <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewInterview(interview)}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-slate-400" />
+                              View
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditInterview(interview)}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                            >
+                              <Pencil className="w-3.5 h-3.5 text-slate-400" />
+                              Edit
+                            </Button>
+                            {isAttended ? (
+                              <div className="group relative cursor-not-allowed">
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold opacity-40 pointer-events-none"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  Delete
+                                </Button>
+                              </div>
+                            ) : (
                               <Button
                                 variant="destructive"
                                 size="sm"
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold opacity-40 pointer-events-none"
+                                onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
+                                disabled={deleting === interview.id}
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200/30 text-rose-600 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/30 dark:text-rose-400 transition-all duration-200 shadow-sm"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                Delete
+                                {deleting === interview.id ? 'Deleting...' : 'Delete'}
                               </Button>
-                              <span className="absolute bottom-full right-0 mb-2 hidden group-hover:block w-48 p-2 rounded-xl bg-slate-900 text-[10px] text-white font-semibold text-center shadow-lg leading-normal z-10 animate-in fade-in slide-in-from-bottom-2 duration-150">
-                                Cannot delete this interview because it has already been attended by candidates.
-                              </span>
-                            </div>
-                          ) : (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
-                              disabled={deleting === interview.id}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200/30 text-rose-600 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/30 dark:text-rose-400 transition-all duration-200 shadow-sm"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              {deleting === interview.id ? 'Deleting...' : 'Delete'}
-                            </Button>
-                          )}
+                            )}
+                          </div>
                         </div>
-                      </div>
                       )
                     })}
                   </div>
@@ -940,126 +937,123 @@ const ManageInterviewsTab = () => {
                   const rowNumber = (page - 1) * pageSize + index + 1
                   const isAttended = interview.is_attended || false
                   return (
-                  <div
-                    key={interview.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
+                    <div
+                      key={interview.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
                       rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
-                  >
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
-                      {/* Row Number */}
-                      <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
-                        <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
-                          #{rowNumber}
-                        </span>
-                      </div>
-                      
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                          <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base tracking-tight truncate">
-                            {interview.name || interview.title}
-                          </h3>
-                          {isAttended && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/30">
-                              Attended
-                            </span>
-                          )}
+                    >
+                      <div className="flex items-start gap-4 flex-1 min-w-0">
+                        {/* Row Number */}
+                        <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
+                          <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
+                            #{rowNumber}
+                          </span>
                         </div>
-                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
-                          {interview.description || 'No description'}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-3 text-xs">
-                          <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
-                            <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
-                            <span>
-                              {interview.createdAt || (interview as any).created_at
-                                ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
-                                : 'N/A'}
-                            </span>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base tracking-tight truncate">
+                              {interview.name || interview.title}
+                            </h3>
+                            {isAttended && (
+                              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/30">
+                                Attended
+                              </span>
+                            )}
                           </div>
-                          {interview.interview_type && (
-                            <>
-                              <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                              <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
-                                {interview.interview_type}
+                          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
+                            {interview.description || 'No description'}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs">
+                            <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
+                              <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
+                              <span>
+                                {interview.createdAt || (interview as any).created_at
+                                  ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                                  : 'N/A'}
                               </span>
-                            </>
-                          )}
-                          {interview.role && (
-                            <>
-                              <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                              <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
-                                {interview.role}
-                              </span>
-                            </>
-                          )}
-                          {(interview.difficulty || interview.difficulty_level) && (
-                            <>
-                              <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                              <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-                                {interview.difficulty || interview.difficulty_level}
-                              </span>
-                            </>
-                          )}
-                          {interview.questionsCount !== undefined && (
-                            <>
-                              <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                              <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
-                                {interview.questionsCount} Questions
-                              </span>
-                            </>
-                          )}
+                            </div>
+                            {interview.interview_type && (
+                              <>
+                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
+                                  {interview.interview_type}
+                                </span>
+                              </>
+                            )}
+                            {interview.role && (
+                              <>
+                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                                  {interview.role}
+                                </span>
+                              </>
+                            )}
+                            {(interview.difficulty || interview.difficulty_level) && (
+                              <>
+                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
+                                  {interview.difficulty || interview.difficulty_level}
+                                </span>
+                              </>
+                            )}
+                            {interview.questionsCount !== undefined && (
+                              <>
+                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
+                                  {interview.questionsCount} Questions
+                                </span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewInterview(interview)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-slate-400" />
-                        View
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditInterview(interview)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
-                      >
-                        <Pencil className="w-3.5 h-3.5 text-slate-400" />
-                        Edit
-                      </Button>
-                      {isAttended ? (
-                        <div className="group relative cursor-not-allowed">
+
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleViewInterview(interview)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-slate-400" />
+                          View
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditInterview(interview)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                        >
+                          <Pencil className="w-3.5 h-3.5 text-slate-400" />
+                          Edit
+                        </Button>
+                        {isAttended ? (
+                          <div className="group relative cursor-not-allowed">
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold opacity-40 pointer-events-none"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </Button>
+                          </div>
+                        ) : (
                           <Button
                             variant="destructive"
                             size="sm"
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold opacity-40 pointer-events-none"
+                            onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
+                            disabled={deleting === interview.id}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200/30 text-rose-600 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/30 dark:text-rose-400 transition-all duration-200 shadow-sm"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            Delete
+                            {deleting === interview.id ? 'Deleting...' : 'Delete'}
                           </Button>
-                          <span className="absolute bottom-full right-0 mb-2 hidden group-hover:block w-48 p-2 rounded-xl bg-slate-900 text-[10px] text-white font-semibold text-center shadow-lg leading-normal z-10 animate-in fade-in slide-in-from-bottom-2 duration-150">
-                            Cannot delete this interview because it has already been attended by candidates.
-                          </span>
-                        </div>
-                      ) : (
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
-                          disabled={deleting === interview.id}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200/30 text-rose-600 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/30 dark:text-rose-400 transition-all duration-200 shadow-sm"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          {deleting === interview.id ? 'Deleting...' : 'Delete'}
-                        </Button>
-                      )}
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )
+                  )
                 })}
               </div>
             )}
@@ -1107,670 +1101,874 @@ const ManageInterviewsTab = () => {
         isLoading={deleting === confirmDialog.interviewId}
       />
 
-      {/* View Dialog */}
+      {/* View Dialog Fixed Flex/Scroll Layout */}
       <Dialog open={viewDialog.isOpen} onOpenChange={(open) => !open && setViewDialog({ isOpen: false, interview: null })}>
-        <DialogContent className="w-[95vw] md:w-full md:max-w-4xl max-h-[90vh] p-6 rounded-2xl flex flex-col gap-4 overflow-hidden">
-          <DialogHeader className="flex-shrink-0">
-            <DialogTitle className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {viewDialog.interview?.title || viewDialog.interview?.name || 'Interview Details'}
-            </DialogTitle>
-            <DialogDescription className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">
-              Complete interview information and questions
-            </DialogDescription>
-          </DialogHeader>
-          
-          <ScrollArea className="max-h-[60vh] md:max-h-[65vh] w-full pr-2">
-            <div className="space-y-6 pb-4 pr-1">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 bg-slate-50/50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Job Role</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1 truncate" title={viewDialog.interview?.role || 'Not specified'}>
-                    {viewDialog.interview?.role || 'Not specified'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Difficulty</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.difficulty || viewDialog.interview?.difficulty_level || 'Not specified'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Interview Type</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.interview_type || 'Not specified'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Total Questions</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.questionsCount !== undefined
-                      ? viewDialog.interview.questionsCount
-                      : (viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions)
-                          ? viewDialog.interview.questions.length
-                          : 0)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Duration</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.duration_minutes ? `${viewDialog.interview.duration_minutes} mins` : 'No limit'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Time Limit / Q</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.time_limit_per_question ? `${viewDialog.interview.time_limit_per_question} mins` : 'No limit'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Passing Criteria</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {(viewDialog.interview as any)?.passing_criteria ? `${(viewDialog.interview as any)?.passing_criteria}%` : 'Not specified'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Deadline</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.endDate || (viewDialog.interview as any)?.end_date
-                      ? new Date(viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.endDate || (viewDialog.interview as any)?.end_date).toLocaleDateString()
-                      : 'No deadline'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Created Date</p>
-                  <p className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mt-1">
-                    {viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at
-                      ? new Date(viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at).toLocaleDateString()
-                      : 'N/A'}
-                  </p>
-                </div>
+        <DialogContent className="max-w-3xl w-[95vw] max-h-[90vh] p-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
+          {/* Header */}
+          <div className="flex-shrink-0 px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                  {viewDialog.interview?.title || viewDialog.interview?.name || 'Interview Details'}
+                </h2>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Complete interview information and analytics</p>
               </div>
+              <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
+                {viewDialog.interview?.interview_type && (
+                  <span className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-[#9333ea] dark:text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-100/50 dark:border-purple-800/30">
+                    {viewDialog.interview.interview_type}
+                  </span>
+                )}
+                {(viewDialog.interview?.difficulty || viewDialog.interview?.difficulty_level) && (
+                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border ${
+                    (viewDialog.interview.difficulty || viewDialog.interview.difficulty_level) === 'Easy'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-100/50 dark:bg-emerald-950/20 dark:text-emerald-400'
+                      : (viewDialog.interview.difficulty || viewDialog.interview.difficulty_level) === 'Hard'
+                        ? 'bg-rose-50 text-rose-700 border-rose-100/50 dark:bg-rose-950/20 dark:text-rose-400'
+                        : 'bg-amber-50 text-amber-700 border-amber-100/50 dark:bg-amber-950/20 dark:text-amber-400'
+                  }`}>
+                    {viewDialog.interview.difficulty || viewDialog.interview.difficulty_level}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
 
-              <div className="rounded-xl border border-slate-100 bg-white p-4 dark:bg-slate-900 dark:border-slate-800 shadow-sm">
-                <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 mb-1.5 tracking-wider">Description</p>
-                <p className="text-sm whitespace-pre-wrap leading-relaxed text-slate-650 dark:text-slate-300">
-                  {viewDialog.interview?.description || 'No description available.'}
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+
+            {/* Meta info strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {[
+                { label: 'Job Role', value: viewDialog.interview?.role || 'Not specified' },
+                { label: 'Total Questions', value: String(viewDialog.interview?.questionsCount ?? (viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) ? viewDialog.interview.questions.length : 0)) },
+                { label: 'Duration', value: viewDialog.interview?.duration_minutes ? `${viewDialog.interview.duration_minutes} mins` : 'No limit' },
+                { label: 'Time Limit / Q', value: viewDialog.interview?.time_limit_per_question ? `${viewDialog.interview.time_limit_per_question} mins` : 'No limit' },
+                { label: 'Passing Criteria', value: (viewDialog.interview as any)?.passing_criteria ? `${(viewDialog.interview as any)?.passing_criteria}%` : 'Not set' },
+                { label: 'Deadline', value: (viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date) ? new Date(viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date).toLocaleDateString() : 'No deadline' },
+                { label: 'Created', value: (viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at) ? new Date(viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at).toLocaleDateString() : 'N/A' },
+              ].map(({ label, value }) => (
+                <div key={label} className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800 min-w-0">
+                  <p className="text-[9px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-wider mb-1">{label}</p>
+                  <p className="text-sm font-extrabold text-slate-700 dark:text-slate-200 break-words leading-snug" title={value}>{value}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Description */}
+            {viewDialog.interview?.description && (
+              <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 p-4">
+                <p className="text-[9px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-wider mb-2">Description</p>
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
+                  {viewDialog.interview.description}
                 </p>
               </div>
+            )}
 
-              {/* Detailed Statistics & Info */}
-              {viewDialog.interview && (viewDialog.interview as any).status !== undefined ? (
-                <div className="space-y-4 border-t pt-5 border-slate-100 dark:border-slate-800">
-                  <h4 className="text-sm font-black text-slate-800 dark:text-slate-200 tracking-tight">Assignment & Performance Analytics</h4>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-                    <div className="rounded-xl bg-purple-50/50 p-4 dark:bg-purple-950/20 border border-purple-100/30">
-                      <p className="text-[10px] uppercase font-black tracking-wider text-purple-500 dark:text-purple-400">Status</p>
-                      <span className={`inline-flex items-center mt-2 px-3 py-0.5 rounded-full text-xs font-black uppercase tracking-wider leading-5 ${
-                        (viewDialog.interview as any).status === 'Completed'
-                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-400'
-                          : (viewDialog.interview as any).status === 'Active'
-                          ? 'bg-[#9333ea]/10 text-[#9333ea] border border-[#9333ea]/20 dark:bg-[#9333ea]/20 dark:text-purple-300'
-                          : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-400'
-                      }`}>
-                        {(viewDialog.interview as any).status}
-                      </span>
-                    </div>
+            {/* Assignment & Performance Analytics */}
+            {viewDialog.interview && (viewDialog.interview as any).status !== undefined ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="h-3.5 w-3.5 text-[#9333ea]" />
+                  <h3 className="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">Assignment &amp; Performance Analytics</h3>
+                </div>
 
-                    <div className="rounded-xl bg-blue-50/50 p-4 dark:bg-blue-950/20 border border-blue-100/30">
-                      <p className="text-[10px] uppercase font-black tracking-wider text-blue-500 dark:text-blue-400">Attempts</p>
-                      <p className="text-xl font-black text-slate-800 dark:text-slate-100 mt-1">{(viewDialog.interview as any).number_of_attempts}</p>
-                    </div>
-
-                    <div className="rounded-xl bg-emerald-50/50 p-4 dark:bg-emerald-950/20 border border-emerald-100/30">
-                      <p className="text-[10px] uppercase font-black tracking-wider text-emerald-500 dark:text-emerald-400">Avg Score</p>
-                      <p className="text-xl font-black text-slate-800 dark:text-slate-100 mt-1">
-                        {(viewDialog.interview as any).average_score !== undefined ? `${(viewDialog.interview as any).average_score}%` : 'N/A'}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-orange-50/50 p-4 dark:bg-orange-950/20 border border-orange-100/30">
-                      <p className="text-[10px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400">Assigned Batches</p>
-                      <p className="text-sm font-extrabold truncate text-slate-800 dark:text-slate-100 mt-1" title={(viewDialog.interview as any).assigned_batches?.join(', ')}>
-                        {(viewDialog.interview as any).assigned_batches?.length > 0 ? (viewDialog.interview as any).assigned_batches.join(', ') : 'None'}
-                      </p>
+                {/* Stat cards row */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="rounded-xl border border-purple-100/60 dark:border-purple-900/30 bg-purple-50/60 dark:bg-purple-950/15 p-3.5">
+                    <p className="text-[9px] uppercase font-black tracking-wider text-purple-500 dark:text-purple-400 mb-2">Status</p>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                      (viewDialog.interview as any).status === 'Completed'
+                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+                        : (viewDialog.interview as any).status === 'Active'
+                          ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    }`}>
+                      {(viewDialog.interview as any).status}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-blue-100/60 dark:border-blue-900/30 bg-blue-50/60 dark:bg-blue-950/15 p-3.5">
+                    <p className="text-[9px] uppercase font-black tracking-wider text-blue-500 dark:text-blue-400 mb-1">Attempts</p>
+                    <p className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none">{(viewDialog.interview as any).number_of_attempts ?? 0}</p>
+                  </div>
+                  <div className="rounded-xl border border-emerald-100/60 dark:border-emerald-900/30 bg-emerald-50/60 dark:bg-emerald-950/15 p-3.5">
+                    <p className="text-[9px] uppercase font-black tracking-wider text-emerald-500 dark:text-emerald-400 mb-1">Avg Score</p>
+                    <p className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none">
+                      {(viewDialog.interview as any).average_score !== undefined ? `${(viewDialog.interview as any).average_score}%` : '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-orange-100/60 dark:border-orange-900/30 bg-orange-50/60 dark:bg-orange-950/15 p-3.5">
+                    <p className="text-[9px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400 mb-2">Batches</p>
+                    <div className="flex flex-wrap gap-1">
+                      {(viewDialog.interview as any).assigned_batches?.length > 0
+                        ? (viewDialog.interview as any).assigned_batches.map((b: string) => (
+                            <span key={b} className="px-1.5 py-0.5 rounded text-[9px] font-black bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300">{b}</span>
+                          ))
+                        : <span className="text-sm font-black text-slate-400">None</span>
+                      }
                     </div>
                   </div>
+                </div>
 
-                  {/* Completion Stats Summary */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-center bg-slate-50/50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-xs font-semibold">
-                    <div>
-                      <p className="text-slate-400 dark:text-slate-500 text-[10px] uppercase font-bold tracking-wider">Total Assigned</p>
-                      <p className="text-lg font-black text-slate-800 dark:text-slate-100 mt-1">{(viewDialog.interview as any).completion_statistics?.total_assigned || 0}</p>
-                    </div>
-                    <div>
-                      <p className="text-emerald-500 text-[10px] uppercase font-bold tracking-wider">Completed</p>
-                      <p className="text-lg font-black text-emerald-600 mt-1">{(viewDialog.interview as any).completion_statistics?.completed || 0}</p>
-                    </div>
-                    <div>
-                      <p className="text-blue-500 text-[10px] uppercase font-bold tracking-wider">In Progress</p>
-                      <p className="text-lg font-black text-blue-600 mt-1">{(viewDialog.interview as any).completion_statistics?.in_progress || 0}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-400 dark:text-slate-500 text-[10px] uppercase font-bold tracking-wider">Pending</p>
-                      <p className="text-lg font-black text-slate-600 dark:text-slate-400 mt-1">{(viewDialog.interview as any).completion_statistics?.pending || 0}</p>
-                    </div>
-                  </div>
-
-                  {/* Assigned Students list */}
-                  {((viewDialog.interview as any).assigned_students || []).length > 0 && (
-                    <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
-                      <div className="bg-slate-50 dark:bg-slate-900/80 px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                        <p className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">Assigned Students ({(viewDialog.interview as any).assigned_students.length})</p>
+                {/* Completion stats bar */}
+                <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden">
+                  <div className="grid grid-cols-4 divide-x divide-slate-100 dark:divide-slate-800">
+                    {[
+                      { label: 'Total Assigned', value: (viewDialog.interview as any).completion_statistics?.total_assigned ?? 0, color: 'text-slate-700 dark:text-slate-200' },
+                      { label: 'Completed', value: (viewDialog.interview as any).completion_statistics?.completed ?? 0, color: 'text-emerald-600 dark:text-emerald-400' },
+                      { label: 'In Progress', value: (viewDialog.interview as any).completion_statistics?.in_progress ?? 0, color: 'text-blue-600 dark:text-blue-400' },
+                      { label: 'Pending', value: (viewDialog.interview as any).completion_statistics?.pending ?? 0, color: 'text-slate-400 dark:text-slate-500' },
+                    ].map(({ label, value, color }) => (
+                      <div key={label} className="text-center py-3.5 px-2">
+                        <p className={`text-xl font-black leading-none ${color}`}>{value}</p>
+                        <p className="text-[9px] uppercase font-bold text-slate-400 tracking-wider mt-1.5">{label}</p>
                       </div>
-                      <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-48 overflow-y-auto">
-                        {((viewDialog.interview as any).assigned_students).map((student: any) => (
-                          <div key={student.id} className="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                            <div>
-                              <p className="font-extrabold text-slate-850 dark:text-slate-200">{student.name}</p>
-                              <p className="text-[10px] text-slate-400 mt-0.5">{student.email}</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                                student.status === 'completed'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/30'
-                                  : student.status === 'in_progress'
+                    ))}
+                  </div>
+                </div>
+
+                {/* Assigned Students list */}
+                {((viewDialog.interview as any).assigned_students || []).length > 0 && (
+                  <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
+                    <div className="bg-slate-50 dark:bg-slate-900/80 px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+                      <p className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        Assigned Students ({(viewDialog.interview as any).assigned_students.length})
+                      </p>
+                    </div>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto">
+                      {((viewDialog.interview as any).assigned_students).map((student: any) => (
+                        <div key={student.id} className="px-4 py-3 flex items-center gap-3 text-xs hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                          {/* Avatar */}
+                          <div className="w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                            <span className="text-[10px] font-black text-purple-600 dark:text-purple-400">
+                              {(student.name || '?').charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                          {/* Name + Email */}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-extrabold text-slate-800 dark:text-slate-200 truncate">{student.name}</p>
+                            <p className="text-[10px] text-slate-400 truncate mt-0.5">{student.email}</p>
+                          </div>
+                          {/* Status + Score */}
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${
+                              student.status === 'completed'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/30'
+                                : student.status === 'in_progress'
                                   ? 'bg-blue-50 text-blue-700 border border-blue-200/30'
-                                  : 'bg-slate-100 text-slate-700 border border-slate-200/30 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-750'
-                              }`}>
-                                {student.status}
+                                  : 'bg-slate-100 text-slate-600 border border-slate-200/30 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                            }`}>
+                              {student.status?.replace('_', ' ')}
+                            </span>
+                            {student.status === 'completed' && student.percentage !== null && (
+                              <span className="font-black text-slate-700 dark:text-slate-200 text-xs">
+                                {student.percentage}%
                               </span>
-                              {student.status === 'completed' && student.percentage !== null && (
-                                <span className="font-black text-slate-800 dark:text-slate-100">
-                                  {student.percentage}%
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-center py-8 gap-2.5 text-xs text-slate-400 font-semibold bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-slate-100 dark:border-slate-800">
+                <span className="w-4 h-4 border-2 border-t-transparent border-[#9333ea] rounded-full animate-spin flex-shrink-0" />
+                Loading assignment &amp; performance data...
+              </div>
+            )}
+
+            {/* Questions */}
+            <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+              <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <p className="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider">Questions</p>
+                <span className="text-[10px] font-black text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                  {viewDialog.interview?.questions?.length ?? 0}
+                </span>
+              </div>
+              <div className="p-4 space-y-3">
+                {viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) && viewDialog.interview.questions.length > 0 ? (
+                  viewDialog.interview.questions.map((question: any, index: number) => {
+                    const type = normalizeInterviewType(viewDialog.interview?.interview_type);
+                    return (
+                      <div key={question?.id || index} className="rounded-xl bg-slate-50/50 p-4 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-[#9333ea]/30 transition-colors">
+                        {type === 'Aptitude Round' ? (
+                          <>
+                            {/* Aptitude Question Layout */}
+                            <div className="flex items-start justify-between gap-4 mb-2">
+                              <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <span className="inline-flex px-2 py-0.5 bg-[#9333ea]/10 text-[#9333ea] dark:bg-purple-900/30 dark:text-purple-300 rounded text-xs font-black">Q{index + 1}</span>
+                                {question?.question || 'Untitled Question'}
+                              </p>
+                              {question?.difficulty && (
+                                <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
+                                  {question.difficulty}
                                 </span>
                               )}
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center justify-center py-6 gap-2 text-xs text-muted-foreground font-semibold">
-                  <span className="w-4 h-4 border-2 border-t-transparent border-[#9333ea] rounded-full animate-spin"></span>
-                  Loading assignments & performance stats...
-                </div>
-              )}
-
-              <div className="rounded-xl border border-slate-100 bg-white p-4 dark:bg-slate-900 dark:border-slate-800 shadow-sm">
-                <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 mb-3 tracking-wider">Questions</p>
-                <div className="space-y-4">
-                  {viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) && viewDialog.interview.questions.length > 0 ? (
-                    viewDialog.interview.questions.map((question: any, index: number) => {
-                      const type = normalizeInterviewType(viewDialog.interview?.interview_type);
-                      return (
-                        <div key={question?.id || index} className="rounded-xl bg-slate-50/50 p-4 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-[#9333ea]/30 transition-colors">
-                          {type === 'Aptitude Round' ? (
-                            <>
-                              {/* Aptitude Question Layout */}
-                              <div className="flex items-start justify-between gap-4 mb-2">
-                                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                  <span className="inline-flex px-2 py-0.5 bg-[#9333ea]/10 text-[#9333ea] dark:bg-purple-900/30 dark:text-purple-300 rounded text-xs font-black">Q{index + 1}</span>
-                                  {question?.question || 'Untitled Question'}
-                                </p>
-                                {question?.difficulty && (
-                                  <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
-                                    {question.difficulty}
-                                  </span>
-                                )}
-                              </div>
-                              {question?.options && Array.isArray(question.options) && (
-                                <div className="mt-3.5 space-y-2">
-                                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Options:</p>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
-                                    {question.options.map((option: string, idx: number) => {
-                                      const optionLetter = String.fromCharCode(65 + idx);
-                                      const isCorrect = String(idx + 1) === String(question.correctAnswer) || 
-                                                        optionLetter === String(question.correctAnswer)?.toUpperCase() || 
-                                                        option === question.correctAnswer;
-                                      return (
-                                        <div key={idx} className={`text-xs pl-3 py-2 rounded-lg border flex items-center gap-2 font-medium transition-colors ${
-                                          isCorrect
-                                            ? 'bg-emerald-50/80 border-emerald-200 text-emerald-700 dark:bg-emerald-950/35 dark:border-emerald-800/80 dark:text-emerald-400'
-                                            : 'bg-white border-slate-100 text-slate-600 dark:bg-slate-850 dark:border-slate-800/50 dark:text-slate-300'
+                            {question?.options && Array.isArray(question.options) && (
+                              <div className="mt-3.5 space-y-2">
+                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Options:</p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
+                                  {question.options.map((option: string, idx: number) => {
+                                    const optionLetter = String.fromCharCode(65 + idx);
+                                    const isCorrect = String(idx + 1) === String(question.correctAnswer) ||
+                                      optionLetter === String(question.correctAnswer)?.toUpperCase() ||
+                                      option === question.correctAnswer;
+                                    return (
+                                      <div key={idx} className={`text-xs pl-3 py-2 rounded-lg border flex items-center gap-2 font-medium transition-colors ${isCorrect
+                                          ? 'bg-emerald-50/80 border-emerald-200 text-emerald-700 dark:bg-emerald-950/35 dark:border-emerald-800/80 dark:text-emerald-400'
+                                          : 'bg-white border-slate-100 text-slate-600 dark:bg-slate-850 dark:border-slate-800/50 dark:text-slate-300'
                                         }`}>
-                                          <span className={`font-black ${isCorrect ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-550'}`}>
-                                            {optionLetter}.
-                                          </span> 
-                                          <span className="flex-1">{option}</span>
-                                          {isCorrect && (
-                                            <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 px-1.5 py-0.5 rounded mr-2">
-                                              Correct
-                                            </span>
-                                          )}
-                                        </div>
-                                      )
-                                    })}
-                                  </div>
+                                        <span className={`font-black ${isCorrect ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-550'}`}>
+                                          {optionLetter}.
+                                        </span>
+                                        <span className="flex-1">{option}</span>
+                                        {isCorrect && (
+                                          <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 px-1.5 py-0.5 rounded mr-2">
+                                            Correct
+                                          </span>
+                                        )}
+                                      </div>
+                                    )
+                                  })}
                                 </div>
-                              )}
-                            </>
-                          ) : type === 'Coding Round' ? (
-                            <>
-                              {/* Coding Question Layout */}
-                              <div className="flex items-start justify-between gap-4 mb-2">
-                                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                  <span className="inline-flex px-2 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded text-xs font-black">Q{index + 1}</span>
-                                  {question?.title || 'Untitled Problem'}
-                                </p>
-                                {(question?.difficulty || question?.difficulty_level) && (
-                                  <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
-                                    {question.difficulty || question.difficulty_level}
-                                  </span>
-                                )}
                               </div>
-                              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 whitespace-pre-wrap pl-1.5">
-                                {question?.description || 'No description available.'}
+                            )}
+                          </>
+                        ) : type === 'Coding Round' ? (
+                          <>
+                            {/* Coding Question Layout */}
+                            <div className="flex items-start justify-between gap-4 mb-2">
+                              <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <span className="inline-flex px-2 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded text-xs font-black">Q{index + 1}</span>
+                                {question?.title || 'Untitled Problem'}
                               </p>
-                              <div className="mt-3.5 space-y-2 pl-1.5">
-                                {(question?.sampleInput || question?.sampleOutput || question?.sampleTestCases?.[0]) && (
-                                  <div className="text-[11px] border border-slate-100 dark:border-slate-800 rounded-lg p-2.5 bg-white dark:bg-slate-850">
-                                    <p className="font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[9px] mb-1.5">Sample Test Case</p>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                      <div>
-                                        <span className="text-slate-400 font-semibold">Input:</span>
-                                        <pre className="mt-1 p-2 bg-slate-50 dark:bg-slate-900 rounded font-mono text-[10px] overflow-x-auto border border-slate-100 dark:border-slate-800">
-                                          {question.sampleInput || question.sampleTestCases?.[0]?.input || 'None'}
-                                        </pre>
-                                      </div>
-                                      <div>
-                                        <span className="text-slate-400 font-semibold">Output:</span>
-                                        <pre className="mt-1 p-2 bg-slate-50 dark:bg-slate-900 rounded font-mono text-[10px] overflow-x-auto border border-slate-100 dark:border-slate-800">
-                                          {question.sampleOutput || question.sampleTestCases?.[0]?.output || 'None'}
-                                        </pre>
-                                      </div>
+                              {(question?.difficulty || question?.difficulty_level) && (
+                                <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
+                                  {question.difficulty || question.difficulty_level}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 whitespace-pre-wrap pl-1.5">
+                              {question?.description || 'No description available.'}
+                            </p>
+                            <div className="mt-3.5 space-y-2 pl-1.5">
+                              {(question?.sampleInput || question?.sampleOutput || question?.sampleTestCases?.[0]) && (
+                                <div className="text-[11px] border border-slate-100 dark:border-slate-800 rounded-lg p-2.5 bg-white dark:bg-slate-850">
+                                  <p className="font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[9px] mb-1.5">Sample Test Case</p>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                      <span className="text-slate-400 font-semibold">Input:</span>
+                                      <pre className="mt-1 p-2 bg-slate-50 dark:bg-slate-900 rounded font-mono text-[10px] overflow-x-auto border border-slate-100 dark:border-slate-800">
+                                        {question.sampleInput || question.sampleTestCases?.[0]?.input || 'None'}
+                                      </pre>
+                                    </div>
+                                    <div>
+                                      <span className="text-slate-400 font-semibold">Output:</span>
+                                      <pre className="mt-1 p-2 bg-slate-50 dark:bg-slate-900 rounded font-mono text-[10px] overflow-x-auto border border-slate-100 dark:border-slate-800">
+                                        {question.sampleOutput || question.sampleTestCases?.[0]?.output || 'None'}
+                                      </pre>
                                     </div>
                                   </div>
-                                )}
-                                {(question?.constraints || question?.inputFormat || question?.outputFormat) && (
-                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 p-2.5 rounded-lg">
-                                    {question.constraints && (
-                                      <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Constraints:</span> {question.constraints}</p>
-                                    )}
-                                    {question.inputFormat && (
-                                      <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Input Format:</span> {question.inputFormat}</p>
-                                    )}
-                                    {question.outputFormat && (
-                                      <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Output Format:</span> {question.outputFormat}</p>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              {/* Live Voice / Technical Question Layout */}
-                              <div className="flex items-start justify-between gap-4 mb-2">
-                                <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                  <span className="inline-flex px-2 py-0.5 bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400 rounded text-xs font-black">Q{index + 1}</span>
-                                  {question?.question || 'Untitled Question'}
-                                </p>
-                                {(question?.difficulty || question?.difficulty_level) && (
-                                  <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
-                                    {question.difficulty || question.difficulty_level}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-2 mt-2 pl-1.5">
-                                {(question?.topic || question?.category) && (
-                                  <span className="text-[9px] font-extrabold uppercase bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-300 px-2 py-0.5 rounded border border-purple-100/30 dark:border-purple-900/30">
-                                    Topic: {question.topic || question.category}
-                                  </span>
-                                )}
-                              </div>
-                              {(question?.followUpPrompt || question?.follow_up) && (
-                                <div className="mt-3.5 pl-2.5 border-l-2 border-purple-300 dark:border-purple-800 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 italic bg-white dark:bg-slate-850 p-2.5 rounded-r-lg border border-l-0 border-slate-100 dark:border-slate-800">
-                                  <span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] block mb-1">Follow-up Prompt</span>
-                                  {question.followUpPrompt || question.follow_up}
                                 </div>
                               )}
-                            </>
-                          )}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No questions available.</p>
-                  )}
-                </div>
+                              {(question?.constraints || question?.inputFormat || question?.outputFormat) && (
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 p-2.5 rounded-lg">
+                                  {question.constraints && (
+                                    <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Constraints:</span> {question.constraints}</p>
+                                  )}
+                                  {question.inputFormat && (
+                                    <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Input Format:</span> {question.inputFormat}</p>
+                                  )}
+                                  {question.outputFormat && (
+                                    <p><span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] mr-1.5">Output Format:</span> {question.outputFormat}</p>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            {/* Live Voice / Technical Question Layout */}
+                            <div className="flex items-start justify-between gap-4 mb-2">
+                              <p className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <span className="inline-flex px-2 py-0.5 bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400 rounded text-xs font-black">Q{index + 1}</span>
+                                {question?.question || 'Untitled Question'}
+                              </p>
+                              {(question?.difficulty || question?.difficulty_level) && (
+                                <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-slate-150 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50">
+                                  {question.difficulty || question.difficulty_level}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 mt-2 pl-1.5">
+                              {(question?.topic || question?.category) && (
+                                <span className="text-[9px] font-extrabold uppercase bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-300 px-2 py-0.5 rounded border border-purple-100/30 dark:border-purple-900/30">
+                                  Topic: {question.topic || question.category}
+                                </span>
+                              )}
+                            </div>
+                            {(question?.followUpPrompt || question?.follow_up) && (
+                              <div className="mt-3.5 pl-2.5 border-l-2 border-purple-300 dark:border-purple-800 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 italic bg-white dark:bg-slate-850 p-2.5 rounded-r-lg border border-l-0 border-slate-100 dark:border-slate-800">
+                                <span className="font-extrabold text-slate-400 uppercase tracking-wider text-[9px] block mb-1">Follow-up Prompt</span>
+                                {question.followUpPrompt || question.follow_up}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-sm text-slate-400 text-center py-5">No questions available.</p>
+                )}
               </div>
             </div>
-          </ScrollArea>
-          
-          <DialogFooter className="flex-shrink-0 border-t pt-4 mt-2 border-slate-100 dark:border-slate-800 flex items-center justify-end">
+
+          </div>
+
+          {/* Footer */}
+          <div className="flex-shrink-0 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end">
             <Button
               variant="outline"
               onClick={() => setViewDialog({ isOpen: false, interview: null })}
-              className="rounded-xl text-xs font-bold px-4 py-2 border-slate-200 dark:border-slate-800"
+              className="rounded-xl text-xs font-bold px-5 h-9 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"
             >
               Close
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
-      {/* Edit Dialog */}
+      {/* Edit Dialog Fixed Flex/Scroll Layout */}
       <Dialog open={editDialog.isOpen} onOpenChange={(open) => !open && closeEditDialog()}>
-        <DialogContent className="w-[95vw] md:w-full md:max-w-4xl max-h-[90vh] p-6 rounded-2xl flex flex-col gap-4 overflow-hidden">
-          <DialogHeader className="flex-shrink-0">
+        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] p-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl">
+          <DialogHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
             <DialogTitle className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Edit Interview</DialogTitle>
             <DialogDescription className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">
               Update interview details and questions
             </DialogDescription>
           </DialogHeader>
-          
-          <Tabs defaultValue="details" className="w-full flex flex-col flex-1 min-h-0 overflow-hidden">
-            <TabsList className="grid w-full grid-cols-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex-shrink-0">
-              <TabsTrigger value="details" className="rounded-lg">Interview Details</TabsTrigger>
-              <TabsTrigger value="questions" className="rounded-lg">Questions ({editDialog.questions.length})</TabsTrigger>
-            </TabsList>
-            
-            <div className="flex-grow min-h-0 flex flex-col overflow-hidden">
-              <TabsContent value="details" className="flex-grow flex flex-col min-h-0 mt-0 focus-visible:outline-none overflow-hidden">
-                <ScrollArea className="max-h-[50vh] md:max-h-[55vh] w-full pr-4">
-                  <div className="space-y-4 pb-4">
+
+          <Tabs defaultValue="details" className="w-full flex flex-col flex-1 h-full overflow-hidden">
+            <div className="px-6 pt-4 flex-shrink-0">
+              <TabsList className="grid w-full grid-cols-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                <TabsTrigger value="details" className="rounded-lg">Interview Details</TabsTrigger>
+                <TabsTrigger value="questions" className="rounded-lg">Questions ({editDialog.questions.length})</TabsTrigger>
+              </TabsList>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              <TabsContent value="details" className="m-0 focus-visible:outline-none">
+                <div className="space-y-4 pb-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="interview-name" className="text-xs font-bold text-slate-500">Interview Name *</Label>
+                    <Input
+                      id="interview-name"
+                      value={editDialog.name}
+                      onChange={(e) => setEditDialog((current) => ({ ...current, name: e.target.value }))}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="interview-name" className="text-xs font-bold text-slate-500">Interview Name *</Label>
+                      <Label htmlFor="interview-type" className="text-xs font-bold text-slate-500">Interview Type</Label>
+                      <Select
+                        value={editDialog.interviewType || ''}
+                        onValueChange={(value) => setEditDialog((current) => ({ ...current, interviewType: value }))}
+                      >
+                        <SelectTrigger id="interview-type" className="h-10 rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Coding Round">Coding Round</SelectItem>
+                          <SelectItem value="Aptitude Round">Aptitude Round</SelectItem>
+                          <SelectItem value="Technical">Technical</SelectItem>
+                          <SelectItem value="Live Voice">Live Voice</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-difficulty" className="text-xs font-bold text-slate-500">Difficulty</Label>
+                      <Select
+                        value={editDialog.difficultyLevel || ''}
+                        onValueChange={(value) => setEditDialog((current) => ({ ...current, difficultyLevel: value }))}
+                      >
+                        <SelectTrigger id="interview-difficulty" className="h-10 rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Easy">Easy</SelectItem>
+                          <SelectItem value="Medium">Medium</SelectItem>
+                          <SelectItem value="Hard">Hard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-deadline" className="text-xs font-bold text-slate-500">Deadline *</Label>
+                      {
+                        (() => {
+                          const today = new Date().toISOString().split('T')[0]
+                          return (
+                            <Input
+                              id="interview-deadline"
+                              type="date"
+                              value={editDialog.deadline}
+                              min={today}
+                              onChange={(e) => setEditDialog((current) => ({ ...current, deadline: e.target.value }))}
+                              className="h-10 rounded-xl"
+                            />
+                          )
+                        })()
+                      }
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-role" className="text-xs font-bold text-slate-500">Job Role</Label>
                       <Input
-                        id="interview-name"
-                        value={editDialog.name}
-                        onChange={(e) => setEditDialog((current) => ({ ...current, name: e.target.value }))}
+                        id="interview-role"
+                        value={editDialog.role}
+                        placeholder="e.g. Software Engineer"
+                        onChange={(e) => setEditDialog((current) => ({ ...current, role: e.target.value }))}
                         className="h-10 rounded-xl"
                       />
                     </div>
+                  </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-type" className="text-xs font-bold text-slate-500">Interview Type</Label>
-                        <Select
-                          value={editDialog.interviewType || ''}
-                          onValueChange={(value) => setEditDialog((current) => ({ ...current, interviewType: value }))}
-                        >
-                          <SelectTrigger id="interview-type" className="h-10 rounded-xl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Coding Round">Coding Round</SelectItem>
-                            <SelectItem value="Aptitude Round">Aptitude Round</SelectItem>
-                            <SelectItem value="Technical">Technical</SelectItem>
-                            <SelectItem value="Live Voice">Live Voice</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-difficulty" className="text-xs font-bold text-slate-500">Difficulty</Label>
-                        <Select
-                          value={editDialog.difficultyLevel || ''}
-                          onValueChange={(value) => setEditDialog((current) => ({ ...current, difficultyLevel: value }))}
-                        >
-                          <SelectTrigger id="interview-difficulty" className="h-10 rounded-xl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Easy">Easy</SelectItem>
-                            <SelectItem value="Medium">Medium</SelectItem>
-                            <SelectItem value="Hard">Hard</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-deadline" className="text-xs font-bold text-slate-500">Deadline *</Label>
-                        {
-                          (() => {
-                            const today = new Date().toISOString().split('T')[0]
-                            return (
-                              <Input
-                                id="interview-deadline"
-                                type="date"
-                                value={editDialog.deadline}
-                                min={today}
-                                onChange={(e) => setEditDialog((current) => ({ ...current, deadline: e.target.value }))}
-                                className="h-10 rounded-xl"
-                              />
-                            )
-                          })()
-                        }
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-role" className="text-xs font-bold text-slate-500">Job Role</Label>
-                        <Input
-                          id="interview-role"
-                          value={editDialog.role}
-                          placeholder="e.g. Software Engineer"
-                          onChange={(e) => setEditDialog((current) => ({ ...current, role: e.target.value }))}
-                          className="h-10 rounded-xl"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-passing-criteria" className="text-xs font-bold text-slate-500">Passing Criteria (%)</Label>
-                        <Input
-                          id="interview-passing-criteria"
-                          value={editDialog.passingCriteria}
-                          placeholder="e.g. 40"
-                          onChange={(e) => setEditDialog((current) => ({ ...current, passingCriteria: e.target.value }))}
-                          className="h-10 rounded-xl"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-duration" className="text-xs font-bold text-slate-500">Duration (Minutes)</Label>
-                        <Input
-                          id="interview-duration"
-                          value={editDialog.durationMinutes}
-                          placeholder="e.g. 60 (blank for no limit)"
-                          onChange={(e) => setEditDialog((current) => ({ ...current, durationMinutes: e.target.value }))}
-                          className="h-10 rounded-xl"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="interview-time-limit-per-q" className="text-xs font-bold text-slate-500">Time Limit / Question (Mins)</Label>
-                        <Input
-                          id="interview-time-limit-per-q"
-                          value={editDialog.timeLimitPerQuestion}
-                          placeholder="e.g. 5 (0 for no limit)"
-                          onChange={(e) => setEditDialog((current) => ({ ...current, timeLimitPerQuestion: e.target.value }))}
-                          className="h-10 rounded-xl"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="interview-description" className="text-xs font-bold text-slate-500">Description</Label>
-                      <Textarea
-                        id="interview-description"
-                        value={editDialog.description}
-                        onChange={(e) => setEditDialog((current) => ({ ...current, description: e.target.value }))}
-                        className="min-h-28 rounded-xl"
+                      <Label htmlFor="interview-passing-criteria" className="text-xs font-bold text-slate-500">Passing Criteria (%)</Label>
+                      <Input
+                        id="interview-passing-criteria"
+                        value={editDialog.passingCriteria}
+                        placeholder="e.g. 40"
+                        onChange={(e) => setEditDialog((current) => ({ ...current, passingCriteria: e.target.value }))}
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-duration" className="text-xs font-bold text-slate-500">Duration (Minutes)</Label>
+                      <Input
+                        id="interview-duration"
+                        value={editDialog.durationMinutes}
+                        placeholder="e.g. 60 (blank for no limit)"
+                        onChange={(e) => setEditDialog((current) => ({ ...current, durationMinutes: e.target.value }))}
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-time-limit-per-q" className="text-xs font-bold text-slate-500">Time Limit / Question (Mins)</Label>
+                      <Input
+                        id="interview-time-limit-per-q"
+                        value={editDialog.timeLimitPerQuestion}
+                        placeholder="e.g. 5 (0 for no limit)"
+                        onChange={(e) => setEditDialog((current) => ({ ...current, timeLimitPerQuestion: e.target.value }))}
+                        className="h-10 rounded-xl"
                       />
                     </div>
                   </div>
-                </ScrollArea>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="interview-description" className="text-xs font-bold text-slate-500">Description</Label>
+                    <Textarea
+                      id="interview-description"
+                      value={editDialog.description}
+                      onChange={(e) => setEditDialog((current) => ({ ...current, description: e.target.value }))}
+                      className="min-h-[120px] rounded-xl"
+                    />
+                  </div>
+                </div>
               </TabsContent>
 
-              <TabsContent value="questions" className="flex-grow flex flex-col min-h-0 mt-0 focus-visible:outline-none overflow-hidden">
-                <ScrollArea className="max-h-[50vh] md:max-h-[55vh] w-full pr-4">
-                  <div className="space-y-4 pb-4 pr-1">
-                    <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                      <p className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                        {editDialog.interviewType === 'Aptitude Round' ? 'Aptitude Questions' : 'Coding Challenges'}
-                      </p>
-                      <Button onClick={addQuestion} size="sm" variant="outline" className="rounded-lg text-xs font-bold gap-1 h-8">
-                        <Plus className="h-4 w-4" />
-                        Add Question
-                      </Button>
-                    </div>
+              <TabsContent value="questions" className="m-0 focus-visible:outline-none">
+                <div className="space-y-4 pb-4">
+                  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <p className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                      {editDialog.interviewType === 'Aptitude Round' ? 'Aptitude Questions' : 'Coding Challenges'}
+                    </p>
+                    <Button onClick={addQuestion} size="sm" variant="outline" className="rounded-lg text-xs font-bold gap-1 h-8">
+                      <Plus className="h-4 w-4" />
+                      Add Question
+                    </Button>
+                  </div>
 
-                    {editDialog.questions.length === 0 ? (
-                      <div className="text-center py-12 text-slate-400 border-2 border-dashed rounded-xl border-slate-200 dark:border-slate-800">
-                        No questions added yet. Click "Add Question" to create one.
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {editDialog.questions.map((question, qIndex) => (
-                          <Card key={qIndex} className="border border-slate-200/85 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                            <CardHeader className="flex flex-row items-center justify-between bg-slate-50/50 dark:bg-slate-900/50 py-3 px-4 border-b border-slate-100 dark:border-slate-800">
-                              <CardTitle className="text-sm font-black text-slate-800 dark:text-slate-200">
-                                Question {qIndex + 1}
-                              </CardTitle>
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  type="button"
-                                  disabled={qIndex === 0}
-                                  onClick={() => moveQuestion(qIndex, 'up')}
-                                  className="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                >
-                                  <ChevronUp className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  type="button"
-                                  disabled={qIndex === editDialog.questions.length - 1}
-                                  onClick={() => moveQuestion(qIndex, 'down')}
-                                  className="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                >
-                                  <ChevronDown className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  type="button"
-                                  onClick={() => removeQuestion(qIndex)}
-                                  className="h-8 w-8 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </CardHeader>
-                            
-                            <CardContent className="space-y-4 p-5">
-                              {editDialog.interviewType === 'Aptitude Round' ? (
-                                <>
+                  {editDialog.questions.length === 0 ? (
+                    <div className="text-center py-12 text-slate-400 border-2 border-dashed rounded-xl border-slate-200 dark:border-slate-800">
+                      No questions added yet. Click "Add Question" to create one.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {editDialog.questions.map((question, qIndex) => (
+                        <Card key={qIndex} className="border border-slate-200/85 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                          <CardHeader className="flex flex-row items-center justify-between bg-slate-50/50 dark:bg-slate-900/50 py-3 px-4 border-b border-slate-100 dark:border-slate-800">
+                            <CardTitle className="text-sm font-black text-slate-800 dark:text-slate-200">
+                              Question {qIndex + 1}
+                            </CardTitle>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                type="button"
+                                disabled={qIndex === 0}
+                                onClick={() => moveQuestion(qIndex, 'up')}
+                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              >
+                                <ChevronUp className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                type="button"
+                                disabled={qIndex === editDialog.questions.length - 1}
+                                onClick={() => moveQuestion(qIndex, 'down')}
+                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              >
+                                <ChevronDown className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                type="button"
+                                onClick={() => removeQuestion(qIndex)}
+                                className="h-8 w-8 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </CardHeader>
+
+                          <CardContent className="space-y-4 p-5">
+                            {editDialog.interviewType === 'Aptitude Round' ? (
+                              <>
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Question Text *</Label>
+                                  <Textarea
+                                    value={question.question || ''}
+                                    onChange={(e) => updateQuestion(qIndex, 'question', e.target.value)}
+                                    placeholder="Enter the question..."
+                                    className="min-h-[100px] rounded-xl text-sm"
+                                  />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Options * (Click option letter to select correct answer)</Label>
+                                  <div className="space-y-2.5">
+                                    {(question.options || []).map((option: string, oIndex: number) => {
+                                      const optionLetter = String.fromCharCode(65 + oIndex);
+                                      const isCorrect = (question.correctAnswer || '').trim().toUpperCase() === optionLetter;
+                                      return (
+                                        <div key={oIndex} className="flex gap-2 items-center">
+                                          <button
+                                            type="button"
+                                            onClick={() => updateQuestion(qIndex, 'correctAnswer', optionLetter)}
+                                            className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-extrabold border transition-all duration-200 flex-shrink-0 ${isCorrect
+                                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/20'
+                                                : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200/50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400 dark:border-slate-700/50'
+                                              }`}
+                                            title="Mark as Correct Answer"
+                                          >
+                                            {optionLetter}
+                                          </button>
+                                          <Input
+                                            value={option}
+                                            onChange={(e) => updateQuestionOption(qIndex, oIndex, e.target.value)}
+                                            placeholder={`Option ${optionLetter}`}
+                                            className={`flex-1 h-9 rounded-lg text-sm transition-all duration-200 ${isCorrect
+                                                ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/5'
+                                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850'
+                                              }`}
+                                          />
+                                          {(question.options || []).length > 2 && (
+                                            <Button
+                                              variant="ghost"
+                                              size="icon"
+                                              type="button"
+                                              onClick={() => {
+                                                if (isCorrect) {
+                                                  updateQuestion(qIndex, 'correctAnswer', '');
+                                                } else if (question.correctAnswer && question.correctAnswer.charCodeAt(0) - 65 > oIndex) {
+                                                  const newCorrectIdx = question.correctAnswer.charCodeAt(0) - 65 - 1;
+                                                  updateQuestion(qIndex, 'correctAnswer', String.fromCharCode(65 + newCorrectIdx));
+                                                }
+                                                removeQuestionOption(qIndex, oIndex);
+                                              }}
+                                              className="h-9 w-9 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 flex-shrink-0"
+                                            >
+                                              <X className="h-4 w-4" />
+                                            </Button>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    type="button"
+                                    onClick={() => addQuestionOption(qIndex)}
+                                    className="w-full mt-1.5 h-9 rounded-lg border-dashed border-slate-300 dark:border-slate-700 text-slate-650 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200"
+                                  >
+                                    <Plus className="h-4 w-4 mr-1" />
+                                    Add Option
+                                  </Button>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Correct Answer *</Label>
+                                  <Select
+                                    value={(question.correctAnswer || '').trim().toUpperCase()}
+                                    onValueChange={(value) => updateQuestion(qIndex, 'correctAnswer', value)}
+                                  >
+                                    <SelectTrigger className="h-9 rounded-lg text-sm bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700">
+                                      <SelectValue placeholder="Select correct option" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {(question.options || []).map((_: string, oIndex: number) => {
+                                        const letter = String.fromCharCode(65 + oIndex);
+                                        return (
+                                          <SelectItem key={letter} value={letter}>
+                                            Option {letter}
+                                          </SelectItem>
+                                        );
+                                      })}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </>
+                            ) : editDialog.interviewType === 'Coding Round' ? (
+                              <>
+                                {/* Title */}
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Title *</Label>
+                                  <Input
+                                    value={question.title || ''}
+                                    onChange={(e) => updateQuestion(qIndex, 'title', e.target.value)}
+                                    placeholder="Enter problem title..."
+                                    className="h-9 rounded-lg text-sm"
+                                  />
+                                </div>
+
+                                {/* Difficulty */}
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Difficulty</Label>
+                                  <Select
+                                    value={question.difficulty || editDialog.difficultyLevel}
+                                    onValueChange={(value) => updateQuestion(qIndex, 'difficulty', value)}
+                                  >
+                                    <SelectTrigger className="h-9 rounded-lg">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="Easy">Easy</SelectItem>
+                                      <SelectItem value="Medium">Medium</SelectItem>
+                                      <SelectItem value="Hard">Hard</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                {/* Description */}
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Problem Description *</Label>
+                                  <Textarea
+                                    value={question.description || ''}
+                                    onChange={(e) => updateQuestion(qIndex, 'description', e.target.value)}
+                                    placeholder="Describe the coding problem in detail..."
+                                    className="min-h-[120px] rounded-xl text-sm"
+                                  />
+                                </div>
+
+                                {/* Sample Input/Output */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Question Text *</Label>
+                                    <Label className="text-xs font-bold text-slate-500">Sample Input</Label>
                                     <Textarea
-                                      value={question.question || ''}
-                                      onChange={(e) => updateQuestion(qIndex, 'question', e.target.value)}
-                                      placeholder="Enter the question..."
-                                      className="min-h-20 rounded-xl text-sm"
+                                      value={
+                                        question.sampleInput ||
+                                        (question.sampleTestCases?.[0]?.input || '')
+                                      }
+                                      onChange={(e) => {
+                                        updateQuestion(qIndex, 'sampleInput', e.target.value)
+                                        const sampleCases = question.sampleTestCases || [{}]
+                                        sampleCases[0] = { ...sampleCases[0], input: e.target.value }
+                                        updateQuestion(qIndex, 'sampleTestCases', sampleCases)
+                                      }}
+                                      placeholder="e.g. [2, 7, 11, 15]"
+                                      className="min-h-[90px] font-mono text-sm rounded-xl"
                                     />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Options * (Click option letter to select correct answer)</Label>
-                                    <div className="space-y-2.5">
-                                      {(question.options || []).map((option: string, oIndex: number) => {
-                                        const optionLetter = String.fromCharCode(65 + oIndex);
-                                        const isCorrect = (question.correctAnswer || '').trim().toUpperCase() === optionLetter;
-                                        return (
-                                          <div key={oIndex} className="flex gap-2 items-center">
-                                            <button
-                                              type="button"
-                                              onClick={() => updateQuestion(qIndex, 'correctAnswer', optionLetter)}
-                                              className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-extrabold border transition-all duration-200 flex-shrink-0 ${
-                                                isCorrect
-                                                  ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/20'
-                                                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200/50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400 dark:border-slate-700/50'
-                                              }`}
-                                              title="Mark as Correct Answer"
-                                            >
-                                              {optionLetter}
-                                            </button>
-                                            <Input
-                                              value={option}
-                                              onChange={(e) => updateQuestionOption(qIndex, oIndex, e.target.value)}
-                                              placeholder={`Option ${optionLetter}`}
-                                              className={`flex-1 h-9 rounded-lg text-sm transition-all duration-200 ${
-                                                isCorrect
-                                                  ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/5'
-                                                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850'
-                                              }`}
-                                            />
-                                            {(question.options || []).length > 2 && (
-                                              <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                type="button"
-                                                onClick={() => {
-                                                  if (isCorrect) {
-                                                    updateQuestion(qIndex, 'correctAnswer', '');
-                                                  } else if (question.correctAnswer && question.correctAnswer.charCodeAt(0) - 65 > oIndex) {
-                                                    const newCorrectIdx = question.correctAnswer.charCodeAt(0) - 65 - 1;
-                                                    updateQuestion(qIndex, 'correctAnswer', String.fromCharCode(65 + newCorrectIdx));
-                                                  }
-                                                  removeQuestionOption(qIndex, oIndex);
-                                                }}
-                                                className="h-9 w-9 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 flex-shrink-0"
-                                              >
-                                                <X className="h-4 w-4" />
-                                              </Button>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      type="button"
-                                      onClick={() => addQuestionOption(qIndex)}
-                                      className="w-full mt-1.5 h-9 rounded-lg border-dashed border-slate-300 dark:border-slate-700 text-slate-650 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200"
-                                    >
-                                      <Plus className="h-4 w-4 mr-1" />
-                                      Add Option
-                                    </Button>
+                                    <Label className="text-xs font-bold text-slate-500">Sample Output</Label>
+                                    <Textarea
+                                      value={
+                                        question.sampleOutput ||
+                                        (question.sampleTestCases?.[0]?.output || '')
+                                      }
+                                      onChange={(e) => {
+                                        updateQuestion(qIndex, 'sampleOutput', e.target.value)
+                                        const sampleCases = question.sampleTestCases || [{}]
+                                        sampleCases[0] = { ...sampleCases[0], output: e.target.value }
+                                        updateQuestion(qIndex, 'sampleTestCases', sampleCases)
+                                      }}
+                                      placeholder="e.g. [0, 1]"
+                                      className="min-h-[90px] font-mono text-sm rounded-xl"
+                                    />
                                   </div>
+                                </div>
+
+                                {/* Input/Output Format */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Correct Answer *</Label>
-                                    <Select
-                                      value={(question.correctAnswer || '').trim().toUpperCase()}
-                                      onValueChange={(value) => updateQuestion(qIndex, 'correctAnswer', value)}
-                                    >
-                                      <SelectTrigger className="h-9 rounded-lg text-sm bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700">
-                                        <SelectValue placeholder="Select correct option" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {(question.options || []).map((_: string, oIndex: number) => {
-                                          const letter = String.fromCharCode(65 + oIndex);
-                                          return (
-                                            <SelectItem key={letter} value={letter}>
-                                              Option {letter}
-                                            </SelectItem>
-                                          );
-                                        })}
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                </>
-                              ) : editDialog.interviewType === 'Coding Round' ? (
-                                <>
-                                  {/* Title */}
-                                  <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Title *</Label>
+                                    <Label className="text-xs font-bold text-slate-500">Input Format (Optional)</Label>
                                     <Input
-                                      value={question.title || ''}
-                                      onChange={(e) => updateQuestion(qIndex, 'title', e.target.value)}
-                                      placeholder="Enter problem title..."
+                                      value={question.inputFormat || ''}
+                                      onChange={(e) => updateQuestion(qIndex, 'inputFormat', e.target.value)}
+                                      placeholder="e.g., Standard input"
                                       className="h-9 rounded-lg text-sm"
                                     />
                                   </div>
+                                  <div className="space-y-2">
+                                    <Label className="text-xs font-bold text-slate-500">Output Format (Optional)</Label>
+                                    <Input
+                                      value={question.outputFormat || ''}
+                                      onChange={(e) => updateQuestion(qIndex, 'outputFormat', e.target.value)}
+                                      placeholder="e.g., Standard output"
+                                      className="h-9 rounded-lg text-sm"
+                                    />
+                                  </div>
+                                </div>
 
-                                  {/* Difficulty */}
+                                {/* Constraints */}
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Constraints (Optional)</Label>
+                                  <Textarea
+                                    value={question.constraints || ''}
+                                    onChange={(e) => updateQuestion(qIndex, 'constraints', e.target.value)}
+                                    placeholder="e.g. 2 <= nums.length <= 10^4"
+                                    className="min-h-[80px] font-mono text-xs rounded-xl"
+                                  />
+                                </div>
+
+                                {/* Hidden Test Cases */}
+                                <div className="space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <Label className="text-xs font-bold text-slate-500">Hidden Test Cases</Label>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => {
+                                        const testCases = question.hiddenTestCases || []
+                                        testCases.push({ input: '', output: '' })
+                                        updateQuestion(qIndex, 'hiddenTestCases', testCases)
+                                      }}
+                                      className="h-8 rounded-lg text-xs font-bold"
+                                    >
+                                      <Plus className="h-3 w-3 mr-1" />
+                                      Add Test Case
+                                    </Button>
+                                  </div>
+                                  <div className="space-y-3">
+                                    {(question.hiddenTestCases || []).map((tc: any, tcIdx: number) => (
+                                      <div
+                                        key={tcIdx}
+                                        className="border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/40 space-y-3"
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-black text-slate-500 uppercase tracking-wider">
+                                            Test Case {tcIdx + 1}
+                                          </span>
+                                          <Button
+                                            type="button"
+                                            size="icon"
+                                            variant="ghost"
+                                            onClick={() => {
+                                              const testCases = [...(question.hiddenTestCases || [])]
+                                              testCases.splice(tcIdx, 1)
+                                              updateQuestion(qIndex, 'hiddenTestCases', testCases)
+                                            }}
+                                            className="h-7 w-7 rounded-md text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                                          >
+                                            <X className="h-3.5 w-3.5" />
+                                          </Button>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                          <div className="space-y-1.5">
+                                            <Label className="text-xs font-semibold text-slate-400">Input</Label>
+                                            <Textarea
+                                              value={tc.input || ''}
+                                              onChange={(e) => {
+                                                const testCases = [...(question.hiddenTestCases || [])]
+                                                testCases[tcIdx] = {
+                                                  ...testCases[tcIdx],
+                                                  input: e.target.value,
+                                                }
+                                                updateQuestion(qIndex, 'hiddenTestCases', testCases)
+                                              }}
+                                              placeholder="Test input..."
+                                              className="min-h-[80px] font-mono text-xs rounded-xl"
+                                            />
+                                          </div>
+                                          <div className="space-y-1.5">
+                                            <Label className="text-xs font-semibold text-slate-400">Expected Output</Label>
+                                            <Textarea
+                                              value={tc.output || tc.expectedOutput || ''}
+                                              onChange={(e) => {
+                                                const testCases = [...(question.hiddenTestCases || [])]
+                                                testCases[tcIdx] = {
+                                                  ...testCases[tcIdx],
+                                                  output: e.target.value,
+                                                }
+                                                updateQuestion(qIndex, 'hiddenTestCases', testCases)
+                                              }}
+                                              placeholder="Expected output..."
+                                              className="min-h-[80px] font-mono text-xs rounded-xl"
+                                            />
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ))}
+                                    {(!question.hiddenTestCases ||
+                                      question.hiddenTestCases.length === 0) && (
+                                        <p className="text-xs text-slate-400 italic text-center py-6 border border-dashed rounded-xl">
+                                          No hidden test cases added yet. Click "Add Test Case" to create one.
+                                        </p>
+                                      )}
+                                  </div>
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Question Text *</Label>
+                                  <Textarea
+                                    value={question.question || ''}
+                                    onChange={(e) => updateQuestion(qIndex, 'question', e.target.value)}
+                                    placeholder="Describe the question to be asked..."
+                                    className="min-h-[100px] rounded-xl text-sm"
+                                  />
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <div className="space-y-2">
+                                    <Label className="text-xs font-bold text-slate-500">Topic / Category (Optional)</Label>
+                                    <Input
+                                      value={question.topic || question.category || ''}
+                                      onChange={(e) => {
+                                        updateQuestion(qIndex, 'topic', e.target.value);
+                                        updateQuestion(qIndex, 'category', e.target.value);
+                                      }}
+                                      placeholder="e.g. React hooks, Database normalization"
+                                      className="h-9 rounded-lg text-sm bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700"
+                                    />
+                                  </div>
                                   <div className="space-y-2">
                                     <Label className="text-xs font-bold text-slate-500">Difficulty</Label>
                                     <Select
                                       value={question.difficulty || editDialog.difficultyLevel}
                                       onValueChange={(value) => updateQuestion(qIndex, 'difficulty', value)}
                                     >
-                                      <SelectTrigger className="h-9 rounded-lg">
+                                      <SelectTrigger className="h-9 rounded-lg bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -1780,244 +1978,32 @@ const ManageInterviewsTab = () => {
                                       </SelectContent>
                                     </Select>
                                   </div>
-
-                                  {/* Description */}
-                                  <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Problem Description *</Label>
-                                    <Textarea
-                                      value={question.description || ''}
-                                      onChange={(e) => updateQuestion(qIndex, 'description', e.target.value)}
-                                      placeholder="Describe the coding problem in detail..."
-                                      className="min-h-32 rounded-xl text-sm"
-                                    />
-                                  </div>
-
-                                  {/* Sample Input/Output */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Sample Input</Label>
-                                      <Textarea
-                                        value={
-                                          question.sampleInput ||
-                                          (question.sampleTestCases?.[0]?.input || '')
-                                        }
-                                        onChange={(e) => {
-                                          updateQuestion(qIndex, 'sampleInput', e.target.value)
-                                          const sampleCases = question.sampleTestCases || [{}]
-                                          sampleCases[0] = { ...sampleCases[0], input: e.target.value }
-                                          updateQuestion(qIndex, 'sampleTestCases', sampleCases)
-                                        }}
-                                        placeholder="[2, 7, 11, 15]&#10;target = 9"
-                                        className="min-h-24 font-mono text-sm rounded-xl"
-                                      />
-                                    </div>
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Sample Output</Label>
-                                      <Textarea
-                                        value={
-                                          question.sampleOutput ||
-                                          (question.sampleTestCases?.[0]?.output || '')
-                                        }
-                                        onChange={(e) => {
-                                          updateQuestion(qIndex, 'sampleOutput', e.target.value)
-                                          const sampleCases = question.sampleTestCases || [{}]
-                                          sampleCases[0] = { ...sampleCases[0], output: e.target.value }
-                                          updateQuestion(qIndex, 'sampleTestCases', sampleCases)
-                                        }}
-                                        placeholder="[0, 1]"
-                                        className="min-h-24 font-mono text-sm rounded-xl"
-                                      />
-                                    </div>
-                                  </div>
-
-                                  {/* Input/Output Format */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Input Format (Optional)</Label>
-                                      <Input
-                                        value={question.inputFormat || ''}
-                                        onChange={(e) => updateQuestion(qIndex, 'inputFormat', e.target.value)}
-                                        placeholder="e.g., Standard input"
-                                        className="h-9 rounded-lg text-sm"
-                                      />
-                                    </div>
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Output Format (Optional)</Label>
-                                      <Input
-                                        value={question.outputFormat || ''}
-                                        onChange={(e) => updateQuestion(qIndex, 'outputFormat', e.target.value)}
-                                        placeholder="e.g., Standard output"
-                                        className="h-9 rounded-lg text-sm"
-                                      />
-                                    </div>
-                                  </div>
-
-                                  {/* Constraints */}
-                                  <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Constraints (Optional)</Label>
-                                    <Textarea
-                                      value={question.constraints || ''}
-                                      onChange={(e) => updateQuestion(qIndex, 'constraints', e.target.value)}
-                                      placeholder="- 2 <= nums.length <= 10^4&#10;- -10^9 <= nums[i] <= 10^9"
-                                      className="min-h-20 font-mono text-xs rounded-xl"
-                                    />
-                                  </div>
-
-                                  {/* Hidden Test Cases */}
-                                  <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-xs font-bold text-slate-500">Hidden Test Cases</Label>
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                          const testCases = question.hiddenTestCases || []
-                                          testCases.push({ input: '', output: '' })
-                                          updateQuestion(qIndex, 'hiddenTestCases', testCases)
-                                        }}
-                                        className="h-8 rounded-lg text-xs font-bold"
-                                      >
-                                        <Plus className="h-3 w-3 mr-1" />
-                                        Add Test Case
-                                      </Button>
-                                    </div>
-                                    <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
-                                      {(question.hiddenTestCases || []).map((tc: any, tcIdx: number) => (
-                                        <div
-                                          key={tcIdx}
-                                          className="border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/40 space-y-3"
-                                        >
-                                          <div className="flex items-center justify-between">
-                                            <span className="text-xs font-black text-slate-500 uppercase tracking-wider">
-                                              Test Case {tcIdx + 1}
-                                            </span>
-                                            <Button
-                                              type="button"
-                                              size="icon"
-                                              variant="ghost"
-                                              onClick={() => {
-                                                const testCases = [...(question.hiddenTestCases || [])]
-                                                testCases.splice(tcIdx, 1)
-                                                updateQuestion(qIndex, 'hiddenTestCases', testCases)
-                                              }}
-                                              className="h-7 w-7 rounded-md text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20"
-                                            >
-                                              <X className="h-3.5 w-3.5" />
-                                            </Button>
-                                          </div>
-                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs font-semibold text-slate-400">Input</Label>
-                                              <Textarea
-                                                value={tc.input || ''}
-                                                onChange={(e) => {
-                                                  const testCases = [...(question.hiddenTestCases || [])]
-                                                  testCases[tcIdx] = {
-                                                    ...testCases[tcIdx],
-                                                    input: e.target.value,
-                                                  }
-                                                  updateQuestion(qIndex, 'hiddenTestCases', testCases)
-                                                }}
-                                                placeholder="Test input..."
-                                                className="min-h-16 font-mono text-xs rounded-xl"
-                                              />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                              <Label className="text-xs font-semibold text-slate-400">Expected Output</Label>
-                                              <Textarea
-                                                value={tc.output || tc.expectedOutput || ''}
-                                                onChange={(e) => {
-                                                  const testCases = [...(question.hiddenTestCases || [])]
-                                                  testCases[tcIdx] = {
-                                                    ...testCases[tcIdx],
-                                                    output: e.target.value,
-                                                  }
-                                                  updateQuestion(qIndex, 'hiddenTestCases', testCases)
-                                                }}
-                                                placeholder="Expected output..."
-                                                className="min-h-16 font-mono text-xs rounded-xl"
-                                              />
-                                            </div>
-                                          </div>
-                                        </div>
-                                      ))}
-                                      {(!question.hiddenTestCases ||
-                                        question.hiddenTestCases.length === 0) && (
-                                        <p className="text-xs text-slate-400 italic text-center py-6 border border-dashed rounded-xl">
-                                          No hidden test cases added yet. Click "Add Test Case" to create one.
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Question Text *</Label>
-                                    <Textarea
-                                      value={question.question || ''}
-                                      onChange={(e) => updateQuestion(qIndex, 'question', e.target.value)}
-                                      placeholder="Describe the question to be asked..."
-                                      className="min-h-20 rounded-xl text-sm"
-                                    />
-                                  </div>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Topic / Category (Optional)</Label>
-                                      <Input
-                                        value={question.topic || question.category || ''}
-                                        onChange={(e) => {
-                                          updateQuestion(qIndex, 'topic', e.target.value);
-                                          updateQuestion(qIndex, 'category', e.target.value);
-                                        }}
-                                        placeholder="e.g. React hooks, Database normalization"
-                                        className="h-9 rounded-lg text-sm bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700"
-                                      />
-                                    </div>
-                                    <div className="space-y-2">
-                                      <Label className="text-xs font-bold text-slate-500">Difficulty</Label>
-                                      <Select
-                                        value={question.difficulty || editDialog.difficultyLevel}
-                                        onValueChange={(value) => updateQuestion(qIndex, 'difficulty', value)}
-                                      >
-                                        <SelectTrigger className="h-9 rounded-lg bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          <SelectItem value="Easy">Easy</SelectItem>
-                                          <SelectItem value="Medium">Medium</SelectItem>
-                                          <SelectItem value="Hard">Hard</SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
-                                  </div>
-                                  <div className="space-y-2">
-                                    <Label className="text-xs font-bold text-slate-500">Follow-up Prompt (Optional)</Label>
-                                    <Textarea
-                                      value={question.followUpPrompt || question.follow_up || ''}
-                                      onChange={(e) => {
-                                        updateQuestion(qIndex, 'followUpPrompt', e.target.value);
-                                        updateQuestion(qIndex, 'follow_up', e.target.value);
-                                      }}
-                                      placeholder="Coaching or follow-up question prompt..."
-                                      className="min-h-16 rounded-xl text-sm"
-                                    />
-                                  </div>
-                                </>
-                              )}
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </ScrollArea>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-bold text-slate-500">Follow-up Prompt (Optional)</Label>
+                                  <Textarea
+                                    value={question.followUpPrompt || question.follow_up || ''}
+                                    onChange={(e) => {
+                                      updateQuestion(qIndex, 'followUpPrompt', e.target.value);
+                                      updateQuestion(qIndex, 'follow_up', e.target.value);
+                                    }}
+                                    placeholder="Coaching or follow-up question prompt..."
+                                    className="min-h-[80px] rounded-xl text-sm"
+                                  />
+                                </div>
+                              </>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </TabsContent>
             </div>
           </Tabs>
-          
-          <DialogFooter className="flex-shrink-0 border-t pt-4 mt-2 border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+
+          <DialogFooter className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex-shrink-0 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-end gap-2">
             <Button variant="outline" onClick={closeEditDialog} className="rounded-xl text-xs font-bold px-4 py-2 border-slate-200 dark:border-slate-800">
               Cancel
             </Button>
