@@ -5,16 +5,16 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { QueryKeys } from "@/hooks/react-query/keys";
 import { FetchMockInterviews } from "@/hooks/react-query/functions";
 import { ColumnDef, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, PaginationState, SortingState, useReactTable } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, Trash2, Calendar, ShieldAlert, Award } from "lucide-react";
+import { ArrowUpDown, Trash2, ShieldAlert, Award } from "lucide-react";
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import Loader from "@/components/ui/loader";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
+import { PreCheckModal } from "@/components/proctoring/PreCheckModal";
 
 export type MockInterviewType = {
   id: string
@@ -87,6 +87,15 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
     isOpen: false,
     interviewId: null,
     interviewTitle: "",
+  })
+  const [preCheckModal, setPreCheckModal] = useState<{
+    isOpen: boolean
+    interviewId: string
+    interviewName: string
+  }>({
+    isOpen: false,
+    interviewId: "",
+    interviewName: "",
   })
 
   useEffect(() => {
@@ -258,13 +267,20 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
           }
 
           return (
-            <Link to={"/interview/" + row.original.id} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1d243c] text-xs font-bold text-white hover:bg-black transition-all hover:scale-102 hover:shadow-sm">
+            <button
+              onClick={() => setPreCheckModal({
+                isOpen: true,
+                interviewId: row.original.id,
+                interviewName: row.original.name,
+              })}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1d243c] text-xs font-bold text-white hover:bg-black transition-all hover:scale-[1.02] hover:shadow-sm"
+            >
               <span>Take Interview</span>
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-200 opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-sky-400" />
               </span>
-            </Link>
+            </button>
           )
         }
         return (
@@ -356,6 +372,14 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
         description={`Are you sure you want to delete "${confirmDialog.interviewTitle}"?`}
         confirmText="Delete"
         isLoading={deletingId === confirmDialog.interviewId}
+      />
+
+      {/* Pre-Check Modal */}
+      <PreCheckModal
+        isOpen={preCheckModal.isOpen}
+        interviewId={preCheckModal.interviewId}
+        interviewName={preCheckModal.interviewName}
+        onClose={() => setPreCheckModal({ isOpen: false, interviewId: "", interviewName: "" })}
       />
     </div>
   )

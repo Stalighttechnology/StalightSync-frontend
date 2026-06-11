@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { authenticatedFetch } from '@/lib/api';
 import CodingInterview from '@/components/student/interview/CodingInterview';
 import ChatInterview from '@/components/student/interview/ChatInterview';
@@ -11,6 +11,8 @@ import { ProctoringWrapper } from '@/components/proctoring';
 
 const InterviewPage = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const prechecked = location.state?.prechecked === true;
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +87,7 @@ const InterviewPage = () => {
   // Wrapped with ProctoringWrapper for monitoring and security
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
     return (
-      <ProctoringWrapper type="coding" interviewId={id}>
+      <ProctoringWrapper type="coding" interviewId={id} autoStart={prechecked}>
         <CodingInterview interviewId={id} />
       </ProctoringWrapper>
     );
@@ -93,7 +95,7 @@ const InterviewPage = () => {
 
   if (normalizedType.includes('aptitude')) {
     return (
-      <ProctoringWrapper type="aptitude" interviewId={id}>
+      <ProctoringWrapper type="aptitude" interviewId={id} autoStart={prechecked}>
         <AptitudeInterview interviewId={id} />
       </ProctoringWrapper>
     );
