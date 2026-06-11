@@ -18,6 +18,7 @@ interface JobRole {
   id: number;
   title: string;
   org_id: number;
+  applicant_count?: number;
 }
 
 interface Organization {
@@ -110,6 +111,12 @@ const CompanyAssignInterview = () => {
     }
     if (!selectedJobRole) {
       toast.error('Please choose a job role')
+      return
+    }
+
+    const jobRoleObj = jobRoles.find(role => role.id.toString() === selectedJobRole)
+    if (jobRoleObj && (jobRoleObj.applicant_count === undefined || jobRoleObj.applicant_count === 0)) {
+      toast.error('This job role has no applicants. Please wait for applications before assigning interviews.')
       return
     }
 
