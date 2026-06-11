@@ -19,6 +19,7 @@ interface JobRole {
   title: string;
   org_id: number;
   applicant_count?: number;
+  shortlisted_count?: number;
 }
 
 interface Organization {
@@ -115,9 +116,18 @@ const CompanyAssignInterview = () => {
     }
 
     const jobRoleObj = jobRoles.find(role => role.id.toString() === selectedJobRole)
-    if (jobRoleObj && (jobRoleObj.applicant_count === undefined || jobRoleObj.applicant_count === 0)) {
-      toast.error('This job role has no applicants. Please wait for applications before assigning interviews.')
-      return
+    if (jobRoleObj) {
+      if (applicantType === 'all') {
+        if (jobRoleObj.applicant_count === undefined || jobRoleObj.applicant_count === 0) {
+          toast.error('This job role has no applicants. Please wait for applications before assigning interviews.')
+          return
+        }
+      } else if (applicantType === 'shortlisted') {
+        if (jobRoleObj.shortlisted_count === undefined || jobRoleObj.shortlisted_count === 0) {
+          toast.error('This job role has no shortlisted candidates. Please shortlist candidates before assigning interviews.')
+          return
+        }
+      }
     }
 
     setSubmitting(true)
