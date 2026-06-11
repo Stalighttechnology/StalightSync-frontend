@@ -177,6 +177,7 @@ function App(): ReactElement {
           <Route path="create-interview" element={<BatchAdminCreateInterview />} />
           <Route path="assign-interview" element={<CompanyAssignInterview />} />
           <Route path="manage-interviews" element={<BatchAdminManageInterviews />} />
+          <Route path="assessment-results" element={<BatchAdminAssessmentResults />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

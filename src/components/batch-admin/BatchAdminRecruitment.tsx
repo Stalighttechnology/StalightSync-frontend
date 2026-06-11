@@ -5,12 +5,12 @@
 // =============================================================================
 
 import React, { useState, useEffect } from 'react';
-import { 
+import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle 
+  CardTitle
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -90,12 +90,18 @@ interface Application {
     skills: string;
   };
   status: string;
-  status_display: string;
   applied_at: string;
   interview_scheduled: boolean;
   interview_date?: string;
   interview_location?: string;
 }
+
+const statusMapping: Record<string, string> = {
+  applied: "Applied",
+  shortlisted: "Shortlisted",
+  selected: "Selected",
+  rejected: "Rejected"
+};
 
 interface Stats {
   total_jobs: number;
@@ -113,7 +119,7 @@ const BatchAdminRecruitment: React.FC = () => {
   const [allApplications, setAllApplications] = useState<Application[]>([]);
   const [stats, setStats] = useState<Stats>({ total_jobs: 0, total_applications: 0, total_students: 0 });
   const [loading, setLoading] = useState(false);
-  
+
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
@@ -149,12 +155,12 @@ const BatchAdminRecruitment: React.FC = () => {
       // Fetch all batches managed by this batch admin
       const batchesResponse = await API.get('/batches/');
       setBatches(batchesResponse.data);
-      
+
       // If only one batch, auto-select it
       if (batchesResponse.data.length === 1) {
         setSelectedBatchId(batchesResponse.data[0].id);
       }
-      
+
       // Fetch all jobs and applications across all batches
       let allJobsData: Job[] = [];
       let allAppsData: Application[] = [];
@@ -215,7 +221,7 @@ const BatchAdminRecruitment: React.FC = () => {
   // Filter jobs
   const filteredJobs = displayedJobs.filter(job => {
     const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         job.company_name.toLowerCase().includes(searchQuery.toLowerCase());
+      job.company_name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
 
@@ -224,7 +230,7 @@ const BatchAdminRecruitment: React.FC = () => {
     const matchesJob = selectedJobId ? app.job === selectedJobId : true;
     const matchesStatus = statusFilter === 'all' ? true : app.status === statusFilter;
     const matchesSearch = app.student.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         app.student.roll_number.toLowerCase().includes(searchQuery.toLowerCase());
+      app.student.roll_number.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesJob && matchesStatus && matchesSearch;
   });
 
@@ -267,7 +273,7 @@ const BatchAdminRecruitment: React.FC = () => {
         app.student.cgpa,
         app.job_title,
         app.company_name,
-        app.status_display,
+        statusMapping[app.status] || app.status,
         new Date(app.applied_at).toLocaleDateString()
       ].join(','))
     ].join('\n');
@@ -332,14 +338,14 @@ const BatchAdminRecruitment: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F5F6FA] dark:bg-gray-950 font-sans antialiased pb-16">
       <div className="container mx-auto max-w-7xl py-8 px-4 sm:px-6 lg:px-8 space-y-8">
-        
+
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-[#1F2937] dark:text-white tracking-tight">Batch Recruitment Dashboard</h1>
             <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
-              {isViewingAllBatches 
-                ? `Monitor job opportunities and applications across ${batches.length} batch(es)` 
+              {isViewingAllBatches
+                ? `Monitor job opportunities and applications across ${batches.length} batch(es)`
                 : `Recruitment for ${batch?.name}`}
             </p>
           </div>
@@ -366,23 +372,23 @@ const BatchAdminRecruitment: React.FC = () => {
         {/* Stats Cards */}
         <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
           {[
-              { title: "Total Students", value: displayedStats.total_students, subtitle: isViewingAllBatches ? 'Across all batches' : 'In batch', icon: Users },
-              { title: "Available Jobs", value: displayedStats.total_jobs, subtitle: 'Active opportunities', icon: Briefcase },
-              { title: "Applications", value: displayedStats.total_applications, subtitle: 'Total submitted', icon: FileText },
-              { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, subtitle: 'Students placed', icon: TrendingUp },
-            ].map((stat, idx) => (
-              <Card key={idx} className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm">
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="p-2 rounded-lg bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                        <stat.icon className="h-8 w-8 text-[#6C3EF4] dark:text-[#8D6BFF]" strokeWidth={2} />
-                      </div>
-                  <div>
-                    <p className="text-[11px] font-medium text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">{stat.title}</p>
-                    <p className="text-2xl font-semibold text-[#1F2937] dark:text-white mt-0.5">{stat.value}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            { title: "Total Students", value: displayedStats.total_students, subtitle: isViewingAllBatches ? 'Across all batches' : 'In batch', icon: Users },
+            { title: "Available Jobs", value: displayedStats.total_jobs, subtitle: 'Active opportunities', icon: Briefcase },
+            { title: "Applications", value: displayedStats.total_applications, subtitle: 'Total submitted', icon: FileText },
+            { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, subtitle: 'Students placed', icon: TrendingUp },
+          ].map((stat, idx) => (
+            <Card key={idx} className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="p-2 rounded-lg bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
+                  <stat.icon className="h-8 w-8 text-[#6C3EF4] dark:text-[#8D6BFF]" strokeWidth={2} />
+                </div>
+                <div>
+                  <p className="text-[11px] font-medium text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">{stat.title}</p>
+                  <p className="text-2xl font-semibold text-[#1F2937] dark:text-white mt-0.5">{stat.value}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         {/* Controls Bar */}
@@ -437,7 +443,7 @@ const BatchAdminRecruitment: React.FC = () => {
 
         {/* Split Grid - Changed items-start to items-stretch so both panels have equal height */}
         <div className="grid gap-6 lg:grid-cols-2 items-stretch min-h-[600px]">
-          
+
           {/* Jobs Panel */}
           {/* Added h-full to the wrapper so it stretches fully */}
           <div className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm flex flex-col overflow-hidden h-full">
@@ -475,7 +481,7 @@ const BatchAdminRecruitment: React.FC = () => {
                         <div className="flex-1 min-w-0">
                           <h4 className="font-semibold text-[#1F2937] dark:text-white text-base truncate">{job.title}</h4>
                           <p className="text-sm text-[#6B7280] dark:text-gray-400 truncate mt-0.5">{job.company_name}</p>
-                          
+
                           <div className="flex flex-wrap gap-2 mt-3">
                             <Badge variant="outline" className="bg-transparent border-[#E5E7EB] dark:border-gray-700 text-[#6B7280] dark:text-gray-400 font-medium text-[11px] px-2 py-0.5">
                               <MapPin className="h-3 w-3 mr-1 text-[#6B7280]" />
@@ -511,7 +517,7 @@ const BatchAdminRecruitment: React.FC = () => {
                   );
                 })
               )}
-              
+
               {/* Added mt-auto to anchor the pagination to the very bottom */}
               <div className="mt-auto pt-2">
                 <PaginationControls
@@ -552,26 +558,25 @@ const BatchAdminRecruitment: React.FC = () => {
                         </div>
                         <Badge
                           variant="outline"
-                          className={`flex-shrink-0 border-transparent font-medium px-2.5 py-0.5 text-[11px] ${
-                            app.status === 'applied' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                            app.status === 'shortlisted' ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                            app.status === 'selected' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                            'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
-                          }`}
+                          className={`flex-shrink-0 border-transparent font-medium px-2.5 py-0.5 text-[11px] ${app.status === 'applied' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
+                              app.status === 'shortlisted' ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                                app.status === 'selected' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
+                                  'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
+                            }`}
                         >
                           {app.status === 'applied' && <Clock className="h-3 w-3 mr-1.5 opacity-70" />}
                           {app.status === 'shortlisted' && <Target className="h-3 w-3 mr-1.5 opacity-70" />}
                           {app.status === 'selected' && <CheckCircle className="h-3 w-3 mr-1.5 opacity-70" />}
                           {app.status === 'rejected' && <XCircle className="h-3 w-3 mr-1.5 opacity-70" />}
-                          {app.status_display}
+                          {statusMapping[app.status] || app.status}
                         </Badge>
                       </div>
-                      
+
                       <div className="bg-[#F9FAFB] dark:bg-gray-800/50 rounded-lg p-3 border border-[#E5E7EB] dark:border-gray-800">
                         <p className="text-[13px] font-medium text-[#1F2937] dark:text-gray-200 truncate">{app.job_title}</p>
                         <p className="text-xs text-[#6B7280] dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
                       </div>
-                      
+
                       <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-gray-400">
                         <span className="font-medium text-[#1F2937] dark:text-gray-300 bg-[#F5F6FA] dark:bg-gray-800 px-2 py-1 rounded-md">CGPA: {app.student.cgpa}</span>
                         <span>{new Date(app.applied_at).toLocaleDateString()}</span>
@@ -594,7 +599,7 @@ const BatchAdminRecruitment: React.FC = () => {
                   </div>
                 ))
               )}
-              
+
               {/* Added mt-auto to anchor the pagination to the very bottom */}
               <div className="mt-auto pt-2">
                 <PaginationControls

@@ -52,12 +52,13 @@ const COMPANY_NAV = [
   { value: "Jobs", to: "/company/jobs", icon: Briefcase },
   { value: "Applicants", to: "/company/job-applications", icon: FileText },
   { value: "Candidates", to: "/company/candidates", icon: Users },
-  { value: "Create Interview", to: "/company/create-interview", icon: FilePlus },
-  { value: "Assign Interview", to: "/company/assign-interview", icon: CalendarCheck },
-  { value: "Manage Interviews", to: "/company/manage-interviews", icon: ClipboardList },
-  { value: "Interviews", to: "/company/interviews", icon: Video },
-  { value: "Organizations", to: "/company/organizations", icon: Building },
-  { value: "Profile", to: "/company/dashboard", icon: User },
+  { value: "Create Interview", to: "/company/create-interview", icon: Plus },
+  { value: "Assign Interview", to: "/company/assign-interview", icon: Calendar },
+  { value: "Manage Interviews", to: "/company/manage-interviews", icon: Users },
+  { value: "Interviews", to: "/company/interviews", icon: Calendar },
+  { value: "Assessment Results", to: "/company/assessment-results", icon: Activity },
+  { value: "Organizations", to: "/company/organizations", icon: Building2 },
+  { value: "Profile", to: "/company/dashboard", icon: LayoutDashboard },
 ];
 
 const STUDENT_NAV = [

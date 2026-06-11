@@ -42,12 +42,9 @@ export default function CompanyOrganizations() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [orgsRes, availableRes] = await Promise.all([
-        API.get("/company/organizations/"),
-        API.get("/company/organizations/available/"),
-      ]);
-      setOrganizations(orgsRes.data.organizations || []);
-      setAvailable(availableRes.data.organizations || []);
+      const res = await API.get("/company/organizations/");
+      setOrganizations(res.data.organizations || []);
+      setAvailable(res.data.available || []);
     } catch {
       toast.error("Failed to load organizations");
     } finally {
@@ -118,7 +115,8 @@ export default function CompanyOrganizations() {
             ) : (
               <div className="divide-y divide-[#E5E7EB]">
                 {organizations.map((org) => {
-                  const Icon = statusIcon[org.status];
+                  const Icon = (org.status && statusIcon[org.status]) || Building2;
+                  const borderClass = (org.status && statusClass[org.status]) || "bg-gray-50 text-gray-700 border-gray-200";
                   return (
                     <div key={org.id} className="p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
@@ -127,8 +125,8 @@ export default function CompanyOrganizations() {
                         </div>
                         <p className="font-semibold text-[#1F2937]">{org.organization_name}</p>
                       </div>
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize ${statusClass[org.status]}`}>
-                        <Icon className="w-3.5 h-3.5" /> {org.status}
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize ${borderClass}`}>
+                        <Icon className="w-3.5 h-3.5" /> {org.status || 'unknown'}
                       </span>
                     </div>
                   );

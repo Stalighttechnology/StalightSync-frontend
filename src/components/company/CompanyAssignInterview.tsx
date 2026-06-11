@@ -19,6 +19,7 @@ interface JobRole {
   title: string;
   org_id: number;
   applicant_count?: number;
+  shortlisted_count?: number;
 }
 
 interface Organization {
@@ -31,8 +32,6 @@ interface RequestItem {
   interview_name: string;
   job_role_title: string;
   applicant_type: string;
-  status: string;
-  created_at: string;
 }
 
 const CompanyAssignInterview = () => {
@@ -47,41 +46,33 @@ const CompanyAssignInterview = () => {
   const [applicantType, setApplicantType] = useState<string>('all')
 
   const [loading, setLoading] = useState(true)
+  const [loadingJobRoles, setLoadingJobRoles] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const fetchData = async () => {
     try {
       setLoading(true)
-      const [interviewsRes, jobRolesRes, requestsRes, orgsRes] = await Promise.all([
+      const [interviewsRes, requestsRes] = await Promise.all([
         apiFetch('/company/interviews/'),
-        apiFetch('/company/job-roles/'),
-        apiFetch('/company/interview-requests/'),
-        apiFetch('/company/organizations/')
+        apiFetch('/company/interview-requests/')
       ])
 
       if (interviewsRes.ok) {
         const data = await interviewsRes.json()
-        setInterviews(data)
-      }
-      if (jobRolesRes.ok) {
-        const data = await jobRolesRes.json()
-        const resolvedRoles = Array.isArray(data) ? data : (data.jobs || data.results || [])
-        setJobRoles(resolvedRoles)
-      }
-      if (requestsRes.ok) {
-        const data = await requestsRes.json()
-        setRequests(data)
-      }
-      if (orgsRes.ok) {
-        const data = await orgsRes.json()
+        setInterviews(data.interviews || [])
+        
         const orgsList = data.organizations || []
         const approvedOrgs = orgsList
-          .filter((item: any) => item.status === 'approved' && item.access_enabled)
+          .filter((item: any) => item.access_enabled)
           .map((item: any) => ({
             id: item.organization_id,
             name: item.organization_name
           }))
         setOrganizations(approvedOrgs)
+      }
+      if (requestsRes.ok) {
+        const data = await requestsRes.json()
+        setRequests(data)
       }
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -95,10 +86,31 @@ const CompanyAssignInterview = () => {
     fetchData()
   }, [])
 
-  const handleOrgChange = (orgId: string) => {
-    setSelectedOrg(orgId)
+  useEffect(() => {
+    // Clear previously loaded job roles & selection
+    setJobRoles([])
     setSelectedJobRole('')
-  }
+
+    if (selectedInterview && selectedOrg && selectedOrg !== 'none') {
+      const fetchJobRoles = async () => {
+        try {
+          setLoadingJobRoles(true)
+          const res = await apiFetch(`/company/job-roles/?org_id=${selectedOrg}`)
+          if (res.ok) {
+            const data = await res.json()
+            const resolvedRoles = Array.isArray(data) ? data : (data.jobs || data.results || [])
+            setJobRoles(resolvedRoles)
+          }
+        } catch (error) {
+          console.error('Error fetching job roles:', error)
+        } finally {
+          setLoadingJobRoles(false)
+        }
+      }
+      fetchJobRoles()
+    }
+  }, [selectedInterview, selectedOrg])
+
 
   const handleSubmitRequest = async () => {
     if (!selectedInterview) {
@@ -115,9 +127,18 @@ const CompanyAssignInterview = () => {
     }
 
     const jobRoleObj = jobRoles.find(role => role.id.toString() === selectedJobRole)
-    if (jobRoleObj && (jobRoleObj.applicant_count === undefined || jobRoleObj.applicant_count === 0)) {
-      toast.error('This job role has no applicants. Please wait for applications before assigning interviews.')
-      return
+    if (jobRoleObj) {
+      if (applicantType === 'all') {
+        if (jobRoleObj.applicant_count === undefined || jobRoleObj.applicant_count === 0) {
+          toast.error('This job role has no applicants. Please wait for applications before assigning interviews.')
+          return
+        }
+      } else if (applicantType === 'shortlisted') {
+        if (jobRoleObj.shortlisted_count === undefined || jobRoleObj.shortlisted_count === 0) {
+          toast.error('This job role has no shortlisted candidates. Please shortlist candidates before assigning interviews.')
+          return
+        }
+      }
     }
 
     setSubmitting(true)
@@ -130,7 +151,8 @@ const CompanyAssignInterview = () => {
         body: JSON.stringify({
           interview_id: parseInt(selectedInterview),
           job_role_id: parseInt(selectedJobRole),
-          applicant_type: applicantType
+          applicant_type: applicantType,
+          org_id: parseInt(selectedOrg)
         })
       })
 
@@ -232,7 +254,7 @@ const CompanyAssignInterview = () => {
               {/* Select Organization */}
               <div className="space-y-2">
                 <Label htmlFor="organization" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Select Target Organization</Label>
-                <Select value={selectedOrg} onValueChange={handleOrgChange}>
+                <Select value={selectedOrg} onValueChange={setSelectedOrg}>
                   <SelectTrigger id="organization" className="rounded-xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 h-11">
                     <SelectValue placeholder="Select an Organization" />
                   </SelectTrigger>
@@ -253,21 +275,31 @@ const CompanyAssignInterview = () => {
               {/* Job Role Filter */}
               <div className="space-y-2">
                 <Label htmlFor="job-role" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Job Role Filter</Label>
-                <Select value={selectedJobRole} onValueChange={setSelectedJobRole} disabled={!selectedOrg}>
+                <Select 
+                  value={selectedJobRole} 
+                  onValueChange={setSelectedJobRole} 
+                  disabled={!selectedInterview || !selectedOrg || loadingJobRoles}
+                >
                   <SelectTrigger id="job-role" className="rounded-xl border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 h-11">
-                    <SelectValue placeholder={selectedOrg ? "Select a Job Role" : "Please select an organization first"} />
+                    <SelectValue placeholder={
+                      loadingJobRoles 
+                        ? "Loading job roles..." 
+                        : (!selectedInterview || !selectedOrg) 
+                          ? "Select Interview & Organization first" 
+                          : "Select a Job Role"
+                    } />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
-                    {jobRoles.filter(role => role.org_id?.toString() === selectedOrg).length === 0 ? (
-                      <SelectItem value="none" disabled>No job roles found for this organization</SelectItem>
+                    {loadingJobRoles ? (
+                      <SelectItem value="loading" disabled>Loading job roles...</SelectItem>
+                    ) : jobRoles.length === 0 ? (
+                      <SelectItem value="none" disabled>No job roles found</SelectItem>
                     ) : (
-                      jobRoles
-                        .filter(role => role.org_id?.toString() === selectedOrg)
-                        .map((role) => (
-                          <SelectItem key={role.id} value={role.id.toString()}>
-                            {role.title}
-                          </SelectItem>
-                        ))
+                      jobRoles.map((role) => (
+                        <SelectItem key={role.id} value={role.id.toString()}>
+                          {role.title}
+                        </SelectItem>
+                      ))
                     )}
                   </SelectContent>
                 </Select>
@@ -319,8 +351,6 @@ const CompanyAssignInterview = () => {
                         <th className="py-3 px-4">Interview</th>
                         <th className="py-3 px-4">Job Role</th>
                         <th className="py-3 px-4">Applicant Type</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Created Date</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
@@ -329,10 +359,6 @@ const CompanyAssignInterview = () => {
                           <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-200">{req.interview_name}</td>
                           <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.job_role_title}</td>
                           <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 capitalize">{req.applicant_type}</td>
-                          <td className="py-3.5 px-4">{getStatusBadge(req.status)}</td>
-                          <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400">
-                            {new Date(req.created_at).toLocaleDateString()}
-                          </td>
                         </tr>
                       ))}
                     </tbody>

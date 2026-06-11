@@ -308,17 +308,20 @@ export default function CompanyJobApplications() {
   };
 
   const filtered = apps.filter((a) => {
-    const matchSearch = !search || a.student_name.toLowerCase().includes(search.toLowerCase()) || a.student_email.toLowerCase().includes(search.toLowerCase());
+    const nested = a.student && typeof a.student === "object" ? a.student : null;
+    const studentName = nested?.student_name || a.student_name || "";
+    const studentEmail = nested?.email || a.student_email || "";
+    const matchSearch = !search || studentName.toLowerCase().includes(search.toLowerCase()) || studentEmail.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || a.status === statusFilter;
     const matchJob = jobFilter === "all" || String(a.job) === jobFilter;
     return matchSearch && matchStatus && matchJob;
   });
 
-  const counts = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
+  const counts: Record<string, number> = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
   apps.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
 
-  const profileSkills = normalizeSkills(profileDetails, profileApp?.student_skills);
-  const displayName = getDisplayName(profileDetails, profileApp?.student_name);
+  const profileSkills = normalizeSkills(profileDetails, profileApp?.student_skills || (profileApp?.student && typeof profileApp.student === "object" ? (Array.isArray(profileApp.student.skills) ? profileApp.student.skills.join(",") : profileApp.student.skills) : null));
+  const displayName = getDisplayName(profileDetails, profileApp?.student_name || (profileApp?.student && typeof profileApp.student === "object" ? profileApp.student.student_name : undefined));
   const batchName = normalizeBatch(profileDetails);
   const hasRichProfileData =
     Boolean(profileDetails?.summary) ||
@@ -422,7 +425,20 @@ export default function CompanyJobApplications() {
                 {filtered.map((app) => {
                   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
                   const isUpd = updating === app.id;
-                  const skills = app.student_skills?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+                  const nested = app.student && typeof app.student === "object" ? app.student : null;
+                  const studentName = nested?.student_name || app.student_name || "Student";
+                  const studentEmail = nested?.email || app.student_email || "";
+                  
+                  let skills: string[] = [];
+                  if (nested && nested.skills) {
+                    if (Array.isArray(nested.skills)) {
+                      skills = nested.skills.filter(Boolean) as string[];
+                    } else if (typeof nested.skills === "string") {
+                      skills = nested.skills.split(",").map(s => s.trim()).filter(Boolean);
+                    }
+                  } else if (app.student_skills) {
+                    skills = app.student_skills.split(",").map(s => s.trim()).filter(Boolean);
+                  }
 
                   return (
                     <div
@@ -434,13 +450,13 @@ export default function CompanyJobApplications() {
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                             <span className="text-sm font-semibold text-white">
-                              {app.student_name[0]?.toUpperCase() || "?"}
+                              {studentName[0]?.toUpperCase() || "?"}
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-gray-900 text-sm">{app.student_name}</p>
+                            <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
                             <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                              <Mail className="w-3 h-3" />{app.student_email}
+                              <Mail className="w-3 h-3" />{studentEmail}
                             </p>
                             <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
                               <Briefcase className="w-3 h-3" />{app.job_title}
@@ -697,7 +713,7 @@ export default function CompanyJobApplications() {
                     <Calendar className="w-5 h-5" /> Schedule Interview
                   </DialogTitle>
                   <DialogDescription className="text-violet-200 text-sm mt-0.5">
-                    For {interviewApp.student_name}
+                    For {interviewApp.student && typeof interviewApp.student === "object" ? interviewApp.student.student_name : interviewApp.student_name}
                   </DialogDescription>
                 </DialogHeader>
               </div>
