@@ -25,9 +25,12 @@ interface User {
 interface Interview {
   id: string;
   name: string;
-  type: string;
-  role: string;
-  createdAt: any;
+  type?: string;
+  interview_type?: string;
+  difficulty_level?: string;
+  role?: string;
+  createdAt?: any;
+  created_at?: any;
   createdBy?: string | number | { id?: string | number; name?: string } | null;
 }
 
@@ -65,19 +68,21 @@ const getAssignmentStatusMeta = (assignment: Assignment) => {
       label: 'In Progress',
       className: 'text-blue-600',
       badgeClassName: 'ml-auto text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full',
+      icon: null
     }
   }
 
   return {
     label: 'Assigned',
-    className: 'text-amber-600',
-    badgeClassName: 'ml-auto text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full',
+    className: 'text-amber-700',
+    badgeClassName: 'ml-auto text-[11px] font-bold bg-[#fef3c7] text-[#b45309] px-2.5 py-0.5 rounded-full border border-[#fde68a]',
+    icon: null
   }
 }
 
 const AssignInterviewTab = () => {
   const ITEMS_PER_PAGE = 10
-  
+
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [currentUser, setCurrentUser] = useState<User | null>(null)
@@ -96,6 +101,7 @@ const AssignInterviewTab = () => {
   const [loadingAssignments, setLoadingAssignments] = useState(false)
   const [batchFilter, setBatchFilter] = useState<string>('all')
   const [availableBatches, setAvailableBatches] = useState<{ id: string; name: string }[]>([])
+
   const normalizeUserRecord = (user: User) => {
     const resolvedBatchId =
       user.batchId ??
@@ -117,9 +123,7 @@ const AssignInterviewTab = () => {
 
   const normalizeAssignableUsers = (usersData: User[], loggedInUser: User | null) => {
     const normalizedUsers = usersData.map(normalizeUserRecord)
-    let filteredUsers = normalizedUsers.filter((user: User) => user.role === 'student')
-
-    return filteredUsers
+    return normalizedUsers.filter((user: User) => user.role === 'student')
   }
 
   const normalizeAssignmentRecord = (assignment: Assignment): Assignment => {
@@ -147,24 +151,15 @@ const AssignInterviewTab = () => {
   }
 
   const normalizeVisibleInterviews = (interviewsData: Interview[], loggedInUser: User) => {
-    if (loggedInUser.role !== 'batch_admin') {
-      return interviewsData
-    }
+    if (loggedInUser.role !== 'batch_admin') return interviewsData
 
     const currentUserId = String(loggedInUser.id)
-
     return interviewsData.filter((interview: Interview) => {
       const creatorId =
         interview?.createdBy && typeof interview.createdBy === 'object'
           ? interview.createdBy.id
           : interview?.createdBy
-
-      // Batch-admin API responses are already scoped server-side.
-      // If creator metadata is omitted from a trimmed payload, keep the item visible.
-      if (creatorId == null) {
-        return true
-      }
-
+      if (creatorId == null) return true
       return String(creatorId) === currentUserId
     })
   }
@@ -174,17 +169,11 @@ const AssignInterviewTab = () => {
       try {
         setLoading(true)
         const currentUserData = await getCurrentUser()
-        if (!currentUserData?.id) {
-          throw new Error('Current user not found')
-        }
+        if (!currentUserData?.id) throw new Error('Current user not found')
 
-        // Fetch interviews first
         const interviewsRes = await apiFetch('/admin/interviews/')
-        if (!interviewsRes.ok) {
-          throw new Error('Failed to fetch interviews')
-        }
+        if (!interviewsRes.ok) throw new Error('Failed to fetch interviews')
 
-        // Fetch batches
         const batchesRes = await apiFetch('/batches/')
         let batches: { id: string; name: string }[] = []
         if (batchesRes.ok) {
@@ -198,7 +187,6 @@ const AssignInterviewTab = () => {
         const interviewsData = Array.isArray(interviewsJson) ? interviewsJson : interviewsJson.interviews || []
 
         setCurrentUser(currentUserData)
-
         setInterviews(normalizeVisibleInterviews(interviewsData, currentUserData))
       } catch (error) {
         console.error('Error fetching data:', error)
@@ -207,7 +195,6 @@ const AssignInterviewTab = () => {
         setLoading(false)
       }
     }
-
     fetchData()
   }, [])
 
@@ -216,23 +203,21 @@ const AssignInterviewTab = () => {
       if (selectedInterview) {
         try {
           setLoadingAssignments(true)
-            const res = await apiFetch(`/admin/assignments/?interviewId=${selectedInterview}&page=${assignmentPageIndex + 1}&page_size=10`)
+          const res = await apiFetch(`/admin/assignments/?interviewId=${selectedInterview}&page=${assignmentPageIndex + 1}&page_size=10`)
           if (!res.ok) throw new Error('Failed to fetch assignments')
           const json = await res.json()
           const assignmentsData: Assignment[] = (json.assignments || []).map(normalizeAssignmentRecord)
-          const totalAssignmentsData = json.total_assignments || 0
-          const assignmentsTotalPagesData = json.total_pages || 0
-          
-          // Attach user info from users list
-          const assignmentsWithUsers = assignmentsData.map(a => ({
+
+          const assignmentsWithUsers = assignmentsData.map((a: any) => ({
             ...a,
-            user: users.find(u => String(u.id) === String(a.userId)) || undefined
+            user: users.find(u => String(u.id) === String(a.userId)) ||
+              (typeof a.user === 'object' && a.user !== null ? a.user : undefined) ||
+              (a.user_name ? { id: a.userId, name: a.user_name, email: a.user_email } : undefined)
           }))
           setAssignments(assignmentsWithUsers)
-          setTotalAssignments(totalAssignmentsData)
-          setAssignmentsTotalPages(assignmentsTotalPagesData)
+          setTotalAssignments(json.total_assignments || 0)
+          setAssignmentsTotalPages(json.total_pages || 0)
 
-          // Pre-select users who are already assigned (only for first page)
           if (assignmentPageIndex === 0) {
             const assignedUserIds = assignmentsData.map(a => a.userId).filter(Boolean) as string[]
             const newSelectedUsers: Record<string, boolean> = {}
@@ -253,88 +238,64 @@ const AssignInterviewTab = () => {
         setAssignmentsTotalPages(0)
       }
     }
-
     fetchAssignments()
   }, [selectedInterview, assignmentPageIndex, users])
 
-  const handleUserSelection = (userId: string, checked: boolean) => {
-    // Prevent changing selection for users who have completed assignments
-    const assignment = assignments.find(a => String(a.userId) === String(userId))
-    if (assignment && assignment.status === 'completed') {
-      return
-    }
-
-    setSelectedUsers(prev => ({
-      ...prev,
-      [userId]: checked
-    }))
-  }
-  // filteredUsers is now filtered server-side
   const filteredUsers: User[] = users
+
+  const handleUserSelection = (userId: string, checked: boolean) => {
+    const assignment = assignments.find(a => String(a.userId) === String(userId))
+    if (assignment && assignment.status === 'completed') return
+    setSelectedUsers(prev => ({ ...prev, [userId]: checked }))
+  }
 
   const handleSelectAll = (checked: boolean) => {
     const updated: Record<string, boolean> = {}
-
     filteredUsers.forEach((user: User) => {
       const assignment = assignments.find(a => String(a.userId) === String(user.id))
-      if (assignment?.status !== 'completed') {
-        updated[user.id] = checked
-      }
+      if (assignment?.status !== 'completed') updated[user.id] = checked
     })
-
-    setSelectedUsers(prev => ({
-      ...prev,
-      ...updated
-    }))
+    setSelectedUsers(prev => ({ ...prev, ...updated }))
   }
+
   const handleSaveAssignments = async () => {
     if (!selectedInterview) {
       toast.error('Please select an interview first')
       return
     }
-
     setSaving(true)
     try {
-      // Get currently assigned users
       const currentlyAssigned = assignments.map(a => a.userId).filter(Boolean) as string[]
       const selectedUserIds = Object.keys(selectedUsers).filter(id => selectedUsers[id])
 
-      // Find users to add and remove. Do not remove users whose assignment is completed.
       const usersToAdd = selectedUserIds.filter(id => !currentlyAssigned.includes(id))
       const usersToRemove = currentlyAssigned.filter(id => {
         const assignment = assignments.find(a => String(a.userId) === String(id))
-        // Skip removing completed assignments
         if (assignment?.status === 'completed') return false
         return !selectedUserIds.includes(id)
       })
 
-      // Remove assignments (call DELETE for each assignment)
       const removePromises = usersToRemove.map(async (userId) => {
         const assignment = assignments.find(a => a.userId === userId)
         if (!assignment) return
         return API.delete('/admin/assignments/', { assignmentId: assignment.id })
       })
 
-      // Add assignments
       const addPromises = usersToAdd.map(userId =>
         API.post('/admin/assignments/', { interviewId: selectedInterview, userId })
       )
 
       await Promise.all([...removePromises, ...addPromises])
-
       toast.success('Assignments updated successfully!')
 
-      // Refresh assignments with pagination
       setAssignmentPageIndex(0)
       const res = await apiFetch(`/admin/assignments/?interviewId=${selectedInterview}&page=1&page_size=10`)
       if (res.ok) {
         const json = await res.json()
         const updatedAssignments = (json.assignments || []).map((rawAssignment: Assignment) => {
           const a = normalizeAssignmentRecord(rawAssignment)
-          return {
-          ...a,
-          user: users.find(u => String(u.id) === String(a.userId)) || null
-        }})
+          return { ...a, user: users.find(u => String(u.id) === String(a.userId)) || null }
+        })
         setAssignments(updatedAssignments)
         setTotalAssignments(json.total_assignments || 0)
         setAssignmentsTotalPages(json.total_pages || 0)
@@ -360,41 +321,23 @@ const AssignInterviewTab = () => {
     return { assigned, inProgress, completed, total, averageScore: Math.round(averageScore) }
   }
 
-  // Pagination utilities
-  const getPaginatedItems = (items: any[], pageIndex: number) => {
-    const start = pageIndex * ITEMS_PER_PAGE
-    const end = start + ITEMS_PER_PAGE
-    return items.slice(start, end)
-  }
-
   const handleUserPageChange = (direction: 'prev' | 'next') => {
-    if (direction === 'prev' && userPageIndex > 0) {
-      setUserPageIndex(userPageIndex - 1)
-    } else if (direction === 'next' && userPageIndex < usersTotalPages - 1) {
-      setUserPageIndex(userPageIndex + 1)
-    }
+    if (direction === 'prev' && userPageIndex > 0) setUserPageIndex(userPageIndex - 1)
+    else if (direction === 'next' && userPageIndex < usersTotalPages - 1) setUserPageIndex(userPageIndex + 1)
   }
 
   const handleAssignmentPageChange = (direction: 'prev' | 'next') => {
     let newPage = assignmentPageIndex
-    if (direction === 'prev' && assignmentPageIndex > 0) {
-      newPage = assignmentPageIndex - 1
-    } else if (direction === 'next' && assignmentPageIndex < assignmentsTotalPages - 1) {
-      newPage = assignmentPageIndex + 1
-    }
-    
-    if (newPage !== assignmentPageIndex) {
-      setAssignmentPageIndex(newPage)
-    }
+    if (direction === 'prev' && assignmentPageIndex > 0) newPage = assignmentPageIndex - 1
+    else if (direction === 'next' && assignmentPageIndex < assignmentsTotalPages - 1) newPage = assignmentPageIndex + 1
+    if (newPage !== assignmentPageIndex) setAssignmentPageIndex(newPage)
   }
 
-  // Reset pagination when interview changes
   useEffect(() => {
     setUserPageIndex(0)
     setAssignmentPageIndex(0)
   }, [selectedInterview])
 
-  // Fetch users when page or batch changes
   useEffect(() => {
     const fetchFilteredUsers = async () => {
       if (!currentUser) return
@@ -412,306 +355,308 @@ const AssignInterviewTab = () => {
         setLoadingUsers(false)
       }
     }
-
     fetchFilteredUsers()
   }, [currentUser, userPageIndex, batchFilter])
 
   const stats = getAssignmentStats()
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64">Loading assignments...</div>
+    return (
+      <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading assignments…</p>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Assign Interview to Users</CardTitle>
+      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
+              <svg className="w-5 h-5 text-[#9333ea]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">Assign Interview</h1>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-8 p-6">
+
           {/* Interview Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="interview-select">Select Interview</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="interview-select" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              Select Interview
+            </Label>
             <Select value={selectedInterview} onValueChange={setSelectedInterview}>
               <SelectTrigger
                 id="interview-select"
-                className="w-full h-auto min-h-12 rounded-xl border-slate-200 bg-white px-4 py-3 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900"
+                className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-sm hover:border-[#9333ea]/40 focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all"
               >
-                <SelectValue placeholder="Choose an interview to assign" />
+                <SelectValue placeholder="Choose an interview to assign…" />
               </SelectTrigger>
-              <SelectContent className="max-h-80 w-[var(--radix-select-trigger-width)] rounded-xl border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+              <SelectContent className="w-[var(--radix-select-trigger-width)] rounded-2xl border border-slate-100 dark:border-slate-700 bg-white/95 dark:bg-slate-900 shadow-2xl backdrop-blur-sm p-1.5 max-h-[220px] overflow-y-auto pr-2">
                 {interviews.length === 0 ? (
-                  <div className="px-3 py-4 text-sm text-muted-foreground">
-                    No interviews available to assign.
-                  </div>
+                  <div className="py-6 text-xs text-slate-400 text-center">No interviews available.</div>
                 ) : (
-                  interviews.map(interview => (
-                    <SelectItem key={interview.id} value={interview.id} className="items-start rounded-lg px-3 py-3">
-                      <span className="flex flex-col items-start gap-1">
-                        <span className="font-medium text-foreground">{interview.name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {interview.role} • {interview.type}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))
+                  interviews.map(interview => {
+                    const typeName = interview.interview_type || interview.type || ''
+                    const diff = interview.difficulty_level || ''
+                    const diffColor = diff.toLowerCase() === 'easy'
+                      ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                      : diff.toLowerCase() === 'hard'
+                        ? 'bg-red-50 text-red-500 border-red-100'
+                        : 'bg-amber-50 text-amber-600 border-amber-100'
+                    return (
+                      <SelectItem
+                        key={interview.id}
+                        value={interview.id}
+                        className="rounded-xl px-3 py-2 cursor-pointer focus:bg-purple-50 dark:focus:bg-[#9333ea]/10 transition-colors group"
+                      >
+                        <div className="flex items-center gap-2 w-full overflow-hidden">
+                          {/* Left: name */}
+                          <span className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-200 truncate min-w-0">
+                            {interview.name}
+                          </span>
+                          {/* Right: compact tags */}
+                          <div className="flex items-center gap-1 shrink-0">
+                            {typeName && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-600 border border-violet-100 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800 whitespace-nowrap">
+                                {typeName}
+                              </span>
+                            )}
+                            {diff && (
+                              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border whitespace-nowrap ${diffColor}`}>
+                                {diff}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </SelectItem>
+                    )
+                  })
                 )}
               </SelectContent>
             </Select>
-            <p className="text-sm text-muted-foreground">
-              Scroll the interview list if you have many assignments available.
-            </p>
           </div>
+
 
           {selectedInterview && (
             <>
-              {/* Assignment Statistics */}
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
-                  <p className="text-sm text-muted-foreground">Total Assigned</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-amber-600">{stats.assigned}</p>
-                  <p className="text-sm text-muted-foreground">Assigned</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-cyan-600">{stats.inProgress}</p>
-                  <p className="text-sm text-muted-foreground">In Progress</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
-                  <p className="text-sm text-muted-foreground">Completed</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-purple-600">{stats.averageScore || 0}%</p>
-                  <p className="text-sm text-muted-foreground">Avg Score</p>
-                </div>
-              </div>
-
-              {/* User Selection */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-medium">Select Users to Assign</h3>
-                                  <div className="flex items-center gap-3">
-                                    <Label>Batch:</Label>
-                                    <Select value={batchFilter} onValueChange={(val) => { setBatchFilter(val); setUserPageIndex(0); }}>
-                                      <SelectTrigger
-                                        className="w-[180px] h-auto min-h-10 rounded-xl border-slate-200 bg-white px-3 py-2 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900"
-                                      >
-                                        <SelectValue placeholder="Filter batch" />
-                                      </SelectTrigger>
-                                      <SelectContent className="max-h-60 w-[var(--radix-select-trigger-width)] rounded-xl border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                                        <SelectItem value="all" className="items-start rounded-lg px-3 py-3">All</SelectItem>
-                                        {availableBatches.map((batch) => (
-                                          <SelectItem key={batch.id} value={batch.id} className="items-start rounded-lg px-3 py-3">
-                                            <span className="flex items-center gap-2 text-foreground">
-                                              <span className="font-medium">{batch.name}</span>
-                                            </span>
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {totalUsers > 0 ? `${userPageIndex * ITEMS_PER_PAGE + 1}-${Math.min((userPageIndex + 1) * ITEMS_PER_PAGE, totalUsers)} of ${totalUsers}` : 'No users'}
-                  </p>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <div className="space-y-3 min-h-[300px]">
-                    {users.length === 0 ? (
-                      <div className="flex items-center justify-center h-[300px] text-muted-foreground">
-                        {loadingUsers ? 'Loading users...' : 'No users available'}
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-center space-x-3 border-b pb-2 mb-2">
-                          <Checkbox
-                            id="select-all"
-                            onCheckedChange={(checked: boolean) => handleSelectAll(checked)}
-                          />
-                          <Label htmlFor="select-all" className="cursor-pointer font-medium">
-                            Select All
-                          </Label>
-                        </div>
-
-                        {filteredUsers.map((user: User) => {
-                          const assignment = assignments.find(a => String(a.userId) === String(user.id))
-                          const isCompleted = assignment?.status === 'completed'
-                          const isChecked = !!selectedUsers[user.id] || !!assignment
-
-                          return (
-                            <div key={user.id} className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded">
-                              <Checkbox
-                                id={`user-${user.id}`}
-                                checked={isChecked}
-                                disabled={isCompleted}
-                                onCheckedChange={(checked: boolean) => {
-                                  // Ignore changes for completed assignments
-                                  if (isCompleted) return
-                                  handleUserSelection(user.id, checked)
-                                }}
-                              />
-                              <Label
-                                htmlFor={`user-${user.id}`}
-                                className="flex items-center space-x-3 cursor-pointer flex-1"
-                              >
-                                {user.image ? (
-                                  <img
-                                    src={user.image}
-                                    alt={user.name}
-                                    className="w-8 h-8 rounded-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                                    <span className="text-sm font-medium">
-                                      {user.name.charAt(0).toUpperCase()}
-                                    </span>
-                                  </div>
-                                )}
-                                <div>
-                                  <p className="font-medium">{user.name}</p>
-                                  <p className="text-sm text-muted-foreground">{user.email}</p>
-                                </div>
-                                {(() => {
-                                  if (!assignment) return null
-                                  const statusMeta = getAssignmentStatusMeta(assignment)
-                                  return (
-                                    <span className={statusMeta.badgeClassName}>
-                                      {statusMeta.label}
-                                    </span>
-                                  )
-                                })()}
-                              </Label>
-                            </div>
-                          )
-                        })}
-                      </>
-                    )}
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                {[
+                  { label: 'Total Assigned', value: stats.total, color: '#3b82f6', bg: 'rgba(59,130,246,0.10)' },
+                  { label: 'Assigned', value: stats.assigned, color: '#f59e0b', bg: 'rgba(245,158,11,0.10)' },
+                  { label: 'In Progress', value: stats.inProgress, color: '#06b6d4', bg: 'rgba(6,182,212,0.10)' },
+                  { label: 'Completed', value: stats.completed, color: '#22c55e', bg: 'rgba(34,197,94,0.10)' },
+                  { label: 'Avg Score', value: `${stats.averageScore || 0}%`, color: '#9333ea', bg: 'rgba(147,51,234,0.10)' },
+                ].map(({ label, value, color, bg }) => (
+                  <div key={label} className="rounded-xl border border-slate-100 dark:border-slate-700 p-4 text-center hover:-translate-y-0.5 transition-transform"
+                    style={{ backgroundColor: bg }}>
+                    <p className="text-2xl font-black" style={{ color }}>{value}</p>
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1 uppercase tracking-wider">{label}</p>
                   </div>
-                  {/* User Pagination Controls */}
-                  {usersTotalPages > 1 && (
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleUserPageChange('prev')}
-                        disabled={userPageIndex === 0 || loadingUsers}
-                      >
-                        {loadingUsers ? 'Loading...' : 'Previous'}
-                      </Button>
-                      <span className="text-sm text-muted-foreground">
-                        Page {userPageIndex + 1} of {usersTotalPages}
+                ))}
+              </div>
+              {/* Stacked Panel Layout */}
+              <div className="flex flex-col gap-4">
+
+                {/* TOP: Select Users */}
+                <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm">
+                  {/* Header */}
+                  <div className="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-[#9333ea]" />
+                      <h3 className="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-widest">Select Users</h3>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Select value={batchFilter} onValueChange={(val) => { setBatchFilter(val); setUserPageIndex(0); }}>
+                        <SelectTrigger className="h-8 w-[140px] rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 focus:border-[#9333ea]">
+                          <SelectValue placeholder="All Batches" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60 rounded-xl border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                          <SelectItem value="all" className="text-xs rounded-lg px-3 py-2">All Batches</SelectItem>
+                          {availableBatches.map((batch) => (
+                            <SelectItem key={batch.id} value={batch.id} className="text-xs rounded-lg px-3 py-2">{batch.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <span className="text-[10px] font-extrabold text-[#9333ea] bg-[#9333ea]/10 px-2.5 py-1 rounded-full border border-[#9333ea]/20 whitespace-nowrap">
+                        {totalUsers > 0 ? `${userPageIndex * ITEMS_PER_PAGE + 1}–${Math.min((userPageIndex + 1) * ITEMS_PER_PAGE, totalUsers)} / ${totalUsers}` : '0 users'}
                       </span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleUserPageChange('next')}
-                        disabled={userPageIndex >= usersTotalPages - 1 || loadingUsers}
-                      >
-                        {loadingUsers ? 'Loading...' : 'Next'}
-                      </Button>
+                    </div>
+                  </div>
+
+                  {/* User Table */}
+                  {users.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-400 bg-white dark:bg-slate-950">
+                      <svg className="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <p className="text-sm font-semibold">{loadingUsers ? 'Loading users…' : 'No users available'}</p>
+                    </div>
+                  ) : (
+                    <div className="bg-white dark:bg-slate-950">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+                          <tr>
+                            <th className="px-4 py-3 w-10 text-center">
+                              <Checkbox
+                                id="select-all"
+                                onCheckedChange={(checked: boolean) => handleSelectAll(checked)}
+                                className="w-4 h-4 cursor-pointer"
+                              />
+                            </th>
+                            <th className="px-4 py-3 tracking-wider w-1/4">Student Name</th>
+                            <th className="px-4 py-3 tracking-wider w-2/5">Email</th>
+                            <th className="px-4 py-3 tracking-wider">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                          {filteredUsers.map((user: User) => {
+                            const assignment = assignments.find(a => String(a.userId) === String(user.id))
+                            const isCompleted = assignment?.status === 'completed'
+                            const isChecked = !!selectedUsers[user.id] || !!assignment
+                            return (
+                              <tr
+                                key={user.id}
+                                onClick={() => { if (isCompleted) return; handleUserSelection(user.id, !isChecked) }}
+                                className={`cursor-pointer transition-colors hover:bg-purple-50/40 dark:hover:bg-slate-900/50 ${isChecked ? 'bg-purple-50/60 dark:bg-purple-900/10' : ''}`}
+                              >
+                                <td className="px-4 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                  <Checkbox
+                                    id={`user-${user.id}`}
+                                    checked={isChecked}
+                                    disabled={isCompleted}
+                                    onCheckedChange={(checked: boolean) => { if (isCompleted) return; handleUserSelection(user.id, checked) }}
+                                    className="w-4 h-4 cursor-pointer"
+                                  />
+                                </td>
+                                <td className="px-4 py-2.5">
+                                  <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{user.name}</span>
+                                </td>
+                                <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-sm">{user.email}</td>
+                                <td className="px-4 py-2.5">
+                                  {(() => {
+                                    if (!assignment) return <span className="text-[11px] font-medium text-slate-400">—</span>
+                                    const statusMeta = getAssignmentStatusMeta(assignment)
+                                    return <span className={statusMeta.badgeClassName}>{statusMeta.label}</span>
+                                  })()}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   )}
-                </div>
-              </div>
 
-              {/* Save Button */}
-              <div className="flex justify-end">
-                <Button
-                  onClick={handleSaveAssignments}
-                  disabled={saving}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  {saving ? 'Saving...' : 'Save Assignments'}
-                </Button>
+                  {/* Footer: Pagination + Save */}
+                  <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('prev')} disabled={userPageIndex === 0 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                        {loadingUsers ? '…' : '← Prev'}
+                      </Button>
+                      <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+                        {usersTotalPages > 0 ? `Page ${userPageIndex + 1} of ${usersTotalPages}` : '—'}
+                      </span>
+                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('next')} disabled={userPageIndex >= usersTotalPages - 1 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                        {loadingUsers ? '…' : 'Next →'}
+                      </Button>
+                    </div>
+                    <button
+                      onClick={handleSaveAssignments}
+                      disabled={saving}
+                      className="h-9 px-6 rounded-xl font-bold text-xs text-white flex items-center gap-2 transition-all disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-lg"
+                      style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)', boxShadow: '0 2px 10px rgba(147,51,234,0.3)' }}
+                    >
+                      {saving ? (<><div className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin" />Saving…</>) : '✓ Save Assignments'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* BOTTOM: Assigned Users */}
+                <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm">
+                  {/* Header */}
+                  <div className="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <h3 className="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-widest">Assigned Users</h3>
+                    </div>
+                    <span className="text-[10px] font-extrabold px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-full border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                      {totalAssignments > 0
+                        ? `${assignmentPageIndex * ITEMS_PER_PAGE + 1}–${Math.min((assignmentPageIndex + 1) * ITEMS_PER_PAGE, totalAssignments)} / ${totalAssignments} Total`
+                        : '0 Total'}
+                    </span>
+                  </div>
+
+                  {/* Assignment Table */}
+                  {assignments.length === 0 && !loadingAssignments ? (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-400 bg-white dark:bg-slate-950">
+                      <svg className="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                      </svg>
+                      <p className="text-sm font-semibold">No assignments yet</p>
+                      <p className="text-xs text-slate-400">Select users above and click Save Assignments.</p>
+                    </div>
+                  ) : (
+                    <div className="bg-white dark:bg-slate-950">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+                          <tr>
+                            <th className="px-4 py-3 tracking-wider w-1/4">Student Name</th>
+                            <th className="px-4 py-3 tracking-wider w-2/5">Email</th>
+                            <th className="px-4 py-3 tracking-wider w-32">Assigned Date</th>
+                            <th className="px-4 py-3 tracking-wider">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                          {assignments.map(assignment => {
+                            const statusMeta = getAssignmentStatusMeta(assignment)
+                            return (
+                              <tr key={assignment.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                                <td className="px-4 py-2.5">
+                                  <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{assignment.user?.name || '—'}</span>
+                                </td>
+                                <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-sm">{assignment.user?.email || '—'}</td>
+                                <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-sm">
+                                  {assignment.assignedAt ? new Date(assignment.assignedAt).toLocaleDateString() : 'N/A'}
+                                </td>
+                                <td className="px-4 py-2.5">
+                                  <span className={statusMeta.badgeClassName}>{statusMeta.label}</span>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {/* Footer: Pagination */}
+                  <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex items-center justify-center gap-3">
+                    <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('prev')} disabled={assignmentPageIndex === 0 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      {loadingAssignments ? '…' : '← Prev'}
+                    </Button>
+                    <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+                      {assignmentsTotalPages > 0 ? `Page ${assignmentPageIndex + 1} of ${assignmentsTotalPages}` : '—'}
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('next')} disabled={assignmentPageIndex >= assignmentsTotalPages - 1 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      {loadingAssignments ? '…' : 'Next →'}
+                    </Button>
+                  </div>
+                </div>
+
               </div>
             </>
           )}
         </CardContent>
       </Card>
-
-      {/* Assigned Users List */}
-      {assignments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Currently Assigned Users</CardTitle>
-              <p className="text-sm text-muted-foreground font-normal">
-                {totalAssignments > 0 ? `${assignmentPageIndex * ITEMS_PER_PAGE + 1}-${Math.min((assignmentPageIndex + 1) * ITEMS_PER_PAGE, totalAssignments)} of ${totalAssignments}` : 'No assignments'}
-              </p>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {assignments.length === 0 && !loadingAssignments ? (
-                <div className="flex items-center justify-center h-[200px] text-muted-foreground">
-                  No assignments yet
-                </div>
-              ) : (
-                assignments.map(assignment => {
-                  const statusMeta = getAssignmentStatusMeta(assignment)
-                  return (
-                    <div key={assignment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        {assignment.user?.image ? (
-                          <img
-                            src={assignment.user.image}
-                            alt={assignment.user.name}
-                            className="w-10 h-10 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                            <span className="text-sm font-medium">
-                              {assignment.user?.name?.charAt(0).toUpperCase() || '?'}
-                            </span>
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-medium">{assignment.user?.name || 'Unknown User'}</p>
-                          <p className="text-sm text-muted-foreground">{assignment.user?.email}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm">
-                          Assigned: {assignment.assignedAt ? new Date(assignment.assignedAt).toLocaleDateString() : 'N/A'}
-                        </p>
-                        <p className={`text-sm font-medium ${statusMeta.className}`}>
-                          {statusMeta.label}
-                        </p>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-            {/* Assignment Pagination Controls */}
-            {assignmentsTotalPages > 1 && (
-              <div className="flex items-center justify-between mt-6 pt-4 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleAssignmentPageChange('prev')}
-                  disabled={assignmentPageIndex === 0 || loadingAssignments}
-                >
-                  {loadingAssignments ? 'Loading...' : 'Previous'}
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  Page {assignmentPageIndex + 1} of {assignmentsTotalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleAssignmentPageChange('next')}
-                  disabled={assignmentPageIndex >= assignmentsTotalPages - 1 || loadingAssignments}
-                >
-                  {loadingAssignments ? 'Loading...' : 'Next'}
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
     </div>
   )
 }

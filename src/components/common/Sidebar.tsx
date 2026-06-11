@@ -5,7 +5,9 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Building2, X, Calendar, Mail,
   Code2, Briefcase, Star, CheckCircle2, Target, GraduationCap,
-  BookOpen, Award, Activity, Plus
+  BookOpen, Award, Activity, Plus, LogOut,
+  UserPlus, Layers, FilePlus, CalendarCheck, ClipboardList,
+  User, BarChart, FileText, Video, Building, MonitorPlay, History, Send
 } from "lucide-react";
 import { SignOutButton } from "@/components/common/SignOutButton";
 
@@ -26,46 +28,46 @@ const ADMIN_NAV = [
   { value: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
   { value: "Company Requests", to: "/admin/company-requests", icon: Building2 },
   { value: "Jobs", to: "/admin/jobs-dashboard", icon: Briefcase },
-  { value: "Assign Candidates", to: "/admin/assign-candidates", icon: Users },
-  { value: "Batch Management", to: "/admin/batch-management", icon: Target },
-  { value: "Create Interview", to: "/admin/create-interview", icon: Plus },
-  { value: "Assign Interview", to: "/admin/assign-interview", icon: Calendar },
-  { value: "Manage Interviews", to: "/admin/manage-interviews", icon: Users },
+  { value: "Assign Candidates", to: "/admin/assign-candidates", icon: UserPlus },
+  { value: "Batch Management", to: "/admin/batch-management", icon: Layers },
+  { value: "Create Interview", to: "/admin/create-interview", icon: FilePlus },
+  { value: "Assign Interview", to: "/admin/assign-interview", icon: CalendarCheck },
+  { value: "Manage Interviews", to: "/admin/manage-interviews", icon: ClipboardList },
   { value: "Manage Users", to: "/admin/manage-users", icon: Users },
-  { value: "Profile", to: "/admin/profile", icon: LayoutDashboard },
+  { value: "Profile", to: "/admin/profile", icon: User },
 ];
 
 const BATCH_ADMIN_NAV = [
   { value: "Dashboard", to: "/batch-admin/dashboard", icon: LayoutDashboard },
-  { value: "Create Interview", to: "/batch-admin/create-interview", icon: Plus },
-  { value: "Assign Interview", to: "/batch-admin/assign-interview", icon: Calendar },
-  { value: "Manage Interviews", to: "/batch-admin/manage-interviews", icon: Users },
+  { value: "Create Interview", to: "/batch-admin/create-interview", icon: FilePlus },
+  { value: "Assign Interview", to: "/batch-admin/assign-interview", icon: CalendarCheck },
+  { value: "Manage Interviews", to: "/batch-admin/manage-interviews", icon: ClipboardList },
   { value: "Manage Students", to: "/batch-admin/manage-students", icon: GraduationCap },
   { value: "Recruitment", to: "/batch-admin/recruitment", icon: Briefcase },
-  { value: "Assessment Results", to: "/batch-admin/assessment-results", icon: Activity },
-  { value: "Profile", to: "/batch-admin/profile", icon: LayoutDashboard },
+  { value: "Assessment Results", to: "/batch-admin/assessment-results", icon: BarChart },
+  { value: "Profile", to: "/batch-admin/profile", icon: User },
 ];
 
 const COMPANY_NAV = [
-  { value: "Jobs", to: "/company/jobs", icon: Building2 },
-  { value: "Applicants", to: "/company/job-applications", icon: Users },
+  { value: "Jobs", to: "/company/jobs", icon: Briefcase },
+  { value: "Applicants", to: "/company/job-applications", icon: FileText },
   { value: "Candidates", to: "/company/candidates", icon: Users },
-  { value: "Create Interview", to: "/company/create-interview", icon: Plus },
-  { value: "Assign Interview", to: "/company/assign-interview", icon: Calendar },
-  { value: "Manage Interviews", to: "/company/manage-interviews", icon: Users },
-  { value: "Interviews", to: "/company/interviews", icon: Calendar },
-  { value: "Organizations", to: "/company/organizations", icon: Building2 },
-  { value: "Profile", to: "/company/dashboard", icon: LayoutDashboard },
+  { value: "Create Interview", to: "/company/create-interview", icon: FilePlus },
+  { value: "Assign Interview", to: "/company/assign-interview", icon: CalendarCheck },
+  { value: "Manage Interviews", to: "/company/manage-interviews", icon: ClipboardList },
+  { value: "Interviews", to: "/company/interviews", icon: Video },
+  { value: "Organizations", to: "/company/organizations", icon: Building },
+  { value: "Profile", to: "/company/dashboard", icon: User },
 ];
 
 const STUDENT_NAV = [
   { value: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
-  { value: "Attend Interview", to: "/attend-interview", icon: Calendar },
+  { value: "Attend Interview", to: "/attend-interview", icon: MonitorPlay },
   { value: "Learn & Practice", to: "/learn-practice", icon: BookOpen },
-  { value: "Interview History", to: "/interview-history", icon: Activity },
+  { value: "Interview History", to: "/interview-history", icon: History },
   { value: "Jobs", to: "/student/jobs", icon: Briefcase },
-  { value: "Applications", to: "/student/my-applications", icon: Code2 },
-  { value: "Profile", to: "/profile", icon: LayoutDashboard },
+  { value: "Applications", to: "/student/my-applications", icon: Send },
+  { value: "Profile", to: "/profile", icon: User },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -144,8 +146,14 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
         })}
       </nav>
 
-      <section className="shrink-0 w-full p-6 border-t border-[#E5E7EB] bg-[#F5F6FA] dark:bg-slate-900 flex justify-center">
-        <SignOutButton className="w-full max-w-[200px] py-3 text-lg font-semibold rounded-xl bg-[#9333ea] text-white hover:bg-[#9147e0] transition-all duration-200 shadow-lg" />
+      <section className="shrink-0 w-full p-4 border-t border-slate-100 dark:border-slate-800/60 bg-transparent">
+        <SignOutButton 
+          variant="ghost"
+          className="w-full flex items-center justify-start gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 h-auto"
+        >
+          <LogOut className="w-5 h-5" />
+          Sign Out
+        </SignOutButton>
       </section>
     </div>
   );

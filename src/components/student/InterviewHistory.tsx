@@ -27,7 +27,6 @@ export type InterviewHistoryType = {
 
 function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue: string, query: any }) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [globalFilter, setGlobalFilter] = useState("")
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 6 })
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -52,9 +51,30 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
     })
   }, [])
 
-  useEffect(() => {
-    setGlobalFilter(globalFilterValue.trim() || "")
-  }, [globalFilterValue])
+  const filteredData = React.useMemo(() => {
+    if (!globalFilterValue) return localData
+    const search = globalFilterValue.toLowerCase().trim()
+    return localData.filter((item) => {
+      const nameMatch = item.name?.toLowerCase().includes(search)
+      const roleMatch = item.role?.toLowerCase().includes(search)
+      const typeMatch = item.interviewType?.toLowerCase().includes(search)
+      const diffMatch = item.difficultyLevel?.toLowerCase().includes(search)
+      
+      const scoreString = item.totalScore != null ? `${Math.round(item.totalScore)}%` : ""
+      const scoreMatch = scoreString.toLowerCase().includes(search)
+
+      const dateString = item.createdAt 
+        ? new Date(item.createdAt).toLocaleDateString("en-US", { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+          })
+        : ""
+      const dateMatch = dateString.toLowerCase().includes(search)
+
+      return !!(nameMatch || roleMatch || typeMatch || diffMatch || scoreMatch || dateMatch)
+    })
+  }, [localData, globalFilterValue])
 
   const canDelete = (interview: InterviewHistoryType): boolean => {
     if (currentUserId == null) return false
@@ -211,12 +231,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
 
   const table = useReactTable({
     columns,
-    data: localData,
-    state: { sorting, globalFilter, pagination },
+    data: filteredData,
+    state: { sorting, pagination },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
     onPaginationChange: setPagination,
-    getFilteredRowModel: getFilteredRowModel(),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),

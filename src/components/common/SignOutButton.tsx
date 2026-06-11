@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { useAuth } from '@/context/AuthContext'
 
-export function SignOutButton({ className = "", ...props }: any) {
+export function SignOutButton({ className = "", children, ...props }: any) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const navigate = useNavigate()
   const { signOut } = useAuth()
@@ -31,7 +31,7 @@ export function SignOutButton({ className = "", ...props }: any) {
         className={className}
         {...props}
       >
-        Sign out
+        {children || "Sign out"}
       </Button>
 
       <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>

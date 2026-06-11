@@ -109,29 +109,29 @@ const CreateInterviewTab = () => {
 
   /* ── Selection view ── */
   return (
-    <div className="w-full space-y-6 pb-6">
-
+    <div className="w-full max-w-6xl mx-auto space-y-6 pb-8 animate-in fade-in duration-500">
       {/* Page header */}
-      <div className="space-y-1">
-        <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+      <div className="space-y-2 mb-2">
+        <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
           Create Interview
         </h1>
-        <p className="text-sm text-slate-400 dark:text-slate-500 font-medium">
+        <p className="text-base text-slate-500 dark:text-slate-400 font-medium max-w-2xl">
           Choose the format of the assessment you want to setup.
         </p>
       </div>
 
       {/* Divider */}
-      <div className="h-px bg-slate-100 dark:bg-slate-800" />
+      <div className="h-px bg-slate-200/60 dark:bg-slate-800/60 w-full" />
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
         {interviewTypes.map((type) => (
           <div
             key={type.id}
-            className="group relative flex flex-col bg-white dark:bg-slate-800
-              border border-slate-200 dark:border-slate-700 rounded-2xl
-              shadow-sm hover:shadow-lg hover:-translate-y-1
+            className="group relative flex flex-col bg-white dark:bg-slate-800/80
+              border-2 border-slate-100 dark:border-slate-800/60 rounded-[1.5rem]
+              shadow-sm hover:shadow-xl hover:-translate-y-1.5
+              hover:border-purple-200/60 dark:hover:border-purple-900/30
               transition-all duration-300 overflow-hidden cursor-pointer"
             onClick={() => setSelectedType(type.id)}
             role="button"
@@ -140,70 +140,49 @@ const CreateInterviewTab = () => {
           >
             {/* Gradient top accent on hover */}
             <div
-              className="absolute inset-x-0 top-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              className="absolute inset-x-0 top-0 h-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               style={{ background: `linear-gradient(90deg, ${type.accentFrom}, ${type.accentTo})` }}
             />
 
-            <div className="p-6 flex flex-col flex-1 gap-4">
-
-              {/* Icon + badge row */}
-              <div className="flex items-start justify-between">
+            <div className="p-7 flex flex-col items-center text-center flex-1 gap-6">
+              {/* Icon row */}
+              <div className="flex justify-center">
                 <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center
-                    group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300"
-                  style={{ backgroundColor: type.iconBg }}
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center
+                    group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 shadow-sm"
+                  style={{ backgroundColor: type.iconBg, color: type.accentFrom }}
                 >
-                  <img
-                    src={`/images/${encodeURIComponent(type.icon)}`}
-                    alt={type.title}
-                    className="w-8 h-8 object-contain"
-                    onError={(e) => {
-                      /* fallback to lucide icon if image missing */
-                      const el = e.target as HTMLImageElement
-                      el.style.display = 'none'
-                    }}
-                  />
-                  <span
-                    className="hidden"
-                    style={{ color: type.accentFrom }}
-                    aria-hidden
-                  >
-                    {type.lucideIcon}
-                  </span>
+                  {type.lucideIcon}
                 </div>
-                <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full ${type.badgeColor}`}>
-                  {type.badge}
-                </span>
               </div>
 
               {/* Text */}
-              <div className="flex-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5
-                  group-hover:text-[#9333ea] dark:group-hover:text-[#a855f7] transition-colors">
+              <div className="flex-1 mt-1">
+                <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2.5 tracking-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                   {type.title}
                 </h3>
-                <p className="text-sm text-slate-400 dark:text-slate-500 leading-relaxed">
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
                   {type.description}
                 </p>
               </div>
 
               {/* CTA */}
               <button
-                className="w-full flex items-center justify-center gap-2 h-10 rounded-xl
-                  text-sm font-semibold border transition-all duration-300
-                  border-slate-200 dark:border-slate-600
-                  text-slate-700 dark:text-slate-200
-                  bg-slate-50 dark:bg-slate-700/50
-                  group-hover:border-[#9333ea] group-hover:bg-[#9333ea] group-hover:text-white
-                  dark:group-hover:border-[#9333ea] dark:group-hover:bg-[#9333ea] dark:group-hover:text-white
-                  shadow-sm"
+                className="w-full flex items-center justify-center gap-2 h-12 rounded-xl
+                  text-sm font-bold transition-all duration-300
+                  border-2 border-slate-100 dark:border-slate-700/80
+                  text-slate-600 dark:text-slate-300
+                  bg-slate-50 dark:bg-slate-800/50
+                  group-hover:border-purple-600 group-hover:bg-purple-600 group-hover:text-white
+                  dark:group-hover:border-purple-600 dark:group-hover:bg-purple-600 dark:group-hover:text-white
+                  shadow-sm group-hover:shadow-md mt-2"
                 onClick={(e) => {
                   e.stopPropagation()
                   setSelectedType(type.id)
                 }}
               >
                 Select Format
-                <ChevronRight className="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight className="w-4 h-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
@@ -211,9 +190,11 @@ const CreateInterviewTab = () => {
       </div>
 
       {/* Bottom hint */}
-      <p className="text-xs text-center text-slate-300 dark:text-slate-600 font-medium">
-        You can configure all assessment details after selecting a format.
-      </p>
+      <div className="pt-6 text-center">
+        <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400 font-semibold border border-slate-100 dark:border-slate-800">
+          You can configure all assessment details after selecting a format.
+        </p>
+      </div>
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List } from 'lucide-react'
 import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
@@ -335,257 +335,276 @@ const AptitudeInterviewForm = () => {
   // ================= SETUP STEP =================
   if (step === 'setup') {
     return (
-      <div className='relative w-full'>
-        <Card className="max-w-3xl mx-auto p-6">
-          <CardHeader>
-            <CardTitle>Assignment Setup</CardTitle>
-          </CardHeader>
+      <div className="w-full space-y-5 pb-6">
 
-          <CardContent className="space-y-4">
+        {/* Page header */}
+        <div className="space-y-0.5">
+          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+            Assignment Setup
+          </h2>
+          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Configure your aptitude assessment details, then generate or add questions.
+          </p>
+        </div>
+
+        {/* ── Panel 1: Assignment Config ── */}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-[#9333ea]"><Layers className="w-4 h-4" /></span>
+            </div>
             <div>
-              <Label>Assignment Name</Label>
-              <Input value={assignmentName} onChange={(e) => setAssignmentName(e.target.value)} />
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Assignment Configuration</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Name, question count, and difficulty</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {/* Assignment Name */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><FileText className="w-3 h-3" /></span>
+                Assignment Name <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="text"
+                value={assignmentName}
+                onChange={e => setAssignmentName(e.target.value)}
+                placeholder="e.g., Logical Reasoning Test 1"
+                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
+              />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                Displayed to students in their dashboard
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-2">
-                <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-                  Number of Questions (Max 10)
-                </Label>
-
-                <Input
+              {/* Num questions */}
+              <div>
+                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                  <span className="text-[#9333ea]"><Hash className="w-3 h-3" /></span>
+                  Number of Questions <span className="text-red-400">*</span>
+                </label>
+                <input
                   type="number"
                   min={1}
-                  max={10}
+                  max={25}
                   value={numQuestions}
-                  onChange={(e) => {
-                    let value = parseInt(e.target.value || "1", 10)
-
-                    if (value > 10) {
-                      toast.error("Maximum 10 questions allowed")
-                      value = 10
-                    }
-
-                    if (value < 1) value = 1
-
-                    setNumQuestions(String(value))
+                  onChange={e => {
+                    let v = parseInt(e.target.value || '1', 10)
+                    if (v > 25) { toast.error('Maximum 25 questions allowed'); v = 25 }
+                    if (v < 1) v = 1
+                    setNumQuestions(String(v))
                   }}
-                  className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  placeholder="Enter number (1-10)"
+                  placeholder="1 – 25"
+                  className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
                 />
-
-                <p className="text-sm text-gray-500">
-                  You can create up to 10 questions
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                  You can create up to 25 aptitude questions
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Label className='text-base font-semibold text-gray-900 dark:text-white'>
-                  Difficulty Level
-                </Label>
-                <Select value={difficultyLevel} onValueChange={(value) => setDifficultyLevel(value as 'Easy' | 'Medium' | 'Hard')}>
-                  <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+              {/* Difficulty */}
+              <div>
+                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                  <span className="text-[#9333ea]"><BarChart2 className="w-3 h-3" /></span>
+                  Difficulty Level <span className="text-red-400">*</span>
+                </label>
+                <Select value={difficultyLevel} onValueChange={(v: 'Easy'|'Medium'|'Hard') => setDifficultyLevel(v)}>
+                  <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="Easy">Easy</SelectItem>
-                      <SelectItem value="Medium">Medium</SelectItem>
-                      <SelectItem value="Hard">Hard</SelectItem>
+                      {['Easy', 'Medium', 'Hard'].map(o => (
+                        <SelectItem key={o} value={o}>{o}</SelectItem>
+                      ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* Timing & Scheduling Settings */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                Timing & Scheduling Settings
-              </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Start Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Start Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={startDate}
-                    min={minDateTime}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
+        {/* ── Panel 2: Timing & Scheduling ── */}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-[#9333ea]"><Clock className="w-4 h-4" /></span>
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Timing &amp; Scheduling</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Set the assessment window, duration, and access rules</p>
+            </div>
+          </div>
 
-                {/* End Date & Time */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    End Date & Time
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={endDate}
-                    min={startDate || minDateTime}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="text-base bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                  />
-                </div>
-
-                {/* Duration */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Interview Duration
-                  </Label>
-                  <Select value={duration} onValueChange={setDuration}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue placeholder="Select Duration" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="15">15 Minutes</SelectItem>
-                        <SelectItem value="30">30 Minutes</SelectItem>
-                        <SelectItem value="45">45 Minutes</SelectItem>
-                        <SelectItem value="60">60 Minutes</SelectItem>
-                        <SelectItem value="90">90 Minutes</SelectItem>
-                        <SelectItem value="120">120 Minutes</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-
-
-                {/* Late Entry Selection */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Late Entry Policy
-                  </Label>
-                  <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="allow">Allow Late Entry (anytime within window)</SelectItem>
-                        <SelectItem value="restrict">Restrict Late Entry (must start within 10 min)</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Recurring Options */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Recurring Schedule
-                  </Label>
-                  <Select value={recurring} onValueChange={setRecurring}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="none">One-time / Not Recurring</SelectItem>
-                        <SelectItem value="daily">Daily Assessment</SelectItem>
-                        <SelectItem value="weekly">Weekly Assessment</SelectItem>
-                        <SelectItem value="monthly">Monthly Assessment</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Access Timing */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Candidate Access Window
-                  </Label>
-                  <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
-                    <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="window">Only during scheduled time window</SelectItem>
-                        <SelectItem value="always">Always accessible once created</SelectItem>
-                        <SelectItem value="10min">Allowed to enter 10 minutes early</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Toggle checkboxes container */}
-                <div className="flex flex-col justify-center gap-4 border border-gray-100 dark:border-gray-700 rounded-xl p-4 bg-gray-50/50 dark:bg-gray-800/30">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="autoSubmitCheckbox"
-                      checked={autoSubmit}
-                      onChange={(e) => setAutoSubmit(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="autoSubmitCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Enable auto-submit when time ends
-                    </Label>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="showCountdownCheckbox"
-                      checked={showCountdown}
-                      onChange={(e) => setShowCountdown(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <Label htmlFor="showCountdownCheckbox" className="text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer">
-                      Show countdown preview before interview starts
-                    </Label>
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Start Date */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> Start Date &amp; Time
+              </label>
+              <input type="datetime-local" value={startDate} min={minDateTime} onChange={e => setStartDate(e.target.value)} 
+                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]" />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Leave blank for no scheduled start</p>
             </div>
 
-            {/* ======================== */}
-            {/* 🔥 ACTION BUTTONS        */}
-            {/* ======================== */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button 
-                onClick={handleSetup}
-                className="flex-1"
-                variant="outline"
-              >
-                Create Manually →
-              </Button>
-
-              <Button 
-                onClick={handleGenerateWithAI}
-                disabled={isGenerating || !assignmentName.trim()}
-                className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    Generate with AI
-                  </>
-                )}
-              </Button>
+            {/* End Date */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> End Date &amp; Time
+              </label>
+              <input type="datetime-local" value={endDate} min={startDate || minDateTime} onChange={e => setEndDate(e.target.value)} 
+                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]" />
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Deadline by which students must finish</p>
             </div>
 
-            {isGenerating && (
-              <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <p className="text-sm text-blue-800 dark:text-blue-200">
-                  🤖 AI is generating {numQuestions} {difficultyLevel.toLowerCase()} level questions...
-                </p>
+            {/* Duration */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><Timer className="w-3 h-3" /></span> Interview Duration <span className="text-red-400">*</span>
+              </label>
+              <Select value={duration} onValueChange={setDuration}>
+                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {[['15','15 Minutes'],['30','30 Minutes'],['45','45 Minutes'],
+                      ['60','1 Hour'],['90','1 Hour 30 Min'],['120','2 Hours']].map(([v,l]) => (
+                      <SelectItem key={v} value={v}>{l}</SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Late Entry */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><Users className="w-3 h-3" /></span> Late Entry Policy
+              </label>
+              <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
+                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="allow">Allow Late Entry (anytime in window)</SelectItem>
+                    <SelectItem value="restrict">Restrict (must start within 10 min)</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Recurring */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><RefreshCw className="w-3 h-3" /></span> Recurring Schedule
+              </label>
+              <Select value={recurring} onValueChange={setRecurring}>
+                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="none">One-time / Not Recurring</SelectItem>
+                    <SelectItem value="daily">Daily Assessment</SelectItem>
+                    <SelectItem value="weekly">Weekly Assessment</SelectItem>
+                    <SelectItem value="monthly">Monthly Assessment</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Access Window */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                <span className="text-[#9333ea]"><Users className="w-3 h-3" /></span> Candidate Access Window
+              </label>
+              <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
+                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="window">Only during scheduled time window</SelectItem>
+                    <SelectItem value="always">Always accessible once created</SelectItem>
+                    <SelectItem value="10min">Allow entry 10 minutes early</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Toggle chips */}
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
+            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${autoSubmit ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${autoSubmit ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${autoSubmit ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                <input type="checkbox" checked={autoSubmit} onChange={e => setAutoSubmit(e.target.checked)} className="sr-only" />
               </div>
+              Auto-submit when time ends
+            </label>
+            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${showCountdown ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${showCountdown ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${showCountdown ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                <input type="checkbox" checked={showCountdown} onChange={e => setShowCountdown(e.target.checked)} className="sr-only" />
+              </div>
+              Show countdown before interview
+            </label>
+          </div>
+        </div>
+
+        {/* Error banner */}
+        {dateError && (
+          <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400">
+            <span className="w-4 h-4 flex-shrink-0 mt-0.5 rounded-full border-2 border-current flex items-center justify-center text-[10px] font-bold">!</span>
+            <p className="text-sm font-medium">{dateError}</p>
+          </div>
+        )}
+
+        {/* CTA */}
+        <div className="flex justify-end gap-3">
+          <button
+            type="button"
+            onClick={handleSetup}
+            disabled={!assignmentName.trim() || !!dateError}
+            className={`flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+              ${!assignmentName.trim() || !!dateError
+                ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+          >
+            Create Manually <ChevronRight className="w-4 h-4 ml-1.5" />
+          </button>
+          
+          <button
+            type="button"
+            onClick={handleGenerateWithAI}
+            disabled={isGenerating || !assignmentName.trim() || !!dateError}
+            className={`flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+              ${isGenerating || !assignmentName.trim() || !!dateError
+                ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-purple-500/25 hover:shadow-purple-500/40 hover:-translate-y-px'
+              }`}
+          >
+            {isGenerating ? (
+              <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</>
+            ) : (
+              <><Sparkles className="mr-2 h-4 w-4" /> Generate with AI</>
             )}
-          </CardContent>
-        </Card>
+          </button>
+        </div>
+
+        {isGenerating && (
+          <div className="flex justify-end">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              🤖 AI is generating {numQuestions} {difficultyLevel.toLowerCase()} level questions...
+            </p>
+          </div>
+        )}
       </div>
     )
   }
@@ -593,18 +612,23 @@ const AptitudeInterviewForm = () => {
   // ================= QUESTIONS STEP =================
   if (questions.length === 0) {
     return (
-      <div className="relative w-full">
-        <Card className="max-w-3xl mx-auto p-6">
-          <CardHeader>
-            <CardTitle>No Questions</CardTitle>
-            <p>There are no questions to display. Please create questions manually or generate with AI.</p>
-          </CardHeader>
-          <CardContent>
-            <div className="flex justify-end">
-              <Button onClick={() => setStep('setup')}>Back to Setup</Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="w-full pb-6">
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm text-center py-12">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+            <List className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+          </div>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-1">No Questions</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
+            There are no questions to display. Please create questions manually or generate with AI.
+          </p>
+          <button
+            onClick={() => setStep('setup')}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all duration-200"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Setup
+          </button>
+        </div>
       </div>
     )
   }
@@ -613,87 +637,170 @@ const AptitudeInterviewForm = () => {
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100
 
   return (
-    <div className='relative w-full'>
-      <Card className="max-w-4xl mx-auto p-6">
-        <CardHeader>
-          <CardTitle>{assignmentName}</CardTitle>
-          <p>Question {currentQuestionIndex + 1} / {questions.length}</p>
+    <div className="w-full space-y-5 pb-6">
 
-          <div className="w-full bg-gray-200 h-2 mt-2">
-            <div style={{ width: `${progress}%` }} className="bg-blue-600 h-2"></div>
-          </div>
-        </CardHeader>
+      {/* Back to setup */}
+      <button
+        type="button"
+        onClick={() => setStep('setup')}
+        className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        Back to Setup
+      </button>
 
-        <CardContent className="space-y-4">
+      {/* Progress header */}
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
           <div>
-            <Label>Question</Label>
-            <Input
+            <h2 className="text-base font-black text-slate-900 dark:text-white">{assignmentName}</h2>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+              Question {currentQuestionIndex + 1} of {questions.length}
+              <span className="ml-2 text-[#9333ea] font-bold">{difficultyLevel}</span>
+            </p>
+          </div>
+          <span className="text-2xl font-black text-[#9333ea]">{Math.round(progress)}%</span>
+        </div>
+
+        {/* Progress bar */}
+        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
+          <div className="h-full bg-[#9333ea] rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+        </div>
+
+        {/* Dot nav */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {questions.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentQuestionIndex(i)}
+              title={`Question ${i + 1}`}
+              className={`rounded-full transition-all duration-200 ${
+                i === currentQuestionIndex
+                  ? 'w-7 h-2.5 bg-[#9333ea]'
+                  : i < currentQuestionIndex
+                  ? 'w-2.5 h-2.5 bg-emerald-500 dark:bg-emerald-400'
+                  : 'w-2.5 h-2.5 bg-slate-200 dark:bg-slate-600'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* ── Question panel ── */}
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+            <span className="text-[#9333ea]"><List className="w-4 h-4" /></span>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Question {currentQuestionIndex + 1}</h3>
+            <p className="text-xs text-slate-400 dark:text-slate-500">Fill in the question and options</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {/* Question Text */}
+          <div>
+            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+              <span className="text-[#9333ea]"><FileText className="w-3 h-3" /></span> Question Text <span className="text-red-400">*</span>
+            </label>
+            <textarea
               value={currentQuestion.question}
               onChange={(e) => updateQuestion('question', e.target.value)}
+              placeholder="Enter the aptitude question here..."
+              rows={4}
+              className="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium outline-none resize-y min-h-[100px] transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {Object.entries(currentQuestion.options).map(([key, val]) => (
               <div key={key}>
-                <Label>Option {key}</Label>
-                <Input
+                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+                  Option {key} {['A','B'].includes(key) && <span className="text-red-400">*</span>}
+                </label>
+                <input
                   value={val}
                   onChange={(e) => updateOption(key as any, e.target.value)}
+                  placeholder={`Option ${key} text...`}
+                  className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
                 />
               </div>
             ))}
           </div>
 
-          <div>
-            <Label>Correct Answer</Label>
+          <div className="pt-2">
+            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+              <span className="text-[#9333ea]"><CheckCircle2 className="w-3 h-3" /></span> Correct Answer <span className="text-red-400">*</span>
+            </label>
             <Select
               value={currentQuestion.correctAnswer}
               onValueChange={(val) => updateQuestion('correctAnswer', val)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full md:w-1/2 h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   {['A', 'B', 'C', 'D', 'E'].map(opt => (
-                    <SelectItem key={opt} value={opt}>
-                      Option {opt}
-                    </SelectItem>
+                    <SelectItem key={opt} value={opt}>Option {opt}</SelectItem>
                   ))}
                 </SelectGroup>
               </SelectContent>
             </Select>
           </div>
+        </div>
+      </div>
 
-          <div className="flex justify-between mt-6">
-            <Button onClick={handlePrevious} disabled={currentQuestionIndex === 0}>
-              <ChevronLeft /> Prev
-            </Button>
+      {/* ── Navigation ── */}
+      <div className="flex items-center justify-between pt-1">
+        <button
+          type="button"
+          onClick={handlePrevious}
+          disabled={currentQuestionIndex === 0}
+          className={`flex items-center gap-1.5 h-10 px-5 rounded-xl text-sm font-semibold border transition-all duration-200
+            ${currentQuestionIndex === 0
+              ? 'border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-600 cursor-not-allowed'
+              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800'
+            }`}
+        >
+          <ChevronLeft className="w-4 h-4" /> Previous
+        </button>
 
-            {currentQuestionIndex === questions.length - 1 ? (
-              <div className="flex flex-col items-end">
-                {dateError && (
-                  <div className="text-red-500 text-sm font-medium mb-2">
-                    {dateError}
-                  </div>
-                )}
-                <Button 
-                  onClick={handleSubmit} 
-                  disabled={isSubmitting || !!dateError}
-                  className={dateError ? 'bg-gray-400 cursor-not-allowed opacity-70' : ''}
-                >
-                  Submit
-                </Button>
+        {currentQuestionIndex < questions.length - 1 ? (
+          <button
+            type="button"
+            onClick={handleNext}
+            className="flex items-center gap-1.5 h-10 px-6 rounded-xl text-sm font-bold bg-[#9333ea] hover:bg-[#7e22ce] text-white shadow-sm shadow-[#9333ea]/25 hover:shadow-[#9333ea]/40 hover:-translate-y-px transition-all duration-200"
+          >
+            Next Question <ChevronRight className="w-4 h-4" />
+          </button>
+        ) : (
+          <div className="flex flex-col items-end">
+            {dateError && (
+              <div className="text-red-500 text-xs font-bold mb-2 uppercase tracking-wide">
+                {dateError}
               </div>
-            ) : (
-              <Button onClick={handleNext}>
-                Next <ChevronRight />
-              </Button>
             )}
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={isSubmitting || !!dateError}
+              className={`flex items-center gap-2 h-10 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+                ${isSubmitting || !!dateError
+                  ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:-translate-y-px'
+                }`}
+            >
+              {isSubmitting ? (
+                <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creating…</>
+              ) : (
+                <><CheckCircle2 className="w-4 h-4" /> Submit Assignment</>
+              )}
+            </button>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </div>
     </div>
   )
 }
