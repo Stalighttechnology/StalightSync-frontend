@@ -532,13 +532,14 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       // during an active monitoring session and session hasn't ended.
       if (prevFullscreenRef.current && !isFs && proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
         setShowFullscreenExitModal(true);
+        proctor.recordViolation(ViolationType.FULLSCREEN_EXIT);
       }
       prevFullscreenRef.current = isFs;
     };
 
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, [proctor.isMonitoring, sessionEnded, proctor.terminated]);
+  }, [proctor.isMonitoring, sessionEnded, proctor.terminated, proctor]);
 
   const renderSecureHeader = () => {
     if (!proctor.isMonitoring) return null;

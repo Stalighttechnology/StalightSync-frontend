@@ -5,10 +5,10 @@
  * which navigates to the actual interview page.
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Video, Mic, ShieldCheck, AlertCircle, X, ArrowRight,
+  Video, Mic, ShieldCheck, AlertCircle, X, ArrowRight, CheckCircle2
 } from 'lucide-react';
 
 interface PreCheckModalProps {
@@ -31,8 +31,26 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
   const [micPerm, setMicPerm] = useState<PermState>('not_requested');
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
+  const [hasReadGuidelines, setHasReadGuidelines] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const bothGranted = camPerm === 'granted' && micPerm === 'granted';
+
+  useEffect(() => {
+    // If the content is small enough that there is no scrollbar, auto-enable
+    if (scrollRef.current) {
+      if (scrollRef.current.scrollHeight <= scrollRef.current.clientHeight + 5) {
+        setHasReadGuidelines(true);
+      }
+    }
+  }, [isOpen]);
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    if (scrollTop + clientHeight >= scrollHeight - 10) {
+      setHasReadGuidelines(true);
+    }
+  };
 
   const handleAllowPermissions = useCallback(async () => {
     setError(null);
@@ -103,196 +121,210 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
     const isDenied   = state === 'denied';
     const isChecking = state === 'checking';
 
-    const border = isGranted
-      ? 'border-emerald-200 dark:border-emerald-800/60'
+    const borderClass = isGranted
+      ? 'border-emerald-200 dark:border-emerald-800'
       : isDenied
-      ? 'border-red-200 dark:border-red-800/60'
-      : 'border-slate-200 dark:border-slate-700/60';
+      ? 'border-red-200 dark:border-red-800'
+      : 'border-slate-200 dark:border-slate-700';
 
-    const bg = isGranted
-      ? 'bg-emerald-50/70 dark:bg-emerald-950/20'
+    const bgClass = isGranted
+      ? 'bg-emerald-50 dark:bg-emerald-900/10'
       : isDenied
-      ? 'bg-red-50/70 dark:bg-red-950/20'
-      : 'bg-slate-50/80 dark:bg-slate-800/30';
+      ? 'bg-red-50 dark:bg-red-900/10'
+      : 'bg-slate-50 dark:bg-slate-800/30';
 
     const iconColor = isGranted
       ? 'text-emerald-600 dark:text-emerald-400'
       : isDenied
-      ? 'text-red-500 dark:text-red-400'
-      : 'text-slate-400 dark:text-slate-500';
+      ? 'text-red-600 dark:text-red-400'
+      : 'text-slate-500 dark:text-slate-400';
 
-    const badgeText   = isGranted ? 'granted' : isDenied ? 'denied' : isChecking ? 'checking…' : 'not requested';
-    const badgeColor  = isGranted
-      ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/40 border-emerald-200 dark:border-emerald-800/50'
-      : isDenied
-      ? 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/40 border-red-200 dark:border-red-800/50'
-      : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/40 border-slate-200 dark:border-slate-700';
+    const statusText = isGranted ? 'Granted' : isDenied ? 'Denied' : isChecking ? 'Checking...' : 'Not requested';
 
     return (
-      <div className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-all duration-300 ${border} ${bg} text-center`}>
-        <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border ${border} bg-white dark:bg-slate-900/60 mb-1.5`}>
+      <div className={`flex items-center p-4 rounded-xl border transition-colors ${borderClass} ${bgClass}`}>
+        <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 border ${borderClass} shadow-sm mr-3`}>
           {isChecking ? (
-            <span className="h-3 w-3 rounded-full border-2 border-t-transparent border-[#9333ea] animate-spin" />
+            <span className="h-4 w-4 rounded-full border-2 border-t-transparent border-indigo-600 dark:border-indigo-400 animate-spin" />
           ) : (
-            <Icon className={`h-4.5 w-4.5 ${iconColor}`} />
+            <Icon className={`h-5 w-5 ${iconColor}`} />
           )}
         </div>
-        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-tight">{label}</p>
-        <span className={`mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[8px] font-black uppercase tracking-wider ${badgeColor}`}>
-          {isGranted && <span className="h-1 w-1 rounded-full bg-emerald-500 inline-block" />}
-          {isDenied  && <span className="h-1 w-1 rounded-full bg-red-500   inline-block" />}
-          {badgeText}
-        </span>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{label}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{statusText}</p>
+        </div>
+        <div>
+          {isGranted && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
+          {isDenied && <AlertCircle className="h-5 w-5 text-red-500" />}
+        </div>
       </div>
     );
   };
 
   const steps = [
-    { num: 1, text: <span>Click <strong className="font-black">Allow Permissions</strong> to enable camera and microphone</span> },
-    { num: 2, text: <span>Once both are granted, click <strong className="font-black">Start Interview</strong> to begin</span> },
-    { num: 3, text: 'Stay focused on this window throughout the interview' },
+    { num: 1, text: <>Click <span className="font-semibold text-slate-900 dark:text-slate-100">Allow Permissions</span> to enable camera and microphone.</> },
+    { num: 2, text: <>Once granted, click <span className="font-semibold text-slate-900 dark:text-slate-100">Start Interview</span> to begin.</> },
+    { num: 3, text: 'Stay focused on this window throughout the interview.' },
   ];
 
   return (
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+        className="fixed inset-0 z-[200] bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200"
         onClick={onClose}
       />
 
       {/* Modal Panel */}
-      <div className="fixed inset-0 z-[201] flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[201] flex items-center justify-center p-4 sm:p-6">
         <div
-          className="w-full max-w-[390px] max-h-[85vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 shadow-2xl shadow-black/30 border border-slate-200/80 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-250"
+          className="w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-200"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Gradient top bar */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
-
           {/* Header */}
-          <div className="flex items-start justify-between px-5 pt-4 pb-2 border-b border-slate-100 dark:border-slate-800/60">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#9333ea] to-purple-700 shadow-md shadow-purple-500/20">
-                <ShieldCheck className="h-4.5 w-4.5 text-white" />
+          <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/60">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-500/10">
+                <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div>
-                <h2 className="text-sm font-black text-slate-900 dark:text-white leading-tight">
-                  Secure Interview Pre-Check
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  Secure Pre-Check
                 </h2>
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium truncate max-w-[200px] mt-0.5">
+                <p className="text-sm text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
                   {interviewName}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="ml-2 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-5 py-3.5 space-y-3.5 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
-            {/* Subtitle */}
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Complete the pre-check to begin your secure interview session.
+          {/* Body */}
+          <div 
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="flex-1 overflow-y-auto px-6 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
+          >
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Complete the system pre-check to begin your secure interview session.
             </p>
 
-            {/* Permissions */}
-            <div className="space-y-1.5">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                Permissions
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <PermissionCard icon={Video} label="Camera"     state={camPerm} />
-                <PermissionCard icon={Mic}   label="Microphone" state={micPerm} />
+            {/* System Requirements */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                System Requirements
+              </h3>
+              <div className="flex flex-col gap-3">
+                <PermissionCard icon={Video} label="Camera" state={camPerm} />
+                <PermissionCard icon={Mic} label="Microphone" state={micPerm} />
               </div>
+            </div>
+
+            {/* Strict Rules */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Strict Interview Rules
+              </h3>
+              <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>No multiple faces.</strong> Only the candidate should be visible during the entire interview.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>Quiet environment.</strong> No background noise, speaking to others, or external voices.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>No tab switching.</strong> Stay focused on the interview screen. Navigating away is strictly prohibited.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>No external devices.</strong> Using mobile phones, tablets, or other screens is not allowed.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>No wearables or audio gadgets.</strong> Earbuds, headphones, smartwatches, and smart glasses are strictly prohibited. Normal prescription spectacles are allowed.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                  <span className="leading-relaxed"><strong>Continuous visibility.</strong> Your face must remain clearly within the camera frame at all times.</span>
+                </li>
+              </ul>
             </div>
 
             {/* Instructions */}
-            <div className="rounded-2xl border border-purple-100 dark:border-purple-900/40 bg-purple-50/60 dark:bg-purple-950/20 p-3 space-y-2">
-              <p className="text-[9px] font-black uppercase tracking-widest text-[#9333ea] dark:text-purple-400">
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Instructions
-              </p>
-              <ol className="space-y-1.5">
+              </h3>
+              <ul className="space-y-3">
                 {steps.map(({ num, text }) => (
-                  <li key={num} className="flex items-start gap-2">
-                    <span className="flex h-4.5 w-4.5 flex-shrink-0 items-center justify-center rounded-full bg-[#9333ea]/10 dark:bg-purple-900/40 border border-[#9333ea]/20 dark:border-purple-800/40 text-[9px] font-black text-[#9333ea] dark:text-purple-400 mt-0.5">
+                  <li key={num} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
+                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">
                       {num}
                     </span>
-                    <span className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">{text}</span>
+                    <span className="pt-0.5 leading-relaxed">{text}</span>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
 
-            {/* Error */}
+            {/* Error / Warnings */}
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-950/20 p-3">
-                <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-red-700 dark:text-red-300 leading-snug">{error}</p>
+              <div className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/10 p-4">
+                <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
               </div>
             )}
 
-            {/* Denied helper */}
             {(camPerm === 'denied' || micPerm === 'denied') && !isChecking && !error && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-950/20 p-3">
-                <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
-                  ⚠ Permission denied. Open your browser's site settings, allow camera &amp; microphone, then click <strong>Allow Permissions</strong> again.
+              <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 p-4">
+                <p className="text-sm text-amber-800 dark:text-amber-200">
+                  <span className="font-semibold">Permission denied.</span> Please open your browser settings, allow camera and microphone access, then try again.
                 </p>
               </div>
             )}
           </div>
 
           {/* Footer buttons */}
-          <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800/60 flex flex-col gap-2 sm:flex-row bg-slate-50/50 dark:bg-slate-900/50">
-            {/* Allow Permissions */}
-            <button
-              id="precheck-allow-btn"
-              onClick={handleAllowPermissions}
-              disabled={isChecking}
-              className="flex-1 flex items-center justify-center gap-1.5 h-9.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
-            >
-              {isChecking ? (
-                <>
-                  <span className="h-3.5 w-3.5 rounded-full border-2 border-t-transparent border-[#9333ea] animate-spin" />
-                  Checking…
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#9333ea]" />
-                  Allow Permissions
-                </>
-              )}
-            </button>
-
-            {/* Start Interview */}
-            <button
-              id="precheck-start-btn"
-              onClick={handleStartInterview}
-              disabled={!bothGranted || isChecking}
-              title={!bothGranted ? 'Grant camera & microphone permissions first' : undefined}
-              className="flex-1 flex items-center justify-center gap-1.5 h-9.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#9333ea] to-purple-700 hover:from-purple-700 hover:to-purple-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-md shadow-purple-500/20 disabled:shadow-none"
-            >
-              {bothGranted ? (
-                <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-white/70 animate-pulse" />
-                  Start Interview
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </>
-              ) : (
-                'Start Interview'
-              )}
-            </button>
+          <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3">
+            {!hasReadGuidelines && (
+              <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium text-center bg-indigo-50 dark:bg-indigo-900/20 py-2.5 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
+                Please scroll down and read all rules to enable permissions.
+              </div>
+            )}
+            <div className="flex flex-col-reverse sm:flex-row gap-3">
+              <button
+                onClick={handleAllowPermissions}
+                disabled={isChecking || bothGranted || !hasReadGuidelines}
+                className="flex-1 flex items-center justify-center h-10 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {isChecking ? 'Checking...' : bothGranted ? 'Permissions Granted' : 'Allow Permissions'}
+              </button>
+              <button
+                onClick={handleStartInterview}
+                disabled={!bothGranted || isChecking}
+                className="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:bg-indigo-600 disabled:cursor-not-allowed transition-colors shadow-sm"
+              >
+                Start Interview
+                {bothGranted && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
-          {/* Footer note */}
-          <p className="text-center text-[9px] text-slate-400 dark:text-slate-600 pb-2.5 bg-slate-50/50 dark:bg-slate-900/50">
-            Your session is monitored for interview integrity only.
-          </p>
+          <div className="px-6 pb-4 bg-slate-50/50 dark:bg-slate-900/50">
+            <p className="text-center text-xs text-slate-400 dark:text-slate-500">
+              Your session is monitored for interview integrity only.
+            </p>
+          </div>
         </div>
       </div>
     </>

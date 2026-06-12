@@ -54,6 +54,12 @@ export const useTabMonitor = (callbacks?: TabMonitorCallbacks): UseTabMonitorRet
   // Window focus/blur handler
   const handleWindowBlur = useCallback(() => {
     if (!isMonitoring) return;
+    
+    // Prevent false positives: if the document still has focus, or an iframe is focused
+    if (document.hasFocus() || document.activeElement?.tagName === 'IFRAME') {
+      return;
+    }
+
     setIsTabActive(false);
     setTabSwitches(prev => prev + 1);
     callbacksRef.current.onWindowBlur?.();

@@ -298,42 +298,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [config.enableBeforeUnloadProtection, isMonitoring, terminated, recordViolationCallback]);
 
-  useEffect(() => {
-    if (!config.enableFullscreen || !isMonitoring) return;
 
-    // When fullscreen is exited unexpectedly we want to give the UI a short
-    // grace period so the wrapper can present a confirmation modal and allow
-    // the user to return to fullscreen without immediately recording a
-    // violation. If the exit persists beyond the grace threshold, record it.
-    const FULLSCREEN_GRACE_MS = 4000;
-    const checkInterval = 500;
-    const pendingFullscreenExitRef = { current: 0 } as { current: number };
-
-    const checkFullscreen = () => {
-      const timeSinceStart = startedAt ? Date.now() - startedAt : 0;
-      if (fullscreen.isFullscreen) {
-        // resumed fullscreen -> clear any pending exit
-        pendingFullscreenExitRef.current = 0;
-        return;
-      }
-
-      if (!fullscreen.isFullscreen && isMonitoring && timeSinceStart > 3000) {
-        if (!pendingFullscreenExitRef.current) {
-          pendingFullscreenExitRef.current = Date.now();
-        } else {
-          const now = Date.now();
-          if (now - pendingFullscreenExitRef.current >= FULLSCREEN_GRACE_MS) {
-            // still not fullscreen after grace -> record violation
-            pendingFullscreenExitRef.current = 0;
-            recordViolationCallback(ViolationType.FULLSCREEN_EXIT);
-          }
-        }
-      }
-    };
-
-    const interval = setInterval(checkFullscreen, checkInterval);
-    return () => clearInterval(interval);
-  }, [config.enableFullscreen, isMonitoring, fullscreen.isFullscreen, recordViolationCallback, startedAt]);
 
   useEffect(() => {
     updatePermissionState();

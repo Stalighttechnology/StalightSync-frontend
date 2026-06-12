@@ -136,8 +136,8 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
               to={item.to}
               onClick={() => callBack(false)}
               className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium ${isActive(item.to)
-                  ? 'bg-[#9333ea] text-white shadow-md'
-                  : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#9333ea] dark:text-gray-300 dark:hover:bg-slate-800'
+                ? 'bg-[#9333ea] text-white shadow-md'
+                : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#9333ea] dark:text-gray-300 dark:hover:bg-slate-800'
                 }`}
             >
               {Icon && <Icon className="w-5 h-5" />}
@@ -148,7 +148,7 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
       </nav>
 
       <section className="shrink-0 w-full p-4 border-t border-slate-100 dark:border-slate-800/60 bg-transparent">
-        <SignOutButton 
+        <SignOutButton
           variant="ghost"
           className="w-full flex items-center justify-start gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 h-auto"
         >
