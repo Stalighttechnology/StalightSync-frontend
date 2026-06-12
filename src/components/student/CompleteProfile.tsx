@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   User, Briefcase, Code, Award, GraduationCap,
   Lock, Edit3, Sparkles, Save, Camera, Loader2,
-  Phone, Mail, MapPin, Hash, CheckCircle2, ChevronRight
+  Phone, Mail, MapPin, Hash, CheckCircle2, ChevronRight, FileText, Upload
 } from "lucide-react";
 import { apiFetch, getCurrentUser } from "@/lib/api";
 import { toast } from "sonner";
@@ -63,6 +63,7 @@ const CompleteProfile = () => {
   const [batchDetails, setBatchDetails] = useState<any>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [uploadingResume, setUploadingResume] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -181,6 +182,51 @@ const CompleteProfile = () => {
       toast.error("Error uploading profile photo.");
     } finally {
       setUploadingPhoto(false);
+    }
+  };
+
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+    if (![".pdf", ".doc", ".docx"].includes(ext)) {
+      toast.error("Only PDF, DOC, and DOCX files are allowed.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Resume file size must be under 10MB.");
+      return;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append("resume", file);
+
+    setUploadingResume(true);
+    try {
+      const response = await apiFetch("/profile/upload-resume/", {
+        method: "POST",
+        body: uploadData
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        toast.success("Resume uploaded successfully!");
+        setUserData((prev: any) => ({
+          ...prev,
+          resume_url: result.resume_url
+        }));
+        await syncLocalUserData();
+      } else {
+        const err = await response.json();
+        toast.error(err.error || "Failed to upload resume");
+      }
+    } catch (error) {
+      console.error("Error uploading resume:", error);
+      toast.error("Error uploading resume.");
+    } finally {
+      setUploadingResume(false);
     }
   };
 
@@ -797,6 +843,73 @@ const CompleteProfile = () => {
                   ) : (
                     <p className="text-slate-400 dark:text-slate-500 italic text-sm">e.g. AWS Certified Solutions Architect, Google Cloud Developer...</p>
                   )}
+                </CardContent>
+              </Card>
+
+              {/* Resume / CV Document Card */}
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Resume / CV Document</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-2 space-y-4">
+                  {userData?.resume_url ? (
+                    <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-purple-50/30 dark:bg-purple-950/10 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/30">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-xl">
+                          <FileText className="w-6 h-6 text-[#7c3aed] dark:text-purple-300" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">Your Resume / CV</p>
+                          <p className="text-[10px] text-slate-400">Uploaded and active</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => window.open(userData.resume_url, '_blank')}
+                          className="rounded-xl border-slate-250 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 px-4 cursor-pointer"
+                        >
+                          View Document
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-6 border-2 border-dashed border-slate-250 dark:border-slate-800 rounded-2xl">
+                      <p className="text-xs text-slate-400">No PDF or Word document uploaded yet.</p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-xs text-slate-500 font-bold dark:text-slate-400">Upload new resume</Label>
+                    <label className="flex items-center justify-center gap-3 cursor-pointer border-2 border-dashed border-purple-200 dark:border-purple-900/60 rounded-2xl px-4 py-6 hover:bg-[#f3e8ff]/20 dark:hover:bg-purple-900/10 hover:border-purple-400 dark:hover:border-purple-800 transition-all duration-200">
+                      {uploadingResume ? (
+                        <>
+                          <Loader2 className="w-5 h-5 text-purple-500 animate-spin" />
+                          <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Uploading to R2...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-5 h-5 text-[#7c3aed]" />
+                          <div>
+                            <p className="text-sm font-bold text-[#7c3aed] dark:text-purple-400">Click to upload new Resume/CV</p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
+                          </div>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        className="hidden"
+                        disabled={uploadingResume}
+                        onChange={handleResumeUpload}
+                      />
+                    </label>
+                  </div>
                 </CardContent>
               </Card>
 
