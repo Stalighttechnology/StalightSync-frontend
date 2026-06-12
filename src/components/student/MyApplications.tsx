@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
+} from "@/components/ui/dialog";
 import {
   Briefcase, Building2, MapPin, DollarSign, Calendar, Clock, CheckCircle2,
   Star, XCircle, Send, MessageSquare, TrendingUp, Target, Award, AlertCircle,
@@ -141,6 +145,7 @@ function StatusTimeline({ status }: { status: Application["status"] }) {
 export default function StudentMyApplications() {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedInterviewApp, setSelectedInterviewApp] = useState<Application | null>(null);
 
   useEffect(() => {
     API.get("/student/job-applications/")
@@ -325,25 +330,59 @@ export default function StudentMyApplications() {
                             </div>
                             
                             {/* Mobile Badge View */}
-                            <div className="mt-3 lg:hidden">
+                            <div className="mt-3 lg:hidden flex flex-wrap gap-2 items-center">
                               <Badge className={`border px-2.5 py-1 text-[11px] font-bold tracking-wide shadow-none flex items-center gap-1.5 w-fit ${cfg.badgeCls}`}>
                                 <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
                                 {cfg.label}
                               </Badge>
+                              {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                                <Badge className="border px-2.5 py-1 text-[11px] font-bold tracking-wide bg-violet-50 text-violet-700 border-violet-205 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20 shadow-none flex items-center gap-1.5 w-fit">
+                                  <Calendar className="w-3.5 h-3.5 text-violet-600" />
+                                  Scheduled
+                                </Badge>
+                              )}
+                              {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                                <Button
+                                  size="sm"
+                                  className="h-7 text-[10px] gap-1 px-2.5 rounded-md bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white hover:opacity-90 transition-all duration-200"
+                                  onClick={() => setSelectedInterviewApp(app)}
+                                >
+                                  <Calendar className="w-3 h-3" />
+                                  View Schedule
+                                </Button>
+                              )}
                             </div>
                           </div>
                         </div>
 
                         {/* Desktop Right Side: Badge & Timeline */}
-                        <div className="hidden lg:flex flex-col items-end gap-5 w-full max-w-[340px]">
-                          <Badge className={`border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase shadow-none flex items-center gap-1.5 ${cfg.badgeCls}`}>
-                            <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
-                            {cfg.label}
-                          </Badge>
+                        <div className="hidden lg:flex flex-col items-end gap-4 w-full max-w-[340px]">
+                          <div className="flex gap-2">
+                            <Badge className={`border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase shadow-none flex items-center gap-1.5 ${cfg.badgeCls}`}>
+                              <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
+                              {cfg.label}
+                            </Badge>
+                            {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                              <Badge className="border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase bg-violet-50 text-violet-700 border-violet-205 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20 shadow-none flex items-center gap-1.5">
+                                <Calendar className="w-3.5 h-3.5 text-violet-600" />
+                                Scheduled
+                              </Badge>
+                            )}
+                          </div>
                           {app.status !== "rejected" && (
-                            <div className="w-full pb-4">
+                            <div className="w-full pb-2">
                               <StatusTimeline status={app.status} />
                             </div>
+                          )}
+                          {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                            <Button
+                              size="sm"
+                              className="h-8 text-xs gap-1.5 rounded-lg bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white hover:scale-[1.03] hover:shadow-sm transition-all duration-200"
+                              onClick={() => setSelectedInterviewApp(app)}
+                            >
+                              <Calendar className="w-3.5 h-3.5" />
+                              View Interview Schedule
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -356,9 +395,9 @@ export default function StudentMyApplications() {
                       )}
 
                       {/* Interview Details or Alert Box */}
-                      {(app.interview_date || app.status === "rejected") && (
+                      {((app.interview_date && app.status !== "rejected" && app.status !== "selected") || app.status === "rejected" || app.status === "selected") && (
                         <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
-                          {app.interview_date ? (
+                          {app.interview_date && app.status !== "rejected" && app.status !== "selected" ? (
                             <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
                               <div className="flex items-center gap-2 mb-3.5">
                                 <Calendar className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
@@ -417,6 +456,74 @@ export default function StudentMyApplications() {
             </div>
           )}
         </div>
+
+        {/* View Schedule Dialog */}
+        <Dialog
+          open={!!selectedInterviewApp}
+          onOpenChange={() => setSelectedInterviewApp(null)}
+        >
+          {selectedInterviewApp && (
+            <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
+              <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-white">
+                    <Calendar className="w-5 h-5" />
+                    Interview Schedule
+                  </DialogTitle>
+                  <DialogDescription className="text-violet-200 text-sm mt-0.5">
+                    For {selectedInterviewApp.job_title} at {selectedInterviewApp.company_name}
+                  </DialogDescription>
+                </DialogHeader>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Date</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">
+                      {formatInterviewDate(selectedInterviewApp.interview_date)}
+                    </p>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">
+                      {selectedInterviewApp.interview_time}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Location / Mode</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1 select-all">
+                    {selectedInterviewApp.interview_location}
+                  </p>
+                </div>
+
+                {selectedInterviewApp.interview_message && (
+                  <div className="flex items-start gap-3 bg-blue-50/80 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800/30">
+                    <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 mb-1">Recruiter Message</p>
+                      <p className="text-xs font-medium text-blue-900 dark:text-blue-200 leading-relaxed">
+                        {selectedInterviewApp.interview_message}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <Button
+                    type="button"
+                    className="w-full h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white rounded-xl font-semibold hover:opacity-90 transition-all duration-200"
+                    onClick={() => setSelectedInterviewApp(null)}
+                  >
+                    Close
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          )}
+        </Dialog>
       </div>
     </div>
   );

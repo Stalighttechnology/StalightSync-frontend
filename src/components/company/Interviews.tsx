@@ -187,6 +187,10 @@ export default function CompanyInterviews() {
                 {applications.map((app) => {
                   const hasInterview = !!app.interview_date;
                   const isShortlisted = app.status === "shortlisted";
+                  const student = (app as any).student;
+                  const studentName = app.student_name || student?.student_name || "Unknown Student";
+                  const studentEmail = app.student_email || student?.email || student?.student_email || "";
+                  const initials = studentName ? studentName[0]?.toUpperCase() : "?";
 
                   return (
                     <div
@@ -197,14 +201,14 @@ export default function CompanyInterviews() {
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                           <span className="text-sm font-semibold text-white">
-                            {app.student_name[0]?.toUpperCase() || "?"}
+                            {initials}
                           </span>
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 text-sm">{app.student_name}</p>
+                          <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                             <Mail className="w-3 h-3" />
-                            <span className="truncate">{app.student_email}</span>
+                            <span className="truncate">{studentEmail}</span>
                           </p>
                           {hasInterview && (
                             <p className="text-xs text-emerald-600 flex items-center gap-1 mt-1">
@@ -289,7 +293,7 @@ export default function CompanyInterviews() {
                     {selectedApp.interview_date ? "Reschedule Interview" : "Schedule Interview"}
                   </DialogTitle>
                   <DialogDescription className="text-violet-200 text-sm mt-0.5">
-                    For {selectedApp.student_name} · {selectedApp.student_email}
+                    For {selectedApp.student_name || (selectedApp as any).student?.student_name || "Unknown Student"} · {selectedApp.student_email || (selectedApp as any).student?.email || (selectedApp as any).student?.student_email || ""}
                   </DialogDescription>
                 </DialogHeader>
               </div>
