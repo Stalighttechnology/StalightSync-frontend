@@ -343,7 +343,8 @@ const AssignInterviewTab = () => {
       if (!currentUser) return
       try {
         setLoadingUsers(true)
-        const res = await apiFetch(`/admin/users-for-assignment/?page=${userPageIndex + 1}&page_size=10&batch=${batchFilter}`)
+        const excludeParam = selectedInterview ? `&exclude_interview_id=${selectedInterview}` : ''
+        const res = await apiFetch(`/admin/users-for-assignment/?page=${userPageIndex + 1}&page_size=10&batch=${batchFilter}${excludeParam}`)
         if (!res.ok) throw new Error('Failed to fetch users')
         const json = await res.json()
         setUsers(normalizeAssignableUsers(json.users || [], currentUser))
@@ -356,7 +357,7 @@ const AssignInterviewTab = () => {
       }
     }
     fetchFilteredUsers()
-  }, [currentUser, userPageIndex, batchFilter])
+  }, [currentUser, userPageIndex, batchFilter, selectedInterview])
 
   const stats = getAssignmentStats()
 

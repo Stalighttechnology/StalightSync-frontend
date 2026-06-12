@@ -94,7 +94,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <Navbar />
 
             {/* RIGHT — actions */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4" style={{ marginRight: 'var(--removed-body-scroll-bar-size, 0px)' }}>
 
               {/* Date / Time */}
               <div className="hidden lg:flex flex-col items-end select-none">
@@ -137,7 +137,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {/* ── Content ── */}
-        <main className="flex-1 pt-16">
+        <main className="flex-1 pt-16" style={{ paddingRight: 'var(--removed-body-scroll-bar-size, 0px)' }}>
           <div className="px-6 lg:px-8 pt-4 pb-6">
             <Suspense fallback={<Loader />}>
               <Outlet />

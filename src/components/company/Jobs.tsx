@@ -105,17 +105,17 @@ const JOB_TYPE_LABELS: Record<string, string> = {
 };
 
 const JOB_TYPE_COLORS: Record<string, string> = {
-  full_time:  "bg-[#F5F6FA] text-[#1F2937] border border-[#E5E7EB]",
+  full_time: "bg-[#F5F6FA] text-[#1F2937] border border-[#E5E7EB]",
   internship: "bg-blue-50 text-blue-700 border border-blue-200",
-  contract:   "bg-amber-50 text-amber-700 border border-amber-200",
-  part_time:  "bg-cyan-50 text-cyan-700 border border-cyan-200",
+  contract: "bg-amber-50 text-amber-700 border border-amber-200",
+  part_time: "bg-cyan-50 text-cyan-700 border border-cyan-200",
 };
 
 const STATUS_CFG = {
-  applied:     { label: "Applied",     cls: "bg-blue-50 text-blue-700 border border-blue-200"     },
-  shortlisted: { label: "Shortlisted", cls: "bg-amber-50 text-amber-700 border border-amber-200"  },
-  rejected:    { label: "Rejected",    cls: "bg-red-50 text-red-700 border border-red-200"        },
-  selected:    { label: "Selected",    cls: "bg-emerald-50 text-emerald-700 border border-emerald-200"},
+  applied: { label: "Applied", cls: "bg-blue-50 text-blue-700 border border-blue-200" },
+  shortlisted: { label: "Shortlisted", cls: "bg-amber-50 text-amber-700 border border-amber-200" },
+  rejected: { label: "Rejected", cls: "bg-red-50 text-red-700 border border-red-200" },
+  selected: { label: "Selected", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -161,11 +161,11 @@ function ProfileModal({ app, onClose }: { app: Application; onClose: () => void 
           )}
 
           {[
-            { label: "Professional Summary", value: app.student_summary,         icon: BookOpen      },
-            { label: "Education",            value: app.student_education,       icon: GraduationCap },
-            { label: "Work Experience",      value: app.student_work_experience, icon: Briefcase     },
-            { label: "Projects",             value: app.student_projects,        icon: Code2         },
-            { label: "Certifications",       value: app.student_certifications,  icon: Award         },
+            { label: "Professional Summary", value: app.student_summary, icon: BookOpen },
+            { label: "Education", value: app.student_education, icon: GraduationCap },
+            { label: "Work Experience", value: app.student_work_experience, icon: Briefcase },
+            { label: "Projects", value: app.student_projects, icon: Code2 },
+            { label: "Certifications", value: app.student_certifications, icon: Award },
           ]
             .filter((s) => s.value)
             .map(({ label, value, icon: Icon }) => (
@@ -430,9 +430,9 @@ export default function CompanyJobs() {
         };
         const skillsArr: string[] = Array.isArray(u.skills) ? u.skills
           : typeof u.skills === "string" && u.skills.trim() ? u.skills.split(",").map((s: string) => s.trim()).filter(Boolean)
-          : Array.isArray(sp.skills) ? sp.skills
-          : typeof sp.skills === "string" && sp.skills.trim() ? sp.skills.split(",").map((s: string) => s.trim()).filter(Boolean)
-          : [];
+            : Array.isArray(sp.skills) ? sp.skills
+              : typeof sp.skills === "string" && sp.skills.trim() ? sp.skills.split(",").map((s: string) => s.trim()).filter(Boolean)
+                : [];
         const mergedApp: Application = {
           ...app,
           student_name: (u.first_name || u.name || u.username || "") + (u.last_name ? ` ${u.last_name}` : "") || app.student_name,
@@ -536,13 +536,13 @@ export default function CompanyJobs() {
 
         {/* --- UPGRADED TWO-ROW STATS DASHBOARD --- */}
         <div className="space-y-4">
-          
+
           {/* Row 1: Overview Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { label: "Total Jobs",         value: stats.totalJobs,         image: "/images/avljob.png", color: "text-[#6C3EF4]", bg: "bg-[#6C3EF4]/10" },
-              { label: "Active Postings",    value: stats.activeJobs,        icon: Activity,  color: "text-emerald-600",bg: "bg-emerald-50" },
-              { label: "Total Applications", value: stats.totalApplications, image: "/images/total%20students.png", color: "text-blue-600",   bg: "bg-blue-50" },
+              { label: "Total Jobs", value: stats.totalJobs, image: "/images/avljob.png", color: "text-[#6C3EF4]", bg: "bg-[#6C3EF4]/10" },
+              { label: "Active Postings", value: stats.activeJobs, icon: Activity, color: "text-emerald-600", bg: "bg-emerald-50" },
+              { label: "Total Applications", value: stats.totalApplications, image: "/images/total%20students.png", color: "text-blue-600", bg: "bg-blue-50" },
             ].map(({ label, value, icon: Icon, image, color, bg }) => (
               <div key={label} className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-6 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                 <div className="flex items-center gap-4">
@@ -565,10 +565,10 @@ export default function CompanyJobs() {
           {/* Row 2: Pipeline Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: "Applied",     value: stats.applied,     icon: Send,        color: "text-[#6B7280]",  bg: "bg-[#F3F4F6]" },
-              { label: "Shortlisted", value: stats.shortlisted, icon: Star,        color: "text-amber-600",  bg: "bg-amber-50" },
-              { label: "Selected",    value: stats.selected,    icon: CheckCircle2,color: "text-emerald-600",bg: "bg-emerald-50" },
-              { label: "Rejected",    value: stats.rejected,    icon: XCircle,     color: "text-red-600",    bg: "bg-red-50" },
+              { label: "Applied", value: stats.applied, icon: Send, color: "text-[#6B7280]", bg: "bg-[#F3F4F6]" },
+              { label: "Shortlisted", value: stats.shortlisted, icon: Star, color: "text-amber-600", bg: "bg-amber-50" },
+              { label: "Selected", value: stats.selected, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+              { label: "Rejected", value: stats.rejected, icon: XCircle, color: "text-red-600", bg: "bg-red-50" },
             ].map(({ label, value, icon: Icon, color, bg }) => (
               <div key={label} className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 hover:shadow-md transition-all duration-300">
                 <div className="flex items-center gap-3">
@@ -669,11 +669,10 @@ export default function CompanyJobs() {
                                 <span className={`text-xs px-2.5 py-1 rounded-md font-semibold ${JOB_TYPE_COLORS[job.job_type] || "bg-[#F5F6FA] text-[#6B7280] border border-[#E5E7EB]"}`}>
                                   {JOB_TYPE_LABELS[job.job_type] || job.job_type}
                                 </span>
-                                <span className={`text-xs px-2.5 py-1 rounded-md font-semibold border ${
-                                  job.status === "active"
+                                <span className={`text-xs px-2.5 py-1 rounded-md font-semibold border ${job.status === "active"
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB]"
-                                }`}>
+                                  }`}>
                                   {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
                                 </span>
                               </div>
@@ -733,122 +732,8 @@ export default function CompanyJobs() {
                               </div>
                             </div>
                           </div>
-
-                          <Button
-                            variant="outline"
-                            className="h-11 text-sm gap-2 rounded-lg border-[#E5E7EB] text-[#1F2937] bg-white hover:bg-[#F5F6FA] hover:text-[#6C3EF4] hover:border-[#6C3EF4]/40 transition-all font-semibold flex-shrink-0 shadow-sm w-full lg:w-auto"
-                            onClick={() => fetchApplicationsForJob(job.id)}
-                          >
-                            {isExpanded ? <><ChevronUp className="w-4 h-4" /> Close Pipeline</> : <><ChevronDown className="w-4 h-4" /> View Candidates ({job.applicant_count || 0})</>}
-                          </Button>
                         </div>
                       </div>
-
-                      {/* Applicants Panel */}
-                      {isExpanded && (
-                        <div className="bg-[#F5F6FA]/50 border-t border-[#E5E7EB] p-6 lg:p-8">
-                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-                            <h4 className="font-bold text-[#1F2937] text-lg">Candidate Pipeline</h4>
-                            <Button
-                              variant="outline"
-                              className="gap-2 h-10 rounded-lg border-[#E5E7EB] text-[#1F2937] bg-white hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm font-semibold"
-                              onClick={exportApplicants}
-                              disabled={exporting || jobApps.length === 0}
-                            >
-                              {exporting ? <Loader2 className="w-4 h-4 animate-spin text-[#1F2937]" /> : <Download className="w-4 h-4 text-[#1F2937]" />}
-                              Export to CSV
-                            </Button>
-                          </div>
-
-                          {loadingApps ? (
-                            <div className="flex justify-center items-center h-32 bg-white rounded-xl border border-[#E5E7EB] shadow-sm">
-                              <div className="w-8 h-8 border-2 border-[#6C3EF4] border-t-transparent rounded-full animate-spin" />
-                            </div>
-                          ) : jobApps.length === 0 ? (
-                            <div className="text-center py-16 bg-white rounded-xl border border-[#E5E7EB] shadow-sm">
-                              <div className="w-12 h-12 bg-[#F5F6FA] rounded-full flex items-center justify-center mx-auto mb-3">
-                                <Users className="w-6 h-6 text-[#9CA3AF]" />
-                              </div>
-                              <p className="text-base font-semibold text-[#1F2937]">Pipeline is empty</p>
-                              <p className="text-sm text-[#6B7280] mt-1">No candidates have applied for this role yet.</p>
-                            </div>
-                          ) : (
-                            <div className="space-y-4">
-                              {jobApps.map((app) => {
-                                const cfg = STATUS_CFG[app.status];
-                                const isUpd = updating === app.id;
-                                const appSkills = app.student_skills?.split(",").map((s) => s.trim()).filter(Boolean) || [];
-
-                                return (
-                                  <div key={app.id} className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-                                      <div className="flex items-start xl:items-center gap-4 min-w-0 flex-1">
-                                        <div className="w-12 h-12 bg-[#F5F6FA] text-[#6C3EF4] border border-[#E5E7EB] rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
-                                          <span className="text-lg font-bold">
-                                            {app.student_name[0]?.toUpperCase() || "?"}
-                                          </span>
-                                        </div>
-                                        <div className="min-w-0">
-                                          <p className="font-bold text-[#1F2937] text-base">{app.student_name}</p>
-                                          <p className="text-sm text-[#6B7280] flex items-center gap-1.5 mt-1 font-medium">
-                                            <Mail className="w-4 h-4 text-[#9CA3AF]" />{app.student_email}
-                                          </p>
-                                          {app.interview_date && (
-                                            <p className="text-sm text-emerald-700 font-semibold flex items-center gap-1.5 mt-2 bg-emerald-50 border border-emerald-200 w-fit px-3 py-1 rounded-md">
-                                              <Calendar className="w-4 h-4" />{app.interview_date} at {app.interview_time} ({app.interview_location})
-                                            </p>
-                                          )}
-                                          {appSkills.length > 0 && (
-                                            <div className="flex flex-wrap gap-2 mt-2.5">
-                                              {appSkills.slice(0, 4).map((s) => (
-                                                <span key={s} className="bg-[#F5F6FA] border border-[#E5E7EB] text-[#1F2937] text-xs px-2.5 py-1 rounded font-medium">{s}</span>
-                                              ))}
-                                              {appSkills.length > 4 && (
-                                                <span className="bg-[#F5F6FA] border border-[#E5E7EB] text-[#1F2937] text-xs px-2.5 py-1 rounded font-medium">+{appSkills.length - 4}</span>
-                                              )}
-                                            </div>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      <div className="flex flex-wrap items-center gap-3 flex-shrink-0 mt-3 xl:mt-0 bg-[#F5F6FA]/50 p-2 rounded-lg border border-[#E5E7EB]">
-                                        <span className={`text-xs px-3 py-1.5 rounded-md font-bold tracking-wide ${cfg.cls}`}>{cfg.label}</span>
-                                        
-                                        <div className="hidden sm:block h-8 w-px bg-[#E5E7EB] mx-1"></div>
-
-                                        <Button size="sm" variant="outline" className="h-9 text-sm gap-1.5 rounded-md border-[#E5E7EB] text-[#1F2937] hover:bg-white hover:text-[#6C3EF4] hover:border-[#6C3EF4]/30 transition-all shadow-sm font-semibold" onClick={() => handleViewProfile(app)}>
-                                          <Eye className="w-4 h-4" /> View Profile
-                                        </Button>
-                                        
-                                        {app.status === "applied" && (
-                                          <Button size="sm" className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white h-9 text-sm gap-1.5 rounded-md transition-all shadow-sm font-semibold" disabled={isUpd} onClick={() => updateStatus(app.id, "shortlisted")}>
-                                            <Star className="w-4 h-4 text-white" /> Shortlist
-                                          </Button>
-                                        )}
-                                        {app.status === "shortlisted" && (
-                                          <>
-                                            <Button size="sm" variant="outline" className="h-9 text-sm gap-1.5 rounded-md border-[#E5E7EB] text-[#1F2937] hover:bg-white hover:text-[#1F2937] transition-all shadow-sm font-semibold" onClick={() => setInterviewApp(app)}>
-                                              <Calendar className="w-4 h-4" /> Interview
-                                            </Button>
-                                            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white hover:text-white h-9 text-sm gap-1.5 rounded-md transition-all shadow-sm font-semibold" disabled={isUpd} onClick={() => updateStatus(app.id, "selected")}>
-                                              <CheckCircle2 className="w-4 h-4 text-white" /> Select
-                                            </Button>
-                                          </>
-                                        )}
-                                        {(app.status === "applied" || app.status === "shortlisted") && (
-                                          <Button size="sm" variant="outline" className="h-9 text-sm text-red-600 border-[#E5E7EB] hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all gap-1.5 rounded-md shadow-sm font-semibold" disabled={isUpd} onClick={() => updateStatus(app.id, "rejected")}>
-                                            <XCircle className="w-4 h-4" /> Reject
-                                          </Button>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -939,7 +824,7 @@ export default function CompanyJobs() {
                   <Textarea rows={2} value={jobForm.selection_process} onChange={(e) => updateJobForm("selection_process", e.target.value)} placeholder="e.g. 1. Online Assessment 2. Technical Interview 3. HR Interview" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
                 </div>
               </div>
-              
+
               <div className="flex gap-4 pt-6 border-t border-[#E5E7EB]">
                 <Button type="button" variant="outline" className="flex-1 h-12 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm font-bold text-base" onClick={() => { setShowCreateJob(false); resetJobForm(); }}>
                   Cancel
@@ -948,7 +833,7 @@ export default function CompanyJobs() {
                   {creatingJob ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <Plus className="w-5 h-5 text-white" />}
                   Publish Role
                 </Button>
-              </div> 
+              </div>
             </form>
           </DialogContent>
         </Dialog>

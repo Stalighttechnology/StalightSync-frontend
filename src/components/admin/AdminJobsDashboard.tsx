@@ -62,7 +62,13 @@ function AppRow({ app, onStatusChange }: {
   const [updating, setUpdating] = useState(false);
   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
   const Icon = cfg.icon;
-  const skills = app.student_skills?.split(",").map(s => s.trim()).filter(Boolean) || [];
+  
+  const sName = (app.student_name || app.student?.student_name || 'Unknown');
+  const sEmail = (app.student_email || app.student?.email || 'No email');
+  let rawSkills = app.student_skills || app.student?.skills;
+  const skills = Array.isArray(rawSkills) 
+    ? rawSkills 
+    : (typeof rawSkills === "string" ? rawSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
 
   const update = async (status: string) => {
     setUpdating(true);
@@ -84,17 +90,17 @@ function AppRow({ app, onStatusChange }: {
           <div className="flex items-center gap-3.5 min-w-0 flex-1">
             <div className="w-10 h-10 bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 rounded-full flex items-center justify-center flex-shrink-0 border border-[#6C3EF4]/10">
               <span className="text-sm font-bold text-[#6C3EF4] dark:text-purple-400">
-                {app.student_name[0]?.toUpperCase() || "?"}
+                {sName?.[0]?.toUpperCase() || "?"}
               </span>
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-[#1F2937] dark:text-white group-hover:text-[#6C3EF4] transition-colors truncate">{app.student_name}</p>
+              <p className="font-semibold text-[#1F2937] dark:text-white group-hover:text-[#6C3EF4] transition-colors truncate">{sName}</p>
               <p className="text-xs text-[#6B7280] flex items-center gap-1.5 mt-0.5 truncate">
-                <Mail className="w-3 h-3 flex-shrink-0" />{app.student_email}
+                <Mail className="w-3 h-3 flex-shrink-0" />{sEmail}
               </p>
               {skills.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  {skills.slice(0, 3).map(s => <Badge key={s} variant="secondary" className="text-[10px] bg-[#F5F6FA] text-[#6B7280] hover:bg-[#E5E7EB] border-transparent px-1.5 py-0">{s}</Badge>)}
+                  {skills.slice(0, 3).map((s: string) => <Badge key={s} variant="secondary" className="text-[10px] bg-[#F5F6FA] text-[#6B7280] hover:bg-[#E5E7EB] border-transparent px-1.5 py-0">{s}</Badge>)}
                   {skills.length > 3 && <Badge variant="secondary" className="text-[10px] bg-[#F5F6FA] text-[#6B7280] border-transparent px-1.5 py-0">+{skills.length - 3}</Badge>}
                 </div>
               )}
@@ -760,51 +766,32 @@ export default function AdminJobsDashboard() {
                   <div key={job.id}
                     className="flex flex-col md:flex-row md:items-center justify-between p-5 sm:p-6 hover:bg-[#F5F6FA]/50 transition-colors group gap-5">
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0 flex-1">
-                      <div className="w-12 h-12 bg-[#F5F6FA] border border-[#E5E7EB] rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:bg-white group-hover:border-[#6C3EF4]/30 group-hover:shadow-sm transition-all">
-                        <Briefcase className="w-5 h-5 text-[#6C3EF4]" />
+                      <div className="w-14 h-14 bg-gradient-to-br from-[#F3F0FF] to-[#E9D5FF] border border-[#D8B4FE] rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:shadow-md transition-all overflow-hidden shadow-sm">
+                        <span className="text-xl font-extrabold text-[#6C3EF4]">
+                          {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Briefcase className="w-6 h-6" />}
+                        </span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-                          <h3 className="text-base sm:text-lg font-extrabold text-[#1F2937] truncate group-hover:text-[#6C3EF4] transition-colors">{job.title}</h3>
-                          <Badge className={`border text-[10px] sm:text-xs px-2 py-0.5 shadow-sm ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
-                          <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 text-[#6B7280] border-[#E5E7EB] bg-white font-semibold">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</Badge>
+                          <h3 className="text-lg sm:text-xl font-extrabold text-[#1F2937] truncate group-hover:text-[#6C3EF4] transition-colors">{job.title}</h3>
+                          <Badge className={`border text-[10px] sm:text-xs px-2.5 py-0.5 shadow-sm ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
+                          <Badge variant="outline" className="text-[10px] sm:text-xs px-2.5 py-0.5 text-[#6B7280] border-[#E5E7EB] bg-white font-bold">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</Badge>
                         </div>
-                        <p className="text-sm sm:text-base font-bold text-[#1F2937] flex items-center gap-1.5 mb-3">
+                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3">
                           <Building2 className="w-4 h-4 text-[#6C3EF4]" />{job.company_name}
                         </p>
-                        <div className="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold text-[#6B7280]">
-                          <span className="flex items-center gap-1.5 bg-white border border-[#E5E7EB] px-2 py-1 rounded-md shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
-                          <span className="flex items-center gap-1.5 bg-white border border-[#E5E7EB] px-2 py-1 rounded-md shadow-sm"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
-                          <span className="flex items-center gap-1.5 bg-white border border-[#E5E7EB] px-2 py-1 rounded-md shadow-sm"><Users className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.applicant_count} apps</span>
-                          {job.deadline && <span className="flex items-center gap-1.5 bg-white border border-[#E5E7EB] px-2 py-1 rounded-md shadow-sm text-rose-600"><Calendar className="w-3.5 h-3.5" />Due {job.deadline}</span>}
-                        </div>
-                        
-                        {/* Batch pills */}
-                        <div className="mt-3.5">
-                          {(job.allowed_batches?.length || 0) > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {job.allowed_batches.map(b => (
-                                <Badge key={b.id} className="bg-[#6C3EF4]/10 text-[#6C3EF4] hover:bg-[#6C3EF4]/20 border border-[#6C3EF4]/20 text-[10px] sm:text-xs flex items-center gap-1 px-2 py-0.5 shadow-sm transition-colors rounded-md">
-                                  <GraduationCap className="w-3 h-3" />{b.name}
-                                </Badge>
-                              ))}
-                            </div>
-                          ) : (
-                            <p className="text-[11px] sm:text-xs font-bold text-amber-600 flex items-center gap-1.5 bg-amber-50 px-2 py-1 rounded-md border border-amber-200 inline-flex">
-                              <GraduationCap className="w-3.5 h-3.5" /> Invisible (No Batches)
-                            </p>
-                          )}
+                        <div className="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-[#6B7280]">
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><Users className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.applicant_count} apps</span>
+                          {job.deadline && <span className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg shadow-sm text-rose-600"><Calendar className="w-3.5 h-3.5" />Due {job.deadline}</span>}
                         </div>
                       </div>
                     </div>
                     <div className="flex flex-col sm:flex-row md:flex-col justify-end gap-2.5 flex-shrink-0 md:w-36">
                       <Button size="sm" onClick={() => openJob(job)}
-                        className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white shadow-md transition-all font-bold gap-1.5 w-full h-9 rounded-xl">
-                        <Eye className="w-3.5 h-3.5" /> View Apps
-                      </Button>
-                      <Button size="sm" variant="outline" className="gap-1.5 border-[#E5E7EB] text-[#1F2937] hover:border-[#6C3EF4] hover:text-[#6C3EF4] transition-all font-bold w-full h-9 shadow-sm bg-white rounded-xl"
-                        onClick={() => setAssignJob(job)}>
-                        <GraduationCap className="w-3.5 h-3.5" /> Batches
+                        className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white shadow-md transition-all font-bold gap-1.5 w-full h-10 rounded-xl text-sm">
+                        <Eye className="w-4 h-4" /> View Apps
                       </Button>
                     </div>
                   </div>
@@ -823,20 +810,6 @@ export default function AdminJobsDashboard() {
               <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} className="flex-1 sm:flex-none border-[#E5E7EB] text-[#1F2937] font-bold hover:bg-[#F5F6FA] h-10 px-4 rounded-xl">Next</Button>
             </div>
           </div>
-        )}
-
-        {/* Assign Batches Dialog */}
-        {assignJob && (
-          <AssignBatchesDialog
-            job={assignJob}
-            allBatches={batches}
-            onClose={updated => {
-              if (updated) {
-                setJobs(prev => prev.map(j => j.id === assignJob.id ? { ...j, allowed_batches: updated } : j));
-              }
-              setAssignJob(null);
-            }}
-          />
         )}
       </div>
     </div>

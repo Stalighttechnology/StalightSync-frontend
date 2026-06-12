@@ -1,4 +1,4 @@
-﻿// src/pages/student/MyApplications.tsx
+// src/pages/student/MyApplications.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,6 +21,10 @@ interface Application {
   job: number;
   job_title: string;
   company_name: string;
+  company_logo_url?: string | null;
+  job_location?: string | null;
+  job_package?: string | null;
+  job_type?: string | null;
   status: "applied" | "shortlisted" | "rejected" | "selected";
   interview_date: string | null;
   interview_time: string | null;
@@ -271,19 +275,52 @@ export default function StudentMyApplications() {
                       {/* Main Application Info Row */}
                       <div className="p-5 sm:p-6 flex flex-col lg:flex-row gap-6 justify-between lg:items-center">
                         <div className="flex items-start gap-4">
-                          <div className="p-3.5 bg-[#F9FAFB] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 rounded-xl flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
-                            <Building2 className="w-6 h-6 text-[#4B5563] dark:text-gray-300" strokeWidth={1.5} />
+                          <div className="w-14 h-14 bg-gradient-to-br from-[#F3F0FF] to-[#E9D5FF] dark:from-[#9333ea]/20 dark:to-[#7e22ce]/20 border border-[#D8B4FE] dark:border-[#9333ea]/30 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 overflow-hidden shadow-sm">
+                            {app.company_logo_url ? (
+                              <img src={app.company_logo_url} alt={app.company_name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-xl font-black text-[#9333ea] dark:text-[#a855f7]">
+                                {app.company_name?.[0]?.toUpperCase() || <Building2 className="w-6 h-6" />}
+                              </span>
+                            )}
                           </div>
                           <div className="min-w-0 flex flex-col justify-center">
                             <h3 className="text-[17px] font-bold tracking-tight text-[#1F2937] dark:text-white truncate">
                               {app.job_title}
                             </h3>
-                            <div className="flex flex-wrap items-center gap-2.5 mt-1.5 text-sm font-medium text-[#6B7280] dark:text-gray-400">
-                              <span className="text-[#4B5563] dark:text-gray-300">{app.company_name}</span>
-                              <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
-                              <span className="flex items-center gap-1.5">
-                                <Calendar className="w-3.5 h-3.5" />
-                                {new Date(app.applied_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            <div className="flex flex-wrap items-center gap-2.5 mt-1.5 text-sm font-semibold text-[#6B7280] dark:text-gray-400">
+                              <span className="text-[#1F2937] dark:text-white flex items-center gap-1.5">
+                                <Building2 className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                {app.company_name}
+                              </span>
+                              {app.job_location && (
+                                <>
+                                  <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
+                                  <span className="flex items-center gap-1.5">
+                                    <MapPin className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                    {app.job_location}
+                                  </span>
+                                </>
+                              )}
+                              {app.job_package && (
+                                <>
+                                  <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
+                                  <span className="flex items-center gap-1.5">
+                                    <DollarSign className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                    {app.job_package}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 mt-2.5">
+                              {app.job_type && (
+                                <Badge variant="outline" className="text-[10px] sm:text-xs px-2.5 py-0.5 text-[#6B7280] dark:text-gray-300 border-[#E5E7EB] dark:border-gray-700 bg-[#F9FAFB] dark:bg-gray-800 font-bold uppercase tracking-wider">
+                                  {app.job_type.replace('_', ' ')}
+                                </Badge>
+                              )}
+                              <span className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280] dark:text-gray-400 ml-1">
+                                <Clock className="w-3.5 h-3.5" />
+                                Applied on {new Date(app.applied_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                               </span>
                             </div>
                             

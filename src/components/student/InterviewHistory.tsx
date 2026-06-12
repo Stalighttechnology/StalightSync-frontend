@@ -337,25 +337,30 @@ const InterviewHistory = () => {
   });
 
   return (
-    <div className="py-2 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700 px-0">
+    <div className="py-4 max-w-[1400px] mx-auto space-y-6 animate-in fade-in duration-700 px-4 md:px-0">
       {/* Title Header with Modern Design */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 dark:border-slate-800/60 pb-6">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Interview History
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base leading-relaxed">
-            Review your past performance, scoring reports, and feedback.
-          </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-6 rounded-2xl border border-gray-200/60 dark:border-slate-800/80 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 shadow-sm border border-purple-100 dark:border-purple-500/20">
+            <Award className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Interview History
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+              Review your past performance, scoring reports, and feedback
+            </p>
+          </div>
         </div>
         
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full md:w-80 shrink-0">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
+            <Search className="w-4.5 h-4.5" />
           </div>
           <Input
-            className="pl-10 pr-4 rounded-xl bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 focus-visible:ring-slate-400 dark:focus-visible:ring-slate-700 text-sm h-10 shadow-sm"
-            placeholder="Search history..."
+            className="pl-10 pr-4 rounded-xl bg-gray-50/50 dark:bg-slate-800/50 border-gray-200/80 dark:border-slate-700 focus-visible:ring-purple-600/20 focus-visible:border-purple-400 text-[14.5px] h-11 shadow-sm transition-all hover:border-gray-300 dark:hover:border-slate-600"
+            placeholder="Search history by name, role..."
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
           />
