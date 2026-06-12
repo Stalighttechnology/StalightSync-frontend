@@ -21,7 +21,7 @@ interface BatchMin { id: number; name: string; }
 interface Job {
   id: number; title: string; company_name: string; company: number;
   location: string; package: string; job_type: string;
-  status: string; applicant_count: number;
+  status: string; applicant_count: number; company_logo_url?: string;
   required_skills: string; created_at: string; deadline: string | null;
   allowed_batches: BatchMin[];
 }
@@ -32,6 +32,7 @@ interface Application {
   student_projects: string | null; student_certifications: string | null;
   status: "applied" | "shortlisted" | "rejected" | "selected";
   applied_at: string; custom_answers: Record<string, string>;
+  student?: any;
 }
 interface AppStats { total: number; applied: number; shortlisted: number; selected: number; rejected: number; }
 interface GlobalStats { totalJobs: number; activeJobs: number; totalApplications: number; shortlisted: number; selected: number; applied: number; rejected: number; }
@@ -526,13 +527,24 @@ export default function AdminJobsDashboard() {
                 <ArrowLeft className="w-4 h-4" /> <span className="sm:inline">Back</span>
               </Button>
               <div className="w-full border-t border-[#E5E7EB] sm:hidden pt-4 mt-2" />
-              <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] leading-tight">{selectedJob.title}</h2>
-                <p className="text-[#6B7280] font-medium mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-base">
-                  <span className="flex items-center gap-1.5"><Building2 className="w-4 h-4 text-[#6C3EF4]" /> {selectedJob.company_name}</span>
-                  <span className="text-[#E5E7EB] hidden sm:inline">|</span> 
-                  <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#6C3EF4]" /> {selectedJob.location}</span>
-                </p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#E5E7EB] bg-white shadow-sm overflow-hidden">
+                  {selectedJob.company_logo_url ? (
+                    <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#6C3EF4]/10 to-[#6C3EF4]/30 text-[#6C3EF4] font-extrabold text-2xl flex items-center justify-center">
+                      {selectedJob.company_name ? selectedJob.company_name.charAt(0).toUpperCase() : <Briefcase className="w-7 h-7 text-[#6C3EF4]" />}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] leading-tight tracking-tight">{selectedJob.title}</h2>
+                  <p className="text-[#6B7280] font-medium mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-base">
+                    <span className="flex items-center gap-1.5 font-bold text-[#6C3EF4]">{selectedJob.company_name}</span>
+                    <span className="text-[#E5E7EB] hidden sm:inline">•</span> 
+                    <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {selectedJob.location}</span>
+                  </p>
+                </div>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto pt-4 md:pt-0 border-t border-[#E5E7EB] md:border-t-0">

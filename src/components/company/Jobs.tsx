@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,7 @@ interface Job {
   deadline: string;
   status: "active" | "inactive" | "closed";
   company_name: string;
+  company_logo_url?: string;
   applicant_count: number;
   shortlisted_count?: number;
   selected_count?: number;
@@ -655,80 +657,112 @@ export default function CompanyJobs() {
                   const jobApps = applications.filter((a) => a.job === job.id);
 
                   return (
-                    <div key={job.id} className="transition-all duration-200">
-                      {/* Job Overview Row */}
-                      <div className="p-6 hover:bg-[#F5F6FA]/50 transition-colors">
-                        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-                          <div className="flex items-start gap-4 min-w-0 flex-1">
-                            <div className="p-3.5 bg-[#F5F6FA] rounded-lg flex-shrink-0 border border-[#E5E7EB]">
-                              <Briefcase className="w-5 h-5 text-[#6C3EF4]" />
+                    <div key={job.id} className="transition-all duration-200 border-b border-[#E5E7EB] last:border-0">
+                      <div className="p-5 sm:p-6 hover:bg-[#F9FAFB] transition-all duration-300">
+                        <div className="flex flex-col lg:flex-row gap-6">
+                          {/* LEFT: Logo & Main Info */}
+                          <div className="flex gap-4 flex-1 min-w-0">
+                            {/* Logo */}
+                            <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#E5E7EB] bg-white shadow-sm overflow-hidden">
+                              {job.company_logo_url ? (
+                                <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-[#6C3EF4]/10 to-[#6C3EF4]/30 text-[#6C3EF4] font-extrabold text-2xl flex items-center justify-center">
+                                  {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Briefcase className="w-7 h-7 text-[#6C3EF4]" />}
+                                </div>
+                              )}
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-3 flex-wrap mb-2.5">
-                                <h3 className="text-lg font-bold text-[#1F2937] tracking-tight">{job.title}</h3>
-                                <span className={`text-xs px-2.5 py-1 rounded-md font-semibold ${JOB_TYPE_COLORS[job.job_type] || "bg-[#F5F6FA] text-[#6B7280] border border-[#E5E7EB]"}`}>
-                                  {JOB_TYPE_LABELS[job.job_type] || job.job_type}
-                                </span>
-                                <span className={`text-xs px-2.5 py-1 rounded-md font-semibold border ${job.status === "active"
+
+                            {/* Job Info */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1.5">
+                                <h3 className="text-xl font-extrabold text-[#1F2937] tracking-tight truncate">{job.title}</h3>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${job.status === "active"
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB]"
                                   }`}>
-                                  {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                                  {job.status}
                                 </span>
                               </div>
 
-                              <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#6B7280] mb-4 font-medium">
-                                <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#9CA3AF]" />{job.location}</span>
-                                <span className="flex items-center gap-2"><DollarSign className="w-4 h-4 text-[#9CA3AF]" />{job.package}</span>
-                                {job.deadline && (
-                                  <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#9CA3AF]" />Ends {job.deadline}</span>
+                              <div className="flex items-center gap-2 text-sm font-medium mb-3 flex-wrap">
+                                {job.company_name && job.company_name.toLowerCase() !== job.title.toLowerCase() && (
+                                  <>
+                                    <span className="text-[#6C3EF4] font-bold">{job.company_name}</span>
+                                    <span className="text-gray-300">•</span>
+                                  </>
                                 )}
-                                <span className="flex items-center gap-2"><Users className="w-4 h-4 text-[#9CA3AF]" />{job.applicant_count || 0} applied</span>
+                                <span className="text-[#6B7280]">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</span>
+                                <span className="text-gray-300">•</span>
+                                <span className="flex items-center gap-1 text-[#6B7280]"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
                               </div>
 
-                              {/* Mini Pipeline Stats */}
-                              <div className="flex flex-wrap gap-4 mb-4 bg-white border border-[#E5E7EB] w-fit px-4 py-2 rounded-lg shadow-sm">
-                                <div className="flex items-center gap-2 text-sm">
-                                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></span>
-                                  <span className="text-[#6B7280]">Applied: <span className="font-bold text-[#1F2937]">{(job.applicant_count || 0) - (job.shortlisted_count || 0) - (job.rejected_count || 0) - (job.selected_count || 0)}</span></span>
-                                </div>
-                                <div className="flex items-center gap-2 text-sm">
-                                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm"></span>
-                                  <span className="text-[#6B7280]">Shortlisted: <span className="font-bold text-[#1F2937]">{job.shortlisted_count || 0}</span></span>
-                                </div>
-                                <div className="flex items-center gap-2 text-sm">
-                                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm"></span>
-                                  <span className="text-[#6B7280]">Selected: <span className="font-bold text-[#1F2937]">{job.selected_count || 0}</span></span>
-                                </div>
+                              {/* Badges / Meta */}
+                              <div className="flex flex-wrap gap-2 mb-4">
+                                <Badge variant="secondary" className="bg-[#F5F6FA] text-[#4B5563] border border-[#E5E7EB] font-semibold px-2.5 py-1 rounded-md text-[11px]">
+                                  <DollarSign className="w-3.5 h-3.5 mr-1 text-[#9CA3AF]" /> {job.package}
+                                </Badge>
+                                {job.deadline && (
+                                  <Badge variant="secondary" className="bg-rose-50 text-rose-600 border border-rose-100 font-semibold px-2.5 py-1 rounded-md text-[11px]">
+                                    <Calendar className="w-3.5 h-3.5 mr-1" /> Ends {job.deadline}
+                                  </Badge>
+                                )}
                               </div>
-
-                              <div className="flex flex-col gap-2.5">
+                              
+                              <div className="flex flex-col gap-2">
                                 {/* Batches */}
                                 {job.allowed_batches && job.allowed_batches.length > 0 && (
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-xs text-[#6B7280] flex items-center gap-1.5 font-bold uppercase tracking-wider">
+                                    <span className="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider flex items-center gap-1">
                                       <Target className="w-3.5 h-3.5" /> Batches:
                                     </span>
                                     {job.allowed_batches.map((b) => (
-                                      <span key={b.id} className="bg-white border border-[#E5E7EB] text-[#1F2937] font-medium text-xs px-2.5 py-0.5 rounded-md shadow-sm">{b.name}</span>
+                                      <span key={b.id} className="text-[11px] bg-blue-50 text-blue-600 border border-blue-100 font-semibold px-2 py-0.5 rounded-md">{b.name}</span>
                                     ))}
                                   </div>
                                 )}
-
                                 {/* Skills */}
                                 {skills.length > 0 && (
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-xs text-[#6B7280] flex items-center gap-1.5 font-bold uppercase tracking-wider mr-1">
+                                    <span className="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider flex items-center gap-1">
                                       <Code2 className="w-3.5 h-3.5" /> Skills:
                                     </span>
-                                    {skills.slice(0, 6).map((s) => (
-                                      <span key={s} className="text-xs px-2.5 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F5F6FA] text-[#6B7280] font-medium">{s}</span>
+                                    {skills.slice(0, 5).map((s) => (
+                                      <span key={s} className="text-[11px] bg-purple-50 text-purple-600 border border-purple-100 font-semibold px-2 py-0.5 rounded-md">{s}</span>
                                     ))}
-                                    {skills.length > 6 && (
-                                      <span className="text-xs px-2.5 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F5F6FA] text-[#6B7280] font-medium">+{skills.length - 6}</span>
+                                    {skills.length > 5 && (
+                                      <span className="text-[11px] bg-gray-50 text-gray-600 border border-gray-200 font-semibold px-2 py-0.5 rounded-md">+{skills.length - 5}</span>
                                     )}
                                   </div>
                                 )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* RIGHT: Pipeline Stats */}
+                          <div className="flex flex-col justify-center gap-3 lg:w-[280px] flex-shrink-0 border-t lg:border-t-0 lg:border-l border-[#E5E7EB] pt-4 lg:pt-0 lg:pl-6">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-xs font-bold text-[#6B7280] uppercase tracking-wider"><Users className="w-4 h-4 inline mr-1" /> Pipeline</span>
+                              <span className="text-sm font-extrabold text-[#1F2937]">{job.applicant_count || 0}</span>
+                            </div>
+                            
+                            {/* Pipeline mini-board */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-2.5 flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-[#6B7280] uppercase">Applied</span>
+                                <span className="text-lg font-extrabold text-[#1F2937] leading-none mt-1">{(job.applicant_count || 0) - (job.shortlisted_count || 0) - (job.rejected_count || 0) - (job.selected_count || 0)}</span>
+                              </div>
+                              <div className="bg-amber-50 border border-amber-100 rounded-lg p-2.5 flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-amber-600 uppercase">Shortlisted</span>
+                                <span className="text-lg font-extrabold text-amber-700 leading-none mt-1">{job.shortlisted_count || 0}</span>
+                              </div>
+                              <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-emerald-600 uppercase">Selected</span>
+                                <span className="text-lg font-extrabold text-emerald-700 leading-none mt-1">{job.selected_count || 0}</span>
+                              </div>
+                              <div className="bg-rose-50 border border-rose-100 rounded-lg p-2.5 flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-rose-600 uppercase">Rejected</span>
+                                <span className="text-lg font-extrabold text-rose-700 leading-none mt-1">{job.rejected_count || 0}</span>
                               </div>
                             </div>
                           </div>
