@@ -130,8 +130,8 @@ export default function AssignBatchesToJobs() {
         const semesters = res.data.semesters || [];
         setAvailableBranches(branches);
         setAvailableSemesters(semesters);
-        // Campus batch detected if branches exist
-        setIsCampusBatch(branches.length > 0);
+        // Campus batch: org was created via Campus ecosystem (campus_org_id is set)
+        setIsCampusBatch(!!res.data.is_campus_org);
       })
       .catch(() => toast.error("Failed to load batch filters"))
       .finally(() => setFetchingFilters(false));
