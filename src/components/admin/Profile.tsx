@@ -760,6 +760,33 @@ const AdminProfileTab = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* Organization Information */}
+                {userData?.org && (
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                    <SectionHeading icon={ShieldCheck} title="Organization Information" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                      <InfoRow
+                        icon={GraduationCap}
+                        label="Organization Name"
+                        value={userData.org.name}
+                      />
+                      <InfoRow
+                        icon={Shield}
+                        label="Plan Type"
+                        value={userData.org.plan_type ? userData.org.plan_type.toUpperCase() : 'BASIC'}
+                      />
+                      <div className="sm:col-span-2">
+                        <InfoRow
+                          icon={KeyRound}
+                          label="Organization Key"
+                          value={userData.org.org_key || 'Not Available'}
+                          accent
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
