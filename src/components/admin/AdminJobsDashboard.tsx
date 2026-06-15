@@ -58,6 +58,7 @@ const JOB_STATUS_CLS: Record<string, string> = {
 // ── Application Row (inside job detail) ────────────────────────────────────
 function AppRow({ app }: { app: Application }) {
   const [expanded, setExpanded] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
   const Icon = cfg.icon;
   
@@ -75,8 +76,8 @@ function AppRow({ app }: { app: Application }) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between p-4 sm:p-4.5 cursor-pointer gap-4 animate-fadeIn" onClick={() => setExpanded(!expanded)}>
           <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm bg-gradient-to-tr from-purple-500 to-indigo-600 overflow-hidden">
-              {sPhoto ? (
-                <img src={sPhoto} alt={sName} className="w-full h-full object-cover" />
+              {sPhoto && !imgError ? (
+                <img src={sPhoto} alt={sName} className="w-full h-full object-cover" onError={() => setImgError(true)} />
               ) : (
                 <span className="text-sm font-extrabold text-white">
                   {sName?.[0]?.toUpperCase() || "?"}
@@ -86,11 +87,11 @@ function AppRow({ app }: { app: Application }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-extrabold text-zinc-805 dark:text-zinc-100 group-hover:text-purple-655 transition-colors text-[14.5px] truncate">{sName}</p>
-                <Badge className={`border text-[9px] uppercase tracking-wider font-extrabold flex items-center gap-1 px-2 py-0.5 rounded-full ${cfg.cls} shadow-2xs`}>
+                <Badge className={`border text-[9px] sm:hidden uppercase tracking-wider font-extrabold flex items-center gap-1 px-2 py-0.5 rounded-full ${cfg.cls} shadow-2xs`}>
                   <Icon className="w-2.5 h-2.5" /><span>{cfg.label}</span>
                 </Badge>
               </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5 mt-0.5 font-medium truncate">
+              <p className="text-xs text-zinc-400 dark:text-zinc-555 flex items-center gap-1.5 mt-0.5 font-medium truncate">
                 <Mail className="w-3.5 h-3.5 text-zinc-400" />{sEmail}
               </p>
               {skills.length > 0 && (
@@ -744,7 +745,7 @@ export default function AdminJobsDashboard() {
           <CardHeader className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-850 py-5 px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-lg font-black text-zinc-850 dark:text-zinc-100 tracking-tight flex items-center gap-3">
+                <CardTitle className="text-lg font-black text-zinc-855 dark:text-zinc-100 tracking-tight flex items-center gap-3">
                   Existing Listings
                   <Badge variant="secondary" className="bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/30 font-extrabold text-xs py-0.5 px-2.5 shadow-2xs rounded-full">
                     Total: {total}
@@ -766,19 +767,19 @@ export default function AdminJobsDashboard() {
             ) : filteredJobs.length === 0 ? (
               <div className="text-center py-20 px-6">
                 <div className="w-16 h-16 bg-zinc-50 dark:bg-zinc-950 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-150 dark:border-zinc-850 shadow-2xs">
-                  <Briefcase className="w-8 h-8 text-purple-600 opacity-40 dark:text-purple-400" />
+                  <Briefcase className="w-8 h-8 text-purple-600 opacity-50 dark:text-purple-400" />
                 </div>
-                <p className="text-base font-extrabold text-zinc-850 dark:text-zinc-200">No jobs found</p>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1.5 max-w-sm mx-auto">No job listings matched your current filters. Try resetting the criteria or modifying the search.</p>
+                <p className="text-lg font-extrabold text-zinc-800 dark:text-zinc-200">No jobs listed yet</p>
+                <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">When company job openings are active, they will appear here.</p>
               </div>
             ) : (
-              <div className="space-y-3.5 p-4 sm:p-5 bg-zinc-50/20 dark:bg-zinc-950/10">
+              <div className="p-4 sm:p-6 space-y-4">
                 {filteredJobs.map(job => {
                   const typeLabel = JOB_TYPE_LABELS[job.job_type] || job.job_type;
                   return (
                     <div key={job.id} className="flex flex-col lg:flex-row lg:items-center justify-between p-5 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl gap-5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300 group">
                       {/* Job & Company */}
-                      <div className="flex items-center gap-4 min-w-0 flex-1">
+                      <div className="flex items-start gap-4 min-w-0 flex-1">
                         <div className="w-14 h-14 border border-zinc-200 dark:border-zinc-800 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white dark:bg-zinc-950 overflow-hidden shadow-2xs">
                           {job.company_logo_url ? (
                             <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-cover" />
@@ -788,56 +789,40 @@ export default function AdminJobsDashboard() {
                             </div>
                           )}
                         </div>
-                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3 truncate">
-                          <Building2 className="w-4 h-4 text-[#6C3EF4] flex-shrink-0" /><span className="truncate">{job.company_name}</span>
-                        </p>
-                        <div className="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-[#6B7280]">
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><Users className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.applicant_count} apps</span>
-                          {job.deadline && <span className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg shadow-sm text-rose-600"><Calendar className="w-3.5 h-3.5" />Due {job.deadline}</span>}
-                        </div>
-                      </div>
-
-                      {/* Details (Type, Location, Package, Deadline) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-center gap-4 sm:gap-6 flex-2 lg:justify-between lg:w-fit lg:px-4">
-                        {/* Type */}
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Job Type</span>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/50 dark:border-zinc-700/50 w-fit shadow-2xs">
-                            {typeLabel}
-                          </span>
-                        </div>
-
-                        {/* Location */}
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Location</span>
-                          <span className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-350 flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
-                            <span className="truncate max-w-[120px]">{job.location}</span>
-                          </span>
-                        </div>
-
-                        {/* Package */}
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Package</span>
-                          <span className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-150 flex items-center gap-1.5">
-                            <DollarSign className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
-                            <span>{job.package}</span>
-                          </span>
-                        </div>
-
-                        {/* Deadline */}
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Deadline</span>
-                          {job.deadline ? (
-                            <span className="text-rose-650 dark:text-rose-450 bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 px-2.5 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1 w-fit shadow-2xs">
-                              <Calendar className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
-                              {job.deadline}
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-extrabold text-zinc-850 dark:text-zinc-100 group-hover:text-[#6C3EF4] transition-colors truncate max-w-[320px] text-[15.5px] leading-snug">{job.title}</h3>
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-bold mt-1 flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-[#6C3EF4] flex-shrink-0" />
+                            <span className="truncate">{job.company_name}</span>
+                          </p>
+                          <div className="flex flex-wrap gap-2.5 text-xs font-semibold mt-4">
+                            {/* Job Type Badge */}
+                            <span className="flex items-center gap-1.5 bg-purple-50/50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100/60 dark:border-purple-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
+                              <Briefcase className="w-3.5 h-3.5 text-[#6C3EF4]" />
+                              <span>{typeLabel}</span>
                             </span>
-                          ) : (
-                            <span className="text-zinc-400 dark:text-zinc-550 italic text-xs font-semibold">No deadline</span>
-                          )}
+                            {/* Location Badge */}
+                            <span className="flex items-center gap-1.5 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 border border-blue-100/60 dark:border-blue-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
+                              <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                              <span className="truncate max-w-[150px]">{job.location}</span>
+                            </span>
+                            {/* Package Badge */}
+                            <span className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border border-emerald-100/60 dark:border-emerald-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
+                              <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>{job.package}</span>
+                            </span>
+                            {/* Deadline Badge */}
+                            {job.deadline ? (
+                              <span className="flex items-center gap-1.5 bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border border-rose-100/60 dark:border-rose-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
+                                <Calendar className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                                <span>Due {job.deadline}</span>
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-550 border border-zinc-200/70 px-2.5 py-1 rounded-xl shadow-2xs italic transition-all duration-300 hover:scale-[1.02]">
+                                No deadline
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -846,7 +831,7 @@ export default function AdminJobsDashboard() {
                         <div className="flex items-center gap-4">
                           {/* Applicants */}
                           <div className="flex flex-col items-center gap-1">
-                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Applicants</span>
+                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-555 font-bold uppercase tracking-wider">Applicants</span>
                             <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 font-extrabold text-xs border border-purple-100 dark:border-purple-900/30 shadow-2xs">
                               {job.applicant_count}
                             </span>
@@ -854,13 +839,13 @@ export default function AdminJobsDashboard() {
 
                           {/* Status */}
                           <div className="flex flex-col items-center gap-1">
-                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Status</span>
+                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-555 font-bold uppercase tracking-wider">Status</span>
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border shadow-2xs ${
                               job.status === 'active' 
                                 ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-450 border-emerald-250 dark:border-emerald-900/50' 
                                 : job.status === 'inactive'
-                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-455 border-zinc-200 dark:border-zinc-700'
-                                : 'bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-450 border-rose-250 dark:border-rose-900/50'
+                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-455 border-zinc-200 dark:border-zinc-700'
+                                : 'bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-455 border-rose-250 dark:border-rose-900/50'
                             }`}>
                               {job.status}
                             </span>

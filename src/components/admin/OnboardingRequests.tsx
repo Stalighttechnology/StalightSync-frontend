@@ -287,6 +287,7 @@ interface OnboardingRequest {
   id: number;
   mapping_id?: number;
   source?: 'onboarding' | 'company_organization';
+  access_enabled?: boolean;
   company_name: string;
   email: string;
   phone: string;

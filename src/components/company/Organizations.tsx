@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API } from "@/lib/api";
+import { API, authenticatedFetch } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Building2, Clock, CheckCircle2, XCircle, FileText, Upload, PauseCircle, Calendar } from "lucide-react";
@@ -106,11 +106,16 @@ export default function CompanyOrganizations() {
       fd.append("organization_id", resolvedOrg.id.toString());
       fd.append("mou", mouFile);
 
-      await API.post("/company/organizations/", fd, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
+      const res = await authenticatedFetch("/company/organizations/", {
+        method: "POST",
+        body: fd,
       });
+
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.error || payload?.detail || "Failed to request access");
+      }
+
       toast.success("Organization access request submitted to admin!");
       setResolvedOrg(null);
       setOrgKey("");
@@ -118,7 +123,7 @@ export default function CompanyOrganizations() {
       setConfirmed(false);
       fetchData();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || "Failed to request access");
+      toast.error(err.message || "Failed to request access");
     } finally {
       setRequesting(false);
     }

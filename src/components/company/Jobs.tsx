@@ -94,6 +94,7 @@ interface JobFormState {
 interface OrganizationOption {
   id: number;
   name: string;
+  access_enabled?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
