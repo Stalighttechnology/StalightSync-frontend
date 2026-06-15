@@ -33,6 +33,8 @@ interface RequestItem {
   interview_name: string;
   job_role_title: string;
   applicant_type: string;
+  status: string;
+  admin_remarks?: string;
 }
 
 const CompanyAssignInterview = () => {
@@ -156,7 +158,7 @@ const CompanyAssignInterview = () => {
         setSelectedOrg('')
         setSelectedJobRole('')
         setApplicantType('all')
-        
+
         const requestsRes = await apiFetch('/company/interview-requests/')
         if (requestsRes.ok) {
           const freshRequests = await requestsRes.json()
@@ -218,7 +220,7 @@ const CompanyAssignInterview = () => {
               </CardHeader>
 
               <CardContent className="p-6 space-y-6">
-                
+
                 {/* Target Interview */}
                 <div className="space-y-2.5">
                   <Label htmlFor="interview" className="text-sm font-semibold text-slate-700">Target Interview</Label>
@@ -404,19 +406,40 @@ const CompanyAssignInterview = () => {
                               </div>
                             </td>
                             <td className="py-4 px-6 align-middle">
-                              <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium capitalize ring-1 ${
-                                req.applicant_type === 'all'
+                              <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium capitalize ring-1 ${req.applicant_type === 'all'
                                   ? 'bg-blue-50 text-blue-700 ring-blue-600/20'
                                   : 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
-                              }`}>
+                                }`}>
                                 {req.applicant_type === 'all' ? <Users className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
                                 {req.applicant_type}
                               </div>
                             </td>
                             <td className="py-4 px-6 text-right align-middle">
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-amber-700 bg-amber-50 ring-1 ring-amber-600/20 shadow-sm">
-                                Pending
-                              </span>
+                              <div className="flex flex-col items-end gap-1">
+                                {req.status === 'approved' && (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-emerald-700 bg-emerald-50 ring-1 ring-emerald-600/20 shadow-sm">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    Approved
+                                  </span>
+                                )}
+                                {req.status === 'rejected' && (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-red-700 bg-red-50 ring-1 ring-red-600/20 shadow-sm">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                    Rejected
+                                  </span>
+                                )}
+                                {(req.status === 'pending' || !req.status) && (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-amber-700 bg-amber-50 ring-1 ring-amber-600/20 shadow-sm">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                    Pending
+                                  </span>
+                                )}
+                                {req.admin_remarks && (
+                                  <span className="text-[10px] text-slate-500 max-w-[180px] truncate block" title={req.admin_remarks}>
+                                    Remarks: {req.admin_remarks}
+                                  </span>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
