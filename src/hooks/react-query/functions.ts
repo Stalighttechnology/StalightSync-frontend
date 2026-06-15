@@ -19,6 +19,15 @@ type interviewsType = {
   recurring?: string;
   candidateAccessTiming?: string;
   showCountdown?: boolean;
+  companyName?: string | null;
+  companyLogo?: string | null;
+  feedbackDetail?: any;
+  questions?: any;
+  assignedByName?: string | null;
+  assignedByRole?: string | null;
+  assignedByEmail?: string | null;
+  assignedByOrg?: string | null;
+  submissions?: any;
 }[];
 
 const normalizeScore = (value: any) => {
@@ -62,6 +71,15 @@ const normalizeInterview = (item: any) => ({
   recurring: item?.recurring ?? 'none',
   candidateAccessTiming: item?.candidateAccessTiming ?? item?.candidate_access_timing ?? 'always',
   showCountdown: typeof item?.showCountdown === 'boolean' ? item.showCountdown : (typeof item?.show_countdown === 'boolean' ? item.show_countdown : true),
+  companyName: item?.companyName ?? item?.company_name ?? null,
+  companyLogo: item?.companyLogo ?? item?.company_logo ?? null,
+  feedbackDetail: item?.feedbackDetail ?? item?.feedback_detail ?? null,
+  questions: item?.questions ?? null,
+  assignedByName: item?.assignedByName ?? item?.assigned_by_name ?? null,
+  assignedByRole: item?.assignedByRole ?? item?.assigned_by_role ?? null,
+  assignedByEmail: item?.assignedByEmail ?? item?.assigned_by_email ?? null,
+  assignedByOrg: item?.assignedByOrg ?? item?.assigned_by_org ?? null,
+  submissions: item?.submissions ?? {},
 })
 
 const fetchAllInterviews = async (): Promise<interviewsType> => {

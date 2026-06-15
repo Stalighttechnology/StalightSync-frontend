@@ -206,10 +206,39 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     try {
       const id = (interviewData?.id) || providedInterviewId || params.id || null;
       if (id) {
+        const violationsPayload = proctoring?.violations ? {
+          totalViolations: proctoring.violations.totalViolations ?? 0,
+          tabSwitches: proctoring.violations.tabSwitches ?? 0,
+          windowBlurs: proctoring.violations.windowBlurs ?? 0,
+          fullscreenExits: proctoring.violations.fullscreenExits ?? 0,
+          copyAttempts: proctoring.violations.copyAttempts ?? 0,
+          pasteAttempts: proctoring.violations.pasteAttempts ?? 0,
+          rightClicks: proctoring.violations.rightClicks ?? 0,
+          developerToolsAttempts: proctoring.violations.developerToolsAttempts ?? 0,
+          pageRefreshAttempts: proctoring.violations.pageRefreshAttempts ?? 0,
+          routeLeaveAttempts: proctoring.violations.routeLeaveAttempts ?? 0,
+          permissionDenials: proctoring.violations.permissionDenials ?? 0,
+          noiseAlerts: proctoring.violations.noiseAlerts ?? 0,
+          multipleFaceAlerts: proctoring.violations.multipleFaceAlerts ?? 0,
+          noFaceAlerts: proctoring.violations.noFaceAlerts ?? 0,
+        } : null;
+
+        const questionSubmissions = questions.map((question: any, index: number) => {
+          const key = getQuestionKey(question, index);
+          return {
+            problemId: key,
+            code: answers[key] || "", // User selected option
+            language: "text",
+            status: "submitted",
+          };
+        });
+
         const payload: Record<string, any> = {
           interviewId: id,
           totalScore: percent,
           aptitude_score: percent,
+          violations: violationsPayload,
+          submissions: questionSubmissions,
         };
         if (sessionId) payload.sessionId = sessionId;
 
@@ -225,6 +254,8 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
               interviewId: id,
               totalScore: percent,
               aptitude_score: percent,
+              violations: violationsPayload,
+              submissions: questionSubmissions,
             };
             const fallbackRes = await apiFetch('/interview/submit/', {
               method: 'POST',
