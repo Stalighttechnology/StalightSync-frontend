@@ -332,8 +332,7 @@ export default function CompanyJobApplications() {
     (Array.isArray(profileDetails?.certifications) && profileDetails.certifications.length > 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-6">
-      <div className="w-full space-y-6">
+    <div className="w-full space-y-6">
 
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -785,6 +784,5 @@ export default function CompanyJobApplications() {
           </Dialog>
         )}
       </div>
-    </div>
   );
 }

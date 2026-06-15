@@ -401,7 +401,7 @@ export default function CompanyCandidates() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto w-full space-y-6 px-6 py-6">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

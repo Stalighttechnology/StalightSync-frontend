@@ -187,8 +187,7 @@ const CompanyAssignInterview = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 font-sans">
-      <div className="max-w-[1400px] mx-auto space-y-8">
+    <div className="w-full space-y-8">
 
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -452,7 +451,6 @@ const CompanyAssignInterview = () => {
           </div>
 
         </div>
-      </div>
     </div>
   )
 }
