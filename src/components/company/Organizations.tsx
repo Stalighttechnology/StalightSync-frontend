@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, Clock, CheckCircle2, XCircle, Plus } from "lucide-react";
+import { Building2, Clock, CheckCircle2, XCircle, Plus, PauseCircle, Calendar } from "lucide-react";
 import { toast } from "sonner";
 
 interface CompanyOrganization {
@@ -13,6 +13,8 @@ interface CompanyOrganization {
   organization_name: string;
   status: "pending" | "approved" | "rejected";
   access_enabled: boolean;
+  pause_reason?: string;
+  paused_at?: string;
 }
 
 interface OrganizationOption {
@@ -24,12 +26,14 @@ const statusIcon = {
   approved: CheckCircle2,
   pending: Clock,
   rejected: XCircle,
+  paused: PauseCircle,
 };
 
 const statusClass = {
   approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
   pending: "bg-amber-50 text-amber-700 border-amber-200",
   rejected: "bg-red-50 text-red-700 border-red-200",
+  paused: "bg-orange-50 text-orange-700 border-orange-200",
 };
 
 export default function CompanyOrganizations() {
@@ -114,18 +118,37 @@ export default function CompanyOrganizations() {
             ) : (
               <div className="divide-y divide-[#E5E7EB]">
                 {organizations.map((org) => {
-                  const Icon = (org.status && statusIcon[org.status]) || Building2;
-                  const borderClass = (org.status && statusClass[org.status]) || "bg-gray-50 text-gray-700 border-gray-200";
+                  const isPaused = org.status === 'approved' && org.access_enabled === false;
+                  const displayStatus = isPaused ? 'paused' : org.status;
+                  const Icon = (displayStatus && statusIcon[displayStatus as keyof typeof statusIcon]) || Building2;
+                  const borderClass = (displayStatus && statusClass[displayStatus as keyof typeof statusClass]) || "bg-gray-50 text-gray-700 border-gray-200";
+                  
                   return (
-                    <div key={org.id} className="p-5 flex items-center justify-between gap-4">
+                    <div key={org.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] flex items-center justify-center shrink-0">
                           <Building2 className="w-5 h-5 text-[#6C3EF4]" />
                         </div>
-                        <p className="font-semibold text-[#1F2937]">{org.organization_name}</p>
+                        <div>
+                          <p className="font-semibold text-[#1F2937]">{org.organization_name}</p>
+                          {isPaused && (
+                            <div className="mt-1 space-y-1">
+                              {org.paused_at && (
+                                <p className="text-xs text-[#6B7280] flex items-center gap-1">
+                                  <Calendar className="w-3 h-3" /> Paused on: {new Date(org.paused_at).toLocaleDateString()}
+                                </p>
+                              )}
+                              {org.pause_reason && (
+                                <p className="text-xs text-orange-700 bg-orange-50 px-2 py-1 rounded inline-block">
+                                  Reason: {org.pause_reason}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize ${borderClass}`}>
-                        <Icon className="w-3.5 h-3.5" /> {org.status || 'unknown'}
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize whitespace-nowrap self-start sm:self-auto ${borderClass}`}>
+                        <Icon className="w-3.5 h-3.5" /> {displayStatus || 'unknown'}
                       </span>
                     </div>
                   );

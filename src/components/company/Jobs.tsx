@@ -43,6 +43,7 @@ interface Job {
   rejected_count?: number;
   allowed_batches: { id: number; name: string }[];
   created_at: string;
+  all_organizations_paused?: boolean;
 }
 
 interface Application {
@@ -682,6 +683,11 @@ export default function CompanyJobs() {
                                   }`}>
                                   {job.status}
                                 </span>
+                                {job.all_organizations_paused && (
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border bg-orange-50 text-orange-700 border-orange-200">
+                                    Organization Paused
+                                  </span>
+                                )}
                               </div>
 
                               <div className="flex items-center gap-2 text-sm font-medium mb-3 flex-wrap">
@@ -832,17 +838,28 @@ export default function CompanyJobs() {
                 <div className="space-y-3 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Organizations *</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {approvedOrganizations.map((org) => (
-                      <label key={org.id} className="flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-sm font-medium text-[#1F2937] shadow-sm">
-                        <input
-                          type="checkbox"
-                          checked={jobForm.organization_ids.includes(org.id)}
-                          onChange={() => toggleJobOrganization(org.id)}
-                          className="h-4 w-4 accent-[#6C3EF4]"
-                        />
-                        {org.name}
-                      </label>
-                    ))}
+                    {approvedOrganizations.map((org) => {
+                      const isDisabled = !org.access_enabled && !jobForm.organization_ids.includes(org.id);
+                      return (
+                        <label key={org.id} className={`flex items-center gap-3 rounded-lg border border-[#E5E7EB] px-4 py-3 text-sm font-medium shadow-sm ${isDisabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-[#1F2937]'}`}>
+                          <input
+                            type="checkbox"
+                            checked={jobForm.organization_ids.includes(org.id)}
+                            onChange={() => !isDisabled && toggleJobOrganization(org.id)}
+                            disabled={isDisabled}
+                            className="h-4 w-4 accent-[#6C3EF4]"
+                          />
+                          <div className="flex flex-col">
+                            <span>{org.name}</span>
+                            {!org.access_enabled && (
+                              <span className="text-[10px] text-orange-600 font-semibold uppercase tracking-wider mt-0.5">
+                                Paused
+                              </span>
+                            )}
+                          </div>
+                        </label>
+                      );
+                    })}
                     {approvedOrganizations.length === 0 && (
                       <p className="text-sm text-[#6B7280]">No approved organizations available.</p>
                     )}

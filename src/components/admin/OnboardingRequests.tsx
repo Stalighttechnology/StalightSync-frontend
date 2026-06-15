@@ -334,8 +334,10 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
   onApproved,
   onRejected
 }) => {
-  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [isPauseConfirmOpen, setIsPauseConfirmOpen] = useState(false);
+  const [isPausing, setIsPausing] = useState(false);
+  const [isResuming, setIsResuming] = useState(false);
+  const [pauseReason, setPauseReason] = useState('');
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
   const [showRejectDialog, setShowRejectDialog] = useState(false);
@@ -432,25 +434,48 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
     }
   };
 
-  // Handle deletion
-  const handleDeleteRequest = async () => {
-    if (!request?.id) return;
-    if (request.source === 'company_organization') {
-      toast.error('Organization access requests can be approved or rejected, not deleted here');
+  // Handle pause
+  const handlePauseRequest = async () => {
+    if (!request?.mapping_id) {
+      toast.error('Only organization access requests can be paused');
       return;
     }
-    setIsDeleting(true);
+    if (!pauseReason.trim()) {
+      toast.error('Please provide a reason for pausing access');
+      return;
+    }
+    
+    setIsPausing(true);
     try {
-      await API.delete(`/company/onboarding/${request.id}/`);
-      toast.success('Request deleted successfully');
-      // Refresh list in parent and close dialog
+      await API.post(`/admin/company-organizations/${request.mapping_id}/pause/`, {
+        reason: pauseReason
+      });
+      toast.success('Organization access paused successfully');
       try { onApproved(); } catch (e) {}
-      try { onClose(); } catch (e) {}
+      setIsPauseConfirmOpen(false);
     } catch (error: any) {
-      toast.error(error?.response?.data?.error || 'Failed to delete onboarding request');
+      toast.error(error?.response?.data?.error || 'Failed to pause access');
     } finally {
-      setIsDeleting(false);
-      setIsDeleteConfirmOpen(false);
+      setIsPausing(false);
+    }
+  };
+
+  // Handle resume
+  const handleResumeRequest = async () => {
+    if (!request?.mapping_id) {
+      toast.error('Only organization access requests can be resumed');
+      return;
+    }
+    
+    setIsResuming(true);
+    try {
+      await API.post(`/admin/company-organizations/${request.mapping_id}/resume/`);
+      toast.success('Organization access resumed successfully');
+      try { onApproved(); } catch (e) {}
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || 'Failed to resume access');
+    } finally {
+      setIsResuming(false);
     }
   };
 
@@ -691,23 +716,39 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
                 </p>
               </div>
             )}
-            {/* Dialog Footer Buttons: Cancel + Delete Request */}
+            {/* Dialog Footer Buttons: Cancel + Pause/Resume Request */}
             <DialogFooter className="flex justify-end gap-2 mt-4">
-  {(request?.status === 'approved' || request?.status === 'rejected') && (
-  <>
-    <Button variant="outline" onClick={onClose}>
-      Cancel
-    </Button>
+              <Button variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
 
-    <Button
-      variant="destructive"
-      onClick={() => setIsDeleteConfirmOpen(true)}
-    >
-      Delete Request
-    </Button>
-  </>
-)}
-</DialogFooter>
+              {request?.status === 'approved' && request.source === 'company_organization' && request.mapping_id && (
+                request.access_enabled ? (
+                  <Button
+                    variant="destructive"
+                    onClick={() => setIsPauseConfirmOpen(true)}
+                  >
+                    Pause Access
+                  </Button>
+                ) : (
+                  <Button
+                    variant="default"
+                    onClick={handleResumeRequest}
+                    disabled={isResuming}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    {isResuming ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Resuming...
+                      </>
+                    ) : (
+                      'Resume Access'
+                    )}
+                  </Button>
+                )
+              )}
+            </DialogFooter>
           </div>
           </div>
         </DialogContent>
@@ -762,25 +803,41 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+      {/* Pause Confirmation Dialog */}
+      <Dialog open={isPauseConfirmOpen} onOpenChange={setIsPauseConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Request</DialogTitle>
-            <DialogDescription>Are you sure you want to delete this onboarding request?</DialogDescription>
+            <DialogTitle>Pause Organization Access</DialogTitle>
+            <DialogDescription>
+              This will temporarily stop the company from creating new jobs or assigning interviews for this organization. Existing data and ongoing processes will remain accessible.
+            </DialogDescription>
           </DialogHeader>
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setIsDeleteConfirmOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleDeleteRequest} disabled={isDeleting}>
-              {isDeleting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                'Delete'
-              )}
-            </Button>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium mb-2 block">
+                Reason for Pausing *
+              </label>
+              <Textarea
+                value={pauseReason}
+                onChange={(e) => setPauseReason(e.target.value)}
+                placeholder="e.g. Placement season closed, payment pending, etc."
+                rows={3}
+                className="resize-none"
+              />
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsPauseConfirmOpen(false)}>Cancel</Button>
+              <Button variant="destructive" onClick={handlePauseRequest} disabled={isPausing || !pauseReason.trim()}>
+                {isPausing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Pausing...
+                  </>
+                ) : (
+                  'Pause Access'
+                )}
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
