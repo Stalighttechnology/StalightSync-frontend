@@ -59,16 +59,16 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       const roleMatch = item.role?.toLowerCase().includes(search)
       const typeMatch = item.interviewType?.toLowerCase().includes(search)
       const diffMatch = item.difficultyLevel?.toLowerCase().includes(search)
-      
+
       const scoreString = item.totalScore != null ? `${Math.round(item.totalScore)}%` : ""
       const scoreMatch = scoreString.toLowerCase().includes(search)
 
-      const dateString = item.createdAt 
-        ? new Date(item.createdAt).toLocaleDateString("en-US", { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-          })
+      const dateString = item.createdAt
+        ? new Date(item.createdAt).toLocaleDateString("en-US", {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        })
         : ""
       const dateMatch = dateString.toLowerCase().includes(search)
 
@@ -113,9 +113,9 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
     {
       accessorKey: "name",
       header: ({ column }) => (
-        <Button 
-          variant="ghost" 
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} 
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           className="flex items-center gap-1.5 p-0 hover:bg-transparent text-slate-700 dark:text-slate-300 font-bold hover:text-slate-900 dark:hover:text-white"
         >
           Name <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
@@ -130,9 +130,9 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
     {
       accessorKey: "createdAt",
       header: ({ column }) => (
-        <Button 
-          variant="ghost" 
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} 
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           className="flex items-center gap-1.5 p-0 hover:bg-transparent text-slate-700 dark:text-slate-300 font-bold hover:text-slate-900 dark:hover:text-white"
         >
           Completed Date <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
@@ -144,18 +144,18 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm">
             <Calendar className="w-4 h-4 text-slate-400" />
             <span>
-              {new Date(dateVal).toLocaleDateString("en-US", { 
-                year: 'numeric', 
-                month: 'short', 
-                day: 'numeric' 
+              {new Date(dateVal).toLocaleDateString("en-US", {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
               })}
             </span>
           </div>
         );
       },
     },
-    { 
-      accessorKey: "role", 
+    {
+      accessorKey: "role",
       header: () => <span className="text-slate-700 dark:text-slate-300 font-bold">Role</span>,
       cell: ({ row }) => (
         <span className="px-2.5 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800 rounded-full">
@@ -163,8 +163,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         </span>
       )
     },
-    { 
-      accessorKey: "interviewType", 
+    {
+      accessorKey: "interviewType",
       header: () => <span className="text-slate-700 dark:text-slate-300 font-bold">Type</span>,
       cell: ({ row }) => (
         <span className="text-slate-600 dark:text-slate-400 font-medium text-sm">
@@ -178,13 +178,12 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       cell: ({ row }) => {
         const type = row.getValue("difficultyLevel")
         return (
-          <span className={`px-2.5 py-1 text-xs font-bold rounded-full border inline-flex items-center justify-center ${
-            type === "Easy" 
-              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30" 
-              : type === "Medium" 
-                ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30" 
+          <span className={`px-2.5 py-1 text-xs font-bold rounded-full border inline-flex items-center justify-center ${type === "Easy"
+              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30"
+              : type === "Medium"
+                ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30"
                 : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100/50 dark:border-rose-900/30"
-          }`}>
+            }`}>
             {String(type)}
           </span>
         )
@@ -199,13 +198,12 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           return <span className="text-slate-400 dark:text-slate-600 font-medium">---</span>
         }
         return (
-          <span className={`font-extrabold text-sm flex items-center gap-1 ${
-            score >= 80 
-              ? "text-emerald-600 dark:text-emerald-400" 
-              : score >= 50 
-                ? "text-amber-600 dark:text-amber-400" 
+          <span className={`font-extrabold text-sm flex items-center gap-1 ${score >= 80
+              ? "text-emerald-600 dark:text-emerald-400"
+              : score >= 50
+                ? "text-amber-600 dark:text-amber-400"
                 : "text-rose-600 dark:text-rose-400"
-          }`}>
+            }`}>
             <Award className="w-4 h-4 opacity-80" />
             {Math.round(score)}%
           </span>
@@ -215,11 +213,11 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
     {
       id: "actions",
       cell: ({ row }) => canDelete(row.original) ? (
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={() => handleDelete(row.original)} 
-          disabled={deletingId === row.original.id} 
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => handleDelete(row.original)}
+          disabled={deletingId === row.original.id}
           className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors p-1.5 h-auto w-auto"
           title="Delete History Record"
         >
@@ -264,8 +262,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
               <TableBody>
                 {table.getRowModel().rows.length > 0 ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow 
-                      key={row.id} 
+                    <TableRow
+                      key={row.id}
                       className="border-b border-slate-150/50 dark:border-slate-850/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -288,25 +286,25 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
               </TableBody>
             </Table>
           </div>
-          
+
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 px-6 py-4 border-t border-slate-200/60 dark:border-slate-800/80 bg-slate-50/30 dark:bg-slate-900/20">
             <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
             </span>
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => table.previousPage()} 
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
                 className="rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-850 px-3 h-8"
               >
                 Previous
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => table.nextPage()} 
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
                 className="rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-850 px-3 h-8"
               >
@@ -353,7 +351,7 @@ const InterviewHistory = () => {
             </p>
           </div>
         </div>
-        
+
         <div className="relative w-full md:w-80 shrink-0">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <Search className="w-4.5 h-4.5" />
@@ -366,7 +364,7 @@ const InterviewHistory = () => {
           />
         </div>
       </div>
-      
+
       <InterviewHistoryTable globalFilterValue={globalFilter} query={queryResult} />
     </div>
   );

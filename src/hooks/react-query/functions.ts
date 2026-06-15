@@ -45,8 +45,8 @@ const normalizeInterview = (item: any) => ({
     typeof item?.isCompleted === 'boolean'
       ? item.isCompleted
       : typeof item?.is_completed === 'boolean'
-      ? item.is_completed
-      : null,
+        ? item.is_completed
+        : null,
   feedBack: item?.feedBack ?? item?.feedback ?? null,
   totalScore: normalizeScore(item?.totalScore ?? item?.total_score),
   assignedToCurrentUser:

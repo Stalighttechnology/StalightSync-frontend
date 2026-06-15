@@ -167,13 +167,13 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
       ),
       cell: ({ row }) => <div className="text-slate-500 dark:text-slate-400">{new Date(row.getValue<string>("createdAt")).toLocaleDateString()}</div>,
     },
-    { 
-      accessorKey: "role", 
+    {
+      accessorKey: "role",
       header: "Role",
       cell: ({ row }) => <span className="text-slate-600 dark:text-slate-300 font-medium">{row.getValue("role")}</span>
     },
-    { 
-      accessorKey: "interviewType", 
+    {
+      accessorKey: "interviewType",
       header: "Interview Type",
       cell: ({ row }) => <span className="text-slate-600 dark:text-slate-300 font-medium">{row.getValue("interviewType")}</span>
     },
@@ -233,7 +233,7 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
           const now = new Date()
           const startDate = row.original.startDate ? new Date(row.original.startDate) : null
           const endDate = row.original.endDate ? new Date(row.original.endDate) : null
-          
+
           const isBeforeStart = startDate && startDate > now
           const isAfterEnd = endDate && endDate < now
 
@@ -354,7 +354,7 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
               </TableBody>
             </Table>
           </div>
-          
+
           <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/60">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</span>
             <div className="flex gap-2">
