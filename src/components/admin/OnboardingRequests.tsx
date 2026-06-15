@@ -358,15 +358,33 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
   };
 
   // ✅ Handle MOU download
-  const handleDownloadMOU = () => {
+  const handleDownloadMOU = async () => {
     if (mouUrl) {
-      const link = document.createElement('a');
-      link.href = mouUrl;
-      link.download = `MOU_${request.company_name}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      toast.success('MOU download started');
+      try {
+        const response = await fetch(mouUrl);
+        if (!response.ok) throw new Error('Network response was not ok');
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = `MOU_${request.company_name}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+        toast.success('MOU download started');
+      } catch (err) {
+        console.error('Failed to download MOU:', err);
+        // Fallback to direct navigation if fetch is blocked (CORS)
+        const link = document.createElement('a');
+        link.href = mouUrl;
+        link.target = '_blank';
+        link.download = `MOU_${request.company_name}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success('Attempting download in new tab');
+      }
     }
   };
 
