@@ -55,12 +55,8 @@ const JOB_STATUS_CLS: Record<string, string> = {
 };
 
 // ── Application Row (inside job detail) ────────────────────────────────────
-function AppRow({ app, onStatusChange }: {
-  app: Application;
-  onStatusChange: (id: number, status: string) => void;
-}) {
+function AppRow({ app }: { app: Application }) {
   const [expanded, setExpanded] = useState(false);
-  const [updating, setUpdating] = useState(false);
   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
   const Icon = cfg.icon;
   
@@ -70,19 +66,6 @@ function AppRow({ app, onStatusChange }: {
   const skills = Array.isArray(rawSkills) 
     ? rawSkills 
     : (typeof rawSkills === "string" ? rawSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
-
-  const update = async (status: string) => {
-    setUpdating(true);
-    try {
-      await API.post(`/admin/job-applications/${app.id}/status/`, { status });
-      toast.success(`Marked as ${status}`);
-      onStatusChange(app.id, status);
-    } catch {
-      toast.error("Update failed");
-    } finally {
-      setUpdating(false);
-    }
-  };
 
   return (
     <>
@@ -109,30 +92,9 @@ function AppRow({ app, onStatusChange }: {
           </div>
           
           <div className="flex items-center justify-end flex-wrap gap-2 sm:flex-shrink-0 sm:ml-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E5E7EB] w-full sm:w-auto">
-            <Badge className={`border text-[11px] flex items-center gap-1 px-2.5 py-1 ${cfg.cls} shadow-sm`}>
-              <Icon className="w-3 h-3" /><span className="font-semibold tracking-wide">{cfg.label}</span>
+            <Badge className={`border text-[11px] flex items-center gap-1 px-2.5 py-1 ${cfg.cls} shadow-sm whitespace-nowrap`}>
+              <Icon className="w-3 h-3 flex-shrink-0" /><span className="font-semibold tracking-wide truncate">{cfg.label}</span>
             </Badge>
-            {app.status === "applied" && (
-              <Button size="sm" disabled={updating}
-                className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white h-7 px-3 text-xs gap-1 shadow-sm transition-all rounded-lg"
-                onClick={e => { e.stopPropagation(); update("shortlisted"); }}>
-                <Star className="w-3 h-3" /> Shortlist
-              </Button>
-            )}
-            {app.status === "shortlisted" && (
-              <Button size="sm" variant="outline" disabled={updating}
-                className="h-7 px-3 text-xs border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 gap-1 bg-white rounded-lg shadow-sm"
-                onClick={e => { e.stopPropagation(); update("selected"); }}>
-                <CheckCircle2 className="w-3 h-3" /> Select
-              </Button>
-            )}
-            {(app.status === "applied" || app.status === "shortlisted") && (
-              <Button size="sm" variant="outline" disabled={updating}
-                className="h-7 px-3 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300 gap-1 bg-white rounded-lg shadow-sm"
-                onClick={e => { e.stopPropagation(); update("rejected"); }}>
-                <XCircle className="w-3 h-3" /> Reject
-              </Button>
-            )}
             <div className="p-1 rounded-full hover:bg-[#F5F6FA] transition-colors ml-1">
               {expanded ? <ChevronUp className="w-4 h-4 text-[#6B7280]" /> : <ChevronDown className="w-4 h-4 text-[#6B7280]" />}
             </div>
@@ -158,9 +120,9 @@ function AppRow({ app, onStatusChange }: {
                 <p className="text-[11px] font-bold text-[#6C3EF4] uppercase tracking-wider mb-2.5">Custom Answers</p>
                 <div className="space-y-2.5">
                   {Object.entries(app.custom_answers).map(([k, v]) => (
-                    <div key={k}>
-                      <p className="text-xs font-semibold text-[#6B7280] mb-0.5">{k}</p>
-                      <p className="text-sm text-[#1F2937] dark:text-gray-300 bg-[#F5F6FA] dark:bg-gray-900 p-2 rounded-lg border border-[#E5E7EB]/70 dark:border-gray-700">{v}</p>
+                    <div key={k} className="min-w-0">
+                      <p className="text-xs font-semibold text-[#6B7280] mb-0.5 break-words">{k}</p>
+                      <p className="text-sm text-[#1F2937] dark:text-gray-300 bg-[#F5F6FA] dark:bg-gray-900 p-2 rounded-lg border border-[#E5E7EB]/70 dark:border-gray-700 break-words whitespace-pre-wrap">{v}</p>
                     </div>
                   ))}
                 </div>
@@ -390,21 +352,6 @@ export default function AdminJobsDashboard() {
       .finally(() => setAppLoading(false));
   };
 
-  const handleAppStatusChange = (appId: number, newStatus: string) => {
-    setApps(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus as any } : a));
-    if (appStats) {
-      setAppStats(prev => {
-        if (!prev) return prev;
-        const old = apps.find(a => a.id === appId)?.status || "applied";
-        return {
-          ...prev,
-          [old]:      (prev[old as keyof AppStats] as number) - 1,
-          [newStatus]:(prev[newStatus as keyof AppStats] as number) + 1,
-        };
-      });
-    }
-  };
-
   const filteredApps = useMemo(() => {
     if (!appSearch) return apps;
     const s = appSearch.toLowerCase();
@@ -423,8 +370,8 @@ export default function AdminJobsDashboard() {
     });
 
     return (
-      <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="w-full space-y-6 pb-12">
+        <div className="w-full space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white p-5 rounded-2xl shadow-sm border border-[#E5E7EB] gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937]">Pipeline View</h2>
@@ -463,11 +410,11 @@ export default function AdminJobsDashboard() {
                 <Card key={cId} className="border-[#E5E7EB] shadow-sm rounded-2xl bg-white overflow-hidden">
                   <CardHeader className="pb-3 border-b border-[#E5E7EB] bg-[#F5F6FA]/30 px-4 sm:px-6">
                     <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-lg text-[#1F2937]">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-white rounded-lg shadow-sm border border-[#E5E7EB]">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="p-2 bg-white rounded-lg shadow-sm border border-[#E5E7EB] flex-shrink-0">
                           <Building2 className="w-5 h-5 text-[#6C3EF4]" />
                         </div>
-                        <span className="font-bold">{name}</span>
+                        <span className="font-bold truncate">{name}</span>
                       </div>
                       <Badge variant="secondary" className="sm:ml-auto w-fit bg-white border border-[#E5E7EB] text-[#1F2937] px-3 py-1 font-semibold text-xs shadow-sm">
                         {cJobs.length} jobs · {totalApps} applicants
@@ -477,9 +424,9 @@ export default function AdminJobsDashboard() {
                   <CardContent className="p-3 sm:p-5">
                     <div className="space-y-3">
                       {cJobs.map(job => (
-                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 border border-[#E5E7EB] rounded-xl hover:border-[#6C3EF4]/30 hover:shadow-sm transition-all bg-white gap-4">
-                          <div>
-                            <p className="font-extrabold text-[#1F2937] text-[15px]">{job.title}</p>
+                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 border border-[#E5E7EB] rounded-xl hover:border-[#6C3EF4]/30 hover:shadow-sm transition-all bg-white gap-4 min-w-0">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-extrabold text-[#1F2937] text-[15px] truncate">{job.title}</p>
                             <p className="text-xs sm:text-sm text-[#6B7280] flex flex-wrap items-center gap-3 mt-2 font-medium">
                               <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
                               <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
@@ -518,16 +465,16 @@ export default function AdminJobsDashboard() {
   // ── Job detail view ────────────────────────────────────────────────────
   if (selectedJob) {
     return (
-      <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="w-full space-y-6 pb-12">
+        <div className="w-full space-y-6 sm:space-y-8">
           
-          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#E5E7EB] flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#E5E7EB] flex flex-col md:flex-row items-start md:items-center justify-between gap-5 min-w-0">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto min-w-0 flex-1">
               <Button variant="outline" onClick={() => setSelectedJob(null)} className="h-10 px-4 gap-2 border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] rounded-xl flex-shrink-0 w-full sm:w-auto font-semibold">
                 <ArrowLeft className="w-4 h-4" /> <span className="sm:inline">Back</span>
               </Button>
               <div className="w-full border-t border-[#E5E7EB] sm:hidden pt-4 mt-2" />
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0 flex-1 w-full">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#E5E7EB] bg-white shadow-sm overflow-hidden">
                   {selectedJob.company_logo_url ? (
                     <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-cover" />
@@ -537,11 +484,11 @@ export default function AdminJobsDashboard() {
                     </div>
                   )}
                 </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] leading-tight tracking-tight">{selectedJob.title}</h2>
-                  <p className="text-[#6B7280] font-medium mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-base">
-                    <span className="flex items-center gap-1.5 font-bold text-[#6C3EF4]">{selectedJob.company_name}</span>
-                    <span className="text-[#E5E7EB] hidden sm:inline">•</span> 
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] leading-tight tracking-tight truncate max-w-full">{selectedJob.title}</h2>
+                  <p className="text-[#6B7280] font-medium mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-base min-w-0 w-full">
+                    <span className="flex items-center gap-1.5 font-bold text-[#6C3EF4] truncate max-w-[200px] sm:max-w-xs">{selectedJob.company_name}</span>
+                    <span className="text-[#E5E7EB] hidden sm:inline flex-shrink-0">•</span> 
                     <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {selectedJob.location}</span>
                   </p>
                 </div>
@@ -605,8 +552,8 @@ export default function AdminJobsDashboard() {
           {/* Applications Section */}
           <Card className="border-[#E5E7EB] shadow-sm rounded-2xl bg-white overflow-hidden">
             <CardHeader className="bg-[#F5F6FA]/50 border-b border-[#E5E7EB] pb-5 px-4 sm:px-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <CardTitle className="text-lg sm:text-xl font-extrabold text-[#1F2937]">Applicants <span className="text-[#6B7280] font-medium text-base">({appStats?.total || 0})</span></CardTitle>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+                <CardTitle className="text-lg sm:text-xl font-extrabold text-[#1F2937] truncate">Applicants <span className="text-[#6B7280] font-medium text-base">({appStats?.total || 0})</span></CardTitle>
                 <div className="relative w-full sm:w-72">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] pointer-events-none" />
                   <Input 
@@ -642,9 +589,9 @@ export default function AdminJobsDashboard() {
                   <p className="text-[#6B7280] text-sm mt-1">{apps.length === 0 ? "When students apply, they will appear here." : "Try adjusting your search or filters."}</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3 min-w-0">
                   {filteredApps.map(app => (
-                    <AppRow key={app.id} app={app} onStatusChange={handleAppStatusChange} />
+                    <AppRow key={app.id} app={app} />
                   ))}
                 </div>
               )}
@@ -670,8 +617,8 @@ export default function AdminJobsDashboard() {
 
   // ── Main jobs list ─────────────────────────────────────────────────────
   return (
-    <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="w-full space-y-6 pb-12">
+      <div className="w-full space-y-6 sm:space-y-8">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-5 bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-[#E5E7EB]">
@@ -789,8 +736,8 @@ export default function AdminJobsDashboard() {
                           <Badge className={`border text-[10px] sm:text-xs px-2.5 py-0.5 shadow-sm ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
                           <Badge variant="outline" className="text-[10px] sm:text-xs px-2.5 py-0.5 text-[#6B7280] border-[#E5E7EB] bg-white font-bold">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</Badge>
                         </div>
-                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3">
-                          <Building2 className="w-4 h-4 text-[#6C3EF4]" />{job.company_name}
+                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3 truncate">
+                          <Building2 className="w-4 h-4 text-[#6C3EF4] flex-shrink-0" /><span className="truncate">{job.company_name}</span>
                         </p>
                         <div className="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-[#6B7280]">
                           <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
