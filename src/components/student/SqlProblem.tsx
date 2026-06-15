@@ -297,6 +297,7 @@ const SqlProblemPage = () => {
           language: 'sql',
           code: query,
           status: 'passed',
+          difficulty: problem.difficulty,
         })
 
         setIsCompleted(true)

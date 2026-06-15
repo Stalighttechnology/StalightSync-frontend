@@ -319,6 +319,7 @@ export default function CodingProblemPage() {
         language,
         code,
         status: allPassed ? 'passed' : 'submitted',
+        difficulty: problem.difficulty,
       })
 
       const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')

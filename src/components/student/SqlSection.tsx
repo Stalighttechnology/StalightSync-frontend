@@ -540,6 +540,7 @@ export default function SqlSectionPage() {
           language: 'sql',
           code: query,
           status: 'passed',
+          difficulty: selectedProblem.difficulty,
         })
       } catch (submitErr) {
         console.error('Error submitting SQL problem progress:', submitErr)

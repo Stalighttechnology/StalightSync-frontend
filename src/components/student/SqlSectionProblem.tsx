@@ -192,6 +192,7 @@ const handleSubmit = async () => {
         language: 'sql',
         code: query,
         status: 'passed',
+        difficulty: problem.difficulty,
       })
 
       setSubmissionModal({
