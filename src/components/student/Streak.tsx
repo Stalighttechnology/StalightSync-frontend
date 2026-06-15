@@ -272,8 +272,19 @@ export default function Streak({ days = 365 }: StreakProps) {
 
       {/* Tooltip */}
       {hover && (
-        <div style={{ position: 'fixed', left: hover.x + 12, top: hover.y + 12, zIndex: 60 }}>
-          <div className="px-3 py-1 rounded bg-black text-white text-xs shadow">{hover.date} — {hover.count} submissions</div>
+        <div 
+          style={{ 
+            position: 'fixed', 
+            left: hover.x, 
+            top: hover.y + 12, 
+            transform: hover.x + 220 > window.innerWidth ? 'translateX(-100%) translateX(-12px)' : 'translateX(12px)',
+            zIndex: 60,
+            pointerEvents: 'none'
+          }}
+        >
+          <div className="px-3 py-1 rounded bg-black text-white text-xs shadow whitespace-nowrap">
+            {hover.date} — {hover.count} submissions
+          </div>
         </div>
       )}
 

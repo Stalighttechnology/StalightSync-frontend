@@ -269,7 +269,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
       }
 
       // Immediately return user to the normal-sized dashboard view
-      navigate('/dashboard?tab=interview_history');
+      navigate(interviewHistoryRoute);
     } catch (e) {
       console.error('Error submitting aptitude interview:', e);
       if (autoSubmit) {
