@@ -250,6 +250,26 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
       if (!autoSubmit) {
         proctoring.completeSession();
       }
+
+      // Programmatically exit fullscreen mode
+      try {
+        if (document.fullscreenElement || (document as any).webkitFullscreenElement || (document as any).mozFullScreenElement || (document as any).msFullscreenElement) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if ((document as any).webkitExitFullscreen) {
+            (document as any).webkitExitFullscreen();
+          } else if ((document as any).mozCancelFullScreen) {
+            (document as any).mozCancelFullScreen();
+          } else if ((document as any).msExitFullscreen) {
+            (document as any).msExitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.warn('Exit fullscreen failed on submit:', err);
+      }
+
+      // Immediately return user to the normal-sized dashboard view
+      navigate('/dashboard?tab=interview_history');
     } catch (e) {
       console.error('Error submitting aptitude interview:', e);
       if (autoSubmit) {

@@ -122,6 +122,12 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
   const handleProctorViolation = useCallback(
     (violation: { type: ViolationType }) => {
+      if (type === 'aptitude') {
+        // Silently log it for the proctor without showing any toasts or warning modals
+        onViolation?.(1);
+        return;
+      }
+
       const content = getViolationToastContent(violation.type);
       setViolationToast({ ...content, key: `${violation.type}-${Date.now()}` });
       if (toastTimeoutRef.current) {
@@ -144,7 +150,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
       onViolation?.(1);
     },
-    [getViolationToastContent, onViolation]
+    [getViolationToastContent, onViolation, type]
   );
 
   const handlePermissionDenied = useCallback(
@@ -220,7 +226,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       enableBeforeUnloadProtection: true,
       enablePersistence: true,
       allowNavigationAfterTermination: false,
-      globalViolationThreshold: 10,
+      globalViolationThreshold: type === 'aptitude' ? 99999 : 10,
       onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
       showWarnings: true,
@@ -531,15 +537,33 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       // only show modal if we transitioned from fullscreen -> not fullscreen
       // during an active monitoring session and session hasn't ended.
       if (prevFullscreenRef.current && !isFs && proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
-        setShowFullscreenExitModal(true);
         proctor.recordViolation(ViolationType.FULLSCREEN_EXIT);
+        if (type === 'aptitude') {
+          // Silently re-enter fullscreen immediately on exit
+          try {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+              elem.requestFullscreen().catch(err => console.warn('Auto-re-enter fullscreen failed:', err));
+            } else if ((elem as any).webkitRequestFullscreen) {
+              (elem as any).webkitRequestFullscreen();
+            } else if ((elem as any).mozRequestFullScreen) {
+              (elem as any).mozRequestFullScreen();
+            } else if ((elem as any).msRequestFullscreen) {
+              (elem as any).msRequestFullscreen();
+            }
+          } catch (err) {
+            console.warn('Auto-re-enter fullscreen error:', err);
+          }
+        } else {
+          setShowFullscreenExitModal(true);
+        }
       }
       prevFullscreenRef.current = isFs;
     };
 
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, [proctor.isMonitoring, sessionEnded, proctor.terminated, proctor]);
+  }, [proctor.isMonitoring, sessionEnded, proctor.terminated, proctor, type]);
 
   const renderSecureHeader = () => {
     if (!proctor.isMonitoring) return null;
@@ -977,6 +1001,110 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       }
     };
   }, []);
+
+  // Gesture fallback and strict keyboard/tab-switching block for aptitude interviews
+  useEffect(() => {
+    if (type !== 'aptitude' || !proctor.isMonitoring || sessionEnded || proctor.terminated) return;
+
+    // 1. Gesture fallback: Request fullscreen immediately on any click or keypress
+    const handleGestureFullscreen = () => {
+      const isCurrentlyFullscreen = Boolean(
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement
+      );
+      if (!isCurrentlyFullscreen) {
+        try {
+          const elem = document.documentElement;
+          if (elem.requestFullscreen) {
+            elem.requestFullscreen().catch(err => console.warn('Gesture requestFullscreen failed:', err));
+          } else if ((elem as any).webkitRequestFullscreen) {
+            (elem as any).webkitRequestFullscreen();
+          } else if ((elem as any).mozRequestFullScreen) {
+            (elem as any).mozRequestFullScreen();
+          } else if ((elem as any).msRequestFullscreen) {
+            (elem as any).msRequestFullscreen();
+          }
+        } catch (err) {
+          console.warn('Gesture fullscreen error:', err);
+        }
+      }
+    };
+
+    // 2. Strict keyboard lock / tab switching preventer
+    const handleStrictKeydown = (e: KeyboardEvent) => {
+      // Block F11 (fullscreen toggle)
+      if (e.key === 'F11') {
+        e.preventDefault();
+        return;
+      }
+
+      // Block Escape (best effort, browser allows exit but we'll catch it and re-enter)
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        return;
+      }
+
+      // Block Windows/Command/OS meta keys
+      if (e.key === 'Meta' || e.key === 'OS') {
+        e.preventDefault();
+        return;
+      }
+
+      // Block Alt keydown to prevent focusing window chrome or starting Alt-Tab/Alt-menu
+      if (e.key === 'Alt') {
+        e.preventDefault();
+        return;
+      }
+
+      // Block Tab key when combined with modifier keys (Alt, Ctrl, Meta)
+      if (e.key === 'Tab' && (e.ctrlKey || e.metaKey || e.altKey)) {
+        e.preventDefault();
+        return;
+      }
+
+      // Block tab-closing, tab-switching, or reload combinations:
+      // Ctrl+T (new tab), Ctrl+N (new window), Ctrl+W (close tab), Ctrl+R (reload), Ctrl+Tab, Ctrl+Shift+Tab
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === 't' || key === 'n' || key === 'w' || key === 'r' || key === 'tab') {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      // Block F5 (refresh)
+      if (e.key === 'F5') {
+        e.preventDefault();
+        return;
+      }
+    };
+
+    // 3. Attempt refocusing window immediately on blur to prevent tab switches
+    const handleWindowBlurRefocus = () => {
+      try {
+        window.focus();
+      } catch (err) {
+        // ignore
+      }
+    };
+
+    document.addEventListener('click', handleGestureFullscreen);
+    document.addEventListener('keydown', handleGestureFullscreen);
+    window.addEventListener('keydown', handleStrictKeydown, { capture: true });
+    window.addEventListener('blur', handleWindowBlurRefocus);
+
+    // Also trigger initial immediate request in case a user gesture is active on mount
+    handleGestureFullscreen();
+
+    return () => {
+      document.removeEventListener('click', handleGestureFullscreen);
+      document.removeEventListener('keydown', handleGestureFullscreen);
+      window.removeEventListener('keydown', handleStrictKeydown, { capture: true });
+      window.removeEventListener('blur', handleWindowBlurRefocus);
+    };
+  }, [type, proctor.isMonitoring, sessionEnded, proctor.terminated]);
 
   const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean) => Promise<void>) | null) => {
     autoSubmitHandlerRef.current = handler;

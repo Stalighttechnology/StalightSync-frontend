@@ -67,6 +67,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   );
 
   const showViolationToast = useCallback((type: ViolationType) => {
+    if (config.interviewType === 'aptitude') return; // Silence toasts for aptitude interviews
     const messages: Record<ViolationType, { title: string; description?: string }> = {
       [ViolationType.COPY_ATTEMPT]: { title: '⚠ Copy attempt detected', description: 'Please type your solution directly in the editor.' },
       [ViolationType.PASTE_ATTEMPT]: { title: '⚠ Paste attempt detected', description: 'Pasting is not allowed during the secure interview.' },
@@ -87,7 +88,7 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
     if (message) {
       showProctoringToast('warning', message.title, message.description);
     }
-  }, []);
+  }, [config.interviewType]);
 
   const recordViolationCallback = useCallback(
     (type: ViolationType) => {
