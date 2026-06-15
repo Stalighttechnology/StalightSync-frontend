@@ -12,6 +12,7 @@ import {
   Star, XCircle, Send, MapPin, DollarSign, Calendar,
   ArrowLeft, ChevronDown, ChevronUp, Mail, Eye,
   Loader2, RefreshCw, GraduationCap, Plus, Trash2,
+  FileText, Award, Code, MessageSquare,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -43,15 +44,15 @@ const JOB_TYPE_LABELS: Record<string, string> = {
   contract: "Contract",  part_time: "Part-time",
 };
 const STATUS_CFG = {
-  applied:     { label: "Applied",     cls: "bg-amber-50 text-amber-700 border-amber-200",   icon: Send        },
-  shortlisted: { label: "Shortlisted", cls: "bg-[#6C3EF4]/10 text-[#6C3EF4] border-[#6C3EF4]/20",      icon: Star        },
-  selected:    { label: "Selected",    cls: "bg-emerald-50 text-emerald-700 border-emerald-200",   icon: CheckCircle2 },
-  rejected:    { label: "Rejected",    cls: "bg-rose-50 text-rose-700 border-rose-200",         icon: XCircle     },
+  applied:     { label: "Applied",     cls: "bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border-amber-200/50 dark:border-amber-900/50",   icon: Send        },
+  shortlisted: { label: "Shortlisted", cls: "bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 border-purple-200/50 dark:border-purple-900/50",      icon: Star        },
+  selected:    { label: "Selected",    cls: "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border-emerald-200/50 dark:border-emerald-900/50",   icon: CheckCircle2 },
+  rejected:    { label: "Rejected",    cls: "bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border-rose-200/50 dark:border-rose-900/50",         icon: XCircle     },
 } as const;
 const JOB_STATUS_CLS: Record<string, string> = {
-  active:   "bg-emerald-50 text-emerald-700 border-emerald-200",
-  inactive: "bg-gray-50 text-[#6B7280] border-[#E5E7EB]",
-  closed:   "bg-rose-50 text-rose-700 border-rose-200",
+  active:   "bg-emerald-50 dark:bg-emerald-950/25 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/40",
+  inactive: "bg-zinc-50 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-355 border-zinc-200 dark:border-zinc-700",
+  closed:   "bg-rose-50 dark:bg-rose-950/25 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900/40",
 };
 
 // ── Application Row (inside job detail) ────────────────────────────────────
@@ -66,6 +67,7 @@ function AppRow({ app, onStatusChange }: {
   
   const sName = (app.student_name || app.student?.student_name || 'Unknown');
   const sEmail = (app.student_email || app.student?.email || 'No email');
+  const sPhoto = app.student?.profile_picture_url || app.student?.image;
   let rawSkills = app.student_skills || app.student?.skills;
   const skills = Array.isArray(rawSkills) 
     ? rawSkills 
@@ -86,87 +88,113 @@ function AppRow({ app, onStatusChange }: {
 
   return (
     <>
-      <div className="border border-[#E5E7EB] dark:border-gray-800 bg-[#FFFFFF] rounded-xl hover:shadow-md transition-all duration-200 group overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 cursor-pointer gap-4" onClick={() => setExpanded(!expanded)}>
-          <div className="flex items-center gap-3.5 min-w-0 flex-1">
-            <div className="w-10 h-10 bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 rounded-full flex items-center justify-center flex-shrink-0 border border-[#6C3EF4]/10">
-              <span className="text-sm font-bold text-[#6C3EF4] dark:text-purple-400">
-                {sName?.[0]?.toUpperCase() || "?"}
-              </span>
+      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-900/60 transition-all duration-300 overflow-hidden group">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between p-4 sm:p-4.5 cursor-pointer gap-4 animate-fadeIn" onClick={() => setExpanded(!expanded)}>
+          <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm bg-gradient-to-tr from-purple-500 to-indigo-600 overflow-hidden">
+              {sPhoto ? (
+                <img src={sPhoto} alt={sName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-sm font-extrabold text-white">
+                  {sName?.[0]?.toUpperCase() || "?"}
+                </span>
+              )}
             </div>
-            <div className="min-w-0">
-              <p className="font-semibold text-[#1F2937] dark:text-white group-hover:text-[#6C3EF4] transition-colors truncate">{sName}</p>
-              <p className="text-xs text-[#6B7280] flex items-center gap-1.5 mt-0.5 truncate">
-                <Mail className="w-3 h-3 flex-shrink-0" />{sEmail}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-extrabold text-zinc-805 dark:text-zinc-100 group-hover:text-purple-655 transition-colors text-[14.5px] truncate">{sName}</p>
+                <Badge className={`border text-[9px] uppercase tracking-wider font-extrabold flex items-center gap-1 px-2 py-0.5 rounded-full ${cfg.cls} shadow-2xs`}>
+                  <Icon className="w-2.5 h-2.5" /><span>{cfg.label}</span>
+                </Badge>
+              </div>
+              <p className="text-xs text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5 mt-0.5 font-medium truncate">
+                <Mail className="w-3.5 h-3.5 text-zinc-400" />{sEmail}
               </p>
               {skills.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {skills.slice(0, 3).map((s: string) => <Badge key={s} variant="secondary" className="text-[10px] bg-[#F5F6FA] text-[#6B7280] hover:bg-[#E5E7EB] border-transparent px-1.5 py-0">{s}</Badge>)}
-                  {skills.length > 3 && <Badge variant="secondary" className="text-[10px] bg-[#F5F6FA] text-[#6B7280] border-transparent px-1.5 py-0">+{skills.length - 3}</Badge>}
+                <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  {skills.slice(0, 4).map((s: string) => (
+                    <Badge key={s} variant="secondary" className="text-[10px] font-semibold bg-purple-50 dark:bg-purple-950/20 text-purple-750 dark:text-purple-300 hover:bg-purple-100 border border-purple-100/50 dark:border-purple-900/40 px-2 py-0.5 rounded-lg">
+                      {s}
+                    </Badge>
+                  ))}
+                  {skills.length > 4 && (
+                    <Badge variant="secondary" className="text-[10px] font-bold bg-zinc-100 dark:bg-zinc-805 text-zinc-650 dark:text-zinc-300 border-transparent px-2 py-0.5 rounded-lg">
+                      +{skills.length - 4} more
+                    </Badge>
+                  )}
                 </div>
               )}
             </div>
           </div>
           
-          <div className="flex items-center justify-end flex-wrap gap-2 sm:flex-shrink-0 sm:ml-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E5E7EB] w-full sm:w-auto">
-            <Badge className={`border text-[11px] flex items-center gap-1 px-2.5 py-1 ${cfg.cls} shadow-sm`}>
-              <Icon className="w-3 h-3" /><span className="font-semibold tracking-wide">{cfg.label}</span>
-            </Badge>
+          <div className="flex items-center justify-end flex-wrap gap-2 lg:flex-shrink-0 lg:ml-4 border-t lg:border-t-0 pt-3 lg:pt-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
             {app.status === "applied" && (
               <Button size="sm" disabled={updating}
-                className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white h-7 px-3 text-xs gap-1 shadow-sm transition-all rounded-lg"
+                className="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs h-9 px-4 gap-1.5 shadow-sm hover:shadow-purple-500/20 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98]"
                 onClick={e => { e.stopPropagation(); update("shortlisted"); }}>
-                <Star className="w-3 h-3" /> Shortlist
+                <Star className="w-3.5 h-3.5 fill-current" /> Shortlist
               </Button>
             )}
             {app.status === "shortlisted" && (
-              <Button size="sm" variant="outline" disabled={updating}
-                className="h-7 px-3 text-xs border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 gap-1 bg-white rounded-lg shadow-sm"
+              <Button size="sm" disabled={updating}
+                className="bg-emerald-655 hover:bg-emerald-705 text-white font-bold text-xs h-9 px-4 gap-1.5 shadow-sm hover:shadow-emerald-500/20 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98]"
                 onClick={e => { e.stopPropagation(); update("selected"); }}>
-                <CheckCircle2 className="w-3 h-3" /> Select
+                <CheckCircle2 className="w-3.5 h-3.5" /> Select Candidate
               </Button>
             )}
             {(app.status === "applied" || app.status === "shortlisted") && (
               <Button size="sm" variant="outline" disabled={updating}
-                className="h-7 px-3 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300 gap-1 bg-white rounded-lg shadow-sm"
+                className="h-9 px-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:border-rose-300 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98] bg-transparent"
                 onClick={e => { e.stopPropagation(); update("rejected"); }}>
-                <XCircle className="w-3 h-3" /> Reject
+                <XCircle className="w-3.5 h-3.5" /> Reject
               </Button>
             )}
-            <div className="p-1 rounded-full hover:bg-[#F5F6FA] transition-colors ml-1">
-              {expanded ? <ChevronUp className="w-4 h-4 text-[#6B7280]" /> : <ChevronDown className="w-4 h-4 text-[#6B7280]" />}
+            <div className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ml-1">
+              {expanded ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
             </div>
           </div>
         </div>
 
         {expanded && (
-          <div className="border-t border-[#E5E7EB] dark:border-gray-800 p-4 sm:p-5 bg-[#F5F6FA]/50 dark:bg-gray-900/50 space-y-4 rounded-b-xl">
-            {[
-              { label: "Summary",         val: app.student_summary         },
-              { label: "Education",       val: app.student_education       },
-              { label: "Work Experience", val: app.student_work_experience  },
-              { label: "Projects",        val: app.student_projects        },
-              { label: "Certifications",  val: app.student_certifications  },
-            ].filter(s => s.val).map(({ label, val }) => (
-              <div key={label} className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-[#E5E7EB]/70 dark:border-gray-700 shadow-sm">
-                <p className="text-[11px] font-bold text-[#6C3EF4] uppercase tracking-wider mb-1.5">{label}</p>
-                <p className="text-sm text-[#1F2937] dark:text-gray-300 whitespace-pre-line leading-relaxed">{val}</p>
-              </div>
-            ))}
+          <div className="border-t border-zinc-150 dark:border-zinc-800 p-4 sm:p-5 bg-zinc-50/40 dark:bg-zinc-950/30 space-y-4 rounded-b-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
+              {[
+                { label: "Summary",         val: app.student_summary,        icon: FileText,      color: "border-purple-500 bg-purple-500/5 text-purple-750 dark:text-purple-300" },
+                { label: "Education",       val: app.student_education,      icon: GraduationCap,  color: "border-blue-500 bg-blue-500/5 text-blue-750 dark:text-blue-300" },
+                { label: "Work Experience", val: app.student_work_experience, icon: Briefcase,     color: "border-indigo-500 bg-indigo-500/5 text-indigo-755 dark:text-indigo-300" },
+                { label: "Projects",        val: app.student_projects,       icon: Code,          color: "border-pink-500 bg-pink-500/5 text-pink-750 dark:text-pink-300" },
+                { label: "Certifications",  val: app.student_certifications, icon: Award,         color: "border-amber-500 bg-amber-500/5 text-amber-750 dark:text-amber-300" },
+              ].filter(s => s.val).map(({ label, val, icon: SecIcon, color }) => (
+                <div key={label} className={`bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 ${color}`}>
+                  <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2 opacity-90">
+                    <SecIcon className="w-4 h-4" />
+                    {label}
+                  </p>
+                  <p className="text-sm text-zinc-700 dark:text-zinc-355 whitespace-pre-line leading-relaxed font-medium">{val}</p>
+                </div>
+              ))}
+            </div>
+
             {Object.keys(app.custom_answers || {}).length > 0 && (
-              <div className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-[#E5E7EB]/70 dark:border-gray-700 shadow-sm">
-                <p className="text-[11px] font-bold text-[#6C3EF4] uppercase tracking-wider mb-2.5">Custom Answers</p>
-                <div className="space-y-2.5">
+              <div className="bg-white dark:bg-zinc-900 p-4 sm:p-4.5 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 border-emerald-500 bg-emerald-500/5 text-emerald-750 dark:text-emerald-355">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2.5 opacity-90">
+                  <MessageSquare className="w-4 h-4" />
+                  Custom Answers
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {Object.entries(app.custom_answers).map(([k, v]) => (
-                    <div key={k}>
-                      <p className="text-xs font-semibold text-[#6B7280] mb-0.5">{k}</p>
-                      <p className="text-sm text-[#1F2937] dark:text-gray-300 bg-[#F5F6FA] dark:bg-gray-900 p-2 rounded-lg border border-[#E5E7EB]/70 dark:border-gray-700">{v}</p>
+                    <div key={k} className="bg-zinc-50 dark:bg-zinc-950/50 p-3 rounded-lg border border-zinc-150 dark:border-zinc-850">
+                      <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 mb-1">{k}</p>
+                      <p className="text-sm text-zinc-700 dark:text-zinc-300 font-medium leading-relaxed">{v}</p>
                     </div>
                   ))}
                 </div>
               </div>
             )}
-            <p className="text-xs text-[#6B7280] font-medium pl-1">Applied on {new Date(app.applied_at).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</p>
+            <div className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-555 font-semibold pl-1 pt-1">
+              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Applied on {new Date(app.applied_at).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</span>
+            </div>
           </div>
         )}
       </div>
@@ -214,36 +242,36 @@ function AssignBatchesDialog({ job, allBatches, onClose }: {
 
   return (
     <Dialog open onOpenChange={() => onClose(assigned)}>
-      <DialogContent className="w-[92vw] sm:max-w-sm p-0 bg-white border-[#E5E7EB] rounded-[24px] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <DialogHeader className="p-5 pb-4 border-b border-[#F5F6FA] bg-white flex-shrink-0">
-          <DialogTitle className="flex items-center gap-3 text-lg font-extrabold text-[#1F2937]">
-            <div className="p-2 bg-[#6C3EF4]/10 rounded-xl">
-              <GraduationCap className="w-5 h-5 text-[#6C3EF4]" />
+      <DialogContent className="w-[92vw] sm:max-w-md p-0 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+        <DialogHeader className="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
+          <DialogTitle className="flex items-center gap-3 text-xl font-black text-zinc-800 dark:text-zinc-100">
+            <div className="p-2.5 bg-purple-50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 rounded-xl text-purple-600 dark:text-purple-400">
+              <GraduationCap className="w-5 h-5" />
             </div>
             Assign Batches
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
-            Control which batches can see <span className="font-semibold text-[#1F2937]">"{job.title}"</span>
+          <DialogDescription className="text-xs text-zinc-550 dark:text-zinc-400 mt-2 leading-relaxed">
+            Control which student batches can view and apply for <span className="font-bold text-zinc-700 dark:text-zinc-200">"{job.title}"</span>.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 custom-scrollbar bg-[#F5F6FA]/30">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 custom-scrollbar bg-zinc-50/40 dark:bg-zinc-950/20">
           {/* Assigned batches */}
           <div>
-            <p className="text-[11px] font-bold text-[#1F2937] uppercase tracking-wider mb-2.5">Assigned ({assigned.length})</p>
+            <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-3">Assigned Batches ({assigned.length})</p>
             {assigned.length === 0 ? (
-              <div className="bg-[#F5F6FA] border border-dashed border-[#E5E7EB] rounded-xl p-3.5 text-center">
-                <p className="text-[13px] text-[#6B7280] italic">Job is invisible to students.</p>
+              <div className="bg-zinc-50 dark:bg-zinc-900 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 text-center">
+                <p className="text-sm text-zinc-500 dark:text-zinc-450 italic font-medium">No batches assigned. Job is invisible to students.</p>
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {assigned.map(b => (
-                  <div key={b.id} className="flex items-center justify-between rounded-full bg-[#6C3EF4]/10 border border-[#6C3EF4]/20 pl-3 pr-1 py-1 shadow-sm">
-                    <span className="text-xs font-bold text-[#6C3EF4] mr-2 flex items-center gap-1.5">
+                  <div key={b.id} className="flex items-center justify-between rounded-xl bg-purple-50 dark:bg-purple-950/25 border border-purple-100 dark:border-purple-900/40 pl-3 pr-1.5 py-1.5 shadow-2xs group hover:border-purple-300 dark:hover:border-purple-800/80 transition-all">
+                    <span className="text-xs font-bold text-purple-750 dark:text-purple-350 mr-2 flex items-center gap-1.5">
                       {b.name}
                     </span>
                     <button disabled={saving}
-                      className="text-[#6C3EF4] hover:text-white hover:bg-rose-500 p-1 rounded-full transition-colors disabled:opacity-50"
+                      className="text-purple-400 hover:text-white hover:bg-rose-500 p-1 rounded-lg transition-colors disabled:opacity-50"
                       onClick={() => removeBatch(b)}>
                       <XCircle className="w-3.5 h-3.5" />
                     </button>
@@ -255,23 +283,24 @@ function AssignBatchesDialog({ job, allBatches, onClose }: {
 
           {/* Available batches */}
           <div>
-            <p className="text-[11px] font-bold text-[#1F2937] uppercase tracking-wider mb-2.5">Available to Add</p>
+            <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-3">Available to Assign</p>
             {available.length === 0 ? (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F6FA] px-4 py-6 text-center">
-                <p className="text-[13px] text-[#6B7280] font-medium">All available batches assigned.</p>
+              <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-8 text-center">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400 font-bold">All batches are assigned</p>
+                <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Every eligible student batch has access to this job.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2.5">
                 {available.map(b => (
                   <div key={b.id}
-                    className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 hover:border-[#6C3EF4]/40 hover:shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+                    className="flex items-center justify-between rounded-2xl border border-zinc-200 dark:border-zinc-850 bg-white dark:bg-zinc-900 px-4 py-3 hover:border-purple-500/40 hover:shadow-sm cursor-pointer transition-all active:scale-[0.99] group"
                     onClick={() => !saving && addBatch(b)}>
-                    <span className="text-xs font-semibold text-[#1F2937] flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#E5E7EB]"></div>
+                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-2.5">
+                      <div className="w-2 h-2 rounded-full bg-zinc-200 group-hover:bg-purple-500 transition-colors"></div>
                       {b.name}
                     </span>
-                    <button disabled={saving} className="text-[#6C3EF4] bg-[#6C3EF4]/10 hover:bg-[#6C3EF4]/20 h-7 w-7 flex items-center justify-center rounded-lg transition-colors disabled:opacity-50">
-                      {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                    <button disabled={saving} className="text-purple-600 bg-purple-50 dark:bg-purple-950/20 group-hover:bg-purple-600 group-hover:text-white h-8 w-8 flex items-center justify-center rounded-xl transition-all disabled:opacity-50">
+                      {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-4 h-4" />}
                     </button>
                   </div>
                 ))}
@@ -280,8 +309,8 @@ function AssignBatchesDialog({ job, allBatches, onClose }: {
           </div>
         </div>
 
-        <div className="p-4 bg-white border-t border-[#F5F6FA] flex-shrink-0">
-          <Button className="w-full bg-[#1F2937] hover:bg-black text-white h-11 rounded-xl font-bold shadow-md" onClick={() => onClose(assigned)}>Done</Button>
+        <div className="p-5 bg-white dark:bg-zinc-950 border-t border-zinc-100 dark:border-zinc-850 flex-shrink-0">
+          <Button className="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-white h-11 rounded-xl font-bold shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all" onClick={() => onClose(assigned)}>Done</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -341,6 +370,18 @@ export default function AdminJobsDashboard() {
       return inTitle || inCompany || inLocation;
     });
   }, [jobs, search, statusFilter]);
+
+  const computedStats = useMemo(() => {
+    const totalJobs = jobs.length;
+    const activeJobs = jobs.filter(j => j.status === "active").length;
+    const totalApplications = jobs.reduce((sum, j) => sum + (j.applicant_count || 0), 0);
+    return {
+      totalJobs: stats?.totalJobs ?? totalJobs,
+      activeJobs: stats?.activeJobs ?? activeJobs,
+      totalApplications: stats?.totalApplications ?? totalApplications,
+      shortlisted: stats?.shortlisted ?? 0
+    };
+  }, [stats, jobs]);
 
   const fetchJobs = (p = 1) => {
     setLoading(true);
@@ -423,32 +464,36 @@ export default function AdminJobsDashboard() {
     });
 
     return (
-      <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white p-5 rounded-2xl shadow-sm border border-[#E5E7EB] gap-4">
+      <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-16">
+        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-6 rounded-3xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937]">Pipeline View</h2>
-              <p className="text-[#6B7280] text-sm sm:text-base mt-1">Company-wise placement pipeline</p>
+              <h2 className="text-2xl sm:text-3xl font-black text-zinc-800 dark:text-zinc-100 tracking-tight">Pipeline View</h2>
+              <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1.5 font-medium">Company-wise placement pipeline</p>
             </div>
-            <Button variant="outline" onClick={() => setShowPipeline(false)} className="w-full sm:w-auto gap-2 border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] rounded-xl h-11 px-5 font-semibold">
+            <Button variant="outline" onClick={() => setShowPipeline(false)} 
+              className="w-full sm:w-auto gap-2 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850 rounded-xl h-11 px-5 font-bold hover:scale-[1.02] active:scale-[0.98] transition-all bg-transparent">
               <ArrowLeft className="w-4 h-4" /> Back to Jobs
             </Button>
           </div>
 
+          {/* Stats */}
           {stats && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {[
-                { label: "Total Jobs",   value: stats.totalJobs,        icon: Briefcase,   bg: "bg-[#6C3EF4]/10",  color: "text-[#6C3EF4]"   },
-                { label: "Applications", value: stats.totalApplications, icon: Users,       bg: "bg-amber-100",     color: "text-amber-600"  },
-                { label: "Shortlisted",  value: stats.shortlisted,       icon: Star,        bg: "bg-purple-100",    color: "text-purple-600" },
-                { label: "Selected",     value: stats.selected,          icon: CheckCircle2,bg: "bg-emerald-100",   color: "text-emerald-600"  },
-              ].map(({ label, value, icon: Icon, bg, color }) => (
-                <Card key={label} className="border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden bg-white">
-                  <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-                    <div className={`p-3 ${bg} rounded-xl`}><Icon className={`w-5 h-5 ${color}`} /></div>
+                { label: "Total Jobs",   value: stats.totalJobs,        icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"   },
+                { label: "Applications", value: stats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },
+                { label: "Shortlisted",  value: stats.shortlisted,       icon: Star,        bg: "bg-purple-50 dark:bg-purple-950/20",    color: "text-purple-600 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30" },
+                { label: "Selected",     value: stats.selected,          icon: CheckCircle2,bg: "bg-emerald-50 dark:bg-emerald-950/20",   color: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-100/50 dark:border-emerald-900/30"  },
+              ].map(({ label, value, icon: Icon, bg, color, border }) => (
+                <Card key={label} className="border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-2xl overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                  <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div className={`p-3.5 ${bg} ${border} border rounded-2xl`}><Icon className={`w-5.5 h-5.5 ${color}`} /></div>
                     <div>
-                      <p className="text-[11px] sm:text-xs font-bold text-[#6B7280] uppercase tracking-wide">{label}</p>
-                      <p className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-0.5">{value}</p>
+                      <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">{label}</p>
+                      <p className="text-3xl font-black text-zinc-800 dark:text-zinc-100 mt-1">{value}</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -456,41 +501,44 @@ export default function AdminJobsDashboard() {
             </div>
           )}
 
-          <div className="space-y-4 sm:space-y-6">
+          {/* Companies List */}
+          <div className="space-y-6">
             {Object.entries(byCompany).map(([cId, { name, jobs: cJobs }]) => {
               const totalApps = cJobs.reduce((s, j) => s + j.applicant_count, 0);
               return (
-                <Card key={cId} className="border-[#E5E7EB] shadow-sm rounded-2xl bg-white overflow-hidden">
-                  <CardHeader className="pb-3 border-b border-[#E5E7EB] bg-[#F5F6FA]/30 px-4 sm:px-6">
-                    <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-lg text-[#1F2937]">
+                <Card key={cId} className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-3xl bg-white dark:bg-zinc-900 overflow-hidden">
+                  <CardHeader className="pb-4 border-b border-zinc-100 dark:border-zinc-850 bg-zinc-50/40 dark:bg-zinc-950/20 px-6 py-5">
+                    <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-lg text-zinc-800 dark:text-zinc-100">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-white rounded-lg shadow-sm border border-[#E5E7EB]">
-                          <Building2 className="w-5 h-5 text-[#6C3EF4]" />
+                        <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl shadow-2xs border border-zinc-200 dark:border-zinc-800">
+                          <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                         </div>
-                        <span className="font-bold">{name}</span>
+                        <span className="font-extrabold tracking-tight">{name}</span>
                       </div>
-                      <Badge variant="secondary" className="sm:ml-auto w-fit bg-white border border-[#E5E7EB] text-[#1F2937] px-3 py-1 font-semibold text-xs shadow-sm">
-                        {cJobs.length} jobs · {totalApps} applicants
+                      <Badge variant="secondary" className="sm:ml-auto w-fit bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 text-zinc-600 dark:text-zinc-350 px-3.5 py-1 font-bold text-xs shadow-2xs rounded-xl">
+                        {cJobs.length} {cJobs.length === 1 ? 'job' : 'jobs'} · {totalApps} {totalApps === 1 ? 'applicant' : 'applicants'}
                       </Badge>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="p-3 sm:p-5">
-                    <div className="space-y-3">
+                  <CardContent className="p-5 sm:p-6 bg-transparent">
+                    <div className="space-y-4">
                       {cJobs.map(job => (
-                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 border border-[#E5E7EB] rounded-xl hover:border-[#6C3EF4]/30 hover:shadow-sm transition-all bg-white gap-4">
+                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl hover:border-purple-300 dark:hover:border-purple-900/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 bg-white dark:bg-zinc-900/60 gap-4 group">
                           <div>
-                            <p className="font-extrabold text-[#1F2937] text-[15px]">{job.title}</p>
-                            <p className="text-xs sm:text-sm text-[#6B7280] flex flex-wrap items-center gap-3 mt-2 font-medium">
-                              <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
-                              <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
+                            <p className="font-extrabold text-zinc-800 dark:text-zinc-100 text-[16px] group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-tight">{job.title}</p>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-4 mt-2.5 font-semibold">
+                              <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-purple-500 dark:text-purple-400 opacity-90" />{job.location}</span>
+                              <span className="flex items-center gap-1.5"><DollarSign className="w-4 h-4 text-purple-500 dark:text-purple-400 opacity-90" />{job.package}</span>
                             </p>
                           </div>
-                          <div className="flex items-center flex-wrap gap-2.5">
-                            <Badge className={`border text-[11px] px-2.5 py-0.5 ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
-                            <Badge variant="secondary" className="text-[11px] px-2.5 py-0.5 bg-[#F5F6FA] text-[#1F2937] border border-[#E5E7EB]"><Users className="w-3 h-3 mr-1.5 text-[#6B7280]" />{job.applicant_count}</Badge>
-                            <Button size="sm" variant="outline" className="h-8 px-4 text-xs font-bold border-[#6C3EF4] text-[#6C3EF4] hover:bg-[#6C3EF4] hover:text-white transition-colors rounded-lg w-full sm:w-auto mt-2 sm:mt-0"
+                          <div className="flex items-center justify-between md:justify-end flex-wrap md:flex-nowrap gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-zinc-100 dark:border-zinc-850">
+                            <div className="flex items-center gap-2">
+                              <Badge className={`border text-[10px] font-extrabold uppercase px-2.5 py-0.5 tracking-wider rounded-lg ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
+                              <Badge variant="secondary" className="text-[10px] font-bold px-2.5 py-0.5 bg-purple-50/50 dark:bg-purple-950/20 text-purple-650 dark:text-purple-400 border border-purple-100 dark:border-purple-900/30 rounded-lg flex items-center gap-1"><Users className="w-3 h-3 text-purple-500" />{job.applicant_count}</Badge>
+                            </div>
+                            <Button size="sm" variant="outline" className="h-9 px-4 text-xs font-bold border-purple-550 dark:border-purple-800/80 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white dark:hover:bg-purple-600 dark:hover:text-white transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98] w-full md:w-auto mt-2 md:mt-0 bg-transparent"
                               onClick={() => { setShowPipeline(false); openJob(job); }}>
-                              <Eye className="w-3.5 h-3.5 mr-1.5" /> View
+                              <Eye className="w-3.5 h-3.5 mr-1.5" /> View Applications
                             </Button>
                           </div>
                         </div>
@@ -501,12 +549,12 @@ export default function AdminJobsDashboard() {
               );
             })}
             {Object.keys(byCompany).length === 0 && (
-              <Card className="border-dashed border-[#E5E7EB] bg-transparent shadow-none"><CardContent className="py-16 text-center text-[#6B7280]">
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-[#E5E7EB]">
-                  <Building2 className="w-8 h-8 text-[#6C3EF4] opacity-50" />
+              <Card className="border-dashed border-zinc-200 dark:border-zinc-800 bg-transparent shadow-none"><CardContent className="py-20 text-center text-zinc-500 dark:text-zinc-400">
+                <div className="w-20 h-20 bg-white dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm border border-zinc-200 dark:border-zinc-800">
+                  <Building2 className="w-9 h-9 text-purple-600 opacity-40 dark:text-purple-400" />
                 </div>
-                <p className="font-bold text-lg text-[#1F2937]">No pipeline data</p>
-                <p className="text-sm mt-1">There are currently no active pipelines to display.</p>
+                <p className="font-extrabold text-xl text-zinc-800 dark:text-zinc-150">No pipeline data</p>
+                <p className="text-sm text-zinc-400 dark:text-zinc-500 mt-2">There are currently no active placement pipelines to display.</p>
               </CardContent></Card>
             )}
           </div>
@@ -518,66 +566,68 @@ export default function AdminJobsDashboard() {
   // ── Job detail view ────────────────────────────────────────────────────
   if (selectedJob) {
     return (
-      <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
+        <div className="max-w-7xl mx-auto space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
           
-          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#E5E7EB] flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          {/* Header Card */}
+          <div className="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
-              <Button variant="outline" onClick={() => setSelectedJob(null)} className="h-10 px-4 gap-2 border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] rounded-xl flex-shrink-0 w-full sm:w-auto font-semibold">
+              <Button variant="outline" onClick={() => setSelectedJob(null)} 
+                className="h-10 px-4 gap-2 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850 rounded-xl flex-shrink-0 w-full sm:w-auto font-bold bg-transparent hover:scale-[1.02] active:scale-[0.98] transition-all">
                 <ArrowLeft className="w-4 h-4" /> <span className="sm:inline">Back</span>
               </Button>
-              <div className="w-full border-t border-[#E5E7EB] sm:hidden pt-4 mt-2" />
+              <div className="w-full border-t border-zinc-150 dark:border-zinc-800 sm:hidden pt-4 mt-2" />
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border border-[#E5E7EB] bg-white shadow-sm overflow-hidden">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
                   {selectedJob.company_logo_url ? (
                     <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#6C3EF4]/10 to-[#6C3EF4]/30 text-[#6C3EF4] font-extrabold text-2xl flex items-center justify-center">
-                      {selectedJob.company_name ? selectedJob.company_name.charAt(0).toUpperCase() : <Briefcase className="w-7 h-7 text-[#6C3EF4]" />}
+                    <div className="w-full h-full bg-gradient-to-br from-purple-500/10 to-indigo-500/20 text-purple-655 font-extrabold text-xl flex items-center justify-center dark:from-purple-950/30 dark:to-indigo-950/20 dark:text-purple-400">
+                      {selectedJob.company_name ? selectedJob.company_name.charAt(0).toUpperCase() : <Briefcase className="w-6 h-6 text-purple-600" />}
                     </div>
                   )}
                 </div>
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] leading-tight tracking-tight">{selectedJob.title}</h2>
-                  <p className="text-[#6B7280] font-medium mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-base">
-                    <span className="flex items-center gap-1.5 font-bold text-[#6C3EF4]">{selectedJob.company_name}</span>
-                    <span className="text-[#E5E7EB] hidden sm:inline">•</span> 
-                    <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {selectedJob.location}</span>
+                  <h2 className="text-lg sm:text-xl font-black text-zinc-850 dark:text-zinc-100 leading-tight tracking-tight">{selectedJob.title}</h2>
+                  <p className="text-zinc-500 dark:text-zinc-400 font-medium mt-1 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    <span className="flex items-center gap-1.5 font-bold text-purple-600 dark:text-purple-400">{selectedJob.company_name}</span>
+                    <span className="text-zinc-350 dark:text-zinc-700 hidden sm:inline">•</span> 
+                    <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-zinc-400" /> {selectedJob.location}</span>
                   </p>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto pt-4 md:pt-0 border-t border-[#E5E7EB] md:border-t-0">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto pt-4 md:pt-0 border-t border-zinc-100 dark:border-zinc-850 md:border-t-0">
               <div className="flex gap-2">
-                <Badge className={`border px-3 py-1 text-xs shadow-sm ${JOB_STATUS_CLS[selectedJob.status] || ""}`}>{selectedJob.status}</Badge>
-                <Badge variant="secondary" className="px-3 py-1 text-xs bg-[#F5F6FA] text-[#1F2937] border border-[#E5E7EB] shadow-sm">{JOB_TYPE_LABELS[selectedJob.job_type] || selectedJob.job_type}</Badge>
+                <Badge className={`border px-3 py-1 text-xs font-extrabold uppercase tracking-wide rounded-lg shadow-2xs ${JOB_STATUS_CLS[selectedJob.status] || ""}`}>{selectedJob.status}</Badge>
+                <Badge variant="secondary" className="px-3 py-1 text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-350 border border-zinc-200 dark:border-zinc-750 shadow-2xs rounded-lg">{JOB_TYPE_LABELS[selectedJob.job_type] || selectedJob.job_type}</Badge>
               </div>
-              <Button variant="outline" className="h-10 gap-2 border-[#E5E7EB] text-[#1F2937] hover:border-[#6C3EF4] hover:text-[#6C3EF4] rounded-xl w-full sm:w-auto shadow-sm font-semibold text-sm"
+              <Button variant="outline" className="h-10 gap-2 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-purple-400 hover:text-purple-600 dark:hover:border-purple-700 dark:hover:text-purple-400 rounded-xl w-full sm:w-auto shadow-sm font-bold text-sm bg-transparent hover:scale-[1.02] active:scale-[0.98] transition-all"
                 onClick={() => setAssignJob(selectedJob)}>
-                <GraduationCap className="w-4 h-4" /> Batches ({selectedJob.allowed_batches?.length || 0})
+                <GraduationCap className="w-4 h-4 text-purple-500" /> Allowed Batches ({selectedJob.allowed_batches?.length || 0})
               </Button>
             </div>
           </div>
-
+ 
           {/* App stats */}
           {appStats && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
                 const Icon = cfg.icon;
                 const isActive = appStatus === key;
                 return (
                   <Card key={key}
-                    className={`cursor-pointer transition-all duration-200 border-2 rounded-2xl overflow-hidden ${isActive ? "border-[#6C3EF4] shadow-md bg-white scale-[1.02]" : "border-transparent border-[#E5E7EB] bg-white hover:border-[#6C3EF4]/40"}`}
+                    className={`cursor-pointer transition-all duration-300 border-2 rounded-2xl overflow-hidden shadow-xs bg-white dark:bg-zinc-900 hover:shadow-md ${isActive ? "border-purple-600 dark:border-purple-500 scale-[1.01] shadow-purple-500/5" : "border-transparent border-zinc-200/50 dark:border-zinc-850 hover:border-purple-400/40"}`}
                     onClick={() => {
                       const ns = isActive ? "all" : key;
                       setAppStatus(ns);
                       loadApps(selectedJob.id, ns, appSearch);
                     }}>
-                    <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-                      <div className={`p-2.5 rounded-xl shadow-sm border ${cfg.cls}`}><Icon className="w-5 h-5" /></div>
+                    <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                      <div className={`p-2 rounded-xl shadow-2xs border ${cfg.cls}`}><Icon className="w-4 h-4" /></div>
                       <div>
-                        <p className={`text-[11px] sm:text-xs font-bold uppercase tracking-wide ${isActive ? "text-[#6C3EF4]" : "text-[#6B7280]"}`}>{cfg.label}</p>
-                        <p className="text-xl sm:text-2xl font-extrabold text-[#1F2937] mt-0.5">
+                        <p className={`text-[9.5px] font-bold uppercase tracking-widest ${isActive ? "text-purple-600 dark:text-purple-400" : "text-zinc-400 dark:text-zinc-550"}`}>{cfg.label}</p>
+                        <p className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 mt-0.5">
                           {appStats[key as keyof AppStats] || 0}
                         </p>
                       </div>
@@ -587,38 +637,41 @@ export default function AdminJobsDashboard() {
               })}
             </div>
           )}
-
+ 
           {/* Allowed batches */}
           {(selectedJob.allowed_batches?.length || 0) > 0 && (
-            <div className="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-sm flex flex-col sm:flex-row gap-3 sm:items-center">
-              <span className="text-xs text-[#1F2937] font-extrabold uppercase tracking-widest flex-shrink-0">Visible to:</span>
+            <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md p-3 px-4.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm flex flex-col sm:flex-row gap-3.5 sm:items-center">
+              <span className="text-[10px] text-zinc-400 dark:text-zinc-550 font-bold uppercase tracking-widest flex-shrink-0">Visible to:</span>
               <div className="flex flex-wrap gap-2">
                 {selectedJob.allowed_batches.map(b => (
-                  <Badge key={b.id} className="bg-[#6C3EF4]/10 text-[#6C3EF4] hover:bg-[#6C3EF4]/20 border border-[#6C3EF4]/20 text-[11px] flex items-center gap-1.5 px-2.5 py-0.5 shadow-sm transition-colors rounded-md font-semibold">
-                    <GraduationCap className="w-3 h-3" />{b.name}
+                  <Badge key={b.id} className="bg-purple-50/50 dark:bg-purple-950/20 text-purple-650 dark:text-purple-300 hover:bg-purple-100 border border-purple-100 dark:border-purple-900/30 text-[10.5px] flex items-center gap-1.5 px-3 py-0.5 shadow-2xs transition-colors rounded-xl font-bold">
+                    <GraduationCap className="w-3.5 h-3.5" />{b.name}
                   </Badge>
                 ))}
               </div>
             </div>
           )}
-
+ 
+          {/* Allowed batches */}
           {/* Applications Section */}
-          <Card className="border-[#E5E7EB] shadow-sm rounded-2xl bg-white overflow-hidden">
-            <CardHeader className="bg-[#F5F6FA]/50 border-b border-[#E5E7EB] pb-5 px-4 sm:px-6">
+          <Card className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-3xl bg-white dark:bg-zinc-900 overflow-hidden">
+            <CardHeader className="bg-zinc-50/40 dark:bg-zinc-950/10 border-b border-zinc-100 dark:border-zinc-850 pb-4 px-5 pt-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <CardTitle className="text-lg sm:text-xl font-extrabold text-[#1F2937]">Applicants <span className="text-[#6B7280] font-medium text-base">({appStats?.total || 0})</span></CardTitle>
-                <div className="relative w-full sm:w-72">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] pointer-events-none" />
+                <CardTitle className="text-lg font-black text-zinc-850 dark:text-zinc-100 tracking-tight">
+                  Applicants <span className="text-zinc-400 dark:text-zinc-500 font-medium text-base ml-1.5">({appStats?.total || 0})</span>
+                </CardTitle>
+                <div className="relative w-full sm:w-80">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
                   <Input 
                     value={appSearch}
                     onChange={e => { setAppSearch(e.target.value); loadApps(selectedJob.id, appStatus, e.target.value); }}
-                    placeholder="Search name or email..." 
-                    className="pl-9 pr-9 h-10 bg-white border-[#E5E7EB] rounded-xl focus:border-[#6C3EF4] focus:ring-2 focus:ring-[#6C3EF4]/20 transition-all text-[#1F2937] shadow-sm text-sm" 
+                    placeholder="Search candidate name or email..." 
+                    className="pl-10 pr-10 h-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-xl focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-zinc-850 dark:text-zinc-100 shadow-2xs text-sm" 
                   />
                   {appSearch && (
                     <button
                       onClick={() => { setAppSearch(""); loadApps(selectedJob.id, appStatus, ""); }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] transition-colors p-1.5 rounded-full hover:bg-[#F5F6FA]"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-650 transition-colors p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       aria-label="Clear search"
                     >
                       <XCircle className="w-4 h-4" />
@@ -627,22 +680,22 @@ export default function AdminJobsDashboard() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-5 sm:p-6">
               {appLoading ? (
-                <div className="flex flex-col items-center justify-center py-16 space-y-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-[#6C3EF4]" />
-                  <p className="text-[#6B7280] font-medium text-sm">Loading applicants...</p>
+                <div className="flex flex-col items-center justify-center py-20 space-y-3.5">
+                  <Loader2 className="w-9 h-9 animate-spin text-purple-600" />
+                  <p className="text-zinc-500 dark:text-zinc-400 font-bold text-sm">Loading applicants...</p>
                 </div>
               ) : filteredApps.length === 0 ? (
-                <div className="text-center py-16">
-                  <div className="w-16 h-16 bg-[#F5F6FA] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#E5E7EB]">
-                    <Users className="w-7 h-7 text-[#6C3EF4] opacity-60" />
+                <div className="text-center py-20">
+                  <div className="w-20 h-20 bg-zinc-50 dark:bg-zinc-950 rounded-full flex items-center justify-center mx-auto mb-5 border border-zinc-150 dark:border-zinc-850 shadow-2xs">
+                    <Users className="w-8 h-8 text-purple-600 opacity-50 dark:text-purple-400" />
                   </div>
-                  <p className="text-base font-bold text-[#1F2937]">{apps.length === 0 ? "No applications yet" : "No applicants found"}</p>
-                  <p className="text-[#6B7280] text-sm mt-1">{apps.length === 0 ? "When students apply, they will appear here." : "Try adjusting your search or filters."}</p>
+                  <p className="text-lg font-extrabold text-zinc-800 dark:text-zinc-200">{apps.length === 0 ? "No applications yet" : "No applicants found"}</p>
+                  <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">{apps.length === 0 ? "When students apply to this job listing, they will appear here." : "Try adjusting your search query or applicant status filter."}</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {filteredApps.map(app => (
                     <AppRow key={app.id} app={app} onStatusChange={handleAppStatusChange} />
                   ))}
@@ -650,81 +703,67 @@ export default function AdminJobsDashboard() {
               )}
             </CardContent>
           </Card>
-
-          {assignJob && (
-            <AssignBatchesDialog
-              job={assignJob}
-              allBatches={batches}
-              onClose={updated => {
-                if (updated && assignJob.id === selectedJob.id) {
-                  setSelectedJob(prev => prev ? { ...prev, allowed_batches: updated } : prev);
-                }
-                setAssignJob(null);
-              }}
-            />
-          )}
         </div>
       </div>
     );
   }
 
-  // ── Main jobs list ─────────────────────────────────────────────────────
   return (
-    <div className="w-full bg-[#F5F6FA] min-h-screen pb-12">
-      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
+      <div className="max-w-7xl mx-auto space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
         
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-5 bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-[#E5E7EB]">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">Jobs Dashboard</h2>
-            <p className="text-[#6B7280] mt-1.5 text-sm sm:text-base font-medium">Monitor all jobs, applications, and placement pipeline</p>
+            <h2 className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 tracking-tight leading-none">Jobs Dashboard</h2>
+            <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-xs sm:text-sm font-semibold">Monitor all listings, applications, and placement pipeline</p>
           </div>
-          <div className="flex flex-col xs:flex-row items-center gap-3 w-full sm:w-auto">
-            <Button variant="outline" onClick={() => setShowPipeline(true)} className="w-full sm:w-auto gap-2 h-11 px-5 border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#6C3EF4] hover:border-[#6C3EF4] transition-all rounded-xl shadow-sm font-bold">
-              <Building2 className="w-4 h-4" /> Pipeline
+          <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+            <Button variant="outline" onClick={() => setShowPipeline(true)} 
+              className="w-full sm:w-auto gap-2 h-10 px-4 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850 hover:text-purple-650 hover:border-purple-500 dark:hover:text-purple-400 dark:hover:border-purple-800 transition-all rounded-xl shadow-sm font-bold bg-transparent hover:scale-[1.02] active:scale-[0.98]">
+              <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" /> Pipeline View
             </Button>
-            <Button className="w-full sm:w-auto gap-2 h-11 px-6 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white shadow-md transition-all rounded-xl font-bold" onClick={() => fetchJobs(page)} disabled={loading}>
+            <Button className="w-full sm:w-auto gap-2 h-10 px-5 bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-purple-500/25 transition-all rounded-xl font-bold hover:scale-[1.02] active:scale-[0.98]" 
+              onClick={() => fetchJobs(page)} disabled={loading}>
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
             </Button>
           </div>
         </div>
 
         {/* Global Stats */}
-        {stats && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            {[
-              { label: "Total Jobs",     value: stats.totalJobs,         icon: Briefcase,   bg: "bg-[#6C3EF4]/10",  color: "text-[#6C3EF4]"  },
-              { label: "Applications",   value: stats.totalApplications, icon: Users,       bg: "bg-amber-100",     color: "text-amber-600"  },
-              { label: "Active Jobs",    value: stats.activeJobs,        icon: CheckCircle2,bg: "bg-emerald-100",   color: "text-emerald-600"},
-              { label: "Shortlisted",    value: stats.shortlisted,       icon: Star,        bg: "bg-purple-100",    color: "text-purple-600" },
-            ].map(({ label, value, icon: Icon, bg, color }) => (
-              <Card key={label} className="border border-[#E5E7EB] shadow-sm rounded-2xl overflow-hidden bg-white hover:shadow-md transition-shadow">
-                <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-                  <div className={`p-3 ${bg} rounded-xl`}><Icon className={`w-5 h-5 ${color}`} /></div>
-                  <div>
-                    <p className="text-[11px] sm:text-xs font-bold text-[#6B7280] uppercase tracking-wide">{label}</p>
-                    <p className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-0.5">{value}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"  },
+            { label: "Applications",   value: computedStats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },
+            { label: "Active Jobs",    value: computedStats.activeJobs,        icon: CheckCircle2,bg: "bg-emerald-50 dark:bg-emerald-950/20",   color: "text-emerald-650 dark:text-emerald-400", border: "border-emerald-100/50 dark:border-emerald-900/30"},
+            { label: "Shortlisted",    value: computedStats.shortlisted,       icon: Star,        bg: "bg-purple-50 dark:bg-purple-950/20",    color: "text-purple-600 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30" },
+          ].map(({ label, value, icon: Icon, bg, color, border }) => (
+            <Card key={label} className="border border-zinc-200/50 dark:border-zinc-800/50 shadow-xs rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/90 hover:shadow-md hover:border-purple-300/60 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300">
+              <CardContent className="p-4 sm:p-5 flex flex-row items-center gap-3.5">
+                <div className={`p-3 ${bg} ${border} border rounded-xl`}><Icon className={`w-5 h-5 ${color}`} /></div>
+                <div>
+                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-widest leading-none">{label}</p>
+                  <p className="text-2xl sm:text-3xl font-black text-zinc-850 dark:text-zinc-100 mt-1.5 leading-none">{value}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
 
         {/* Filters Panel */}
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3">
-          <div className="relative flex-1 lg:min-w-[280px]">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] pointer-events-none" />
+        <div className="bg-white dark:bg-zinc-900 p-2.5 px-4 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-2.5">
+          <div className="relative flex-1 lg:min-w-[300px]">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
             <Input 
               value={search} 
               onChange={e => setSearch(e.target.value)} 
-              placeholder="Search jobs..." 
-              className="pl-9 pr-9 h-11 bg-[#F5F6FA] border-transparent rounded-xl focus:bg-white focus:border-[#6C3EF4] focus:ring-2 focus:ring-[#6C3EF4]/20 transition-all text-[#1F2937] text-sm" 
+              placeholder="Search by job title, company or location..." 
+              className="pl-10 pr-10 h-10 bg-zinc-50/50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-zinc-800 dark:text-zinc-100 text-sm font-medium shadow-2xs" 
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] transition-colors p-1.5 rounded-full hover:bg-[#E5E7EB]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-650 transition-colors p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-850"
                 aria-label="Clear search"
               >
                 <XCircle className="w-4 h-4" />
@@ -732,82 +771,158 @@ export default function AdminJobsDashboard() {
             )}
           </div>
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-            className="h-11 w-full lg:w-auto min-w-[130px] rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-[#1F2937] focus:border-[#6C3EF4] focus:ring-2 focus:ring-[#6C3EF4]/20 transition-all outline-none cursor-pointer">
+            className="h-10 w-full lg:w-auto min-w-[130px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="closed">Closed</option>
           </select>
           <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
-            className="h-11 w-full lg:w-auto min-w-[150px] rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-[#1F2937] focus:border-[#6C3EF4] focus:ring-2 focus:ring-[#6C3EF4]/20 transition-all outline-none cursor-pointer">
+            className="h-10 w-full lg:w-auto min-w-[150px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Companies</option>
             {companies.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
           </select>
           <select value={batchFilter} onChange={e => setBatchFilter(e.target.value)}
-            className="h-11 w-full lg:w-auto min-w-[150px] rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-[#1F2937] focus:border-[#6C3EF4] focus:ring-2 focus:ring-[#6C3EF4]/20 transition-all outline-none cursor-pointer">
+            className="h-10 w-full lg:w-auto min-w-[150px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Batches</option>
             {batches.map(b => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
           </select>
         </div>
 
         {/* Jobs List */}
-        <Card className="border-[#E5E7EB] shadow-sm rounded-3xl bg-white overflow-hidden">
-          <CardHeader className="bg-white border-b border-[#E5E7EB] py-4 px-5 sm:px-6">
-            <CardTitle className="flex items-center justify-between text-lg sm:text-xl font-extrabold text-[#1F2937]">
-              <span>Listings <Badge variant="secondary" className="ml-2 bg-[#F5F6FA] text-[#1F2937] border-transparent font-bold">{total}</Badge></span>
-              <span className="text-xs sm:text-sm font-semibold text-[#6B7280] bg-[#F5F6FA] px-3 py-1.5 rounded-lg border border-[#E5E7EB]">Page {page} of {totalPages}</span>
-            </CardTitle>
+        <Card className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-2xl bg-white dark:bg-zinc-900 overflow-hidden">
+          <CardHeader className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-850 py-5 px-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <CardTitle className="text-lg font-black text-zinc-850 dark:text-zinc-100 tracking-tight flex items-center gap-3">
+                  Existing Listings
+                  <Badge variant="secondary" className="bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/30 font-extrabold text-xs py-0.5 px-2.5 shadow-2xs rounded-full">
+                    Total: {total}
+                  </Badge>
+                </CardTitle>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 font-semibold">Manage, review, or view applications for all job listings</p>
+              </div>
+              <span className="text-xs font-extrabold text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-zinc-150 dark:border-zinc-850 shadow-2xs w-fit sm:self-center">
+                Page {page} of {totalPages}
+              </span>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
-              <div className="flex flex-col justify-center items-center py-20 space-y-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#6C3EF4]" />
-                <p className="text-[#6B7280] font-medium text-sm">Loading jobs...</p>
+              <div className="flex flex-col justify-center items-center py-20 space-y-3.5">
+                <Loader2 className="w-10 h-10 animate-spin text-purple-650" />
+                <p className="text-zinc-500 dark:text-zinc-400 font-bold text-sm">Loading jobs...</p>
               </div>
             ) : filteredJobs.length === 0 ? (
-              <div className="text-center py-20 px-4">
-                <div className="w-16 h-16 bg-[#F5F6FA] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#E5E7EB]">
-                  <Briefcase className="w-7 h-7 text-[#6B7280] opacity-60" />
+              <div className="text-center py-20 px-6">
+                <div className="w-16 h-16 bg-zinc-50 dark:bg-zinc-950 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-150 dark:border-zinc-850 shadow-2xs">
+                  <Briefcase className="w-8 h-8 text-purple-600 opacity-40 dark:text-purple-400" />
                 </div>
-                <p className="text-lg font-extrabold text-[#1F2937]">No jobs found</p>
-                <p className="text-sm text-[#6B7280] mt-1">Try adjusting your filters or search.</p>
+                <p className="text-base font-extrabold text-zinc-850 dark:text-zinc-200">No jobs found</p>
+                <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1.5 max-w-sm mx-auto">No job listings matched your current filters. Try resetting the criteria or modifying the search.</p>
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
-                {filteredJobs.map(job => (
-                  <div key={job.id}
-                    className="flex flex-col md:flex-row md:items-center justify-between p-5 sm:p-6 hover:bg-[#F5F6FA]/50 transition-colors group gap-5">
-                    <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0 flex-1">
-                      <div className="w-14 h-14 bg-gradient-to-br from-[#F3F0FF] to-[#E9D5FF] border border-[#D8B4FE] rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:shadow-md transition-all overflow-hidden shadow-sm">
-                        <span className="text-xl font-extrabold text-[#6C3EF4]">
-                          {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Briefcase className="w-6 h-6" />}
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-                          <h3 className="text-lg sm:text-xl font-extrabold text-[#1F2937] truncate group-hover:text-[#6C3EF4] transition-colors">{job.title}</h3>
-                          <Badge className={`border text-[10px] sm:text-xs px-2.5 py-0.5 shadow-sm ${JOB_STATUS_CLS[job.status] || ""}`}>{job.status}</Badge>
-                          <Badge variant="outline" className="text-[10px] sm:text-xs px-2.5 py-0.5 text-[#6B7280] border-[#E5E7EB] bg-white font-bold">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</Badge>
+              <div className="space-y-3.5 p-4 sm:p-5 bg-zinc-50/20 dark:bg-zinc-950/10">
+                {filteredJobs.map(job => {
+                  const typeLabel = JOB_TYPE_LABELS[job.job_type] || job.job_type;
+                  return (
+                    <div key={job.id} className="flex flex-col lg:flex-row lg:items-center justify-between p-5 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl gap-5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300 group">
+                      {/* Job & Company */}
+                      <div className="flex items-center gap-4 min-w-0 flex-1">
+                        <div className="w-14 h-14 border border-zinc-200 dark:border-zinc-800 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white dark:bg-zinc-950 overflow-hidden shadow-2xs">
+                          {job.company_logo_url ? (
+                            <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-purple-500/10 to-indigo-500/10 text-purple-650 dark:text-purple-400 font-extrabold text-xl flex items-center justify-center">
+                              {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Briefcase className="w-6 h-6" />}
+                            </div>
+                          )}
                         </div>
-                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3">
-                          <Building2 className="w-4 h-4 text-[#6C3EF4]" />{job.company_name}
-                        </p>
-                        <div className="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-[#6B7280]">
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
-                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><Users className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.applicant_count} apps</span>
-                          {job.deadline && <span className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg shadow-sm text-rose-600"><Calendar className="w-3.5 h-3.5" />Due {job.deadline}</span>}
+                        <div className="min-w-0">
+                          <h3 className="font-extrabold text-zinc-850 dark:text-zinc-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate max-w-[280px] text-[15.5px] leading-snug">{job.title}</h3>
+                          <p className="text-xs text-zinc-400 dark:text-zinc-500 font-bold mt-1">{job.company_name}</p>
                         </div>
                       </div>
+
+                      {/* Details (Type, Location, Package, Deadline) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-center gap-4 sm:gap-6 flex-2 lg:justify-between lg:w-fit lg:px-4">
+                        {/* Type */}
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Job Type</span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/50 dark:border-zinc-700/50 w-fit shadow-2xs">
+                            {typeLabel}
+                          </span>
+                        </div>
+
+                        {/* Location */}
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Location</span>
+                          <span className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-350 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+                            <span className="truncate max-w-[120px]">{job.location}</span>
+                          </span>
+                        </div>
+
+                        {/* Package */}
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Package</span>
+                          <span className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-150 flex items-center gap-1.5">
+                            <DollarSign className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+                            <span>{job.package}</span>
+                          </span>
+                        </div>
+
+                        {/* Deadline */}
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Deadline</span>
+                          {job.deadline ? (
+                            <span className="text-rose-650 dark:text-rose-450 bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 px-2.5 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1 w-fit shadow-2xs">
+                              <Calendar className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                              {job.deadline}
+                            </span>
+                          ) : (
+                            <span className="text-zinc-400 dark:text-zinc-550 italic text-xs font-semibold">No deadline</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Status & Applicants & Actions */}
+                      <div className="flex items-center justify-between lg:justify-end gap-5 pt-4 lg:pt-0 border-t lg:border-t-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
+                        <div className="flex items-center gap-4">
+                          {/* Applicants */}
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Applicants</span>
+                            <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 font-extrabold text-xs border border-purple-100 dark:border-purple-900/30 shadow-2xs">
+                              {job.applicant_count}
+                            </span>
+                          </div>
+
+                          {/* Status */}
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-500 font-bold uppercase tracking-wider">Status</span>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border shadow-2xs ${
+                              job.status === 'active' 
+                                ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-450 border-emerald-250 dark:border-emerald-900/50' 
+                                : job.status === 'inactive'
+                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-455 border-zinc-200 dark:border-zinc-700'
+                                : 'bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-450 border-rose-250 dark:border-rose-900/50'
+                            }`}>
+                              {job.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Button */}
+                        <Button 
+                          onClick={() => openJob(job)}
+                          className="bg-purple-600 hover:bg-purple-700 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 text-white font-bold transition-all rounded-xl text-xs h-9.5 px-4 inline-flex items-center gap-1.5 shadow-2xs"
+                        >
+                          <Eye className="w-4 h-4" /> View Applications
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex flex-col sm:flex-row md:flex-col justify-end gap-2.5 flex-shrink-0 md:w-36">
-                      <Button size="sm" onClick={() => openJob(job)}
-                        className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white shadow-md transition-all font-bold gap-1.5 w-full h-10 rounded-xl text-sm">
-                        <Eye className="w-4 h-4" /> View Apps
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </CardContent>
@@ -815,11 +930,13 @@ export default function AdminJobsDashboard() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E5E7EB] shadow-sm">
-            <p className="text-sm font-medium text-[#6B7280]">Page <span className="font-extrabold text-[#1F2937]">{page}</span> of <span className="font-extrabold text-[#1F2937]">{totalPages}</span></p>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-3.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm">
+            <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Page <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{page}</span> of <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{totalPages}</span></p>
             <div className="flex gap-2 w-full sm:w-auto">
-              <Button variant="outline" disabled={page <= 1} onClick={() => { const np = page - 1; setPage(np); fetchJobs(np); }} className="flex-1 sm:flex-none border-[#E5E7EB] text-[#1F2937] font-bold hover:bg-[#F5F6FA] h-10 px-4 rounded-xl">Previous</Button>
-              <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} className="flex-1 sm:flex-none border-[#E5E7EB] text-[#1F2937] font-bold hover:bg-[#F5F6FA] h-10 px-4 rounded-xl">Next</Button>
+              <Button variant="outline" disabled={page <= 1} onClick={() => { const np = page - 1; setPage(np); fetchJobs(np); }} 
+                className="flex-1 sm:flex-none border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold hover:bg-zinc-50 dark:hover:bg-zinc-850 h-9 px-4 rounded-xl bg-transparent">Previous</Button>
+              <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} 
+                className="flex-1 sm:flex-none border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold hover:bg-zinc-50 dark:hover:bg-zinc-850 h-9 px-4 rounded-xl bg-transparent">Next</Button>
             </div>
           </div>
         )}
