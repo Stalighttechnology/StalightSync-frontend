@@ -257,7 +257,6 @@ const AdminProfileTab = () => {
     dateOfBirth: '1992-08-24',
     qualification: 'MBA in Human Resources & Marketing',
     officialEmail: '',
-    alternateEmail: 'placement.officer@gmail.com',
     mobileNumber: '+91 93809 37502',
     linkedinProfile: 'https://linkedin.com/in/placement-officer-stalight',
     portfolioWebsite: 'https://stalightsync.com',
@@ -350,7 +349,6 @@ const AdminProfileTab = () => {
             gender: profileDetails.gender,
             dateOfBirth: profileDetails.dateOfBirth,
             qualification: profileDetails.qualification,
-            alternateEmail: profileDetails.alternateEmail,
             linkedinProfile: profileDetails.linkedinProfile,
             portfolioWebsite: profileDetails.portfolioWebsite,
           })
@@ -738,15 +736,7 @@ const AdminProfileTab = () => {
                       isEditing={isEditing}
                       readOnly={true}
                     />
-                    <ProfileField
-                      icon={Mail}
-                      label="Alternate Email"
-                      id="alternateEmail"
-                      value={profileDetails.alternateEmail}
-                      onChange={(v) => handleChange('alternateEmail', v)}
-                      isEditing={isEditing}
-                      type="email"
-                    />
+
                     <div className="sm:col-span-2">
                       <ProfileField
                         icon={Phone}
