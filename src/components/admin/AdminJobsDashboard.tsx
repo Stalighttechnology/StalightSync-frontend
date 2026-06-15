@@ -56,12 +56,8 @@ const JOB_STATUS_CLS: Record<string, string> = {
 };
 
 // ── Application Row (inside job detail) ────────────────────────────────────
-function AppRow({ app, onStatusChange }: {
-  app: Application;
-  onStatusChange: (id: number, status: string) => void;
-}) {
+function AppRow({ app }: { app: Application }) {
   const [expanded, setExpanded] = useState(false);
-  const [updating, setUpdating] = useState(false);
   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
   const Icon = cfg.icon;
   
@@ -72,19 +68,6 @@ function AppRow({ app, onStatusChange }: {
   const skills = Array.isArray(rawSkills) 
     ? rawSkills 
     : (typeof rawSkills === "string" ? rawSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
-
-  const update = async (status: string) => {
-    setUpdating(true);
-    try {
-      await API.post(`/admin/job-applications/${app.id}/status/`, { status });
-      toast.success(`Marked as ${status}`);
-      onStatusChange(app.id, status);
-    } catch {
-      toast.error("Update failed");
-    } finally {
-      setUpdating(false);
-    }
-  };
 
   return (
     <>
@@ -127,30 +110,12 @@ function AppRow({ app, onStatusChange }: {
             </div>
           </div>
           
-          <div className="flex items-center justify-end flex-wrap gap-2 lg:flex-shrink-0 lg:ml-4 border-t lg:border-t-0 pt-3 lg:pt-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
-            {app.status === "applied" && (
-              <Button size="sm" disabled={updating}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs h-9 px-4 gap-1.5 shadow-sm hover:shadow-purple-500/20 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98]"
-                onClick={e => { e.stopPropagation(); update("shortlisted"); }}>
-                <Star className="w-3.5 h-3.5 fill-current" /> Shortlist
-              </Button>
-            )}
-            {app.status === "shortlisted" && (
-              <Button size="sm" disabled={updating}
-                className="bg-emerald-655 hover:bg-emerald-705 text-white font-bold text-xs h-9 px-4 gap-1.5 shadow-sm hover:shadow-emerald-500/20 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98]"
-                onClick={e => { e.stopPropagation(); update("selected"); }}>
-                <CheckCircle2 className="w-3.5 h-3.5" /> Select Candidate
-              </Button>
-            )}
-            {(app.status === "applied" || app.status === "shortlisted") && (
-              <Button size="sm" variant="outline" disabled={updating}
-                className="h-9 px-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:border-rose-300 transition-all rounded-xl hover:scale-[1.02] active:scale-[0.98] bg-transparent"
-                onClick={e => { e.stopPropagation(); update("rejected"); }}>
-                <XCircle className="w-3.5 h-3.5" /> Reject
-              </Button>
-            )}
-            <div className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ml-1">
-              {expanded ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
+          <div className="flex items-center justify-end flex-wrap gap-2 sm:flex-shrink-0 sm:ml-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E5E7EB] w-full sm:w-auto">
+            <Badge className={`border text-[11px] flex items-center gap-1 px-2.5 py-1 ${cfg.cls} shadow-sm whitespace-nowrap`}>
+              <Icon className="w-3 h-3 flex-shrink-0" /><span className="font-semibold tracking-wide truncate">{cfg.label}</span>
+            </Badge>
+            <div className="p-1 rounded-full hover:bg-[#F5F6FA] transition-colors ml-1">
+              {expanded ? <ChevronUp className="w-4 h-4 text-[#6B7280]" /> : <ChevronDown className="w-4 h-4 text-[#6B7280]" />}
             </div>
           </div>
         </div>
@@ -431,21 +396,6 @@ export default function AdminJobsDashboard() {
       .finally(() => setAppLoading(false));
   };
 
-  const handleAppStatusChange = (appId: number, newStatus: string) => {
-    setApps(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus as any } : a));
-    if (appStats) {
-      setAppStats(prev => {
-        if (!prev) return prev;
-        const old = apps.find(a => a.id === appId)?.status || "applied";
-        return {
-          ...prev,
-          [old]:      (prev[old as keyof AppStats] as number) - 1,
-          [newStatus]:(prev[newStatus as keyof AppStats] as number) + 1,
-        };
-      });
-    }
-  };
-
   const filteredApps = useMemo(() => {
     if (!appSearch) return apps;
     const s = appSearch.toLowerCase();
@@ -506,14 +456,14 @@ export default function AdminJobsDashboard() {
             {Object.entries(byCompany).map(([cId, { name, jobs: cJobs }]) => {
               const totalApps = cJobs.reduce((s, j) => s + j.applicant_count, 0);
               return (
-                <Card key={cId} className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-3xl bg-white dark:bg-zinc-900 overflow-hidden">
-                  <CardHeader className="pb-4 border-b border-zinc-100 dark:border-zinc-850 bg-zinc-50/40 dark:bg-zinc-950/20 px-6 py-5">
-                    <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-lg text-zinc-800 dark:text-zinc-100">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-white dark:bg-zinc-900 rounded-xl shadow-2xs border border-zinc-200 dark:border-zinc-800">
-                          <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <Card key={cId} className="border-[#E5E7EB] shadow-sm rounded-2xl bg-white overflow-hidden">
+                  <CardHeader className="pb-3 border-b border-[#E5E7EB] bg-[#F5F6FA]/30 px-4 sm:px-6">
+                    <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-3 text-lg text-[#1F2937]">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="p-2 bg-white rounded-lg shadow-sm border border-[#E5E7EB] flex-shrink-0">
+                          <Building2 className="w-5 h-5 text-[#6C3EF4]" />
                         </div>
-                        <span className="font-extrabold tracking-tight">{name}</span>
+                        <span className="font-bold truncate">{name}</span>
                       </div>
                       <Badge variant="secondary" className="sm:ml-auto w-fit bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 text-zinc-600 dark:text-zinc-350 px-3.5 py-1 font-bold text-xs shadow-2xs rounded-xl">
                         {cJobs.length} {cJobs.length === 1 ? 'job' : 'jobs'} · {totalApps} {totalApps === 1 ? 'applicant' : 'applicants'}
@@ -523,12 +473,12 @@ export default function AdminJobsDashboard() {
                   <CardContent className="p-5 sm:p-6 bg-transparent">
                     <div className="space-y-4">
                       {cJobs.map(job => (
-                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl hover:border-purple-300 dark:hover:border-purple-900/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 bg-white dark:bg-zinc-900/60 gap-4 group">
-                          <div>
-                            <p className="font-extrabold text-zinc-800 dark:text-zinc-100 text-[16px] group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-tight">{job.title}</p>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-4 mt-2.5 font-semibold">
-                              <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-purple-500 dark:text-purple-400 opacity-90" />{job.location}</span>
-                              <span className="flex items-center gap-1.5"><DollarSign className="w-4 h-4 text-purple-500 dark:text-purple-400 opacity-90" />{job.package}</span>
+                        <div key={job.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 border border-[#E5E7EB] rounded-xl hover:border-[#6C3EF4]/30 hover:shadow-sm transition-all bg-white gap-4 min-w-0">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-extrabold text-[#1F2937] text-[15px] truncate">{job.title}</p>
+                            <p className="text-xs sm:text-sm text-[#6B7280] flex flex-wrap items-center gap-3 mt-2 font-medium">
+                              <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
+                              <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
                             </p>
                           </div>
                           <div className="flex items-center justify-between md:justify-end flex-wrap md:flex-nowrap gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-zinc-100 dark:border-zinc-850">
@@ -695,9 +645,9 @@ export default function AdminJobsDashboard() {
                   <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">{apps.length === 0 ? "When students apply to this job listing, they will appear here." : "Try adjusting your search query or applicant status filter."}</p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3 min-w-0">
                   {filteredApps.map(app => (
-                    <AppRow key={app.id} app={app} onStatusChange={handleAppStatusChange} />
+                    <AppRow key={app.id} app={app} />
                   ))}
                 </div>
               )}
@@ -838,9 +788,14 @@ export default function AdminJobsDashboard() {
                             </div>
                           )}
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-extrabold text-zinc-850 dark:text-zinc-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate max-w-[280px] text-[15.5px] leading-snug">{job.title}</h3>
-                          <p className="text-xs text-zinc-400 dark:text-zinc-500 font-bold mt-1">{job.company_name}</p>
+                        <p className="text-[15px] font-bold text-[#1F2937] flex items-center gap-1.5 mb-3 truncate">
+                          <Building2 className="w-4 h-4 text-[#6C3EF4] flex-shrink-0" /><span className="truncate">{job.company_name}</span>
+                        </p>
+                        <div className="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-[#6B7280]">
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><MapPin className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.location}</span>
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><DollarSign className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.package}</span>
+                          <span className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E5E7EB] px-2.5 py-1 rounded-lg shadow-sm"><Users className="w-3.5 h-3.5 text-[#6C3EF4]" />{job.applicant_count} apps</span>
+                          {job.deadline && <span className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg shadow-sm text-rose-600"><Calendar className="w-3.5 h-3.5" />Due {job.deadline}</span>}
                         </div>
                       </div>
 
