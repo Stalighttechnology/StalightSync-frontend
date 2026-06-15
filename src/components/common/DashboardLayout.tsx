@@ -94,7 +94,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <Navbar />
 
             {/* RIGHT — actions */}
-            <div className="flex items-center gap-4" style={{ marginRight: 'var(--removed-body-scroll-bar-size, 0px)' }}>
+            <div className="flex items-center gap-4">
 
               {/* Date / Time */}
               <div className="hidden lg:flex flex-col items-end select-none">

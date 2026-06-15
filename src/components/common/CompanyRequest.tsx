@@ -1,4 +1,4 @@
-﻿// src/pages/public/CompanyRequest.tsx
+// src/pages/public/CompanyRequest.tsx
 "use client";
 
 import { useState } from "react";
@@ -248,33 +248,33 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Company Name *</Label>
-                      <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Acme Corporation" className="transition-all duration-200 focus-visible:border-purple-500" />
+                      <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Enter your company name (e.g. Stalight Technologies)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Website</Label>
                       <div className="relative">
                         <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="https://company.com" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="Enter your company website (e.g. https://www.stalight.com)" />
                       </div>
                     </div>
                     <div className="md:col-span-2 space-y-2">
                       <Label className="text-gray-900 dark:text-white">Description *</Label>
                       <Textarea required rows={4} value={form.description}
                         onChange={e => set("description", e.target.value)}
-                        placeholder="Briefly describe your company and hiring needs" className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
+                        placeholder="Provide a brief description of your company's core operations, industry, and hiring needs..." className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Company Email *</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="contact@company.com" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="Enter your company email (e.g. contact@stalight.com)" />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Company Phone *</Label>
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+91 9876543210" />
+                        <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="Enter your company phone (e.g. +91 98765 43210)" />
                       </div>
                     </div>
                   </div>
@@ -282,20 +282,20 @@ const handleSubmit = async (e: React.FormEvent) => {
                     <Label className="text-gray-900 dark:text-white">Address *</Label>
                     <Textarea required rows={3} value={form.address}
                       onChange={e => set("address", e.target.value)}
-                      placeholder="Enter company address" className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
+                      placeholder="Enter your company address (e.g. 123 Tech Park, 4th Block, Koramangala)" className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">City *</Label>
-                      <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Bengaluru" className="transition-all duration-200 focus-visible:border-purple-500" />
+                      <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Enter city (e.g. Bengaluru)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">State *</Label>
-                      <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Karnataka" className="transition-all duration-200 focus-visible:border-purple-500" />
+                      <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Enter state (e.g. Karnataka)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Pincode *</Label>
-                      <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="560001" className="transition-all duration-200 focus-visible:border-purple-500" />
+                      <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="Enter pincode (e.g. 560001)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -318,14 +318,14 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Contact Person *</Label>
-                      <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="HR Manager Name" className="transition-all duration-200 focus-visible:border-purple-500" />
+                      <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="Enter contact person's name (e.g. Rohan Sharma)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-gray-900 dark:text-white">Official Email *</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.contact_person_email}
-                          onChange={e => set("contact_person_email", e.target.value)} placeholder="hr@company.com" />
+                          onChange={e => set("contact_person_email", e.target.value)} placeholder="Enter official email (e.g. rohan.sharma@stalight.com)" />
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -333,14 +333,14 @@ const handleSubmit = async (e: React.FormEvent) => {
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.contact_person_phone}
-                          onChange={e => set("contact_person_phone", e.target.value)} placeholder="+91 9876543210" />
+                          onChange={e => set("contact_person_phone", e.target.value)} placeholder="Enter phone number (e.g. +91 98765 43210)" />
                       </div>
                     </div>
                     <div className="space-y-2 md:col-span-3">
                       <Label className="text-gray-900 dark:text-white">Designation *</Label>
                       <Input required value={form.contact_person_designation}
                         onChange={e => set("contact_person_designation", e.target.value)}
-                        placeholder="HR Manager" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        placeholder="Enter designation (e.g. Head of Talent Acquisition)" className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                   </div>
                 </section>
@@ -398,7 +398,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       <Label className="text-gray-900 dark:text-white">Email Address</Label>
                       <Input type="email" value={statusEmail}
                         onChange={e => setStatusEmail(e.target.value)}
-                        placeholder="hr@company.com" required className="transition-all duration-200 focus-visible:border-purple-500" />
+                        placeholder="Enter registration email (e.g. rohan.sharma@stalight.com)" required className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <Button type="submit" disabled={checking}
                       className="w-full h-12 bg-gradient-to-r from-purple-600 to-purple-700 hover:shadow-lg text-white font-semibold transition-all duration-200">

@@ -108,7 +108,8 @@ body,
   width: 100%;
 }
 html {
-  overflow-y: scroll;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 @layer base {
