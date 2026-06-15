@@ -198,8 +198,9 @@ const OnboardingRequests: React.FC = () => {
                             request.status === 'approved' ? 'default' :
                             'destructive'
                           }
+                          className={request.status === 'approved' && request.access_enabled === false ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
                         >
-                          {request.status_display}
+                          {request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display}
                         </Badge>
                       </div>
 
@@ -309,6 +310,9 @@ interface OnboardingRequest {
   remarks?: string;
   created_at: string;
   updated_at: string;
+  access_enabled?: boolean;
+  pause_reason?: string;
+  paused_at?: string;
 }
 
 const toAbsoluteAssetUrl = (url?: string) => {
@@ -502,8 +506,9 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
                   request.status === 'approved' ? 'default' :
                   'destructive'
                 }
+                className={request.status === 'approved' && request.access_enabled === false ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
               >
-                {request.status_display}
+                {request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display}
               </Badge>
               <span className="text-sm text-muted-foreground">
                 Submitted: {new Date(request.created_at).toLocaleDateString()}
@@ -736,7 +741,7 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
                     variant="default"
                     onClick={handleResumeRequest}
                     disabled={isResuming}
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="!bg-emerald-600 hover:!bg-emerald-700 !text-white"
                   >
                     {isResuming ? (
                       <>

@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
-  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity
+  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -44,6 +44,7 @@ interface Job {
   allowed_batches: { id: number; name: string }[];
   created_at: string;
   all_organizations_paused?: boolean;
+  organization_ids?: number[];
 }
 
 interface Application {
@@ -349,6 +350,28 @@ export default function CompanyJobs() {
   const [showCreateJob, setShowCreateJob] = useState(false);
   const [creatingJob, setCreatingJob] = useState(false);
   const [approvedOrganizations, setApprovedOrganizations] = useState<OrganizationOption[]>([]);
+  const [repostJobId, setRepostJobId] = useState<number | null>(null);
+  const [originalOrgIds, setOriginalOrgIds] = useState<number[]>([]);
+
+  const handleRepostClick = (job: Job) => {
+    const today = new Date().toISOString().split("T")[0];
+    const newDeadline = job.deadline && job.deadline > today ? job.deadline : "";
+    setJobForm({
+      title: job.title,
+      description: job.description,
+      job_type: job.job_type,
+      location: job.location,
+      package: job.package,
+      required_skills: job.required_skills,
+      eligibility: job.eligibility || "",
+      selection_process: job.selection_process || "",
+      deadline: newDeadline,
+      organization_ids: job.organization_ids || [],
+    });
+    setOriginalOrgIds(job.organization_ids || []);
+    setRepostJobId(job.id);
+    setShowCreateJob(true);
+  };
   const [jobForm, setJobForm] = useState<JobFormState>({
     title: "", description: "", job_type: "full_time",
     location: "", package: "", required_skills: "",
@@ -508,13 +531,20 @@ export default function CompanyJobs() {
     if (jobForm.organization_ids.length === 0) { toast.error("Select at least one organization"); return; }
     setCreatingJob(true);
     try {
-      await API.post("/company/jobs/", { ...jobForm, status: "active" });
-      toast.success("Job created successfully");
+      if (repostJobId) {
+        const res = await API.post(`/company/jobs/${repostJobId}/repost/`, { ...jobForm });
+        toast.success(res.data?.message || "Job reposted successfully as a new posting.");
+      } else {
+        await API.post("/company/jobs/", { ...jobForm, status: "active" });
+        toast.success("Job created successfully");
+      }
       setShowCreateJob(false);
+      setRepostJobId(null);
+      setOriginalOrgIds([]);
       resetJobForm();
       fetchJobs();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || "Failed to create job");
+      toast.error(err?.response?.data?.error || (repostJobId ? "Failed to repost job" : "Failed to create job"));
     } finally {
       setCreatingJob(false);
     }
@@ -531,7 +561,7 @@ export default function CompanyJobs() {
           </div>
           <Button
             className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white px-5 py-2.5 rounded-lg gap-2 transition-all font-semibold shadow-sm w-full md:w-auto"
-            onClick={() => setShowCreateJob(true)}
+            onClick={() => { setRepostJobId(null); setOriginalOrgIds([]); resetJobForm(); setShowCreateJob(true); }}
           >
             <Plus className="w-4 h-4 text-white" /> Post New Job
           </Button>
@@ -771,6 +801,18 @@ export default function CompanyJobs() {
                                 <span className="text-lg font-extrabold text-rose-700 leading-none mt-1">{job.rejected_count || 0}</span>
                               </div>
                             </div>
+                            
+                            {/* Action Buttons */}
+                            <div className="mt-4 border-t border-[#E5E7EB] pt-4 flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex-1 gap-2 border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] font-semibold"
+                                onClick={() => handleRepostClick(job)}
+                              >
+                                <Copy className="w-4 h-4 text-[#6B7280]" /> Reassign / Repost
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -794,7 +836,7 @@ export default function CompanyJobs() {
             <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2.5 text-[#1F2937] text-xl font-bold tracking-tight">
-                  <Briefcase className="w-5 h-5 text-[#6C3EF4]" /> Post a New Role
+                  <Briefcase className="w-5 h-5 text-[#6C3EF4]" /> {repostJobId ? "Reassign / Repost Role" : "Post a New Role"}
                 </DialogTitle>
                 <DialogDescription className="text-[#6B7280] text-sm mt-1.5">
                   Provide detailed information to attract top candidates from assigned batches.
@@ -840,7 +882,8 @@ export default function CompanyJobs() {
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Organizations *</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {approvedOrganizations.map((org) => {
-                      const isDisabled = !org.access_enabled && !jobForm.organization_ids.includes(org.id);
+                      const isOriginal = originalOrgIds.includes(org.id);
+                      const isDisabled = (!org.access_enabled && !jobForm.organization_ids.includes(org.id)) || isOriginal;
                       return (
                         <label key={org.id} className={`flex items-center gap-3 rounded-lg border border-[#E5E7EB] px-4 py-3 text-sm font-medium shadow-sm ${isDisabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-[#1F2937]'}`}>
                           <input
@@ -877,12 +920,12 @@ export default function CompanyJobs() {
               </div>
 
               <div className="flex gap-4 pt-6 border-t border-[#E5E7EB]">
-                <Button type="button" variant="outline" className="flex-1 h-12 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm font-bold text-base" onClick={() => { setShowCreateJob(false); resetJobForm(); }}>
+                <Button type="button" variant="outline" className="flex-1 h-12 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm font-bold text-base" onClick={() => { setShowCreateJob(false); resetJobForm(); setRepostJobId(null); setOriginalOrgIds([]); }}>
                   Cancel
                 </Button>
                 <Button type="submit" disabled={creatingJob} className="flex-1 h-12 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white rounded-lg gap-2 transition-all shadow-sm font-bold text-base">
-                  {creatingJob ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <Plus className="w-5 h-5 text-white" />}
-                  Publish Role
+                  {creatingJob ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                  {repostJobId ? "Repost Job" : "Create Posting"}
                 </Button>
               </div>
             </form>

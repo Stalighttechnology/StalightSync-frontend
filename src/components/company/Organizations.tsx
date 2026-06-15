@@ -13,6 +13,8 @@ interface CompanyOrganization {
   organization_name: string;
   status: "pending" | "approved" | "rejected";
   access_enabled: boolean;
+  pause_reason?: string;
+  paused_at?: string;
 }
 
 const statusIcon = {
@@ -255,18 +257,37 @@ export default function CompanyOrganizations() {
           ) : (
             <div className="divide-y divide-[#E5E7EB]">
               {organizations.map((org) => {
-                const Icon = (org.status && statusIcon[org.status]) || Building2;
-                const borderClass = (org.status && statusClass[org.status]) || "bg-gray-50 text-gray-700 border-gray-200";
+                const isPaused = org.status === 'approved' && org.access_enabled === false;
+                const displayStatus = isPaused ? 'paused' : org.status;
+                const Icon = (displayStatus && statusIcon[displayStatus as keyof typeof statusIcon]) || Building2;
+                const borderClass = (displayStatus && statusClass[displayStatus as keyof typeof statusClass]) || "bg-gray-50 text-gray-700 border-gray-200";
+                
                 return (
-                  <div key={org.id} className="p-5 flex items-center justify-between gap-4 bg-white hover:bg-slate-50/50 transition-colors">
+                  <div key={org.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white hover:bg-slate-50/50 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] flex items-center justify-center shrink-0">
                         <Building2 className="w-5 h-5 text-[#6C3EF4]" />
                       </div>
-                      <p className="font-semibold text-[#1F2937]">{org.organization_name}</p>
+                      <div>
+                        <p className="font-semibold text-[#1F2937]">{org.organization_name}</p>
+                        {isPaused && (
+                          <div className="mt-1 space-y-1">
+                            {org.paused_at && (
+                              <p className="text-xs text-[#6B7280] flex items-center gap-1">
+                                <Calendar className="w-3 h-3" /> Paused on: {new Date(org.paused_at).toLocaleDateString()}
+                              </p>
+                            )}
+                            {org.pause_reason && (
+                              <p className="text-xs text-orange-700 bg-orange-50 px-2 py-1 rounded inline-block">
+                                Reason: {org.pause_reason}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize ${borderClass}`}>
-                      <Icon className="w-3.5 h-3.5" /> {org.status || 'unknown'}
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-bold capitalize whitespace-nowrap self-start sm:self-auto ${borderClass}`}>
+                      <Icon className="w-3.5 h-3.5" /> {displayStatus || 'unknown'}
                     </span>
                   </div>
                 );

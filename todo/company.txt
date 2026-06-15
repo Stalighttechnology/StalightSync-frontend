@@ -1,0 +1,20 @@
+Role: Company
+
+Page: Candidates
+
+Required Changes:
+
+* Remove the "Required Skills" section.
+* Remove the "Batch Information" section.
+
+
+
+Role: Company
+
+Page: Jobs & Applications
+
+Required Changes:
+
+* Add a "Reassign / Repost Job" action for existing job postings.
+* Allow companies to reuse an existing job posting and assign it to the same organization or a different organization without creating the job from scratch again.
+* The reposted job should retain the original job details, skills, eligibility criteria, and description, while allowing the company to select new target organizations and application timelines.
