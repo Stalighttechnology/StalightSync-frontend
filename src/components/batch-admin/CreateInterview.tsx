@@ -109,7 +109,7 @@ const CreateInterviewTab = () => {
 
   /* ── Selection view ── */
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 pb-8 animate-in fade-in duration-500">
+    <div className="w-full space-y-6 pb-8 animate-in fade-in duration-500">
       {/* Page header */}
       <div className="space-y-2 mb-2">
         <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">

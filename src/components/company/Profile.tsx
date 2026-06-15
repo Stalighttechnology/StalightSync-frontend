@@ -253,7 +253,7 @@ export default function CompanyProfile() {
   const requiredMark = <span className="text-rose-500 ml-0.5">*</span>;
 
   return (
-    <div className="max-w-5xl mx-auto w-full space-y-8 px-4 sm:px-6 py-8 pb-20">
+    <div className="w-full space-y-8">
 
       {/* Profile Header Card */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden group">
