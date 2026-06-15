@@ -234,6 +234,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
     },
     {
       id: "actions",
+      header: () => <span className="text-slate-700 dark:text-slate-300 font-bold block text-right pr-2">View</span>,
       cell: ({ row }) => (
         <div className="flex items-center gap-1.5 justify-end">
           <Button
