@@ -459,19 +459,18 @@ export default function CompanyRequest() {
               <div className="relative mt-6 flex items-center justify-between">
                 <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-100 dark:bg-gray-800 -translate-y-1/2 z-0" />
                 <div className="absolute top-1/2 left-0 h-1 bg-[#9333ea] -translate-y-1/2 z-0 transition-all duration-500" style={{ width: `${((step - 1) / 3) * 100}%` }} />
-                
+
                 {steps.map(s => (
                   <button
                     key={s.num}
                     onClick={() => { if (s.num < step) setStep(s.num); }}
                     disabled={s.num > step}
-                    className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 font-extrabold text-xs border-2 ${
-                      s.num < step
+                    className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 font-extrabold text-xs border-2 ${s.num < step
                         ? "bg-[#9333ea] border-[#9333ea] text-white shadow-md hover:scale-105"
                         : s.num === step
                           ? "bg-white dark:bg-gray-900 border-[#9333ea] text-[#9333ea] shadow-lg scale-110"
                           : "bg-slate-50 dark:bg-gray-800 border-slate-200 dark:border-gray-700 text-slate-400 cursor-not-allowed"
-                    }`}
+                      }`}
                   >
                     {s.num < step ? <Check className="w-4 h-4" /> : s.num}
                   </button>
@@ -506,66 +505,66 @@ export default function CompanyRequest() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6">
-                
+
                 {/* ── STEP 1: COMPANY INFORMATION ── */}
                 {step === 1 && (
                   <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Name <span className="text-rose-500">*</span></Label>
-                        <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Acme Corporation" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        <Input required value={form.company_name} onChange={e => set("company_name", e.target.value)} placeholder="Enter your company name (e.g., Stalight Technologies)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Website URL <span className="text-rose-500">*</span></Label>
                         <div className="relative">
                           <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="https://company.com" />
+                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="Enter company website (e.g., https://www.stalight.com)" />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Organization Key <span className="text-rose-500">*</span></Label>
                         <div className="relative">
                           <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input required className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.org_key} onChange={e => set("org_key", e.target.value)} placeholder="amc-1zjsp2krijpx2jz5" />
+                          <Input required className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.org_key} onChange={e => set("org_key", e.target.value)} placeholder="Enter your organization key" />
                         </div>
                       </div>
                       <div className="md:col-span-2 space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Description <span className="text-rose-500">*</span></Label>
                         <Textarea required rows={4} value={form.description}
                           onChange={e => set("description", e.target.value)}
-                          placeholder="Briefly describe your company, values, and hiring domains..." className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
+                          placeholder="Briefly describe your company's services, culture, and hiring needs..." className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Email <span className="text-rose-500">*</span></Label>
                         <div className="relative">
                           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="contact@company.com" />
+                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="Enter company email (e.g., contact@stalight.com)" />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Phone Number <span className="text-rose-500">*</span></Label>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+91 9876543210" />
+                          <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="Enter company phone (e.g., +91 73495 51102)" />
                         </div>
                       </div>
                       <div className="md:col-span-2 space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Address <span className="text-rose-500">*</span></Label>
                         <Textarea required rows={2} value={form.address}
                           onChange={e => set("address", e.target.value)}
-                          placeholder="Headquarters address details..." className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
+                          placeholder="Enter company headquarters address details..." className="resize-none transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">City <span className="text-rose-500">*</span></Label>
-                        <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Bengaluru" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        <Input required value={form.city} onChange={e => set("city", e.target.value)} placeholder="Enter city (e.g., Bengaluru)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">State <span className="text-rose-500">*</span></Label>
-                        <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Karnataka" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        <Input required value={form.state} onChange={e => set("state", e.target.value)} placeholder="Enter state (e.g., Karnataka)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2 md:col-span-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Postal Code <span className="text-rose-500">*</span></Label>
-                        <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="560001" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        <Input required value={form.pincode} onChange={e => set("pincode", e.target.value)} placeholder="Enter postal code (e.g., 560001)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="md:col-span-2 space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Company Logo Upload <span className="text-rose-500">*</span></Label>
@@ -588,14 +587,14 @@ export default function CompanyRequest() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Primary Contact Name <span className="text-rose-500">*</span></Label>
-                        <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="HR Manager Name" className="transition-all duration-200 focus-visible:border-purple-500" />
+                        <Input required value={form.contact_person_name} onChange={e => set("contact_person_name", e.target.value)} placeholder="Enter contact person's name (e.g., Ruthu Parinika)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Work Email <span className="text-rose-500">*</span></Label>
                         <div className="relative">
                           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                           <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="email" value={form.contact_person_email}
-                            onChange={e => set("contact_person_email", e.target.value)} placeholder="hr@company.com" />
+                            onChange={e => set("contact_person_email", e.target.value)} placeholder="Enter work email (e.g., ruthu@stalight.com)" />
                         </div>
                       </div>
                       <div className="space-y-2">
@@ -603,14 +602,14 @@ export default function CompanyRequest() {
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                           <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" required type="tel" value={form.contact_person_phone}
-                            onChange={e => set("contact_person_phone", e.target.value)} placeholder="+91 9876543210" />
+                            onChange={e => set("contact_person_phone", e.target.value)} placeholder="Enter contact phone (e.g., +91 98765 43210)" />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-gray-900 dark:text-white font-bold">Designation / Job Title <span className="text-rose-500">*</span></Label>
                         <Input required value={form.contact_person_designation}
                           onChange={e => set("contact_person_designation", e.target.value)}
-                          placeholder="HR Head / Talent Acquisition" className="transition-all duration-200 focus-visible:border-purple-500" />
+                          placeholder="Enter job designation (e.g., HR Head / Talent Acquisition)" className="transition-all duration-200 focus-visible:border-purple-500" />
                       </div>
                     </div>
                   </div>
@@ -621,7 +620,7 @@ export default function CompanyRequest() {
                   <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="space-y-4">
                       <Label className="text-gray-900 dark:text-white font-bold">Upload MOU / Agreement <span className="text-rose-500">*</span></Label>
-                      
+
                       {!form.mou ? (
                         <label className="flex flex-col items-center justify-center border-2 border-dashed border-purple-300 dark:border-purple-900 rounded-xl px-4 py-10 hover:bg-[#f3e8ff]/40 dark:hover:bg-purple-900/10 hover:border-purple-500 cursor-pointer transition-all duration-300">
                           <Upload className="w-10 h-10 text-purple-500 mb-2" />
@@ -669,7 +668,7 @@ export default function CompanyRequest() {
                 {/* ── STEP 4: REVIEW & SUBMIT ── */}
                 {step === 4 && (
                   <div className="space-y-6 animate-in fade-in duration-300">
-                    
+
                     {/* Company Information Summary */}
                     <div className="rounded-xl border border-slate-100 dark:border-gray-800 p-5 space-y-3">
                       <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
@@ -810,7 +809,7 @@ export default function CompanyRequest() {
                       <Label className="text-gray-900 dark:text-white font-bold">Email Address</Label>
                       <Input type="email" value={statusEmail}
                         onChange={e => setStatusEmail(e.target.value)}
-                        placeholder="Enter registration email (e.g. rohan.sharma@stalight.com)" required className="transition-all duration-200 focus-visible:border-purple-500" />
+                        placeholder="Enter registered email (e.g., rohan.sharma@stalight.com)" required className="transition-all duration-200 focus-visible:border-purple-500" />
                     </div>
                     <Button type="submit" disabled={checking}
                       className="w-full h-12 bg-gradient-to-r from-purple-600 to-purple-700 hover:shadow-lg text-white font-semibold transition-all duration-300 rounded-xl hover:scale-105 shadow-md">
@@ -948,7 +947,7 @@ export default function CompanyRequest() {
                                 try {
                                   const payload = await res.json();
                                   errText = payload.error || JSON.stringify(payload);
-                                } catch {}
+                                } catch { }
                                 throw new Error(errText || 'Delete failed');
                               }
 
