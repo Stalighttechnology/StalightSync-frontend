@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Users, Search, Star, XCircle, CheckCircle2,
   Mail, Calendar, Send, Eye, Briefcase,
-  Loader2, GraduationCap, Award, User,
+  Loader2, GraduationCap, Award, User, Code, Database,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -46,6 +46,7 @@ interface Application {
         twelfth_percentage?: string | number | null;
         projects?: any[] | string | null;
         certifications?: any[] | string | null;
+        profile_picture_url?: string | null;
       }
     | null;
   student_name: string;
@@ -96,6 +97,11 @@ interface StudentProfile {
   twelfth_percentage?: string | number | null;
   batch?: { id: string | number; name: string } | string | number | null;
   batch_name?: string | null;
+  solved_stats?: {
+    sql_solved: number;
+    coding_solved: number;
+    total_points: number;
+  } | null;
 }
 
 const STATUS_CFG = {
@@ -144,6 +150,7 @@ const buildProfileFromApplication = (app: Application): StudentProfile => {
     twelfth_percentage: nestedStudent?.twelfth_percentage ?? null,
     batch: nestedStudent?.batch ?? null,
     batch_name: nestedStudent?.batch_name || null,
+    image: nestedStudent?.profile_picture_url || null,
   };
 };
 
@@ -240,6 +247,8 @@ export default function CompanyJobApplications() {
             user: u,
             student_profile: sp,
             application: raw.application || null,
+            image: sp.profile_picture_url || u.profile_picture_url || null,
+            solved_stats: raw.solved_stats || null,
           };
           setProfileDetails((prev) => ({ ...prev, ...merged }));
           return;
@@ -447,11 +456,15 @@ export default function CompanyJobApplications() {
                       <div className="flex items-center justify-between gap-3">
                         {/* Left */}
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <span className="text-sm font-semibold text-white">
-                              {studentName[0]?.toUpperCase() || "?"}
-                            </span>
-                          </div>
+                          {nested?.profile_picture_url ? (
+                            <img src={nested.profile_picture_url} alt={studentName} className="w-9 h-9 rounded-xl object-cover flex-shrink-0 shadow-sm border border-gray-100" />
+                          ) : (
+                            <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                              <span className="text-sm font-semibold text-white">
+                                {studentName[0]?.toUpperCase() || "?"}
+                              </span>
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
                             <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
@@ -586,6 +599,33 @@ export default function CompanyJobApplications() {
                 </div>
               ) : (
                 <div className="space-y-6">
+                  {/* Solved Stats Section */}
+                  {profileDetails?.solved_stats && (
+                    <div className="grid grid-cols-3 gap-4 bg-gradient-to-br from-violet-50/50 via-indigo-50/30 to-purple-50/50 border border-violet-100/80 p-5 rounded-2xl shadow-sm">
+                      <div className="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-white/60 backdrop-blur-sm border border-violet-50/50">
+                        <div className="p-2 bg-amber-50 rounded-lg text-amber-600 mb-1.5">
+                          <Database className="w-4 h-4" />
+                        </div>
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">SQL Solved</p>
+                        <p className="text-lg font-extrabold text-gray-900 mt-0.5">{profileDetails.solved_stats.sql_solved}</p>
+                      </div>
+                      <div className="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-white/60 backdrop-blur-sm border border-violet-50/50">
+                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600 mb-1.5">
+                          <Code className="w-4 h-4" />
+                        </div>
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Coding Solved</p>
+                        <p className="text-lg font-extrabold text-gray-900 mt-0.5">{profileDetails.solved_stats.coding_solved}</p>
+                      </div>
+                      <div className="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-white/60 backdrop-blur-sm border border-violet-50/50">
+                        <div className="p-2 bg-violet-550/10 text-violet-600 bg-violet-50 rounded-lg mb-1.5 animate-pulse">
+                          <Award className="w-4 h-4" />
+                        </div>
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Total Points</p>
+                        <p className="text-lg font-extrabold text-violet-600 mt-0.5">{profileDetails.solved_stats.total_points}</p>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="space-y-3">
                     <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
                       <User className="h-3.5 w-3.5 text-violet-500" /> Basic Information
