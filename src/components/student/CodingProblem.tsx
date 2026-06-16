@@ -117,28 +117,19 @@ interface TestCase {
   description: string
 }
 
-function normalizeTokens(output: string): string[] {
+function normalizeOutput(output: string): string {
   return output
     .replace(/\r/g, '')
     .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .sort()
+    .replace(/\s+/g, ' ')
 }
 
 function judge(userOutput: string, expectedOutput: string): boolean {
-  const userTokens = normalizeTokens(userOutput)
-  const expectedTokens = normalizeTokens(expectedOutput)
-
-  if (userTokens.length !== expectedTokens.length) return false
-
-  for (let i = 0; i < userTokens.length; i++) {
-    if (userTokens[i] !== expectedTokens[i]) return false
-  }
-
-  return true
+  return (
+    normalizeOutput(userOutput) ===
+    normalizeOutput(expectedOutput)
+  )
 }
-
 export default function CodingProblemPage() {
   const params = useParams()
   const topic = params.topic as string
