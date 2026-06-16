@@ -289,6 +289,7 @@ export default function CodingProblemPage() {
   const testCases = problem?.testCases || []
 
   const submitCode = async () => {
+    if (!problem) return
     console.log('[submitCode] testResults:', testResults, 'allPassed:', allPassed)
     if (!testResults) {
       setSubmissionModal({

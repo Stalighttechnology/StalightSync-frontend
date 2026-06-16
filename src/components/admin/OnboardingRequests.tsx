@@ -310,7 +310,6 @@ interface OnboardingRequest {
   remarks?: string;
   created_at: string;
   updated_at: string;
-  access_enabled?: boolean;
   pause_reason?: string;
   paused_at?: string;
 }

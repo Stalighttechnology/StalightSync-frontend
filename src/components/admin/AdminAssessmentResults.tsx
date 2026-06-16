@@ -1,324 +1,546 @@
 "use client";
 
-import React, { useEffect, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
-import { Download, Search, X, Loader2, Eye } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Download, Search, Loader2,
+  Users, Trophy, TrendingUp, Layers,
+  Code2, Brain, Mic, MessageSquareText,
+  ChevronLeft, ChevronRight, SearchX,
+  ClipboardList, BarChart3,
+} from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessment-types'
-import { normalizeResult, getScoreColor, formatDate } from '../shared/assessment-helpers'
+import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentCSV } from '../shared/assessment-export'
 
-interface OrgOption { id: number; name: string }
-interface JobOption { id: number; title: string }
+/* ------------------------------------------------------------------ */
+/* Types                                                                */
+/* ------------------------------------------------------------------ */
+
+interface CompanyOption { id: number; name: string }
+interface JobOption     { id: number; title: string; company_id?: number }
+interface BatchOption   { id: number; name: string }
+
+type TabId = 'assessment' | 'interview'
+
+/* ------------------------------------------------------------------ */
+/* Debounce hook                                                        */
+/* ------------------------------------------------------------------ */
+
+function useDebouncedValue<T>(value: T, delay = 500): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebounced(value), delay)
+    return () => window.clearTimeout(t)
+  }, [value, delay])
+  return debounced
+}
+
+/* ------------------------------------------------------------------ */
+/* Score pill                                                           */
+/* ------------------------------------------------------------------ */
+
+const scorePill = (score: number | null | undefined) => {
+  if (score == null) return 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+  if (score >= 75)   return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400'
+  if (score >= 50)   return 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400'
+  return               'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400'
+}
+
+/* ------------------------------------------------------------------ */
+/* Type badge (small, inline for table cell)                            */
+/* ------------------------------------------------------------------ */
+
+const TYPE_META: Record<string, { icon: React.ElementType; classes: string }> = {
+  coding:   { icon: Code2,             classes: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800' },
+  aptitude: { icon: Brain,             classes: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800' },
+  voice:    { icon: Mic,               classes: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-900/20 dark:text-pink-400 dark:border-pink-800' },
+}
+
+const TypeBadge = ({ type }: { type?: string | null }) => {
+  if (!type) return <span className="text-sm text-gray-400 dark:text-gray-500">—</span>
+  const key = type.toLowerCase().split(' ')[0]
+  const meta = TYPE_META[key] ?? { icon: MessageSquareText, classes: 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700' }
+  const Icon = meta.icon
+  return (
+    <Badge variant="outline" className={`gap-1 text-xs font-medium whitespace-nowrap ${meta.classes}`}>
+      <Icon className="w-3 h-3" />{type}
+    </Badge>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Avatar gradient                                                      */
+/* ------------------------------------------------------------------ */
+
+const GRADIENTS = [
+  'from-violet-500 to-purple-600',
+  'from-emerald-500 to-teal-600',
+  'from-blue-500 to-indigo-600',
+  'from-rose-500 to-pink-600',
+  'from-amber-500 to-orange-600',
+]
+const avatarGradient = (name: string) => GRADIENTS[(name.charCodeAt(0) || 0) % GRADIENTS.length]
+
+/* ------------------------------------------------------------------ */
+/* Stat cards                                                           */
+/* ------------------------------------------------------------------ */
+
+const StatsRow = ({ stats }: { stats: AssessmentStats }) => (
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    {[
+      { label: 'Total Students',   value: stats.totalStudents,           icon: Users,      bg: 'bg-violet-100 dark:bg-violet-900/30',   color: 'text-violet-600 dark:text-violet-400' },
+      { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,     bg: 'bg-blue-100 dark:bg-blue-900/30',       color: 'text-blue-600 dark:text-blue-400' },
+      { label: 'Avg. Score',       value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/30', color: 'text-emerald-600 dark:text-emerald-400' },
+      { label: 'Top Performers',   value: stats.topPerformers,           icon: Trophy,     bg: 'bg-amber-100 dark:bg-amber-900/30',     color: 'text-amber-600 dark:text-amber-400' },
+    ].map(({ label, value, icon: Icon, bg, color }) => (
+      <div key={label} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-4 sm:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+        <div className="flex items-center gap-3">
+          <div className={`p-2.5 ${bg} rounded-xl shrink-0`}>
+            <Icon className={`w-5 h-5 ${color}`} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate">{label}</p>
+            <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+)
+
+/* ------------------------------------------------------------------ */
+/* Empty / Loading states                                               */
+/* ------------------------------------------------------------------ */
+
+const EmptyState = ({ label }: { label: string }) => (
+  <div className="text-center py-16 bg-gray-50/50 dark:bg-gray-800/20">
+    <div className="w-14 h-14 bg-white dark:bg-gray-800 shadow-sm rounded-full flex items-center justify-center mx-auto mb-4">
+      <SearchX className="h-6 w-6 text-gray-400" />
+    </div>
+    <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No results found</h3>
+    <p className="text-sm text-gray-500 dark:text-gray-400">No {label} results match the current filters.</p>
+  </div>
+)
+
+/* ------------------------------------------------------------------ */
+/* Avatar + name cell                                                    */
+/* ------------------------------------------------------------------ */
+
+const StudentCell = ({ name }: { name: string }) => (
+  <div className="flex items-center gap-3 min-w-0">
+    <div className={`w-8 h-8 bg-gradient-to-br ${avatarGradient(name || '?')} rounded-lg flex items-center justify-center text-white font-semibold text-xs shadow-sm shrink-0`}>
+      {(name || '?').charAt(0).toUpperCase()}
+    </div>
+    <span className="font-medium text-gray-900 dark:text-white text-sm truncate">{name || '—'}</span>
+  </div>
+)
+
+/* ------------------------------------------------------------------ */
+/* Score cell                                                           */
+/* ------------------------------------------------------------------ */
+
+const ScoreCell = ({ score }: { score: number | null | undefined }) => (
+  <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold ${scorePill(score)}`}>
+    {score != null ? `${Number(score.toFixed(2))}%` : '—'}
+  </span>
+)
+
+/* ------------------------------------------------------------------ */
+/* Table shell                                                          */
+/* ------------------------------------------------------------------ */
+
+const Th = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <th className={`text-left text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 px-4 py-3 ${className}`}>
+    {children}
+  </th>
+)
+
+const Td = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <td className={`px-4 py-3 text-sm text-gray-800 dark:text-gray-200 ${className}`}>{children}</td>
+)
+
+/* ------------------------------------------------------------------ */
+/* Pagination                                                            */
+/* ------------------------------------------------------------------ */
+
+const Pagination = ({ page, totalPages, loading, onPrev, onNext }: {
+  page: number; totalPages: number; loading: boolean; onPrev: () => void; onNext: () => void
+}) => (
+  <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-gray-200 dark:border-gray-700">
+    <p className="text-sm text-gray-600 dark:text-gray-400">
+      Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{' '}
+      <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
+    </p>
+    <div className="flex gap-2">
+      <Button variant="outline" size="sm" onClick={onPrev} disabled={page <= 1 || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+        <ChevronLeft className="w-4 h-4" /> Previous
+      </Button>
+      <Button variant="outline" size="sm" onClick={onNext} disabled={page >= totalPages || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+        Next <ChevronRight className="w-4 h-4" />
+      </Button>
+    </div>
+  </div>
+)
+
+/* ------------------------------------------------------------------ */
+/* Filter select wrapper (consistent sizing)                            */
+/* ------------------------------------------------------------------ */
+
+const FilterSelect = ({
+  value, onChange, placeholder, disabled, width = 'w-[160px]', children,
+}: {
+  value: string; onChange: (v: string) => void; placeholder: string
+  disabled?: boolean; width?: string; children: React.ReactNode
+}) => (
+  <Select value={value} onValueChange={onChange} disabled={disabled}>
+    <SelectTrigger className={`${width} shrink-0 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50 [&>span]:truncate`}>
+      <SelectValue placeholder={placeholder} />
+    </SelectTrigger>
+    <SelectContent className="max-h-[200px]">{children}</SelectContent>
+  </Select>
+)
+
+/* ================================================================== */
+/* Root component                                                       */
+/* ================================================================== */
 
 const AdminAssessmentResults = () => {
-  const [results, setResults] = useState<AssessmentResult[]>([])
-  const [stats, setStats] = useState<AssessmentStats>(emptyStats)
-  const [organizations, setOrganizations] = useState<OrgOption[]>([])
-  const [jobs, setJobs] = useState<JobOption[]>([])
-  
-  const [orgFilter, setOrgFilter] = useState('all')
-  const [jobFilter, setJobFilter] = useState('all')
-  const [interviewNameFilter, setInterviewNameFilter] = useState('')
-  const [interviewTypeFilter, setInterviewTypeFilter] = useState('all')
+  const [activeTab, setActiveTab] = useState<TabId>('assessment')
+
+  const [results, setResults]     = useState<AssessmentResult[]>([])
+  const [stats, setStats]         = useState<AssessmentStats>(emptyStats)
+  const [companies, setCompanies] = useState<CompanyOption[]>([])
+  const [jobs, setJobs]           = useState<JobOption[]>([])
+  const [batches, setBatches]     = useState<BatchOption[]>([])
+
+  /* Tab 1 (assessment) filters — dependent chain: name → batch */
+  const [assessmentNameFilter, setAssessmentNameFilter] = useState('all')
+  const [assessmentTypeFilter, setAssessmentTypeFilter] = useState('all')
+  const [assessmentBatchFilter, setAssessmentBatchFilter] = useState('all')
+
+  /* Tab 2 (interview) filters — dependent chain: org → job → interview */
+  const [orgFilter, setOrgFilter]                     = useState('all')
+  const [jobFilter, setJobFilter]                     = useState('all')
+  const [interviewFilter, setInterviewFilter]         = useState('all')
+
+  /* Shared */
   const [thresholdFilter, setThresholdFilter] = useState('all')
-  
-  const [searchInput, setSearchInput] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [isSearching, setIsSearching] = useState(false)
-  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput]         = useState('')
+
+  const [loading, setLoading]       = useState(true)
+  const [page, setPage]             = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
-  useEffect(() => {
-    setIsSearching(true)
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchInput.trim().toLowerCase())
-      setIsSearching(false)
-    }, 500)
-    return () => { window.clearTimeout(timer); setIsSearching(false) }
-  }, [searchInput])
+  const debouncedSearch = useDebouncedValue(searchInput.trim().toLowerCase())
 
-  useEffect(() => {
+  /* -------------------------------------------------------------- */
+  /* Tab switch resets everything                                    */
+  /* -------------------------------------------------------------- */
+
+  const handleTabChange = (val: string) => {
+    setActiveTab(val as TabId)
+    setAssessmentNameFilter('all'); setAssessmentTypeFilter('all'); setAssessmentBatchFilter('all')
+    setOrgFilter('all'); setJobFilter('all'); setInterviewFilter('all')
+    setThresholdFilter('all'); setSearchInput('')
     setPage(1)
-    fetchAssessmentResults(1)
-  }, [orgFilter, jobFilter, thresholdFilter, interviewNameFilter, interviewTypeFilter, debouncedSearch])
+  }
 
-  useEffect(() => {
-    if (page > 1) fetchAssessmentResults(page)
-  }, [page])
+  /* -------------------------------------------------------------- */
+  /* Fetch                                                            */
+  /* -------------------------------------------------------------- */
 
-  const fetchAssessmentResults = async (pageNumber: number = 1) => {
+  useEffect(() => { setPage(1); fetchResults(1) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeTab, assessmentNameFilter, assessmentTypeFilter, assessmentBatchFilter,
+     orgFilter, jobFilter, interviewFilter, thresholdFilter, debouncedSearch])
+
+  useEffect(() => { if (page > 1) fetchResults(page) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [page])
+
+  const fetchResults = async (pageNumber = 1) => {
     try {
       setLoading(true)
-      const params = new URLSearchParams()
-      if (orgFilter !== 'all') params.set('org_id', orgFilter)
-      if (jobFilter !== 'all') params.set('job_id', jobFilter)
-      if (thresholdFilter !== 'all') params.set('threshold', thresholdFilter)
-      if (interviewNameFilter) params.set('interview_name', interviewNameFilter)
-      if (interviewTypeFilter !== 'all') params.set('interview_type', interviewTypeFilter)
-      if (debouncedSearch) params.set('search', debouncedSearch)
-      params.set('page', String(pageNumber))
+      const p = new URLSearchParams()
+      p.set('tab', activeTab)
 
-      const query = params.toString()
-      const response = await apiFetch(`/assessment/results/${query ? `?${query}` : ''}`)
-      if (!response.ok) throw new Error(`Failed to fetch assessment results: ${response.status}`)
+      if (activeTab === 'assessment') {
+        if (assessmentNameFilter !== 'all') p.set('assessment_name', assessmentNameFilter)
+        if (assessmentTypeFilter !== 'all') p.set('assessment_type', assessmentTypeFilter)
+        if (assessmentBatchFilter !== 'all') p.set('batch_id', assessmentBatchFilter)
+      } else {
+        if (orgFilter !== 'all')       p.set('company_id', orgFilter)
+        if (jobFilter !== 'all')       p.set('job_id', jobFilter)
+        if (interviewFilter !== 'all') p.set('interview_name', interviewFilter)
+      }
 
-      const data = await response.json()
-      const normalizedResults = Array.isArray(data?.results) ? data.results.map(normalizeResult) : []
+      if (thresholdFilter !== 'all') p.set('threshold', thresholdFilter)
+      if (debouncedSearch)           p.set('search', debouncedSearch)
+      p.set('page', String(pageNumber))
 
-      setResults(normalizedResults)
-      setOrganizations(Array.isArray(data?.organizations) ? data.organizations : [])
+      const query = p.toString()
+      const res = await apiFetch(`/assessment/results/${query ? `?${query}` : ''}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+      const data = await res.json()
+      const normalized = Array.isArray(data?.results) ? data.results.map(normalizeResult) : []
+
+      setResults(normalized)
+      setCompanies(Array.isArray(data?.companies) ? data.companies : [])
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
-      setPage(data?.page || pageNumber)
-      setTotalPages(data?.total_pages || 1)
+      setBatches(Array.isArray(data?.batches) ? data.batches : [])
+      setPage(data?.page ?? pageNumber)
+      setTotalPages(data?.total_pages ?? 1)
       setStats({
-        totalStudents: Number(data?.stats?.totalStudents ?? 0) || 0,
-        totalInterviews: Number(data?.stats?.totalInterviews ?? normalizedResults.length) || 0,
-        totalBatches: Number(data?.stats?.totalBatches ?? 0) || 0,
-        averageScore: Number(data?.stats?.averageScore ?? 0) || 0,
-        completionRate: Number(data?.stats?.completionRate ?? 0) || 0,
-        topPerformers: Number(data?.stats?.topPerformers ?? 0) || 0,
+        totalStudents:   Number(data?.stats?.totalStudents  ?? 0),
+        totalInterviews: Number(data?.stats?.totalInterviews ?? normalized.length),
+        totalBatches:    Number(data?.stats?.totalBatches   ?? 0),
+        averageScore:    Number(data?.stats?.averageScore   ?? 0),
+        completionRate:  Number(data?.stats?.completionRate ?? 0),
+        topPerformers:   Number(data?.stats?.topPerformers  ?? 0),
       })
-    } catch (error) {
-      console.error('Error fetching assessment results:', error)
-      setResults([]); setOrganizations([]); setJobs([]); setStats(emptyStats)
+    } catch (err) {
+      console.error('Error fetching results:', err)
+      setResults([]); setCompanies([]); setJobs([]); setBatches([]); setStats(emptyStats)
     } finally {
       setLoading(false)
     }
   }
 
-  const isCampusOrg = results.length > 0 && results[0].is_campus_org
+  /* -------------------------------------------------------------- */
+  /* Derived / dependent dropdown data                                */
+  /* -------------------------------------------------------------- */
 
-  const handleExport = () => exportAssessmentCSV(results, 'admin', isCampusOrg)
+  // Org -> Sync vs Campus is per-result; for filter purposes we look at currently loaded results
+  const isCampusOrg = results.length > 0 && !!results[0].is_campus_org
 
-  const clearAllFilters = () => {
-    setOrgFilter('all')
-    setJobFilter('all')
-    setThresholdFilter('all')
-    setInterviewTypeFilter('all')
-    setInterviewNameFilter('')
-    setSearchInput('')
-  }
+  // Tab 1: unique assessment names from currently loaded result set (server should ideally
+  // return a dedicated list; falling back to derive from results + batches)
+  const assessmentNames = useMemo(
+    () => Array.from(new Set(results.map(r => r.interview_name).filter(Boolean))) as string[],
+    [results]
+  )
 
-  const hasActiveFilters = orgFilter !== 'all' || jobFilter !== 'all' || thresholdFilter !== 'all' || interviewNameFilter !== '' || interviewTypeFilter !== 'all' || searchInput !== ''
+  // Tab 1: batches narrowed to the selected assessment name (server applies real filtering;
+  // this keeps the dropdown in sync with what's actually been loaded)
+  const assessmentBatches = useMemo(() => {
+    if (assessmentNameFilter === 'all') return batches
+    const namesInBatch = new Set(
+      results.filter(r => r.interview_name === assessmentNameFilter).map(r => r.batch)
+    )
+    return batches.filter(b => namesInBatch.has(b.name))
+  }, [batches, results, assessmentNameFilter])
+
+  // Tab 2: jobs narrowed to selected organization
+  const availableJobs = useMemo(
+    () => (orgFilter === 'all' ? jobs : jobs.filter(j => String(j.company_id) === orgFilter)),
+    [jobs, orgFilter]
+  )
+
+  // Tab 2: interview names narrowed to selected job (derived from loaded results)
+  const availableInterviews = useMemo(() => {
+    const pool = jobFilter === 'all'
+      ? results
+      : results.filter(r => String(r.job_name) === availableJobs.find(j => String(j.id) === jobFilter)?.title)
+    return Array.from(new Set(pool.map(r => r.interview_name).filter(Boolean))) as string[]
+  }, [results, jobFilter, availableJobs])
+
+  const showBranchSemester = isCampusOrg
+
+  /* -------------------------------------------------------------- */
+  /* Render                                                           */
+  /* -------------------------------------------------------------- */
 
   return (
     <div className="space-y-6">
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <TabsList className="bg-gray-100 dark:bg-gray-800/60 p-1 h-auto rounded-xl">
+          <TabsTrigger value="assessment" className="gap-2 rounded-lg px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-900 data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400">
+            <ClipboardList className="w-4 h-4" /> Assessment Results
+          </TabsTrigger>
+          <TabsTrigger value="interview" className="gap-2 rounded-lg px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-900 data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400">
+            <BarChart3 className="w-4 h-4" /> Interview Results
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      <StatsRow stats={stats} />
+
       <Card className="border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden bg-white dark:bg-gray-900">
-        <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
-          <div className="flex flex-col xl:flex-row gap-4 justify-between xl:items-end">
-            <div className="space-y-4 flex-1">
-              <div className="flex flex-wrap gap-3">
-                <div className="relative flex-1 min-w-[200px] max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Search students..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    className="pl-9 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 h-10"
-                  />
-                  {searchInput && (
-                    <button
-                      onClick={() => setSearchInput('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-                
-                <Select value={orgFilter} onValueChange={setOrgFilter}>
-                  <SelectTrigger className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 focus:ring-blue-500">
-                    <SelectValue placeholder="Organization" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Organizations</SelectItem>
-                    {organizations.map(org => <SelectItem key={org.id} value={String(org.id)}>{org.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
 
-                <Select value={jobFilter} onValueChange={setJobFilter}>
-                  <SelectTrigger className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 focus:ring-blue-500">
-                    <SelectValue placeholder="Job Role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Jobs</SelectItem>
-                    {jobs.map(job => <SelectItem key={job.id} value={String(job.id)}>{job.title}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+        {/* Filter bar — search left, dropdowns center, export right */}
+        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
+          <div className="flex flex-row items-center justify-between gap-4 w-full">
+            <div className="flex flex-nowrap overflow-x-auto items-center gap-3 flex-1 pb-1 custom-scrollbar">
 
-                <Select value={interviewTypeFilter} onValueChange={setInterviewTypeFilter}>
-                  <SelectTrigger className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 focus:ring-blue-500">
-                    <SelectValue placeholder="Interview Type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="Coding">Coding</SelectItem>
-                    <SelectItem value="Aptitude">Aptitude</SelectItem>
-                    <SelectItem value="Voice">Voice</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={thresholdFilter} onValueChange={setThresholdFilter}>
-                  <SelectTrigger className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 focus:ring-blue-500">
-                    <SelectValue placeholder="Threshold" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Scores</SelectItem>
-                    <SelectItem value="50">Above 50%</SelectItem>
-                    <SelectItem value="60">Above 60%</SelectItem>
-                    <SelectItem value="75">Above 75%</SelectItem>
-                    <SelectItem value="90">Above 90%</SelectItem>
-                  </SelectContent>
-                </Select>
-                
+              {/* Search */}
+              <div className="relative w-[160px] shrink-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Interview Name"
-                  value={interviewNameFilter}
-                  onChange={(e) => setInterviewNameFilter(e.target.value)}
-                  className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                  placeholder="Search students…"
+                  value={searchInput}
+                  onChange={e => setSearchInput(e.target.value)}
+                  className="pl-9 h-10 w-full bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
                 />
               </div>
 
-              {hasActiveFilters && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500">Active filters:</span>
-                  <Button variant="ghost" size="sm" onClick={clearAllFilters} className="h-7 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20">
-                    <X className="h-3 w-3 mr-1" /> Clear all
-                  </Button>
-                </div>
+              {activeTab === 'assessment' ? (
+                <>
+                  {/* Assessment Name */}
+                  <FilterSelect
+                    value={assessmentNameFilter}
+                    onChange={v => { setAssessmentNameFilter(v); setAssessmentBatchFilter('all') }}
+                    placeholder="Assessment Name"
+                    width="w-[140px]"
+                  >
+                    <SelectItem value="all">All Assessments</SelectItem>
+                    {assessmentNames.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
+                  </FilterSelect>
+
+                  {/* Assessment Type */}
+                  <FilterSelect value={assessmentTypeFilter} onChange={setAssessmentTypeFilter} placeholder="Assessment Type" width="w-[140px]">
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="Coding"><span className="flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5 text-blue-500" />Coding</span></SelectItem>
+                    <SelectItem value="Aptitude"><span className="flex items-center gap-1.5"><Brain className="w-3.5 h-3.5 text-purple-500" />Aptitude</span></SelectItem>
+                    <SelectItem value="Voice"><span className="flex items-center gap-1.5"><Mic className="w-3.5 h-3.5 text-pink-500" />Voice</span></SelectItem>
+                  </FilterSelect>
+
+                  {/* Batch — narrowed by assessment name */}
+                  <FilterSelect value={assessmentBatchFilter} onChange={setAssessmentBatchFilter} placeholder="Batch" width="w-[140px]">
+                    <SelectItem value="all">All Batches</SelectItem>
+                    {assessmentBatches.map(b => <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>)}
+                  </FilterSelect>
+                </>
+              ) : (
+                <>
+                  {/* Organization */}
+                  <FilterSelect
+                    value={orgFilter}
+                    onChange={v => { setOrgFilter(v); setJobFilter('all'); setInterviewFilter('all') }}
+                    placeholder="Organization"
+                    width="w-[140px]"
+                  >
+                    <SelectItem value="all">All Companies</SelectItem>
+                    {companies.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
+                  </FilterSelect>
+
+                  {/* Job Role — narrowed by org */}
+                  <FilterSelect
+                    value={jobFilter}
+                    onChange={v => { setJobFilter(v); setInterviewFilter('all') }}
+                    placeholder="Job Role"
+                    width="w-[140px]"
+                  >
+                    <SelectItem value="all">All Jobs</SelectItem>
+                    {availableJobs.map(j => <SelectItem key={j.id} value={String(j.id)}>{j.title}</SelectItem>)}
+                  </FilterSelect>
+
+                  {/* Interview Name — narrowed by job */}
+                  <FilterSelect value={interviewFilter} onChange={setInterviewFilter} placeholder="Interview Name" width="w-[140px]">
+                    <SelectItem value="all">All Interviews</SelectItem>
+                    {availableInterviews.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
+                  </FilterSelect>
+                </>
               )}
+
+              {/* Score Threshold — shared */}
+              <FilterSelect value={thresholdFilter} onChange={setThresholdFilter} placeholder="Score Threshold" width="w-[120px]">
+                <SelectItem value="all">All Scores</SelectItem>
+                <SelectItem value="50">Above 50%</SelectItem>
+                <SelectItem value="60">Above 60%</SelectItem>
+                <SelectItem value="75">Above 75%</SelectItem>
+                <SelectItem value="90">Above 90%</SelectItem>
+              </FilterSelect>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <Button onClick={handleExport} variant="outline" className="h-10 gap-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800">
-                <Download className="w-4 h-4" />
-                Export
-              </Button>
-            </div>
+            {/* Export — pinned right */}
+            <Button
+              onClick={() => exportAssessmentCSV(results, 'admin', isCampusOrg)}
+              variant="outline"
+              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
+            >
+              <Download className="w-4 h-4" /> Export
+            </Button>
           </div>
         </div>
 
-        <CardContent className="p-4 sm:p-6">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-500 space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-              <p>Loading assessment results...</p>
+        {/* Table */}
+        <div className="relative min-h-[400px]">
+          {loading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-[2px]">
+              <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+              <p className="text-sm mt-2 text-gray-700 dark:text-gray-300 font-medium">Loading {activeTab === 'interview' ? 'interview' : 'assessment'} results…</p>
             </div>
-          ) : results.length === 0 ? (
-            <div className="text-center py-20 bg-gray-50/50 dark:bg-gray-800/20 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-              <div className="w-16 h-16 bg-white dark:bg-gray-800 shadow-sm rounded-full flex items-center justify-center mx-auto mb-4">
-                <Search className="h-8 w-8 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No results found</h3>
-              <p className="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-                {hasActiveFilters ? "Try adjusting your filters to see more results" : "No assessment results available yet"}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="space-y-4">
-                {results.map((result) => {
-                  const percentage = result.score
-                  
-                  return (
-                    <div
-                      key={result.id}
-                      className="group relative flex flex-col md:flex-row gap-4 p-5 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200 bg-white dark:bg-gray-900 items-start md:items-center"
-                    >
-                      <div className="flex items-start gap-4 flex-1 min-w-0">
-                        <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center shrink-0 shadow-sm text-white font-bold text-lg">
-                          {(result.student_name || '?').charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-white text-base truncate">
-                            {result.student_name}
-                          </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 truncate">
-                            {result.organization_name || 'No Organization'}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 flex-1 w-full md:w-auto">
-                        <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                          <p className="text-xs text-gray-500 mb-1">Score</p>
-                          <p className={`text-lg font-bold ${percentage ? getScoreColor(percentage) : 'text-gray-500'}`}>
-                            {percentage != null ? `${percentage}%` : '--'}
-                          </p>
-                        </div>
-                        
-                        {isCampusOrg ? (
-                          <>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                              <p className="text-xs text-gray-500 mb-1">Branch</p>
-                              <p className="text-sm font-semibold truncate text-gray-900 dark:text-gray-200">
-                                {result.branch || '--'}
-                              </p>
-                            </div>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                              <p className="text-xs text-gray-500 mb-1">Semester</p>
-                              <p className="text-sm font-semibold truncate text-gray-900 dark:text-gray-200">
-                                {result.semester || '--'}
-                              </p>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                              <p className="text-xs text-gray-500 mb-1">Batch</p>
-                              <p className="text-sm font-semibold truncate text-gray-900 dark:text-gray-200">
-                                {result.batch || '--'}
-                              </p>
-                            </div>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                              <p className="text-xs text-gray-500 mb-1">Interview Type</p>
-                              <p className="text-sm font-semibold truncate text-gray-900 dark:text-gray-200">
-                                {result.type || '--'}
-                              </p>
-                            </div>
-                          </>
-                        )}
-                        <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hidden md:block">
-                          <p className="text-xs text-gray-500 mb-1">Job Role</p>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-gray-200 truncate">
-                            {result.job_name || '--'}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="w-full md:w-auto flex justify-end shrink-0 mt-2 md:mt-0">
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          className="w-full md:w-auto text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          View Only
-                        </Button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-
-              <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1 || loading}>Previous</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= totalPages || loading}>Next</Button>
-                </div>
-              </div>
-            </>
           )}
-        </CardContent>
+
+          {results.length === 0 && !loading ? (
+            <div className="py-20"><EmptyState label={activeTab === 'interview' ? 'interview' : 'assessment'} /></div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+                <tr>
+                  <Th>Student Name</Th>
+                  {activeTab === 'interview' && <Th>Organization</Th>}
+                  {activeTab === 'interview' && <Th>Job Role</Th>}
+                  <Th>{activeTab === 'interview' ? 'Interview Name' : 'Assessment Name'}</Th>
+                  {activeTab === 'assessment' && <Th>Assessment Type</Th>}
+                  {showBranchSemester && <Th>Branch</Th>}
+                  {showBranchSemester && <Th>Semester</Th>}
+                  {!isCampusOrg && <Th>Batch</Th>}
+                  <Th className="text-right">Score</Th>
+                  {activeTab === 'assessment' && <Th>Attempt Date</Th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {results.map(r => (
+                  <tr key={r.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors">
+                    <Td><StudentCell name={r.student_name} /></Td>
+
+                    {activeTab === 'interview' && (
+                      <Td className="text-gray-600 dark:text-gray-400">{r.organization_name || '—'}</Td>
+                    )}
+                    {activeTab === 'interview' && (
+                      <Td className="text-gray-600 dark:text-gray-400">{r.job_name || '—'}</Td>
+                    )}
+
+                    <Td className="font-medium">{r.interview_name || '—'}</Td>
+
+                    {activeTab === 'assessment' && (
+                      <Td><TypeBadge type={r.interview_type || r.type} /></Td>
+                    )}
+
+                    {showBranchSemester && <Td className="text-gray-600 dark:text-gray-400">{r.branch || '—'}</Td>}
+                    {showBranchSemester && <Td className="text-gray-600 dark:text-gray-400">{r.semester || '—'}</Td>}
+                    {!isCampusOrg && <Td className="text-gray-600 dark:text-gray-400">{r.batch || '—'}</Td>}
+
+                    <Td className="text-right"><ScoreCell score={r.score} /></Td>
+
+                    {activeTab === 'assessment' && (
+                      <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(r.date)}</Td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          )}
+          
+          {/* Pagination logic is inside the relative container so it stays aligned */}
+          {!loading && results.length > 0 && (
+            <Pagination page={page} totalPages={totalPages} loading={loading}
+              onPrev={() => setPage(p => p - 1)} onNext={() => setPage(p => p + 1)} />
+          )}
+        </div>
       </Card>
     </div>
   )

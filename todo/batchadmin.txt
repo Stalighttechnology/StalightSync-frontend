@@ -1,4 +1,2 @@
-3. Page -> BatchAdmin/Dashboard
-   Issue -> Icon size responsiveness issue in "Active Interviews" and "Avg Performance" cards
 4. Page -> BatchAdmin/Create Interview
    Issue -> In Aptitude Interview creation, "Generate AI Questions" is not generating proper aptitude questions and options correctly. Questions are generated in incorrect format like "Question1 about General?" without valid options or structured content

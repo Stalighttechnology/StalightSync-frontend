@@ -1,6 +1,6 @@
 import { AssessmentResult } from './assessment-types';
 
-export const formatDate = (value: string | null) => {
+export const formatDate = (value: string | null | undefined) => {
   if (!value) return 'N/A'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return 'N/A'
@@ -36,7 +36,7 @@ export const normalizeResult = (item: any): AssessmentResult => {
     is_campus_org: item?.is_campus_org,
     interview_name: item?.interview_name,
     interview_type: item?.interview_type,
-    shortlisted: item?.shortlisted ?? false,
+    shortlisted: !!item?.shortlisted,
   }
 }
 

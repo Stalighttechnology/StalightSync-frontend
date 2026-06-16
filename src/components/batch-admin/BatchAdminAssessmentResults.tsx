@@ -147,7 +147,7 @@ const ResultCard = ({ result, isCampusOrg }: { result: AssessmentResult; isCampu
         <div className="flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Score</span>
           <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-sm font-bold border w-fit ${scorePill(score)}`}>
-            {score != null ? `${score}%` : '—'}
+            {score != null ? `${Number(score.toFixed(2))}%` : '—'}
           </span>
         </div>
 
@@ -181,6 +181,14 @@ const ResultCard = ({ result, isCampusOrg }: { result: AssessmentResult; isCampu
           </div>
         )}
 
+        {/* Interview Name */}
+        <div className="flex flex-col gap-1 hidden sm:flex">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Interview Name</span>
+          <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate max-w-[200px]">
+            {result.interview_name || '—'}
+          </span>
+        </div>
+
         {/* Date — pushed right */}
         <div className="flex flex-col gap-1 sm:ml-auto">
           <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Date</span>
@@ -191,20 +199,27 @@ const ResultCard = ({ result, isCampusOrg }: { result: AssessmentResult; isCampu
         </div>
       </div>
 
-      {/* Action */}
-      <div className="flex items-center shrink-0">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-9 gap-1.5 rounded-lg text-violet-600 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20 whitespace-nowrap text-sm"
-        >
-          <Eye className="w-4 h-4" />
-          View Report
-        </Button>
-      </div>
     </div>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* Filter select wrapper (consistent sizing)                            */
+/* ------------------------------------------------------------------ */
+
+const FilterSelect = ({
+  value, onChange, placeholder, disabled, width = 'w-[160px]', children,
+}: {
+  value: string; onChange: (v: string) => void; placeholder: string
+  disabled?: boolean; width?: string; children: React.ReactNode
+}) => (
+  <Select value={value} onValueChange={onChange} disabled={disabled}>
+    <SelectTrigger className={`${width} shrink-0 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50 [&>span]:truncate`}>
+      <SelectValue placeholder={placeholder} />
+    </SelectTrigger>
+    <SelectContent className="max-h-[200px]">{children}</SelectContent>
+  </Select>
+)
 
 /* ------------------------------------------------------------------ */
 /* Main component                                                       */
@@ -214,9 +229,10 @@ const BatchAdminAssessmentResults = () => {
   const [results, setResults]       = useState<AssessmentResult[]>([])
   const [stats, setStats]           = useState<AssessmentStats>(emptyStats)
   const [batches, setBatches]       = useState<BatchOption[]>([])
+  const [availableInterviews, setAvailableInterviews] = useState<string[]>([])
 
   const [batchFilter, setBatchFilter]                   = useState('all')
-  const [interviewNameFilter, setInterviewNameFilter]   = useState('')
+  const [interviewNameFilter, setInterviewNameFilter]   = useState('all')
   const [interviewTypeFilter, setInterviewTypeFilter]   = useState('all')
   const [thresholdFilter, setThresholdFilter]           = useState('all')
   const [searchInput, setSearchInput]                   = useState('')
@@ -244,7 +260,7 @@ const BatchAdminAssessmentResults = () => {
       const params = new URLSearchParams()
       if (batchFilter !== 'all')         params.set('batch_id',       batchFilter)
       if (thresholdFilter !== 'all')     params.set('threshold',      thresholdFilter)
-      if (interviewNameFilter)           params.set('interview_name', interviewNameFilter)
+      if (interviewNameFilter !== 'all') params.set('interview_name', interviewNameFilter)
       if (interviewTypeFilter !== 'all') params.set('interview_type', interviewTypeFilter)
       if (debouncedSearch)               params.set('search',         debouncedSearch)
       params.set('page', String(pageNumber))
@@ -258,6 +274,7 @@ const BatchAdminAssessmentResults = () => {
 
       setResults(normalized)
       setBatches(Array.isArray(data?.batches) ? data.batches : [])
+      setAvailableInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
       setPage(data?.page ?? pageNumber)
       setTotalPages(data?.total_pages ?? 1)
       setStats({
@@ -276,16 +293,16 @@ const BatchAdminAssessmentResults = () => {
     }
   }
 
-  const isCampusOrg = results.length > 0 && results[0].is_campus_org
+  const isCampusOrg = results.length > 0 && !!results[0].is_campus_org
 
   const clearAllFilters = () => {
     setBatchFilter('all'); setThresholdFilter('all')
-    setInterviewTypeFilter('all'); setInterviewNameFilter(''); setSearchInput('')
+    setInterviewTypeFilter('all'); setInterviewNameFilter('all'); setSearchInput('')
   }
 
   const hasActiveFilters =
     batchFilter !== 'all' || thresholdFilter !== 'all' ||
-    interviewNameFilter !== '' || interviewTypeFilter !== 'all' || searchInput !== ''
+    interviewNameFilter !== 'all' || interviewTypeFilter !== 'all' || searchInput !== ''
 
   return (
     <div className="space-y-6">
@@ -295,7 +312,7 @@ const BatchAdminAssessmentResults = () => {
         {[
           { label: 'Total Students',   value: stats.totalStudents,           icon: Users,      bg: 'bg-violet-100 dark:bg-violet-900/30',  color: 'text-violet-600 dark:text-violet-400' },
           { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,     bg: 'bg-blue-100 dark:bg-blue-900/30',      color: 'text-blue-600 dark:text-blue-400' },
-          { label: 'Avg. Score',       value: `${stats.averageScore ?? 0}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/30',color: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Avg. Score',       value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/30',color: 'text-emerald-600 dark:text-emerald-400' },
           { label: 'Top Performers',   value: stats.topPerformers,           icon: Trophy,     bg: 'bg-amber-100 dark:bg-amber-900/30',    color: 'text-amber-600 dark:text-amber-400' },
         ].map(({ label, value, icon: Icon, bg, color }) => (
           <div
@@ -308,7 +325,7 @@ const BatchAdminAssessmentResults = () => {
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate">{label}</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white truncate">{value}</p>
               </div>
             </div>
           </div>
@@ -320,128 +337,52 @@ const BatchAdminAssessmentResults = () => {
 
         {/* ── Filter bar ─────────────────────────────────────────── */}
         <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
-          <div className="flex flex-col xl:flex-row gap-4 xl:items-start justify-between">
-
-            <div className="flex flex-wrap gap-3 flex-1">
+          <div className="flex flex-row items-center justify-between gap-4 w-full">
+            <div className="flex flex-nowrap overflow-x-auto items-center gap-3 flex-1 pb-1 custom-scrollbar">
 
               {/* Search */}
-              <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <div className="relative w-[160px] shrink-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search students…"
                   value={searchInput}
                   onChange={e => setSearchInput(e.target.value)}
-                  className="pl-9 pr-9 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
+                  className="pl-9 h-10 w-full bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
                 />
-                {searchInput && (
-                  <button
-                    onClick={() => setSearchInput('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
               </div>
 
               {/* Batch */}
-              <Select value={batchFilter} onValueChange={v => { setBatchFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[152px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
-                  <SelectValue placeholder="All Batches" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Batches</SelectItem>
-                  {batches.map(b => (
-                    <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <FilterSelect value={batchFilter} onChange={v => { setBatchFilter(v); setInterviewNameFilter('all'); setPage(1) }} placeholder="All Batches" width="w-[140px]">
+                <SelectItem value="all">All Batches</SelectItem>
+                {batches.map(b => <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>)}
+              </FilterSelect>
 
-              {/* Interview Type */}
-              <Select value={interviewTypeFilter} onValueChange={v => { setInterviewTypeFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[152px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
-                  <SelectValue placeholder="All Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="Coding">
-                    <span className="flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5 text-blue-500" />Coding</span>
-                  </SelectItem>
-                  <SelectItem value="Aptitude">
-                    <span className="flex items-center gap-1.5"><Brain className="w-3.5 h-3.5 text-purple-500" />Aptitude</span>
-                  </SelectItem>
-                  <SelectItem value="Voice">
-                    <span className="flex items-center gap-1.5"><Mic className="w-3.5 h-3.5 text-pink-500" />Voice</span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              {/* Interview Name — narrowed by batch */}
+              <FilterSelect value={interviewNameFilter} onChange={v => { setInterviewNameFilter(v); setPage(1) }} placeholder="Interview Name" width="w-[140px]">
+                <SelectItem value="all">All Interviews</SelectItem>
+                {availableInterviews.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
+              </FilterSelect>
 
               {/* Score threshold */}
-              <Select value={thresholdFilter} onValueChange={v => { setThresholdFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[140px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
-                  <SelectValue placeholder="All Scores" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Scores</SelectItem>
-                  <SelectItem value="50">Above 50%</SelectItem>
-                  <SelectItem value="60">Above 60%</SelectItem>
-                  <SelectItem value="75">Above 75%</SelectItem>
-                  <SelectItem value="90">Above 90%</SelectItem>
-                </SelectContent>
-              </Select>
+              <FilterSelect value={thresholdFilter} onChange={v => { setThresholdFilter(v); setPage(1) }} placeholder="Score Threshold" width="w-[120px]">
+                <SelectItem value="all">All Scores</SelectItem>
+                <SelectItem value="50">Above 50%</SelectItem>
+                <SelectItem value="60">Above 60%</SelectItem>
+                <SelectItem value="75">Above 75%</SelectItem>
+                <SelectItem value="90">Above 90%</SelectItem>
+              </FilterSelect>
 
-              {/* Interview name (text) */}
-              <Input
-                placeholder="Interview name…"
-                value={interviewNameFilter}
-                onChange={e => { setInterviewNameFilter(e.target.value); setPage(1) }}
-                className="w-[152px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
-              />
             </div>
 
-            {/* Export + clear */}
-            <div className="flex items-center gap-2 shrink-0">
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost" size="sm"
-                  onClick={clearAllFilters}
-                  className="h-9 px-3 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                >
-                  <X className="h-3.5 w-3.5 mr-1" /> Clear filters
-                </Button>
-              )}
-              <Button
-                onClick={() => exportAssessmentCSV(results, 'batch_admin', isCampusOrg)}
-                variant="outline"
-                className="h-9 gap-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
-              >
-                <Download className="w-4 h-4" /> Export
-              </Button>
-            </div>
+            {/* Export */}
+            <Button
+              onClick={() => exportAssessmentCSV(results, 'batch_admin', isCampusOrg)}
+              variant="outline"
+              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
+            >
+              <Download className="w-4 h-4" /> Export
+            </Button>
           </div>
-
-          {/* Active filter chips */}
-          {hasActiveFilters && (
-            <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-              {batchFilter !== 'all' && (
-                <Chip
-                  label={`Batch: ${batches.find(b => String(b.id) === batchFilter)?.name ?? batchFilter}`}
-                  onRemove={() => setBatchFilter('all')}
-                />
-              )}
-              {interviewTypeFilter !== 'all' && (
-                <Chip label={`Type: ${interviewTypeFilter}`} onRemove={() => setInterviewTypeFilter('all')} />
-              )}
-              {thresholdFilter !== 'all' && (
-                <Chip label={`Score ≥ ${thresholdFilter}%`} onRemove={() => setThresholdFilter('all')} />
-              )}
-              {interviewNameFilter && (
-                <Chip label={`Name: "${interviewNameFilter}"`} onRemove={() => setInterviewNameFilter('')} />
-              )}
-              {searchInput && (
-                <Chip label={`Search: "${searchInput}"`} onRemove={() => setSearchInput('')} />
-              )}
-            </div>
-          )}
         </div>
 
         {/* ── Content ────────────────────────────────────────────── */}
