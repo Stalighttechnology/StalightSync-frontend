@@ -298,9 +298,6 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
       } catch (err) {
         console.warn('Exit fullscreen failed on submit:', err);
       }
-
-      // Immediately return user to the normal-sized dashboard view
-      navigate(interviewHistoryRoute);
     } catch (e) {
       console.error('Error submitting aptitude interview:', e);
       if (autoSubmit) {
@@ -445,6 +442,22 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                 }`}>
                   {score >= 70 ? '🎉 Passed the assessment' : 'Keep practicing to improve'}
                 </span>
+              </div>
+
+              {/* Questions Stats */}
+              <div className="w-full mt-4 p-4 rounded-2xl border border-slate-150 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-2">
+                <div className="flex justify-between items-center text-xs font-semibold text-slate-500">
+                  <span>Questions Attempted</span>
+                  <span className="text-slate-800 font-bold dark:text-slate-200">
+                    {Object.keys(answers).length} / {questions.length}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-xs font-semibold text-slate-500">
+                  <span>Attempt Rate</span>
+                  <span className="text-slate-800 font-bold dark:text-slate-200">
+                    {Math.round((Object.keys(answers).length / Math.max(1, questions.length)) * 100)}%
+                  </span>
+                </div>
               </div>
 
               {/* Proctoring Summary */}

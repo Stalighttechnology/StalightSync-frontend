@@ -67,7 +67,29 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
   );
 
   const showViolationToast = useCallback((type: ViolationType) => {
-    if (config.interviewType === 'aptitude') return; // Silence toasts for aptitude interviews
+    if (config.interviewType === 'aptitude') {
+      const messages: Record<ViolationType, { title: string; description?: string }> = {
+        [ViolationType.COPY_ATTEMPT]: { title: 'Copy action detected.' },
+        [ViolationType.PASTE_ATTEMPT]: { title: 'Paste action detected.' },
+        [ViolationType.FULLSCREEN_EXIT]: { title: 'Fullscreen exited.' },
+        [ViolationType.DEVELOPER_TOOLS]: { title: 'Unauthorized keyboard shortcut detected.' },
+        [ViolationType.TAB_SWITCH]: { title: 'Tab switch detected.' },
+        [ViolationType.WINDOW_BLUR]: { title: 'Window focus lost.' },
+        [ViolationType.PERMISSION_DENIED]: { title: 'Permission denied.' },
+        [ViolationType.PAGE_REFRESH]: { title: 'Page refresh detected.' },
+        [ViolationType.ROUTE_LEAVE]: { title: 'Navigation attempt detected.' },
+        [ViolationType.HIGH_BACKGROUND_NOISE]: { title: 'High background noise detected.' },
+        [ViolationType.MULTIPLE_FACES]: { title: 'Multiple faces detected.' },
+        [ViolationType.NO_FACE]: { title: 'Face not detected.' },
+        [ViolationType.RIGHT_CLICK]: { title: 'Right-click detected.' },
+      };
+      const message = messages[type];
+      if (message) {
+        showProctoringToast('warning', message.title, message.description);
+      }
+      return;
+    }
+
     const messages: Record<ViolationType, { title: string; description?: string }> = {
       [ViolationType.COPY_ATTEMPT]: { title: '⚠ Copy attempt detected', description: 'Please type your solution directly in the editor.' },
       [ViolationType.PASTE_ATTEMPT]: { title: '⚠ Paste attempt detected', description: 'Pasting is not allowed during the secure interview.' },

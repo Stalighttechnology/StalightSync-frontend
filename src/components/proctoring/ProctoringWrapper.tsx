@@ -79,8 +79,41 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [showWarningModal, setShowWarningModal] = useState(false);
   const toastTimeoutRef = useRef<number | null>(null);
 
-  const getViolationToastContent = useCallback((type: ViolationType) => {
-    switch (type) {
+  const getViolationToastContent = useCallback((typeVal: ViolationType) => {
+    if (type === 'aptitude') {
+      switch (typeVal) {
+        case ViolationType.COPY_ATTEMPT:
+          return { title: 'Copy action detected.' };
+        case ViolationType.PASTE_ATTEMPT:
+          return { title: 'Paste action detected.' };
+        case ViolationType.FULLSCREEN_EXIT:
+          return { title: 'Fullscreen exited.' };
+        case ViolationType.DEVELOPER_TOOLS:
+          return { title: 'Unauthorized keyboard shortcut detected.' };
+        case ViolationType.TAB_SWITCH:
+          return { title: 'Tab switch detected.' };
+        case ViolationType.WINDOW_BLUR:
+          return { title: 'Window focus lost.' };
+        case ViolationType.PERMISSION_DENIED:
+          return { title: 'Permission denied.' };
+        case ViolationType.PAGE_REFRESH:
+          return { title: 'Page refresh detected.' };
+        case ViolationType.ROUTE_LEAVE:
+          return { title: 'Navigation attempt detected.' };
+        case ViolationType.HIGH_BACKGROUND_NOISE:
+          return { title: 'High background noise detected.' };
+        case ViolationType.MULTIPLE_FACES:
+          return { title: 'Multiple faces detected.' };
+        case ViolationType.NO_FACE:
+          return { title: 'Face not detected.' };
+        case ViolationType.RIGHT_CLICK:
+          return { title: 'Right-click detected.' };
+        default:
+          return { title: 'Policy violation detected.' };
+      }
+    }
+
+    switch (typeVal) {
       case ViolationType.COPY_ATTEMPT:
         return { title: '⚠ Copy attempt detected', description: 'Please type your solution directly in the editor.' };
       case ViolationType.PASTE_ATTEMPT:
@@ -110,7 +143,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       default:
         return { title: '⚠ Policy violation detected' };
     }
-  }, []);
+  }, [type]);
 
   const clearViolationToast = useCallback(() => {
     if (toastTimeoutRef.current) {
@@ -122,12 +155,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
   const handleProctorViolation = useCallback(
     (violation: { type: ViolationType }) => {
-      if (type === 'aptitude') {
-        // Silently log it for the proctor without showing any toasts or warning modals
-        onViolation?.(1);
-        return;
-      }
-
       const content = getViolationToastContent(violation.type);
       setViolationToast({ ...content, key: `${violation.type}-${Date.now()}` });
       if (toastTimeoutRef.current) {
@@ -140,10 +167,11 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
       // Trigger the warning modal for face or focus violations
       if (
-        violation.type === ViolationType.MULTIPLE_FACES ||
-        violation.type === ViolationType.NO_FACE ||
-        violation.type === ViolationType.TAB_SWITCH ||
-        violation.type === ViolationType.WINDOW_BLUR
+        type !== 'aptitude' &&
+        (violation.type === ViolationType.MULTIPLE_FACES ||
+          violation.type === ViolationType.NO_FACE ||
+          violation.type === ViolationType.TAB_SWITCH ||
+          violation.type === ViolationType.WINDOW_BLUR)
       ) {
         setShowWarningModal(true);
       }
@@ -226,7 +254,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       enableBeforeUnloadProtection: true,
       enablePersistence: true,
       allowNavigationAfterTermination: false,
-      globalViolationThreshold: type === 'aptitude' ? 99999 : 10,
+      globalViolationThreshold: 10,
       onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
       showWarnings: true,
@@ -1034,50 +1062,49 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
     // 2. Strict keyboard lock / tab switching preventer
     const handleStrictKeydown = (e: KeyboardEvent) => {
+      let blocked = false;
       // Block F11 (fullscreen toggle)
       if (e.key === 'F11') {
-        e.preventDefault();
-        return;
+        blocked = true;
       }
 
       // Block Escape (best effort, browser allows exit but we'll catch it and re-enter)
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        return;
+      else if (e.key === 'Escape') {
+        blocked = true;
       }
 
       // Block Windows/Command/OS meta keys
-      if (e.key === 'Meta' || e.key === 'OS') {
-        e.preventDefault();
-        return;
+      else if (e.key === 'Meta' || e.key === 'OS') {
+        blocked = true;
       }
 
       // Block Alt keydown to prevent focusing window chrome or starting Alt-Tab/Alt-menu
-      if (e.key === 'Alt') {
-        e.preventDefault();
-        return;
+      else if (e.key === 'Alt') {
+        blocked = true;
       }
 
       // Block Tab key when combined with modifier keys (Alt, Ctrl, Meta)
-      if (e.key === 'Tab' && (e.ctrlKey || e.metaKey || e.altKey)) {
-        e.preventDefault();
-        return;
+      else if (e.key === 'Tab' && (e.ctrlKey || e.metaKey || e.altKey)) {
+        blocked = true;
       }
 
       // Block tab-closing, tab-switching, or reload combinations:
       // Ctrl+T (new tab), Ctrl+N (new window), Ctrl+W (close tab), Ctrl+R (reload), Ctrl+Tab, Ctrl+Shift+Tab
-      if (e.ctrlKey || e.metaKey) {
+      else if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
         if (key === 't' || key === 'n' || key === 'w' || key === 'r' || key === 'tab') {
-          e.preventDefault();
-          return;
+          blocked = true;
         }
       }
 
       // Block F5 (refresh)
-      if (e.key === 'F5') {
+      else if (e.key === 'F5') {
+        blocked = true;
+      }
+
+      if (blocked) {
         e.preventDefault();
-        return;
+        proctor.recordViolation(ViolationType.DEVELOPER_TOOLS);
       }
     };
 
