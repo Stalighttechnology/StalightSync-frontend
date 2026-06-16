@@ -376,12 +376,12 @@ const CompleteProfile = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: Avatar, Academics & Account Info */}
         <div className="space-y-8 lg:sticky lg:top-4">
-          
+
           {/* Avatar Card */}
           <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg">
             <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
             <div className="px-6 pb-6 text-center relative">
-              
+
               {/* Photo Ring */}
               <div className="relative -mt-16 mb-4 inline-block group">
                 <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
@@ -437,7 +437,7 @@ const CompleteProfile = () => {
               {/* Dynamic Academic Details (Sidebar) */}
               <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-left space-y-4">
                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Academic & Contact</h3>
-                
+
                 {isEditing ? (
                   /* Editable Academic Inputs */
                   <div className="space-y-4">
@@ -633,13 +633,13 @@ const CompleteProfile = () => {
 
         {/* Right Column: Profile details & structured content */}
         <div className="lg:col-span-2 space-y-8">
-          
+
           {/* Profile Form Content */}
           <form onSubmit={handleSubmit} className="space-y-8">
 
             {/* Structured Content Sections */}
             <div className="space-y-6">
-              
+
               {/* Professional Summary */}
               <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">

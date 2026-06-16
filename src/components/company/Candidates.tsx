@@ -6,6 +6,7 @@ import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Users, Search, GraduationCap, Mail,
   Code2, BookOpen, Award, Briefcase,
@@ -219,22 +220,6 @@ function CandidateRow({ candidate, jobs }: { candidate: Candidate; jobs: Job[] }
                         </span>
                       </div>
 
-                      {batchStatus && (
-                        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100">
-                          <div className="text-center">
-                            <p className="text-xs text-gray-500 font-semibold">Total</p>
-                            <p className="text-sm font-bold text-gray-900 mt-0.5">{batchStatus.total_students}</p>
-                          </div>
-                          <div className="text-center bg-emerald-50 rounded-lg py-1">
-                            <p className="text-xs text-emerald-600 font-semibold">Applied</p>
-                            <p className="text-sm font-bold text-emerald-700 mt-0.5">{batchStatus.applied}</p>
-                          </div>
-                          <div className="text-center bg-red-50 rounded-lg py-1">
-                            <p className="text-xs text-red-500 font-semibold">Not Applied</p>
-                            <p className="text-sm font-bold text-red-600 mt-0.5">{batchStatus.not_applied}</p>
-                          </div>
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -332,6 +317,13 @@ export default function CompanyCandidates() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [summaryOpen, setSummaryOpen] = useState(false);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedJobTitle]);
 
   const requiredSkills = company?.requiredSkills
     ? company.requiredSkills.split(",").map((skill) => skill.trim()).filter(Boolean)
@@ -439,171 +431,190 @@ export default function CompanyCandidates() {
         )}
       </div>
 
-
-
-      {/* Search and Filters */}
-      <div className="space-y-4">
-        <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, or skills…"
-            className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
-          />
+      {/* Unified Search & Filters */}
+      <div className="flex gap-4 items-end bg-white border border-gray-200 shadow-sm p-4 rounded-2xl flex-wrap">
+        <div className="relative flex-1 min-w-[280px]">
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+            Search candidates
+          </label>
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email, or skills…"
+              className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+            />
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {uniqueJobTitles.length > 0 && (
-            <div>
-              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                Filter by Job Title
-              </label>
-              <select
-                value={selectedJobTitle}
-                onChange={(e) => setSelectedJobTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-gray-800 text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all h-10"
-              >
-                <option value="">All Job Titles</option>
-                {availableJobs.length > 0 && availableJobs.map((job) => (
-                  <option key={job.job_id} value={job.job_title}>{job.job_title}</option>
-                ))}
-                {availableJobs.length === 0 && uniqueJobTitles.map((jobTitle) => (
-                  <option key={jobTitle} value={jobTitle}>{jobTitle}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-        </div>
+        {uniqueJobTitles.length > 0 && (
+          <div className="min-w-[200px] flex-shrink-0">
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+              Filter by Job Title
+            </label>
+            <select
+              value={selectedJobTitle}
+              onChange={(e) => setSelectedJobTitle(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-gray-800 text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all h-10 cursor-pointer"
+            >
+              <option value="">All Job Titles</option>
+              {availableJobs.length > 0 && availableJobs.map((job) => (
+                <option key={job.job_id} value={job.job_title}>{job.job_title}</option>
+              ))}
+              {availableJobs.length === 0 && uniqueJobTitles.map((jobTitle) => (
+                <option key={jobTitle} value={jobTitle}>{jobTitle}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Batch Application Summary */}
       {selectedJobTitle && jobBatchStudents && Object.keys(jobBatchStudents).length > 0 && (
-        <div className="bg-violet-50 border-2 border-violet-200 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-violet-200 bg-white">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-violet-600" />
-                Batch Application Summary
-                <span className="text-sm font-normal text-violet-600">
-                  (Job: {selectedJobTitle})
-                </span>
-              </h3>
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl overflow-hidden transition-all duration-200">
+          <button
+            onClick={() => setSummaryOpen(!summaryOpen)}
+            className="w-full p-5 flex items-center justify-between hover:bg-gray-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-5 h-5 text-violet-600" />
+              <div className="text-left">
+                <h3 className="font-semibold text-gray-900 text-sm">
+                  Batch Application Summary
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Job: <span className="font-semibold text-violet-600">{selectedJobTitle}</span>
+                </p>
+              </div>
             </div>
-          </div>
+            <div className="flex items-center gap-3">
+              <span className="bg-violet-50 text-violet-700 border border-violet-200 text-xs font-semibold px-2.5 py-1 rounded-md">
+                Click to {summaryOpen ? 'Collapse' : 'Expand Details'}
+              </span>
+              {summaryOpen ? (
+                <ChevronUp className="w-4 h-4 text-gray-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              )}
+            </div>
+          </button>
 
-          <div className="p-5">
-            <div className="space-y-6">
-              {jobs
-                .filter((job) => job.title === selectedJobTitle)
-                .map((job) => {
-                  const jobStudents = jobBatchStudents[job.id] || {};
-                  const batchesToShow = Object.keys(jobStudents)
-                    .map(Number);
+          {summaryOpen && (
+            <div className="p-5 border-t border-gray-100 bg-gray-50/30">
+              <div className="space-y-6">
+                {jobs
+                  .filter((job) => job.title === selectedJobTitle)
+                  .map((job) => {
+                    const jobStudents = jobBatchStudents[job.id] || {};
+                    const batchesToShow = Object.keys(jobStudents).map(Number);
 
-                  return (
-                    <div key={job.id}>
-                      <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-violet-600" />
-                        {job.title}
-                      </h3>
+                    return (
+                      <div key={job.id}>
+                        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                          <Briefcase className="w-4 h-4 text-violet-600" />
+                          {job.title}
+                        </h3>
 
-                      {batchesToShow.length === 0 ? (
-                        <p className="text-gray-500 text-sm">
-                          No batch data available for this job
-                        </p>
-                      ) : (
-                        <div className="space-y-4">
-                          {batchesToShow.map((batchId) => {
-                            const batchData = jobStudents[batchId];
-                            const batchInfo = batchSummary.find(b => b.batch_id === batchId);
+                        {batchesToShow.length === 0 ? (
+                          <p className="text-gray-500 text-sm">
+                            No batch data available for this job
+                          </p>
+                        ) : (
+                          <div className="space-y-4">
+                            {batchesToShow.map((batchId) => {
+                              const batchData = jobStudents[batchId];
+                              const batchInfo = batchSummary.find(b => b.batch_id === batchId);
 
-                            return (
-                              <div key={`${job.id}-${batchId}`} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-                                <div className="mb-4 pb-3 border-b border-gray-100">
-                                  <p className="font-semibold text-gray-900 text-sm">
-                                    {batchInfo?.batch_name || `Batch ${batchId}`}
-                                  </p>
-                                  <p className="text-xs text-gray-500 mt-0.5">
-                                    {batchData.applied_count + batchData.not_applied_count} total students in batch
-                                  </p>
-                                </div>
-
-                                {/* Applied Students */}
-                                <div className="mb-4">
-                                  <div className="flex items-center gap-2 mb-3">
-                                    <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                                    <p className="font-semibold text-emerald-700 text-sm">
-                                      Applied ({batchData.applied.length})
+                              return (
+                                <div key={`${job.id}-${batchId}`} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+                                  <div className="mb-4 pb-3 border-b border-gray-100">
+                                    <p className="font-semibold text-gray-900 text-sm">
+                                      {batchInfo?.batch_name || `Batch ${batchId}`}
+                                    </p>
+                                    <p className="text-xs text-gray-500 mt-0.5">
+                                      {batchData.applied_count + batchData.not_applied_count} total students in batch
                                     </p>
                                   </div>
-                                  {batchData.applied.length > 0 ? (
-                                    <div className="space-y-2 ml-4">
-                                      {batchData.applied.map((student) => (
-                                        <div key={student.student_id} className="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                                          <p className="font-semibold text-gray-900 text-sm">{student.student_name}</p>
-                                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                                            <Mail className="w-3 h-3" />{student.student_email}
-                                          </p>
-                                          {student.student_skills && (
-                                            <p className="text-xs text-gray-500 mt-1">Skills: {student.student_skills}</p>
-                                          )}
-                                          {student.cgpa && (
-                                            <p className="text-xs text-gray-500">CGPA: {student.cgpa}</p>
-                                          )}
-                                          {student.status && (
-                                            <span className="inline-block text-xs mt-2 bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">
-                                              Status: {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
-                                            </span>
-                                          )}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  ) : (
-                                    <p className="text-xs text-gray-400 ml-4">No students have applied yet</p>
-                                  )}
-                                </div>
 
-                                {/* Not Applied Students */}
-                                <div>
-                                  <div className="flex items-center gap-2 mb-3">
-                                    <div className="h-2 w-2 rounded-full bg-red-500" />
-                                    <p className="font-semibold text-red-600 text-sm">
-                                      Not Applied ({batchData.not_applied.length})
-                                    </p>
-                                  </div>
-                                  {batchData.not_applied.length > 0 ? (
-                                    <div className="space-y-2 ml-4">
-                                      {batchData.not_applied.map((student) => (
-                                        <div key={student.student_id} className="p-3 bg-red-50 rounded-xl border border-red-100">
-                                          <p className="font-semibold text-gray-900 text-sm">{student.student_name}</p>
-                                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                                            <Mail className="w-3 h-3" />{student.student_email}
-                                          </p>
-                                          {student.student_skills && (
-                                            <p className="text-xs text-gray-500 mt-1">Skills: {student.student_skills}</p>
-                                          )}
-                                          {student.cgpa && (
-                                            <p className="text-xs text-gray-500">CGPA: {student.cgpa}</p>
-                                          )}
-                                        </div>
-                                      ))}
+                                  {/* Applied Students */}
+                                  <div className="mb-4">
+                                    <div className="flex items-center gap-2 mb-3">
+                                      <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                                      <p className="font-semibold text-emerald-700 text-sm">
+                                        Applied ({batchData.applied.length})
+                                      </p>
                                     </div>
-                                  ) : (
-                                    <p className="text-xs text-gray-400 ml-4">All students have applied</p>
-                                  )}
+                                    {batchData.applied.length > 0 ? (
+                                      <div className="space-y-2 ml-4 max-h-48 overflow-y-auto pr-1">
+                                        {batchData.applied.map((student) => (
+                                          <div key={student.student_id} className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                            <div>
+                                              <p className="font-semibold text-gray-900 text-xs">{student.student_name}</p>
+                                              <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                                                <Mail className="w-2.5 h-2.5" />{student.student_email}
+                                              </p>
+                                              {student.student_skills && (
+                                                <p className="text-[10px] text-gray-500 mt-1">Skills: {student.student_skills}</p>
+                                              )}
+                                              {student.cgpa && (
+                                                <p className="text-[10px] text-gray-500">CGPA: {student.cgpa}</p>
+                                              )}
+                                            </div>
+                                            {student.status && (
+                                              <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold shrink-0 ml-3">
+                                                {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
+                                              </span>
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <p className="text-xs text-gray-400 ml-4">No students have applied yet</p>
+                                    )}
+                                  </div>
+
+                                  {/* Not Applied Students */}
+                                  <div>
+                                    <div className="flex items-center gap-2 mb-3">
+                                      <div className="h-2 w-2 rounded-full bg-red-500" />
+                                      <p className="font-semibold text-red-600 text-sm">
+                                        Not Applied ({batchData.not_applied.length})
+                                      </p>
+                                    </div>
+                                    {batchData.not_applied.length > 0 ? (
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 ml-4 max-h-60 overflow-y-auto pr-1">
+                                        {batchData.not_applied.map((student) => (
+                                          <div key={student.student_id} className="p-2.5 bg-red-50 rounded-xl border border-red-100">
+                                            <p className="font-semibold text-gray-900 text-xs truncate">{student.student_name}</p>
+                                            <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5 truncate">
+                                              <Mail className="w-2.5 h-2.5 shrink-0" />
+                                              <span className="truncate">{student.student_email}</span>
+                                            </p>
+                                            {student.student_skills && (
+                                              <p className="text-[10px] text-gray-500 mt-1 truncate">Skills: {student.student_skills}</p>
+                                            )}
+                                            {student.cgpa && (
+                                              <p className="text-[10px] text-gray-500">CGPA: {student.cgpa}</p>
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <p className="text-xs text-gray-400 ml-4">All students have applied</p>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -629,11 +640,91 @@ export default function CompanyCandidates() {
               <p className="font-semibold text-gray-500">No candidates found</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
-              {filtered.map((c) => (
-                <CandidateRow key={c.id} candidate={c} jobs={jobs} />
-              ))}
-            </div>
+            <>
+              <div className="divide-y divide-gray-50">
+                {filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((c) => (
+                  <CandidateRow key={c.id} candidate={c} jobs={jobs} />
+                ))}
+              </div>
+              
+              {/* Pagination controls */}
+              {Math.ceil(filtered.length / itemsPerPage) > 1 && (
+                <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100 bg-gray-50/50">
+                  <div className="flex-1 flex justify-between sm:hidden">
+                    <Button
+                      onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filtered.length / itemsPerPage)))}
+                      disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Next
+                    </Button>
+                  </div>
+                  <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm text-gray-700">
+                        Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{" "}
+                        <span className="font-medium">
+                          {Math.min(currentPage * itemsPerPage, filtered.length)}
+                        </span>{" "}
+                        of <span className="font-medium">{filtered.length}</span> results
+                      </p>
+                    </div>
+                    <div>
+                      <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        <Button
+                          onClick={() => setCurrentPage(1)}
+                          disabled={currentPage === 1}
+                          variant="outline"
+                          className="rounded-l-md px-2 py-2"
+                          size="sm"
+                        >
+                          First
+                        </Button>
+                        <Button
+                          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                          disabled={currentPage === 1}
+                          variant="outline"
+                          className="px-2 py-2"
+                          size="sm"
+                        >
+                          Previous
+                        </Button>
+                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                          Page {currentPage} of {Math.ceil(filtered.length / itemsPerPage)}
+                        </span>
+                        <Button
+                          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filtered.length / itemsPerPage)))}
+                          disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
+                          variant="outline"
+                          className="px-2 py-2"
+                          size="sm"
+                        >
+                          Next
+                        </Button>
+                        <Button
+                          onClick={() => setCurrentPage(Math.ceil(filtered.length / itemsPerPage))}
+                          disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
+                          variant="outline"
+                          className="rounded-r-md px-2 py-2"
+                          size="sm"
+                        >
+                          Last
+                        </Button>
+                      </nav>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

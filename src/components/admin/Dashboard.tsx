@@ -67,7 +67,7 @@ const StatCard: React.FC<StatCardProps> = ({
             group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shadow-sm"
           style={{ backgroundColor: iconBg }}
         >
-          <span style={{ color: iconColor }}>{icon}</span>
+          <span className="flex items-center justify-center w-5 h-5" style={{ color: iconColor }}>{icon}</span>
         </div>
       </div>
     </div>

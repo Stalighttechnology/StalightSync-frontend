@@ -1304,7 +1304,7 @@ const ManageInterviewsTab = () => {
                               <div className="mt-3.5 space-y-2">
                                 <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Options:</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
-                                  {question.options.map((option: string, idx: number) => {
+                                  {question.options.filter((opt: string) => opt && opt.trim() !== '').map((option: string, idx: number) => {
                                     const optionLetter = String.fromCharCode(65 + idx);
                                     const isCorrect = String(idx + 1) === String(question.correctAnswer) ||
                                       optionLetter === String(question.correctAnswer)?.toUpperCase() ||

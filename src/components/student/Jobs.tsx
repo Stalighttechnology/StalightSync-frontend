@@ -54,7 +54,7 @@ interface AppliedSet {
 
 const JOB_TYPE_COLORS: Record<string, string> = {
   full_time: "bg-[#F5F6FA] text-[#9333ea] border-[#E5E7EB]",
-  internship: "bg-[#F5F6FA] text-[#059669] border-[#E5E7EB]", 
+  internship: "bg-[#F5F6FA] text-[#059669] border-[#E5E7EB]",
   contract: "bg-[#F5F6FA] text-[#D97706] border-[#E5E7EB]",
   part_time: "bg-[#F5F6FA] text-[#2563EB] border-[#E5E7EB]",
 };
@@ -86,7 +86,7 @@ export default function StudentJobs() {
         const jobsList = jobsRes.data.jobs || [];
         setJobs(jobsList);
         const appliedIds: AppliedSet = {};
-        
+
         // Populate from jobs list has_applied
         jobsList.forEach((j: any) => {
           if (j.has_applied) {
@@ -150,7 +150,7 @@ export default function StudentJobs() {
   return (
     <div className="w-full min-h-screen bg-white font-sans antialiased pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
-        
+
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
           <div className="space-y-1">
@@ -249,7 +249,7 @@ export default function StudentJobs() {
                     className="bg-white border border-[#E5E7EB] rounded-xl shadow-none hover:border-[#9333ea] transition-colors flex flex-col overflow-hidden"
                   >
                     <CardContent className="p-6 flex flex-col flex-grow">
-                      
+
                       {/* Card Header */}
                       <div className="flex justify-between items-start gap-4 mb-5">
                         <div className="flex items-center gap-4 min-w-0">
@@ -331,11 +331,10 @@ export default function StudentJobs() {
                         </div>
 
                         <Button
-                          className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${
-                            isApplied
+                          className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${isApplied
                               ? "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB] hover:bg-[#F5F6FA] hover:text-[#6B7280] cursor-default shadow-none"
                               : "bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white border-transparent shadow-none"
-                          }`}
+                            }`}
                           variant={isApplied ? "outline" : "default"}
                           onClick={() => !isApplied && openApply(job)}
                           disabled={isApplied}
@@ -364,7 +363,7 @@ export default function StudentJobs() {
         {selectedJob && (
           <Dialog open onOpenChange={() => setSelectedJob(null)}>
             <DialogContent className="sm:max-w-[460px] p-0 border border-[#E5E7EB] shadow-lg rounded-xl bg-white font-sans overflow-hidden">
-              
+
               <DialogHeader className="p-6 border-b border-[#E5E7EB] bg-white">
                 <DialogTitle className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -389,7 +388,7 @@ export default function StudentJobs() {
               </DialogHeader>
 
               <form onSubmit={handleApply} className="p-6 space-y-6 max-h-[70vh] overflow-y-auto bg-white">
-                
+
                 {/* Meta details list */}
                 <div className="grid grid-cols-2 gap-4 bg-[#F5F6FA] border border-[#E5E7EB] p-4 rounded-xl">
                   <div>
