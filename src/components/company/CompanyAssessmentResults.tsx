@@ -325,11 +325,17 @@ const CompanyAssessmentResults = () => {
   /* ---------------------------------------------------------------- */
 
   const shortlistOne = async (id: string) => {
+    const result = results.find(r => r.id === id)
+    if (!result || !result.student_id || !result.job_id) {
+      toast.error('Missing student or job information.')
+      return
+    }
+    
     setShortlistingId(id)
     try {
       const res = await apiFetch('/company/assessment-shortlist/', {
         method: 'POST',
-        body: JSON.stringify({ assignment_ids: [id] }),
+        body: JSON.stringify({ student_id: result.student_id, job_id: result.job_id }),
       })
       if (!res.ok) throw new Error('Failed')
       toast.success('Candidate shortlisted successfully.')
@@ -343,14 +349,25 @@ const CompanyAssessmentResults = () => {
 
   const shortlistBulk = async () => {
     if (selectedIds.size === 0) return
+    
+    const items = Array.from(selectedIds)
+      .map(id => results.find(r => r.id === id))
+      .filter(r => r && r.student_id && r.job_id)
+      .map(r => ({ student_id: r!.student_id, job_id: r!.job_id }))
+      
+    if (items.length === 0) {
+      toast.error('No valid candidates selected.')
+      return
+    }
+
     setIsBulkShortlisting(true)
     try {
       const res = await apiFetch('/company/assessment-shortlist/', {
         method: 'POST',
-        body: JSON.stringify({ assignment_ids: Array.from(selectedIds) }),
+        body: JSON.stringify({ items }),
       })
       if (!res.ok) throw new Error('Failed')
-      toast.success(`${selectedIds.size} candidate(s) shortlisted successfully.`)
+      toast.success(`${items.length} candidate(s) shortlisted successfully.`)
       setSelectedIds(new Set())
       fetchResults(page)
     } catch {

@@ -19,6 +19,7 @@ export interface AssessmentResult {
   is_campus_org?: boolean
   interview_name?: string
   interview_type?: string
+  shortlisted?: boolean
 }
 
 export interface AssessmentStats {
