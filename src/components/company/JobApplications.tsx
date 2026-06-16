@@ -249,6 +249,7 @@ export default function CompanyJobApplications() {
             application: raw.application || null,
             image: sp.profile_picture_url || u.profile_picture_url || null,
             solved_stats: raw.solved_stats || null,
+            resume_url: sp.resume_url || u.resume_url || null,
           };
           setProfileDetails((prev) => ({ ...prev, ...merged }));
           return;
@@ -730,7 +731,19 @@ export default function CompanyJobApplications() {
               )}
             </ScrollArea>
 
-            <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
+            <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0 flex justify-between items-center bg-gray-50">
+              {profileDetails?.resume_url ? (
+                <a
+                  href={profileDetails.resume_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-sm font-semibold rounded-xl transition-all shadow-sm hover:shadow-md cursor-pointer"
+                >
+                  <Briefcase className="w-4 h-4" /> View Resume
+                </a>
+              ) : (
+                <div />
+              )}
               <Button
                 variant="outline"
                 onClick={closeProfileDialog}
