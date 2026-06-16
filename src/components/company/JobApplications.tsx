@@ -57,7 +57,13 @@ interface Application {
   student_work_experience: string | null;
   student_projects: string | null;
   student_certifications: string | null;
-  status: "applied" | "shortlisted" | "rejected" | "selected";
+  status: "applied" | "shortlisted" | "rejected" | "selected" | "offer_released" | "offer_accepted" | "offer_declined" | "offer_expired" | "auto_closed";
+  offer_ctc?: string;
+  offer_joining_date?: string;
+  offer_expiry_date?: string;
+  offer_location?: string;
+  offer_letter_url?: string;
+  auto_closed_reason?: string;
   custom_answers: Record<string, string>;
   interview_date: string | null;
   interview_time: string | null;
@@ -105,12 +111,17 @@ interface StudentProfile {
   } | null;
 }
 
-const STATUS_CFG = {
+const STATUS_CFG: Record<string, { label: string; cls: string; sub?: string }> = {
   applied: { label: "Applied", cls: "bg-amber-50 text-amber-700 border border-amber-200" },
   shortlisted: { label: "Shortlisted", cls: "bg-violet-50 text-violet-700 border border-violet-200" },
   rejected: { label: "Rejected", cls: "bg-red-50 text-red-600 border border-red-200" },
   selected: { label: "Selected", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
-} as const;
+  offer_released: { label: "Offer", sub: "Awaiting Student Response", cls: "bg-blue-50 text-blue-700 border border-blue-200" },
+  offer_accepted: { label: "Offer", sub: "Accepted", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
+  offer_declined: { label: "Offer", sub: "Declined", cls: "bg-rose-50 text-rose-700 border border-rose-200" },
+  offer_expired: { label: "Offer", sub: "Expired", cls: "bg-gray-50 text-gray-700 border border-gray-200" },
+  auto_closed: { label: "Auto Closed", cls: "bg-gray-100 text-gray-600 border border-gray-300" },
+};
 
 const getDisplayName = (profile: StudentProfile | null, fallbackName?: string) =>
   profile?.name ||
@@ -205,6 +216,16 @@ export default function CompanyJobApplications() {
   const [interviewApp, setInterviewApp] = useState<Application | null>(null);
   const [interviewForm, setInterviewForm] = useState({ date: "", time: "", location: "", message: "" });
   const [sendingInterview, setSendingInterview] = useState(false);
+
+  const [offerApp, setOfferApp] = useState<Application | null>(null);
+  const [offerForm, setOfferForm] = useState({
+    offer_ctc: "",
+    offer_location: "",
+    offer_joining_date: "",
+    offer_expiry_date: "",
+  });
+  const [offerFile, setOfferFile] = useState<File | null>(null);
+  const [sendingOffer, setSendingOffer] = useState(false);
 
   const fetchData = () => {
     setLoading(true);
@@ -318,18 +339,72 @@ export default function CompanyJobApplications() {
     }
   };
 
+  const sendOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!offerApp) return;
+
+    if (!offerForm.offer_ctc || !offerForm.offer_location || !offerForm.offer_joining_date || !offerForm.offer_expiry_date) {
+      toast.error("Please fill all required offer fields.");
+      return;
+    }
+
+    setSendingOffer(true);
+    try {
+      const formData = new FormData();
+      formData.append("offer_ctc", offerForm.offer_ctc);
+      formData.append("offer_location", offerForm.offer_location);
+      formData.append("offer_joining_date", offerForm.offer_joining_date);
+      formData.append("offer_expiry_date", offerForm.offer_expiry_date);
+      if (offerFile) {
+        formData.append("offer_letter", offerFile);
+      }
+
+      await API.post(`/company/job-applications/${offerApp.id}/offer/`, formData);
+      toast.success("Offer released successfully!");
+      fetchData(); // Refresh to get the new status and fields
+      setOfferApp(null);
+      setOfferForm({ offer_ctc: "", offer_location: "", offer_joining_date: "", offer_expiry_date: "" });
+      setOfferFile(null);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Failed to release offer");
+    } finally {
+      setSendingOffer(false);
+    }
+  };
+
+  const [offerSubFilter, setOfferSubFilter] = useState("all");
+
   const filtered = apps.filter((a) => {
     const nested = a.student && typeof a.student === "object" ? a.student : null;
     const studentName = nested?.student_name || a.student_name || "";
     const studentEmail = nested?.email || a.student_email || "";
     const matchSearch = !search || studentName.toLowerCase().includes(search.toLowerCase()) || studentEmail.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || a.status === statusFilter;
+    
+    let matchStatus = false;
+    if (statusFilter === "all") {
+      matchStatus = true;
+    } else if (statusFilter === "offer") {
+      const isOffer = ["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(a.status);
+      if (isOffer) {
+        if (offerSubFilter === "all") matchStatus = true;
+        else matchStatus = a.status === offerSubFilter;
+      }
+    } else {
+      matchStatus = a.status === statusFilter;
+    }
+
     const matchJob = jobFilter === "all" || String(a.job) === jobFilter;
     return matchSearch && matchStatus && matchJob;
   });
 
-  const counts: Record<string, number> = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
-  apps.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
+  const counts: Record<string, number> = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, offer: 0, auto_closed: 0, rejected: 0 };
+  apps.forEach((a) => { 
+    if (["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(a.status)) {
+      counts.offer++;
+    } else {
+      counts[a.status] = (counts[a.status] || 0) + 1; 
+    }
+  });
 
   const profileSkills = normalizeSkills(profileDetails, profileApp?.student_skills || (profileApp?.student && typeof profileApp.student === "object" ? (Array.isArray(profileApp.student.skills) ? profileApp.student.skills.join(",") : profileApp.student.skills) : null));
   const displayName = getDisplayName(profileDetails, profileApp?.student_name || (profileApp?.student && typeof profileApp.student === "object" ? profileApp.student.student_name : undefined));
@@ -362,6 +437,8 @@ export default function CompanyJobApplications() {
           { key: "applied", label: "Applied", iconBg: "bg-amber-100", icon: Send, color: "text-amber-600" },
           { key: "shortlisted", label: "Shortlisted", iconBg: "bg-violet-100", icon: Star, color: "text-violet-600" },
           { key: "selected", label: "Selected", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
+          { key: "offer", label: "Offer", iconBg: "bg-blue-100", icon: Award, color: "text-blue-600" },
+          { key: "auto_closed", label: "Auto Closed", iconBg: "bg-gray-100", icon: XCircle, color: "text-gray-500" },
           { key: "rejected", label: "Rejected", iconBg: "bg-red-100", icon: XCircle, color: "text-red-500" },
         ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
           <div
@@ -394,6 +471,21 @@ export default function CompanyJobApplications() {
             className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
+        
+        {statusFilter === "offer" && (
+          <select
+            value={offerSubFilter}
+            onChange={(e) => setOfferSubFilter(e.target.value)}
+            className="h-10 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 focus:ring-2 focus:ring-blue-300 focus:border-blue-400 transition-all font-medium"
+          >
+            <option value="all">All Offers</option>
+            <option value="offer_released">Awaiting Response</option>
+            <option value="offer_accepted">Accepted</option>
+            <option value="offer_declined">Declined</option>
+            <option value="offer_expired">Expired</option>
+          </select>
+        )}
+
         <select
           value={jobFilter}
           onChange={(e) => setJobFilter(e.target.value)}
@@ -495,7 +587,10 @@ export default function CompanyJobApplications() {
 
                       {/* Right */}
                       <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
+                        <div className="flex flex-col items-end gap-0.5 mr-2">
+                          <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
+                          {cfg.sub && <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">{cfg.sub}</span>}
+                        </div>
 
                         <Button
                           size="sm"
@@ -547,6 +642,21 @@ export default function CompanyJobApplications() {
                           </>
                         )}
 
+                        {app.status === "selected" && (
+                          <Button
+                            size="sm"
+                            className="bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:scale-[1.03] hover:shadow-sm text-white h-7 text-xs gap-1 rounded-lg transition-all duration-200"
+                            disabled={isUpd}
+                            onClick={() => {
+                              setOfferApp(app);
+                              setOfferForm({ offer_ctc: "", offer_location: "", offer_joining_date: "", offer_expiry_date: "" });
+                              setOfferFile(null);
+                            }}
+                          >
+                            <Award className="w-3 h-3" /> Release Offer
+                          </Button>
+                        )}
+
                         {(app.status === "applied" || app.status === "shortlisted") && (
                           <Button
                             size="sm"
@@ -560,6 +670,35 @@ export default function CompanyJobApplications() {
                         )}
                       </div>
                     </div>
+
+                    {/* Offer Information Block */}
+                    {["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(app.status) && (
+                      <div className="mt-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100 flex flex-wrap gap-x-6 gap-y-3 items-center">
+                        <div>
+                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">CTC</p>
+                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_ctc || "N/A"}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Location</p>
+                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_location || "N/A"}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Joining Date</p>
+                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_joining_date ? new Date(app.offer_joining_date).toLocaleDateString() : "N/A"}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Response Expiry</p>
+                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_expiry_date ? new Date(app.offer_expiry_date).toLocaleDateString() : "N/A"}</p>
+                        </div>
+                        {app.offer_letter_url && (
+                          <div className="ml-auto">
+                            <a href={app.offer_letter_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-100 hover:bg-blue-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+                              <Eye className="w-3.5 h-3.5" /> View Offer Letter
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -830,6 +969,108 @@ export default function CompanyJobApplications() {
                 >
                   {sendingInterview ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   Send Details
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+      {/* Offer Dialog */}
+      {offerApp && (
+        <Dialog open onOpenChange={() => { setOfferApp(null); setOfferFile(null); }}>
+          <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+            <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-white">
+                  <Award className="w-5 h-5" /> Release Offer
+                </DialogTitle>
+                <DialogDescription className="text-violet-200 text-sm mt-0.5">
+                  For {offerApp.student && typeof offerApp.student === "object" ? offerApp.student.student_name : offerApp.student_name}
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+            <form onSubmit={sendOffer} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">CTC *</Label>
+                  <Input
+                    required
+                    placeholder="e.g. 12 LPA"
+                    value={offerForm.offer_ctc}
+                    onChange={(e) => setOfferForm((p) => ({ ...p, offer_ctc: e.target.value }))}
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Location *</Label>
+                  <Input
+                    required
+                    placeholder="e.g. Bangalore"
+                    value={offerForm.offer_location}
+                    onChange={(e) => setOfferForm((p) => ({ ...p, offer_location: e.target.value }))}
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Joining Date *</Label>
+                  <Input
+                    type="date"
+                    required
+                    min={offerForm.offer_expiry_date || todayForInput()}
+                    value={offerForm.offer_joining_date}
+                    onChange={(e) => setOfferForm((p) => ({ ...p, offer_joining_date: e.target.value }))}
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Offer Expires *</Label>
+                  <Input
+                    type="date"
+                    required
+                    min={todayForInput()}
+                    value={offerForm.offer_expiry_date}
+                    onChange={(e) => {
+                      const newExpiry = e.target.value;
+                      setOfferForm((p) => {
+                        // If joining date is earlier than new expiry, reset joining date
+                        const updates: any = { offer_expiry_date: newExpiry };
+                        if (p.offer_joining_date && new Date(p.offer_joining_date) < new Date(newExpiry)) {
+                          updates.offer_joining_date = "";
+                        }
+                        return { ...p, ...updates };
+                      });
+                    }}
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Offer Letter (PDF/Image)</Label>
+                <Input
+                  type="file"
+                  accept=".pdf,image/*"
+                  onChange={(e) => setOfferFile(e.target.files?.[0] || null)}
+                  className="h-10 rounded-xl border-gray-200 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"
+                />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 h-10 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
+                  onClick={() => { setOfferApp(null); setOfferFile(null); }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={sendingOffer}
+                  className="flex-1 h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.02] hover:shadow-md text-white rounded-xl gap-2 transition-all duration-200"
+                >
+                  {sendingOffer ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />}
+                  Release Offer
                 </Button>
               </div>
             </form>

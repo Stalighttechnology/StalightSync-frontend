@@ -15,6 +15,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { toast } from "sonner";
+import Swal from "sweetalert2";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -29,12 +30,18 @@ interface Application {
   job_location?: string | null;
   job_package?: string | null;
   job_type?: string | null;
-  status: "applied" | "shortlisted" | "rejected" | "selected";
+  status: "applied" | "shortlisted" | "rejected" | "selected" | "offer_released" | "offer_accepted" | "offer_declined" | "offer_expired" | "auto_closed";
   interview_date: string | null;
   interview_time: string | null;
   interview_location: string | null;
   interview_message: string | null;
   applied_at: string;
+  offer_expired_at?: string | null;
+  offer_joining_date?: string | null;
+  offer_letter_url?: string | null;
+  offer_ctc?: string | null;
+  offer_location?: string | null;
+  auto_closed_reason?: string | null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,9 +81,49 @@ const STATUS_CFG = {
     message: "Application not selected. Keep applying to other opportunities!",
     progressBg: "bg-rose-500",
   },
+  offer_released: {
+    label: "Offer",
+    icon: Award,
+    badgeCls: "bg-blue-50 text-blue-700 border-blue-200/60 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20",
+    iconCls: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    message: "Offer response required. Please check offer details.",
+    progressBg: "bg-blue-500",
+  },
+  offer_accepted: {
+    label: "Offer Accepted",
+    icon: CheckCircle2,
+    badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200/60 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+    iconCls: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400",
+    message: "You have accepted the offer. Congratulations!",
+    progressBg: "bg-emerald-500",
+  },
+  offer_declined: {
+    label: "Offer Declined",
+    icon: XCircle,
+    badgeCls: "bg-gray-50 text-gray-700 border-gray-200/60 dark:bg-gray-500/10 dark:text-gray-400 dark:border-gray-500/20",
+    iconCls: "bg-gray-100 text-gray-600 dark:bg-gray-900/30 dark:text-gray-400",
+    message: "You have declined this offer.",
+    progressBg: "bg-gray-500",
+  },
+  offer_expired: {
+    label: "Offer Expired",
+    icon: AlertCircle,
+    badgeCls: "bg-amber-50 text-amber-700 border-amber-200/60 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
+    iconCls: "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
+    message: "The deadline to respond to this offer has passed.",
+    progressBg: "bg-amber-500",
+  },
+  auto_closed: {
+    label: "Auto Closed",
+    icon: AlertCircle,
+    badgeCls: "bg-gray-50 text-gray-700 border-gray-200/60 dark:bg-gray-500/10 dark:text-gray-400 dark:border-gray-500/20",
+    iconCls: "bg-gray-100 text-gray-600 dark:bg-gray-900/30 dark:text-gray-400",
+    message: "Application automatically closed.",
+    progressBg: "bg-gray-500",
+  },
 } as const;
 
-const STATUS_ORDER = ["applied", "shortlisted", "selected"] as const;
+const STATUS_ORDER = ["applied", "shortlisted", "selected", "offer_released"] as const;
 
 const formatInterviewDate = (value: string | null) => {
   if (!value) return "";
@@ -91,8 +138,12 @@ const formatInterviewDate = (value: string | null) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function StatusTimeline({ status }: { status: Application["status"] }) {
-  const normalizedStatus = (status as string).toLowerCase() as Exclude<Application["status"], "rejected">;
-  const currentIndex = STATUS_ORDER.indexOf(normalizedStatus);
+  const isOfferStatus = ["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(status);
+  const normalizedStatus = isOfferStatus ? "offer_released" : (status as string).toLowerCase();
+  
+  if (normalizedStatus === "rejected" || normalizedStatus === "auto_closed") return null;
+
+  const currentIndex = STATUS_ORDER.indexOf(normalizedStatus as typeof STATUS_ORDER[number]);
 
   return (
     <div className="flex items-center w-full max-w-md mx-auto sm:mx-0 sm:ml-auto py-2">
@@ -147,12 +198,28 @@ export default function StudentMyApplications() {
   const [loading, setLoading] = useState(true);
   const [selectedInterviewApp, setSelectedInterviewApp] = useState<Application | null>(null);
 
-  useEffect(() => {
+  const fetchApps = () => {
+    setLoading(true);
     API.get("/student/job-applications/")
       .then((r) => setApps(r.data.applications || []))
       .catch(() => toast.error("Failed to load applications"))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchApps();
   }, []);
+
+  const handleOfferResponse = (appId: number, action: "accept-offer" | "decline-offer") => {
+    API.post(`/student/job-applications/${appId}/${action}/`)
+      .then(() => {
+        toast.success(`Offer ${action === "accept-offer" ? "accepted" : "declined"} successfully`);
+        fetchApps();
+      })
+      .catch((err) => {
+        toast.error(err.response?.data?.error || `Failed to ${action.split('-')[0]} offer`);
+      });
+  };
 
   const counts = { applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
   apps.forEach((a) => {
@@ -394,8 +461,105 @@ export default function StudentMyApplications() {
                         </div>
                       )}
 
-                      {/* Interview Details or Alert Box */}
-                      {((app.interview_date && app.status !== "rejected" && app.status !== "selected") || app.status === "rejected" || app.status === "selected") && (
+                      {/* Interview Details or Offer Details or Alert Box */}
+                      {["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(app.status) ? (
+                        <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
+                          <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
+                            <div className="flex items-center justify-between mb-3.5">
+                              <div className="flex items-center gap-2">
+                                <Award className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
+                                <h4 className="text-sm font-bold text-[#1F2937] dark:text-gray-100">
+                                  Offer Information
+                                </h4>
+                              </div>
+                              {app.status === "offer_released" && app.offer_expiry_date && (
+                                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">
+                                  Expires in {Math.max(0, Math.ceil((new Date(app.offer_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              {app.offer_ctc && (
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">CTC</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
+                                    {app.offer_ctc}
+                                  </p>
+                                </div>
+                              )}
+                              {app.offer_joining_date && (
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Joining Date</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
+                                    {formatInterviewDate(app.offer_joining_date)}
+                                  </p>
+                                </div>
+                              )}
+                              {app.offer_location && (
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Location</p>
+                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1 truncate">
+                                    {app.offer_location}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                            {app.offer_letter_url && (
+                              <div className="mt-3">
+                                <a href={app.offer_letter_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center gap-1.5">
+                                  <Award className="w-4 h-4" /> View Offer Letter
+                                </a>
+                              </div>
+                            )}
+                            
+                            {app.status === "offer_released" && (
+                              <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-[#E5E7EB] dark:border-gray-700/60">
+                                <Button 
+                                  onClick={() => {
+                                    Swal.fire({
+                                      title: 'Accept Offer?',
+                                      text: "Are you sure you want to ACCEPT this offer? All other active applications will be automatically closed.",
+                                      icon: 'warning',
+                                      showCancelButton: true,
+                                      confirmButtonColor: '#059669',
+                                      cancelButtonColor: '#6b7280',
+                                      confirmButtonText: 'Yes, Accept Offer!'
+                                    }).then((result) => {
+                                      if (result.isConfirmed) {
+                                        handleOfferResponse(app.id, 'accept-offer');
+                                      }
+                                    });
+                                  }} 
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                                >
+                                  Accept Offer
+                                </Button>
+                                <Button 
+                                  onClick={() => {
+                                    Swal.fire({
+                                      title: 'Decline Offer?',
+                                      text: "Are you sure you want to DECLINE this offer? This action cannot be undone.",
+                                      icon: 'warning',
+                                      showCancelButton: true,
+                                      confirmButtonColor: '#e11d48',
+                                      cancelButtonColor: '#6b7280',
+                                      confirmButtonText: 'Yes, Decline Offer'
+                                    }).then((result) => {
+                                      if (result.isConfirmed) {
+                                        handleOfferResponse(app.id, 'decline-offer');
+                                      }
+                                    });
+                                  }} 
+                                  variant="outline" 
+                                  className="text-rose-600 hover:text-rose-700 border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                                >
+                                  Decline Offer
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : ((app.interview_date && app.status !== "rejected" && app.status !== "selected" && app.status !== "auto_closed") || app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (
                         <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
                           {app.interview_date && app.status !== "rejected" && app.status !== "selected" ? (
                             <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
@@ -437,6 +601,18 @@ export default function StudentMyApplications() {
                                   </div>
                                 </div>
                               )}
+                            </div>
+                          ) : app.status === "auto_closed" ? (
+                            <div className="rounded-xl border border-gray-200/60 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-900/50 p-4 flex items-start gap-3">
+                              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-gray-500 dark:text-gray-400" />
+                              <div>
+                                <p className="text-sm font-bold text-gray-800 dark:text-gray-200">
+                                  Auto Closed
+                                </p>
+                                <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mt-1">
+                                  {app.auto_closed_reason || cfg.message}
+                                </p>
+                              </div>
                             </div>
                           ) : (
                             <div className="rounded-xl border border-rose-200/60 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-900/10 p-4 flex items-start gap-3">

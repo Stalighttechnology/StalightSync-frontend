@@ -203,10 +203,11 @@ export async function getCurrentUser() {
 }
 
 export const API = {
-  post: async (url: string, data?: any) => {
+  post: async (url: string, data?: any, options?: RequestInit) => {
     const res = await authenticatedFetch(url, {
+      ...options,
       method: 'POST',
-      body: data !== undefined ? JSON.stringify(data) : undefined,
+      body: data !== undefined ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
     });
     const payload = await parseApiBody(res);
 

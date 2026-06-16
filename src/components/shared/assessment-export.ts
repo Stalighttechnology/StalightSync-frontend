@@ -15,22 +15,26 @@ export const buildCsv = (results: AssessmentResult[], role: 'company' | 'admin' 
     ]
   } else {
     if (isCampusOrg) {
-      headers = ['Student Name', 'Branch', 'Semester', 'Score %']
+      headers = ['Student Name', 'Branch', 'Semester', 'Interview Name', 'Interview Type', 'Score %']
       rowMapper = (result) => [
         result.student_name,
         result.branch || '--',
         result.semester || '--',
+        result.interview_name || '--',
+        result.type || '--',
         result.score == null ? '--' : result.score,
       ]
     } else {
-      headers = ['Student Name', 'Batch', 'Interview Type', 'Score %']
+      headers = ['Student Name', 'Batch', 'Interview Name', 'Interview Type', 'Score %']
       rowMapper = (result) => [
         result.student_name,
         result.batch || '--',
+        result.interview_name || '--',
         result.type || '--',
         result.score == null ? '--' : result.score,
       ]
     }
+
   }
 
   const rows = results.map(rowMapper)

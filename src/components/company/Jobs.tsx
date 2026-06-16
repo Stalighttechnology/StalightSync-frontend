@@ -77,6 +77,10 @@ interface Stats {
   selected: number;
   applied: number;
   rejected: number;
+  offerReleased: number;
+  offerAccepted: number;
+  offerDeclined: number;
+  offerExpired: number;
 }
 
 interface JobFormState {
@@ -336,6 +340,7 @@ export default function CompanyJobs() {
   const [stats, setStats] = useState<Stats>({
     totalJobs: 0, activeJobs: 0, totalApplications: 0,
     shortlisted: 0, selected: 0, applied: 0, rejected: 0,
+    offerReleased: 0, offerAccepted: 0, offerDeclined: 0, offerExpired: 0,
   });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -391,8 +396,12 @@ export default function CompanyJobs() {
           totalApplications: jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0), 0),
           shortlisted: jobsData.reduce((sum: number, j: Job) => sum + (j.shortlisted_count || 0), 0),
           selected: jobsData.reduce((sum: number, j: Job) => sum + (j.selected_count || 0), 0),
-          applied: jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0) - (j.shortlisted_count || 0) - (j.rejected_count || 0) - (j.selected_count || 0), 0),
+          applied: jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0) - (j.shortlisted_count || 0) - (j.rejected_count || 0) - (j.selected_count || 0) - (j.offer_released_count || 0) - (j.offer_accepted_count || 0) - (j.offer_declined_count || 0) - (j.offer_expired_count || 0), 0),
           rejected: jobsData.reduce((sum: number, j: Job) => sum + (j.rejected_count || 0), 0),
+          offerReleased: jobsData.reduce((sum: number, j: any) => sum + (j.offer_released_count || 0), 0),
+          offerAccepted: jobsData.reduce((sum: number, j: any) => sum + (j.offer_accepted_count || 0), 0),
+          offerDeclined: jobsData.reduce((sum: number, j: any) => sum + (j.offer_declined_count || 0), 0),
+          offerExpired: jobsData.reduce((sum: number, j: any) => sum + (j.offer_expired_count || 0), 0),
         });
       })
       .catch(() => toast.error("Failed to load jobs"))
@@ -615,6 +624,38 @@ export default function CompanyJobs() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Row 3: Offer Management Stats */}
+          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden mt-6">
+            <div className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB]">
+              <h3 className="text-lg font-bold text-[#1F2937] flex items-center gap-2">
+                <div className="p-1.5 bg-[#6C3EF4]/10 rounded-lg text-[#6C3EF4]">
+                  <Award className="w-5 h-5" />
+                </div>
+                Offer Management
+              </h3>
+            </div>
+            <div className="p-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                {[
+                  { label: "Pending Student Response", value: stats.offerReleased, icon: Mail, color: "text-blue-600", bg: "bg-blue-50" },
+                  { label: "Offers Accepted", value: stats.offerAccepted, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+                  { label: "Offers Declined", value: stats.offerDeclined, icon: XCircle, color: "text-red-600", bg: "bg-red-50" },
+                  { label: "Offers Expired", value: stats.offerExpired, icon: Calendar, color: "text-amber-600", bg: "bg-amber-50" },
+                ].map(({ label, value, icon: Icon, color, bg }) => (
+                  <div key={label} className="flex items-center gap-4 group">
+                    <div className={`p-4 rounded-2xl ${bg} transition-transform duration-300 group-hover:scale-110 group-hover:shadow-sm`}>
+                      <Icon className={`w-6 h-6 ${color}`} />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-1">{label}</p>
+                      <h3 className="text-3xl font-extrabold text-[#1F2937] tracking-tight">{value}</h3>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
         </div>
