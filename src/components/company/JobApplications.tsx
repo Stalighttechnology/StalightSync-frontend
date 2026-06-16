@@ -64,6 +64,7 @@ interface Application {
   interview_location: string | null;
   interview_message: string | null;
   applied_at: string;
+  resume_url?: string | null;
 }
 
 interface Job {
@@ -145,7 +146,7 @@ const buildProfileFromApplication = (app: Application): StudentProfile => {
     branch: nestedStudent?.branch || null,
     cgpa: nestedStudent?.cgpa ?? null,
     phone: nestedStudent?.phone || null,
-    resume_url: nestedStudent?.resume_url || null,
+    resume_url: app.resume_url || nestedStudent?.resume_url || null,
     tenth_percentage: nestedStudent?.tenth_percentage ?? null,
     twelfth_percentage: nestedStudent?.twelfth_percentage ?? null,
     batch: nestedStudent?.batch ?? null,
@@ -249,7 +250,7 @@ export default function CompanyJobApplications() {
             application: raw.application || null,
             image: sp.profile_picture_url || u.profile_picture_url || null,
             solved_stats: raw.solved_stats || null,
-            resume_url: sp.resume_url || u.resume_url || null,
+            resume_url: app.resume_url || raw.application?.resume_url || sp.resume_url || u.resume_url || null,
           };
           setProfileDetails((prev) => ({ ...prev, ...merged }));
           return;
