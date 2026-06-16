@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -208,7 +209,9 @@ export default function CompanyJobApplications() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [jobFilter, setJobFilter] = useState("all");
+  const { jobId } = useParams();
+  const navigate = useNavigate();
+  const [jobFilter, setJobFilter] = useState(jobId || "all");
   const [updating, setUpdating] = useState<number | null>(null);
   const [profileApp, setProfileApp] = useState<Application | null>(null);
   const [profileDetails, setProfileDetails] = useState<StudentProfile | null>(null);

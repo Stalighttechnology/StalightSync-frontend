@@ -173,6 +173,7 @@ function App(): ReactElement {
           <Route path="dashboard" element={<CompanyDashboard />} />
           <Route path="candidates" element={<CompanyCandidates />} />
           <Route path="jobs" element={<CompanyJobs />} />
+          <Route path="jobs/:jobId/pipeline" element={<CompanyJobApplications />} />
           <Route path="job-applications" element={<CompanyJobApplications />} />
           <Route path="applications" element={<CompanyApplicationsPage />} />
           <Route path="interviews" element={<CompanyInterviews />} />
