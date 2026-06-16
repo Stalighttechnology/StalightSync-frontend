@@ -474,21 +474,18 @@ export default function AssignBatchesToJobs() {
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Select Batch <span className="text-red-500">*</span>
                       </label>
-                      <Select
-                        value={assignBatchId ? String(assignBatchId) : undefined}
-                        onValueChange={(val) => setAssignBatchId(Number(val))}
+                      <select
+                        value={assignBatchId ? String(assignBatchId) : ""}
+                        onChange={(e) => setAssignBatchId(Number(e.target.value))}
+                        className="flex h-9 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                       >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a batch..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {available.map(b => (
-                            <SelectItem key={b.id} value={String(b.id)}>
-                              {b.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        <option value="" disabled>Select a batch...</option>
+                        {available.map(b => (
+                          <option key={b.id} value={String(b.id)}>
+                            {b.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     {/* Campus batch indicator */}
@@ -519,50 +516,36 @@ export default function AssignBatchesToJobs() {
                           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Branch <span className="text-red-500">*</span>
                           </label>
-                          <Select
-                            value={assignBranch || undefined}
-                            onValueChange={setAssignBranch}
+                          <select
+                            value={assignBranch}
+                            onChange={(e) => setAssignBranch(e.target.value)}
                             disabled={fetchingFilters || availableBranches.length === 0}
+                            className="flex h-9 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                           >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={
-                                  fetchingFilters ? "Loading..." : "Select branch..."
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {availableBranches.map(b => (
-                                <SelectItem key={b} value={b}>{b}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            <option value="" disabled>{fetchingFilters ? "Loading..." : "Select branch..."}</option>
+                            {availableBranches.map(b => (
+                              <option key={b} value={b}>{b}</option>
+                            ))}
+                          </select>
                         </div>
 
                         <div className="space-y-2 flex-1">
                           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Semester <span className="text-red-500">*</span>
                           </label>
-                          <Select
-                            value={assignSemester || undefined}
-                            onValueChange={setAssignSemester}
+                          <select
+                            value={assignSemester}
+                            onChange={(e) => setAssignSemester(e.target.value)}
                             disabled={fetchingFilters || availableSemesters.length === 0}
+                            className="flex h-9 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                           >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={
-                                  fetchingFilters ? "Loading..." : "Select semester..."
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {availableSemesters.map(s => (
-                                <SelectItem key={String(s)} value={String(s)}>
-                                  Semester {s}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            <option value="" disabled>{fetchingFilters ? "Loading..." : "Select semester..."}</option>
+                            {availableSemesters.map(s => (
+                              <option key={String(s)} value={String(s)}>
+                                Semester {s}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       </div>
                     )}

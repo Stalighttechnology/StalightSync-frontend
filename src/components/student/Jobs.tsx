@@ -38,6 +38,7 @@ interface Job {
   deadline: string;
   custom_fields: { label: string; type: string; required: boolean }[];
   company_name: string;
+  company_logo_url?: string;
   applicant_count: number;
   created_at: string;
   has_applied?: boolean;
@@ -252,8 +253,12 @@ export default function StudentJobs() {
                       {/* Card Header */}
                       <div className="flex justify-between items-start gap-4 mb-5">
                         <div className="flex items-center gap-4 min-w-0">
-                          <div className="p-3 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex-shrink-0">
-                            <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                          <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 overflow-hidden">
+                            {job.company_logo_url ? (
+                              <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-contain p-1" />
+                            ) : (
+                              <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                            )}
                           </div>
                           <div className="min-w-0">
                             <h3 className="text-lg font-bold text-[#1F2937] truncate tracking-tight">
@@ -362,8 +367,12 @@ export default function StudentJobs() {
               
               <DialogHeader className="p-6 border-b border-[#E5E7EB] bg-white">
                 <DialogTitle className="flex items-center gap-4">
-                  <div className="p-3 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB]">
-                    <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                  <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {selectedJob.company_logo_url ? (
+                      <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-contain p-1" />
+                    ) : (
+                      <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                    )}
                   </div>
                   <div className="text-left min-w-0">
                     <span className="block text-lg font-bold text-[#1F2937] leading-tight truncate">
