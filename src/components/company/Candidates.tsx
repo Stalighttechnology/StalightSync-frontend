@@ -183,28 +183,7 @@ function CandidateRow({ candidate, jobs }: { candidate: Candidate; jobs: Job[] }
       {/* Expanded profile panel */}
       {expanded && (
         <div className="border-t border-gray-100 bg-gray-50 p-5 space-y-5">
-          {/* Batch Information */}
-          {candidate.batch_name && (
-            <div className="bg-violet-50 p-4 rounded-xl border border-violet-100">
-              <p className="text-xs font-semibold text-violet-600 uppercase tracking-wider flex items-center gap-1.5 mb-3">
-                <GraduationCap className="w-3.5 h-3.5" /> Batch Information
-              </p>
-              <div className="grid grid-cols-3 gap-3 text-sm">
-                <div>
-                  <p className="text-xs text-violet-500 font-semibold">Year</p>
-                  <p className="text-gray-800 font-medium mt-0.5">{candidate.batch_year}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-violet-500 font-semibold">Department</p>
-                  <p className="text-gray-800 font-medium mt-0.5">{candidate.batch_department}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-violet-500 font-semibold">Section</p>
-                  <p className="text-gray-800 font-medium mt-0.5">{candidate.batch_section}</p>
-                </div>
-              </div>
-            </div>
-          )}
+
 
           {/* Job Applications Status */}
           {applicationStatus.length > 0 && (
@@ -460,28 +439,7 @@ export default function CompanyCandidates() {
         )}
       </div>
 
-      {/* Required Skills banner */}
-      {requiredSkills.length > 0 && (
-        <div className="bg-violet-50 border-2 border-violet-200 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] rounded-lg">
-              <Target className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-violet-900 text-sm mb-2">
-                Required Skills for {company?.jobRole || "assigned jobs"}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {requiredSkills.map((s) => (
-                  <span key={s} className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white text-xs px-2.5 py-1 rounded-md font-medium">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+
 
       {/* Search and Filters */}
       <div className="space-y-4">
