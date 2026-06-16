@@ -383,12 +383,6 @@ export default function CompanyJobApplications() {
     let matchStatus = false;
     if (statusFilter === "all") {
       matchStatus = true;
-    } else if (statusFilter === "offer") {
-      const isOffer = ["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(a.status);
-      if (isOffer) {
-        if (offerSubFilter === "all") matchStatus = true;
-        else matchStatus = a.status === offerSubFilter;
-      }
     } else {
       matchStatus = a.status === statusFilter;
     }
@@ -397,12 +391,20 @@ export default function CompanyJobApplications() {
     return matchSearch && matchStatus && matchJob;
   });
 
-  const counts: Record<string, number> = { all: apps.length, applied: 0, shortlisted: 0, selected: 0, offer: 0, auto_closed: 0, rejected: 0 };
+  const counts: Record<string, number> = { 
+    all: apps.length, 
+    applied: 0, 
+    shortlisted: 0, 
+    selected: 0, 
+    rejected: 0,
+    offer_released: 0,
+    offer_accepted: 0,
+    offer_declined: 0,
+    offer_expired: 0
+  };
   apps.forEach((a) => { 
-    if (["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(a.status)) {
-      counts.offer++;
-    } else {
-      counts[a.status] = (counts[a.status] || 0) + 1; 
+    if (counts[a.status] !== undefined) {
+      counts[a.status]++;
     }
   });
 
@@ -434,12 +436,14 @@ export default function CompanyJobApplications() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {([
-          { key: "applied", label: "Applied", iconBg: "bg-amber-100", icon: Send, color: "text-amber-600" },
-          { key: "shortlisted", label: "Shortlisted", iconBg: "bg-violet-100", icon: Star, color: "text-violet-600" },
+          { key: "applied", label: "Applied", iconBg: "bg-gray-100", icon: Send, color: "text-gray-600" },
+          { key: "shortlisted", label: "Shortlisted", iconBg: "bg-amber-100", icon: Star, color: "text-amber-600" },
           { key: "selected", label: "Selected", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
-          { key: "offer", label: "Offer", iconBg: "bg-blue-100", icon: Award, color: "text-blue-600" },
-          { key: "auto_closed", label: "Auto Closed", iconBg: "bg-gray-100", icon: XCircle, color: "text-gray-500" },
           { key: "rejected", label: "Rejected", iconBg: "bg-red-100", icon: XCircle, color: "text-red-500" },
+          { key: "offer_released", label: "Offers Released", iconBg: "bg-blue-100", icon: Mail, color: "text-blue-600" },
+          { key: "offer_accepted", label: "Offers Accepted", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
+          { key: "offer_declined", label: "Offers Declined", iconBg: "bg-red-100", icon: XCircle, color: "text-red-600" },
+          { key: "offer_expired", label: "Offers Expired", iconBg: "bg-amber-100", icon: Calendar, color: "text-amber-600" },
         ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
           <div
             key={key}
@@ -471,21 +475,22 @@ export default function CompanyJobApplications() {
             className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
-        
-        {statusFilter === "offer" && (
-          <select
-            value={offerSubFilter}
-            onChange={(e) => setOfferSubFilter(e.target.value)}
-            className="h-10 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 focus:ring-2 focus:ring-blue-300 focus:border-blue-400 transition-all font-medium"
-          >
-            <option value="all">All Offers</option>
-            <option value="offer_released">Awaiting Response</option>
-            <option value="offer_accepted">Accepted</option>
-            <option value="offer_declined">Declined</option>
-            <option value="offer_expired">Expired</option>
-          </select>
-        )}
-
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium"
+        >
+          <option value="all">All Statuses</option>
+          <option value="applied">Applied</option>
+          <option value="shortlisted">Shortlisted</option>
+          <option value="selected">Selected</option>
+          <option value="rejected">Rejected</option>
+          <option value="offer_released">Offers Released</option>
+          <option value="offer_accepted">Offers Accepted</option>
+          <option value="offer_declined">Offers Declined</option>
+          <option value="offer_expired">Offers Expired</option>
+          <option value="auto_closed">Auto Closed</option>
+        </select>
         <select
           value={jobFilter}
           onChange={(e) => setJobFilter(e.target.value)}
@@ -855,6 +860,71 @@ export default function CompanyJobApplications() {
                         <Award className="h-3.5 w-3.5 text-violet-500" /> Certifications
                       </h3>
                       {renderField(profileDetails.certifications)}
+                    </div>
+                    <Separator className="bg-gray-100" />
+                  </>
+                )}
+
+                {/* Offer Information Section */}
+                {["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(profileApp?.status || "") && (
+                  <>
+                    <div className="space-y-4">
+                      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                        <Award className="h-3.5 w-3.5 text-violet-500" /> Offer Information
+                      </h3>
+                      
+                      <div className="rounded-xl bg-violet-50/50 border border-violet-100 p-5 space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Offer Status</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">
+                              {profileApp?.status === "offer_released" ? "Awaiting Student Response" : 
+                               profileApp?.status === "offer_accepted" ? "Student Accepted" :
+                               profileApp?.status === "offer_declined" ? "Student Declined" :
+                               profileApp?.status === "offer_expired" ? "Offer Expired" : ""}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">CTC</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">{profileApp?.offer_ctc || "N/A"}</p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Location</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">{profileApp?.offer_location || "N/A"}</p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Joining Date</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">
+                              {profileApp?.offer_joining_date ? new Date(profileApp.offer_joining_date).toLocaleDateString() : "N/A"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Expiry Date</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">
+                              {profileApp?.offer_expiry_date ? new Date(profileApp.offer_expiry_date).toLocaleDateString() : "N/A"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {profileApp?.status === "offer_declined" && (
+                          <div className="mt-2 p-3 bg-red-50 border border-red-100 rounded-lg">
+                            <p className="text-sm font-medium text-red-700">Student declined the offer.</p>
+                          </div>
+                        )}
+                        {profileApp?.status === "offer_expired" && (
+                          <div className="mt-2 p-3 bg-amber-50 border border-amber-100 rounded-lg">
+                            <p className="text-sm font-medium text-amber-700">Offer expired before student response.</p>
+                          </div>
+                        )}
+
+                        {profileApp?.offer_letter_url && (
+                          <div className="mt-4 pt-4 border-t border-violet-100">
+                            <a href={profileApp.offer_letter_url} target="_blank" rel="noreferrer" className="inline-flex text-xs font-semibold text-violet-600 hover:text-violet-700 bg-violet-100 hover:bg-violet-200 px-3 py-1.5 rounded-lg transition-colors items-center gap-1.5">
+                              <Eye className="w-3.5 h-3.5" /> View Offer Letter
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <Separator className="bg-gray-100" />
                   </>

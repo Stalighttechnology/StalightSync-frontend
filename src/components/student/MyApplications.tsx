@@ -221,9 +221,21 @@ export default function StudentMyApplications() {
       });
   };
 
-  const counts = { applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
+  const counts: Record<string, number> = { 
+    applied: 0, 
+    shortlisted: 0, 
+    selected: 0, 
+    rejected: 0,
+    offer_released: 0,
+    offer_accepted: 0,
+    offer_declined: 0,
+    offer_expired: 0,
+    auto_closed: 0
+  };
   apps.forEach((a) => {
-    counts[a.status] = (counts[a.status] || 0) + 1;
+    if (counts[a.status] !== undefined) {
+      counts[a.status]++;
+    }
   });
 
   return (
