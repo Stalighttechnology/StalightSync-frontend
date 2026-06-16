@@ -35,7 +35,9 @@ import AdminManageInterviews from '@/components/admin/ManageInterviews'
 import AdminManageUsers from '@/components/admin/ManageUsers'
 import AdminProfile from '@/components/admin/Profile'
 import BatchAdminAssignInterview from '@/components/batch-admin/AssignInterview'
-import BatchAdminAssessmentResults from '@/components/batch-admin/AssessmentResults'
+import AdminAssessmentResults from '@/components/admin/AdminAssessmentResults'
+import BatchAdminAssessmentResults from '@/components/batch-admin/BatchAdminAssessmentResults'
+import CompanyAssessmentResults from '@/components/company/CompanyAssessmentResults'
 import BatchAdminCreateInterview from '@/components/batch-admin/CreateInterview'
 import BatchAdminManageInterviews from '@/components/batch-admin/ManageInterviews'
 import BatchAdminManageStudents from '@/components/batch-admin/ManageStudents'
@@ -139,6 +141,7 @@ function App(): ReactElement {
           <Route path="company-requests" element={<CompanyRequests />} />
           <Route path="assign-candidates" element={<AssignCompanyCandidates />} />
           <Route path="company-process" element={<CompanyProcess />} />
+          <Route path="assessment-results" element={<AdminAssessmentResults />} />
         </Route>
         <Route
           path="/batch-admin"
@@ -177,7 +180,7 @@ function App(): ReactElement {
           <Route path="create-interview" element={<BatchAdminCreateInterview />} />
           <Route path="assign-interview" element={<CompanyAssignInterview />} />
           <Route path="manage-interviews" element={<BatchAdminManageInterviews />} />
-          <Route path="assessment-results" element={<BatchAdminAssessmentResults />} />
+          <Route path="assessment-results" element={<CompanyAssessmentResults />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

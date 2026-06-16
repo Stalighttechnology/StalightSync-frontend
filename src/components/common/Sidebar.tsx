@@ -33,6 +33,7 @@ const ADMIN_NAV = [
   { value: "Create Interview", to: "/admin/create-interview", icon: FilePlus },
   { value: "Assign Interview", to: "/admin/assign-interview", icon: CalendarCheck },
   { value: "Manage Interviews", to: "/admin/manage-interviews", icon: ClipboardList },
+  { value: "Assessment Results", to: "/admin/assessment-results", icon: BarChart },
   { value: "Manage Users", to: "/admin/manage-users", icon: Users },
   { value: "Profile", to: "/admin/profile", icon: User },
 ];

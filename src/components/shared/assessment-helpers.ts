@@ -1,0 +1,44 @@
+import { AssessmentResult } from './assessment-types';
+
+export const formatDate = (value: string | null) => {
+  if (!value) return 'N/A'
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return 'N/A'
+  return parsed.toLocaleDateString('en-US', { 
+    month: 'short', 
+    day: 'numeric', 
+    year: 'numeric' 
+  })
+}
+
+export const normalizeResult = (item: any): AssessmentResult => {
+  const rawScore = item?.score
+  const score = rawScore == null || rawScore === '' ? null : Number(rawScore)
+
+  return {
+    id: String(item?.id ?? ''),
+    student_name: item?.student_name ?? item?.studentName ?? 'Unknown Student',
+    email: item?.email ?? item?.studentEmail ?? 'No email',
+    type: item?.type ?? item?.interview_type ?? 'Unknown',
+    score: Number.isFinite(score as number) ? (score as number) : null,
+    total_questions: Number(item?.total_questions ?? item?.totalQuestions ?? 0) || 0,
+    correct_answers: item?.correct_answers ?? null,
+    date: item?.date ?? item?.completedAt ?? null,
+    duration: Number(item?.duration ?? 0) || 0,
+    status: item?.status ?? 'Completed',
+    job_name: item?.job_name,
+    organization_name: item?.organization_name,
+    student_id: item?.student_id,
+    job_id: item?.job_id,
+    branch: item?.branch,
+    semester: item?.semester,
+    batch: item?.batch,
+    is_campus_org: item?.is_campus_org,
+  }
+}
+
+export const getScoreColor = (percentage: number) => {
+  if (percentage >= 80) return 'text-green-600 dark:text-green-400'
+  if (percentage >= 60) return 'text-yellow-600 dark:text-yellow-400'
+  return 'text-red-600 dark:text-red-400'
+}
