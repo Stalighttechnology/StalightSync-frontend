@@ -79,10 +79,16 @@ export default function StudentJobs() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [applying, setApplying] = useState(false);
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
+  const [resumes, setResumes] = useState<any[]>([]);
+  const [selectedResumeId, setSelectedResumeId] = useState<number | string>("");
 
   useEffect(() => {
-    Promise.all([API.get("/jobs/"), API.get("/student/job-applications/")])
-      .then(([jobsRes, appsRes]) => {
+    Promise.all([
+      API.get("/jobs/"),
+      API.get("/student/job-applications/"),
+      API.get("/profile/get/")
+    ])
+      .then(([jobsRes, appsRes, profileRes]) => {
         const jobsList = jobsRes.data.jobs || [];
         setJobs(jobsList);
         const appliedIds: AppliedSet = {};
@@ -102,6 +108,17 @@ export default function StudentJobs() {
           }
         });
         setApplied(appliedIds);
+
+        // Resumes list
+        const profile = profileRes.data.profile || {};
+        const resumesList = profile.resumes || [];
+        setResumes(resumesList);
+        const defaultResume = resumesList.find((r: any) => r.is_default);
+        if (defaultResume) {
+          setSelectedResumeId(defaultResume.id);
+        } else if (resumesList.length > 0) {
+          setSelectedResumeId(resumesList[0].id);
+        }
       })
       .catch(() => toast.error("Failed to load jobs"))
       .finally(() => setLoading(false));
@@ -114,14 +131,36 @@ export default function StudentJobs() {
       initial[f.label] = "";
     });
     setCustomAnswers(initial);
+
+    // Refresh resumes on opening apply dialog
+    API.get("/profile/get/").then((profileRes) => {
+      const profile = profileRes.data.profile || {};
+      const resumesList = profile.resumes || [];
+      setResumes(resumesList);
+      const defaultResume = resumesList.find((r: any) => r.is_default);
+      if (defaultResume) {
+        setSelectedResumeId(defaultResume.id);
+      } else if (resumesList.length > 0) {
+        setSelectedResumeId(resumesList[0].id);
+      }
+    }).catch(console.error);
   };
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedJob) return;
+
+    if (resumes.length === 0) {
+      toast.error("Please upload at least one resume in your profile before applying.");
+      return;
+    }
+
     setApplying(true);
     try {
-      await API.post(`/jobs/${selectedJob.id}/apply/`, { custom_answers: customAnswers });
+      await API.post(`/jobs/${selectedJob.id}/apply/`, {
+        custom_answers: customAnswers,
+        resume_id: selectedResumeId
+      });
       toast.success(`Applied to ${selectedJob.title}!`);
       setApplied((prev) => ({ ...prev, [selectedJob.id]: true }));
       setSelectedJob(null);
@@ -431,6 +470,36 @@ export default function StudentJobs() {
                   <p className="text-xs font-medium text-[#6B7280] leading-relaxed">
                     Your platform profile (skills, education, and projects) will be attached securely and automatically.
                   </p>
+                </div>
+
+                {/* Resume Selection */}
+                <div className="space-y-2 pt-4 border-t border-[#E5E7EB]">
+                  <Label className="text-sm font-semibold text-[#1F2937]">
+                    Select Resume/CV <span className="text-[#9333ea]">*</span>
+                  </Label>
+                  {resumes.length > 0 ? (
+                    <select
+                      value={selectedResumeId}
+                      onChange={(e) => setSelectedResumeId(e.target.value)}
+                      className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer"
+                      required
+                    >
+                      {resumes.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} {r.is_default ? "(Default)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-220 p-4 rounded-xl flex flex-col gap-2">
+                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                        You have not uploaded any resumes yet.
+                      </p>
+                      <p className="text-[11px] text-[#6B7280]">
+                        Please upload at least one resume on your Profile page before applying.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Dynamic Fields */}

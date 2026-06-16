@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   User, Briefcase, Code, Award, GraduationCap,
   Lock, Edit3, Sparkles, Save, Camera, Loader2,
-  Phone, Mail, MapPin, Hash, CheckCircle2, ChevronRight, FileText, Upload
+  Phone, Mail, MapPin, Hash, CheckCircle2, ChevronRight, FileText, Upload, Trash2
 } from "lucide-react";
 import { apiFetch, getCurrentUser } from "@/lib/api";
 import { toast } from "sonner";
@@ -218,6 +218,7 @@ const CompleteProfile = () => {
           resume_url: result.resume_url
         }));
         await syncLocalUserData();
+        await loadProfile();
       } else {
         const err = await response.json();
         toast.error(err.error || "Failed to upload resume");
@@ -227,6 +228,44 @@ const CompleteProfile = () => {
       toast.error("Error uploading resume.");
     } finally {
       setUploadingResume(false);
+    }
+  };
+
+  const handleDeleteResume = async (resumeId: number) => {
+    try {
+      const response = await apiFetch(`/profile/delete-resume/${resumeId}/`, {
+        method: "DELETE"
+      });
+      if (response.ok) {
+        toast.success("Resume deleted successfully!");
+        await loadProfile();
+        await syncLocalUserData();
+      } else {
+        const err = await response.json();
+        toast.error(err.error || "Failed to delete resume");
+      }
+    } catch (error) {
+      console.error("Error deleting resume:", error);
+      toast.error("Error deleting resume.");
+    }
+  };
+
+  const handleSetDefaultResume = async (resumeId: number) => {
+    try {
+      const response = await apiFetch(`/profile/set-default-resume/${resumeId}/`, {
+        method: "POST"
+      });
+      if (response.ok) {
+        toast.success("Default resume updated!");
+        await loadProfile();
+        await syncLocalUserData();
+      } else {
+        const err = await response.json();
+        toast.error(err.error || "Failed to set default resume");
+      }
+    } catch (error) {
+      console.error("Error setting default resume:", error);
+      toast.error("Error setting default resume.");
     }
   };
 
@@ -855,28 +894,57 @@ const CompleteProfile = () => {
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Resume / CV Document</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-2 space-y-4">
-                  {userData?.resume_url ? (
-                    <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-purple-50/30 dark:bg-purple-950/10 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/30">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-xl">
-                          <FileText className="w-6 h-6 text-[#7c3aed] dark:text-purple-300" />
+                  {userData?.resumes && userData.resumes.length > 0 ? (
+                    <div className="space-y-3">
+                      {userData.resumes.map((res: any) => (
+                        <div key={res.id} className={`flex flex-col sm:flex-row gap-3 items-center justify-between p-4 rounded-2xl border transition-all duration-200 ${res.is_default ? 'bg-purple-50/40 dark:bg-purple-950/10 border-purple-200 dark:border-purple-900/40' : 'bg-slate-50/50 dark:bg-slate-950/10 border-slate-150 dark:border-slate-800'}`}>
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className={`p-2 rounded-xl ${res.is_default ? 'bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] dark:text-purple-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                              <FileText className="w-6 h-6" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">{res.name || 'Resume Document'}</p>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <p className="text-[10px] text-slate-400">{new Date(res.created_at).toLocaleDateString()}</p>
+                                {res.is_default && (
+                                  <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 text-[9px] px-1.5 py-0">Default</Badge>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 flex-shrink-0">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => window.open(res.resume_url, '_blank')}
+                              className="rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs cursor-pointer"
+                            >
+                              View
+                            </Button>
+                            {!res.is_default && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleSetDefaultResume(res.id)}
+                                className="rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 h-8 text-xs cursor-pointer"
+                              >
+                                Set Default
+                              </Button>
+                            )}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteResume(res.id)}
+                              className="rounded-xl text-red-550 hover:text-red-650 hover:bg-red-50 dark:hover:bg-red-950/25 h-8 w-8 p-0 cursor-pointer flex items-center justify-center border-none"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">Your Resume / CV</p>
-                          <p className="text-[10px] text-slate-400">Uploaded and active</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => window.open(userData.resume_url, '_blank')}
-                          className="rounded-xl border-slate-250 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 px-4 cursor-pointer"
-                        >
-                          View Document
-                        </Button>
-                      </div>
+                      ))}
                     </div>
                   ) : (
                     <div className="text-center py-6 border-2 border-dashed border-slate-250 dark:border-slate-800 rounded-2xl">
@@ -884,32 +952,38 @@ const CompleteProfile = () => {
                     </div>
                   )}
 
-                  <div className="space-y-2">
-                    <Label className="text-xs text-slate-500 font-bold dark:text-slate-400">Upload new resume</Label>
-                    <label className="flex items-center justify-center gap-3 cursor-pointer border-2 border-dashed border-purple-200 dark:border-purple-900/60 rounded-2xl px-4 py-6 hover:bg-[#f3e8ff]/20 dark:hover:bg-purple-900/10 hover:border-purple-400 dark:hover:border-purple-800 transition-all duration-200">
-                      {uploadingResume ? (
-                        <>
-                          <Loader2 className="w-5 h-5 text-purple-500 animate-spin" />
-                          <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Uploading to R2...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-5 h-5 text-[#7c3aed]" />
-                          <div>
-                            <p className="text-sm font-bold text-[#7c3aed] dark:text-purple-400">Click to upload new Resume/CV</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
-                          </div>
-                        </>
-                      )}
-                      <input
-                        type="file"
-                        accept=".pdf,.doc,.docx"
-                        className="hidden"
-                        disabled={uploadingResume}
-                        onChange={handleResumeUpload}
-                      />
-                    </label>
-                  </div>
+                  {!userData?.resumes || userData.resumes.length < 5 ? (
+                    <div className="space-y-2">
+                      <Label className="text-xs text-slate-500 font-bold dark:text-slate-400">Upload new resume</Label>
+                      <label className="flex items-center justify-center gap-3 cursor-pointer border-2 border-dashed border-purple-200 dark:border-purple-900/60 rounded-2xl px-4 py-6 hover:bg-[#f3e8ff]/20 dark:hover:bg-purple-900/10 hover:border-purple-400 dark:hover:border-purple-800 transition-all duration-200">
+                        {uploadingResume ? (
+                          <>
+                            <Loader2 className="w-5 h-5 text-purple-500 animate-spin" />
+                            <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Uploading to R2...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-5 h-5 text-[#7c3aed]" />
+                            <div>
+                              <p className="text-sm font-bold text-[#7c3aed] dark:text-purple-400">Click to upload new Resume/CV</p>
+                              <p className="text-[10px] text-slate-400 mt-0.5">PDF, DOC, DOCX up to 10MB</p>
+                            </div>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept=".pdf,.doc,.docx"
+                          className="hidden"
+                          disabled={uploadingResume}
+                          onChange={handleResumeUpload}
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-amber-500 font-medium bg-amber-50 dark:bg-amber-950/20 border border-amber-200 p-3 rounded-xl">
+                      Maximum of 5 resumes reached. Please delete one of your older resumes if you want to upload a different one.
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
