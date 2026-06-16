@@ -301,9 +301,10 @@ function SkillsPerformanceChart({
   );
 }
 
-function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
+function LeaderBoard({ leaderboard, userRanking }: { leaderboard?: any[]; userRanking?: { rank: number | null; score: number } | null }) {
   const [visibleIndex, setVisibleIndex] = useState(-1);
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardUser[]>([]);
+  const [myRanking, setMyRanking] = useState<{ rank: number | null; score: number } | null>(null);
 
   useEffect(() => {
     const delays = [300, 600, 900];
@@ -315,12 +316,21 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
     fetchLeaderboardData();
   }, []);
 
+  useEffect(() => {
+    if (userRanking) {
+      setMyRanking(userRanking);
+    }
+  }, [userRanking]);
+
   const fetchLeaderboardData = async () => {
     try {
       const response = await apiFetch('/leaderboard/');
       const data = await response.json();
-      // Backend now returns sorted data with total_score as already-calculated percentage
-      const students = (data || [])
+      
+      const leaderboardList = Array.isArray(data) ? data : (data.leaderboard || []);
+      const userRank = Array.isArray(data) ? null : (data.user_ranking || null);
+
+      const students = leaderboardList
         .filter((u: any) => (u.role || '').toLowerCase() === 'student');
 
       setLeaderboardData(
@@ -340,10 +350,14 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
             id: String(u.id ?? ''),
             name: u.name ?? u.first_name ?? u.username ?? null,
             image: imageResolved,
-            totalScore: u.total_score // Use score directly
+            totalScore: u.total_score
           };
         })
       );
+      
+      if (userRank) {
+        setMyRanking(userRank);
+      }
     } catch (error) {
       console.error('Error fetching leaderboard data:', error);
       setLeaderboardData([]);
@@ -377,38 +391,58 @@ function LeaderBoard({ leaderboard }: { leaderboard?: any[] }) {
   return (
     <Card className="flex z-10 flex-col h-[390px] rounded-3xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl lg:col-span-2 xl:col-span-1">
         <CardHeader className="items-center pb-0">
-          <CardTitle className="text-gray-900 dark:text-white">Leader Boards</CardTitle>
+          <CardTitle className="text-gray-900 dark:text-white">Batch Leaderboard</CardTitle>
         </CardHeader>
-        <CardContent className="items-center flex justify-center flex-col px-4 sm:px-6 md:px-8 w-full gap-2.5 mt-2">
-          {items.length > 0 ? (
-            items.map((item, index) => (
-              <div
-                key={`${item.id}-${index}`}
-                className={`relative ${item.z} w-full max-w-sm mx-auto px-4 py-3 flex items-center justify-between rounded-2xl text-white text-sm md:text-base lg:text-lg transition-all duration-500 ease-out transform
-                  ${visibleIndex >= index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-                `}
-                style={{ backgroundColor: item.bg }}
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
-                    {item.image ? (
-                      <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="bg-white/20 rounded-full w-full h-full flex items-center justify-center text-xs font-bold">?</div>
-                    )}
+        <CardContent className="items-center flex justify-center flex-col px-4 sm:px-6 md:px-8 w-full gap-2.5 mt-2 flex-1">
+          <div className="w-full flex-1 flex flex-col justify-center gap-2.5">
+            {items.length > 0 ? (
+              items.map((item, index) => (
+                <div
+                  key={`${item.id}-${index}`}
+                  className={`relative ${item.z} w-full max-w-sm mx-auto px-4 py-2.5 flex items-center justify-between rounded-2xl text-white text-sm md:text-base lg:text-lg transition-all duration-500 ease-out transform
+                    ${visibleIndex >= index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
+                  `}
+                  style={{ backgroundColor: item.bg }}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+                      {item.image ? (
+                        <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="bg-white/20 rounded-full w-full h-full flex items-center justify-center text-xs font-bold">?</div>
+                      )}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px] text-sm">{item.label}</span>
+                      <span className="text-xs text-white/80 font-medium">{item.score} Points</span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px]">{item.label}</span>
-                    <span className="text-xs text-white/80 font-medium">{item.score} Points</span>
+                  <div className="flex items-center flex-shrink-0">
+                    <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-10 md:h-10 object-contain' alt="medal" />
                   </div>
                 </div>
-                <div className="flex items-center flex-shrink-0">
-                  <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-12 md:h-12 object-contain' alt="medal" />
+              ))
+            ) : (
+              <div className="text-center text-gray-500 dark:text-gray-400">No data available</div>
+            )}
+          </div>
+
+          {/* Your Ranking Section */}
+          {myRanking && (
+            <div className="w-full max-w-sm mx-auto mt-2 pt-2.5 border-t border-gray-200/50 dark:border-gray-700/50">
+              <h4 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5 text-center">Your Ranking</h4>
+              <div className="flex justify-between items-center bg-purple-600/10 dark:bg-purple-400/10 border border-purple-500/20 rounded-xl px-4 py-1.5 text-xs text-gray-800 dark:text-gray-200">
+                <div className="flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                  <span className="font-medium">Rank:</span>
+                  <span className="font-bold text-purple-700 dark:text-purple-400">#{myRanking.rank ?? '-'}</span>
+                </div>
+                <div>
+                  <span className="font-medium">Points:</span>
+                  <span className="font-bold ml-1 text-purple-700 dark:text-purple-400">{myRanking.score ?? 0}</span>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="text-center text-gray-500 dark:text-gray-400">No data available</div>
+            </div>
           )}
         </CardContent>
     </Card>
@@ -745,6 +779,7 @@ const Dashboard = () => {
             problemSubmissions: bundle.problem_submissions || [],
             stats: bundle.user_stats || {},
             leaderboard: bundle.leaderboard || [],
+            userRanking: bundle.user_ranking || null,
           });
         }
       } catch (error) {
@@ -868,7 +903,7 @@ const Dashboard = () => {
               feedBack={Data?.feedBack || []}
               interviews={Data?.interviews || []}
             />
-            <LeaderBoard leaderboard={Data?.leaderboard} />
+            <LeaderBoard leaderboard={Data?.leaderboard} userRanking={Data?.userRanking} />
           </div>
 
           {/* Premium Daily Inspiration Section - Elegant Theme */}
