@@ -25,7 +25,8 @@ import { toast } from 'sonner'
 /* ------------------------------------------------------------------ */
 
 interface OrgOption { id: number; name: string }
-interface JobOption { id: number; title: string }
+interface JobOption { id: number; title: string; org_id?: number }
+interface InterviewOption { id: number; name: string; job_id?: number; org_id?: number }
 
 /* ------------------------------------------------------------------ */
 /* Debounce hook                                                        */
@@ -170,6 +171,15 @@ const ResultCard = ({ result, selected, onToggle, onShortlist, isShortlisting }:
           </span>
         </div>
 
+        {/* Interview Name */}
+        <div className="flex flex-col gap-1">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Interview Name</span>
+          <span className="text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1">
+            <Layers className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <span className="truncate max-w-[140px]">{result.interview_name || result.type || '—'}</span>
+          </span>
+        </div>
+
         {/* Date — pushed right */}
         <div className="flex flex-col gap-1 sm:ml-auto">
           <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Date</span>
@@ -214,10 +224,11 @@ const CompanyAssessmentResults = () => {
   const [stats, setStats]               = useState<AssessmentStats>(emptyStats)
   const [organizations, setOrganizations] = useState<OrgOption[]>([])
   const [jobs, setJobs]                 = useState<JobOption[]>([])
+  const [interviews, setInterviews]     = useState<InterviewOption[]>([])
 
   const [orgFilter, setOrgFilter]                     = useState('all')
   const [jobFilter, setJobFilter]                     = useState('all')
-  const [interviewNameFilter, setInterviewNameFilter] = useState('')
+  const [interviewFilter, setInterviewFilter]         = useState('all')
   const [thresholdFilter, setThresholdFilter]         = useState('all')
   const [searchInput, setSearchInput]                 = useState('')
 
@@ -236,7 +247,7 @@ const CompanyAssessmentResults = () => {
     setPage(1)
     fetchResults(1)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orgFilter, jobFilter, thresholdFilter, interviewNameFilter, debouncedSearch])
+  }, [orgFilter, jobFilter, thresholdFilter, interviewFilter, debouncedSearch])
 
   useEffect(() => {
     if (page > 1) fetchResults(page)
@@ -254,7 +265,7 @@ const CompanyAssessmentResults = () => {
       if (orgFilter !== 'all')       params.set('org_id',         orgFilter)
       if (jobFilter !== 'all')       params.set('job_id',         jobFilter)
       if (thresholdFilter !== 'all') params.set('threshold',      thresholdFilter)
-      if (interviewNameFilter)       params.set('interview_name', interviewNameFilter)
+      if (interviewFilter !== 'all') params.set('interview_id',   interviewFilter)
       if (debouncedSearch)           params.set('search',         debouncedSearch)
       params.set('page', String(pageNumber))
 
@@ -268,6 +279,7 @@ const CompanyAssessmentResults = () => {
       setResults(normalized)
       setOrganizations(Array.isArray(data?.organizations) ? data.organizations : [])
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
+      setInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
       setPage(data?.page ?? pageNumber)
       setTotalPages(data?.total_pages ?? 1)
       setSelectedIds(new Set()) // clear selection on page change
@@ -281,7 +293,7 @@ const CompanyAssessmentResults = () => {
       })
     } catch (err) {
       console.error('Error fetching assessment results:', err)
-      setResults([]); setOrganizations([]); setJobs([]); setStats(emptyStats)
+      setResults([]); setOrganizations([]); setJobs([]); setInterviews([]); setStats(emptyStats)
     } finally {
       setLoading(false)
     }
@@ -354,12 +366,12 @@ const CompanyAssessmentResults = () => {
 
   const clearAllFilters = () => {
     setOrgFilter('all'); setJobFilter('all')
-    setThresholdFilter('all'); setInterviewNameFilter(''); setSearchInput('')
+    setThresholdFilter('all'); setInterviewFilter('all'); setSearchInput('')
   }
 
   const hasActiveFilters =
     orgFilter !== 'all' || jobFilter !== 'all' ||
-    thresholdFilter !== 'all' || interviewNameFilter !== '' || searchInput !== ''
+    thresholdFilter !== 'all' || interviewFilter !== 'all' || searchInput !== ''
 
   /* ---------------------------------------------------------------- */
   /* Render                                                            */
@@ -402,32 +414,15 @@ const CompanyAssessmentResults = () => {
 
             <div className="flex flex-wrap gap-3 flex-1">
 
-              {/* Search */}
-              <div className="relative flex-1 min-w-[200px] max-w-xs">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Search by name or email…"
-                  value={searchInput}
-                  onChange={e => setSearchInput(e.target.value)}
-                  className="pl-9 pr-9 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
-                />
-                {searchInput && (
-                  <button
-                    onClick={() => setSearchInput('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+
 
               {/* Organization */}
-              <Select value={orgFilter} onValueChange={v => { setOrgFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[168px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
-                  <SelectValue placeholder="All Organizations" />
+              <Select value={orgFilter} onValueChange={v => { setOrgFilter(v); setJobFilter('all'); setInterviewFilter('all'); setPage(1) }}>
+                <SelectTrigger className="w-[180px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
+                  <SelectValue placeholder="Select Organization" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Organizations</SelectItem>
+                  <SelectItem value="all">Select Organization</SelectItem>
                   {organizations.map(org => (
                     <SelectItem key={org.id} value={String(org.id)}>
                       <span className="flex items-center gap-1.5">
@@ -440,17 +435,35 @@ const CompanyAssessmentResults = () => {
               </Select>
 
               {/* Job Role */}
-              <Select value={jobFilter} onValueChange={v => { setJobFilter(v); setPage(1) }}>
-                <SelectTrigger className="w-[160px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400">
-                  <SelectValue placeholder="All Jobs" />
+              <Select disabled={orgFilter === 'all'} value={jobFilter} onValueChange={v => { setJobFilter(v); setInterviewFilter('all'); setPage(1) }}>
+                <SelectTrigger className="w-[180px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50">
+                  <SelectValue placeholder="Select Job" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Jobs</SelectItem>
-                  {jobs.map(job => (
+                  <SelectItem value="all">Select Job</SelectItem>
+                  {jobs.filter(job => String(job.org_id) === orgFilter).map(job => (
                     <SelectItem key={job.id} value={String(job.id)}>
                       <span className="flex items-center gap-1.5">
                         <Briefcase className="w-3.5 h-3.5 text-gray-400" />
                         {job.title}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Interview */}
+              <Select disabled={jobFilter === 'all'} value={interviewFilter} onValueChange={v => { setInterviewFilter(v); setPage(1) }}>
+                <SelectTrigger className="w-[180px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50">
+                  <SelectValue placeholder="Select Interview" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Select Interview</SelectItem>
+                  {interviews.filter(iv => String(iv.job_id) === jobFilter).map(iv => (
+                    <SelectItem key={iv.id} value={String(iv.id)}>
+                      <span className="flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-gray-400" />
+                        {iv.name}
                       </span>
                     </SelectItem>
                   ))}
@@ -470,27 +483,10 @@ const CompanyAssessmentResults = () => {
                   <SelectItem value="90">Above 90%</SelectItem>
                 </SelectContent>
               </Select>
-
-              {/* Interview name */}
-              <Input
-                placeholder="Interview name…"
-                value={interviewNameFilter}
-                onChange={e => { setInterviewNameFilter(e.target.value); setPage(1) }}
-                className="w-[152px] h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
-              />
             </div>
 
             {/* Right actions */}
             <div className="flex items-center gap-2 shrink-0">
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost" size="sm"
-                  onClick={clearAllFilters}
-                  className="h-9 px-3 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                >
-                  <X className="h-3.5 w-3.5 mr-1" /> Clear filters
-                </Button>
-              )}
               {selectedIds.size > 0 && (
                 <Button
                   onClick={shortlistBulk}
@@ -513,33 +509,6 @@ const CompanyAssessmentResults = () => {
               </Button>
             </div>
           </div>
-
-          {/* Active filter chips */}
-          {hasActiveFilters && (
-            <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-              {orgFilter !== 'all' && (
-                <Chip
-                  label={`Org: ${organizations.find(o => String(o.id) === orgFilter)?.name ?? orgFilter}`}
-                  onRemove={() => setOrgFilter('all')}
-                />
-              )}
-              {jobFilter !== 'all' && (
-                <Chip
-                  label={`Job: ${jobs.find(j => String(j.id) === jobFilter)?.title ?? jobFilter}`}
-                  onRemove={() => setJobFilter('all')}
-                />
-              )}
-              {thresholdFilter !== 'all' && (
-                <Chip label={`Score ≥ ${thresholdFilter}%`} onRemove={() => setThresholdFilter('all')} />
-              )}
-              {interviewNameFilter && (
-                <Chip label={`Name: "${interviewNameFilter}"`} onRemove={() => setInterviewNameFilter('')} />
-              )}
-              {searchInput && (
-                <Chip label={`Search: "${searchInput}"`} onRemove={() => setSearchInput('')} />
-              )}
-            </div>
-          )}
         </div>
 
         {/* Content */}

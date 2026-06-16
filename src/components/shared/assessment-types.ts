@@ -17,6 +17,8 @@ export interface AssessmentResult {
   semester?: string
   batch?: string
   is_campus_org?: boolean
+  interview_name?: string
+  interview_type?: string
 }
 
 export interface AssessmentStats {
