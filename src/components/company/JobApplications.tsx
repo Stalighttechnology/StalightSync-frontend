@@ -1,7 +1,7 @@
 // src/pages/company/JobApplications.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,8 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Users, Search, Star, XCircle, CheckCircle2,
-  Mail, Calendar, Send, Eye, Briefcase,
-  Loader2, GraduationCap, Award, User, Code, Database,
+  Mail, Calendar, Send, Eye, Briefcase, Building2,
+  Loader2, GraduationCap, Award, User, Code, Database, ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -48,17 +48,19 @@ interface Application {
     projects?: any[] | string | null;
     certifications?: any[] | string | null;
     profile_picture_url?: string | null;
+    organization_name?: string | null;
   }
   | null;
   student_name: string;
   student_email: string;
+  organization_name?: string;
   student_skills: string | null;
   student_summary: string | null;
   student_education: string | null;
   student_work_experience: string | null;
   student_projects: string | null;
   student_certifications: string | null;
-  status: "applied" | "shortlisted" | "rejected" | "selected" | "offer_released" | "offer_accepted" | "offer_declined" | "offer_expired" | "auto_closed";
+  status: "applied" | "shortlisted" | "interview_scheduled" | "rejected" | "selected" | "offer_released" | "offer_accepted" | "offer_declined" | "offer_expired" | "auto_closed";
   offer_ctc?: string;
   offer_joining_date?: string;
   offer_expiry_date?: string;
@@ -115,12 +117,13 @@ interface StudentProfile {
 const STATUS_CFG: Record<string, { label: string; cls: string; sub?: string }> = {
   applied: { label: "Applied", cls: "bg-amber-50 text-amber-700 border border-amber-200" },
   shortlisted: { label: "Shortlisted", cls: "bg-violet-50 text-violet-700 border border-violet-200" },
+  interview_scheduled: { label: "Interview Scheduled", cls: "bg-blue-50 text-blue-700 border border-blue-200" },
   rejected: { label: "Rejected", cls: "bg-red-50 text-red-600 border border-red-200" },
   selected: { label: "Selected", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
-  offer_released: { label: "Offer", sub: "Awaiting Student Response", cls: "bg-blue-50 text-blue-700 border border-blue-200" },
-  offer_accepted: { label: "Offer", sub: "Accepted", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
-  offer_declined: { label: "Offer", sub: "Declined", cls: "bg-rose-50 text-rose-700 border border-rose-200" },
-  offer_expired: { label: "Offer", sub: "Expired", cls: "bg-gray-50 text-gray-700 border border-gray-200" },
+  offer_released: { label: "Offer Released", cls: "bg-blue-50 text-blue-700 border border-blue-200" },
+  offer_accepted: { label: "Offer Accepted", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" },
+  offer_declined: { label: "Offer Declined", cls: "bg-red-50 text-red-600 border border-red-200" },
+  offer_expired: { label: "Offer Expired", cls: "bg-gray-50 text-gray-700 border border-gray-200" },
   auto_closed: { label: "Auto Closed", cls: "bg-gray-100 text-gray-600 border border-gray-300" },
 };
 
@@ -203,15 +206,160 @@ const todayForInput = () => new Date().toISOString().split("T")[0];
 
 const nextMinuteForInput = () => new Date(Date.now() + 60000).toTimeString().slice(0, 5);
 
+function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: string, onChange: (val: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredJobs = jobs.filter(j => j.title.toLowerCase().includes(search.toLowerCase()));
+  const selectedJob = jobs.find(j => String(j.id) === value);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+      >
+        <span className="truncate mr-2 font-medium">
+          {value === "all" ? "All Jobs" : selectedJob?.title || "Unknown Job"}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      
+      {open && (
+        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+          <div className="p-2 border-b border-gray-100 relative">
+            <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              autoFocus
+              className="w-full bg-gray-50 border border-gray-100 text-gray-800 outline-none text-sm pl-8 pr-3 py-2 rounded-lg focus:ring-2 focus:ring-violet-300 transition-all placeholder:text-gray-400"
+              placeholder="Search jobs..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+            <button
+              onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors ${value === "all" ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
+            >
+              All Jobs
+            </button>
+            {filteredJobs.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No jobs found</div>
+            ) : (
+              filteredJobs.map(j => (
+                <button
+                  key={j.id}
+                  title={j.title}
+                  onClick={() => { onChange(String(j.id)); setOpen(false); setSearch(""); }}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors truncate block ${value === String(j.id) ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
+                >
+                  {j.title}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OrganizationFilterDropdown({ organizations, value, onChange }: { organizations: string[], value: string, onChange: (val: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredOrgs = organizations.filter(org => org.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+      >
+        <span className="truncate mr-2 font-medium">
+          {value === "all" ? "All Organizations" : value}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      
+      {open && (
+        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+          <div className="p-2 border-b border-gray-100 relative">
+            <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              autoFocus
+              className="w-full bg-gray-50 border border-gray-100 text-gray-800 outline-none text-sm pl-8 pr-3 py-2 rounded-lg focus:ring-2 focus:ring-violet-300 transition-all placeholder:text-gray-400"
+              placeholder="Search organizations..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+            <button
+              onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors ${value === "all" ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
+            >
+              All Organizations
+            </button>
+            {filteredOrgs.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No organizations found</div>
+            ) : (
+              filteredOrgs.map((org, i) => (
+                <button
+                  key={i}
+                  title={org}
+                  onClick={() => { onChange(org); setOpen(false); setSearch(""); }}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors truncate block ${value === org ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
+                >
+                  {org}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CompanyJobApplications() {
   const [apps, setApps] = useState<Application[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   const { jobId } = useParams();
   const navigate = useNavigate();
   const [jobFilter, setJobFilter] = useState(jobId || "all");
+  const [orgFilter, setOrgFilter] = useState("all");
   const [updating, setUpdating] = useState<number | null>(null);
   const [profileApp, setProfileApp] = useState<Application | null>(null);
   const [profileDetails, setProfileDetails] = useState<StudentProfile | null>(null);
@@ -234,7 +382,12 @@ export default function CompanyJobApplications() {
     setLoading(true);
     Promise.all([API.get("/job-applications/"), API.get("/jobs/")])
       .then(([appsRes, jobsRes]) => {
-        setApps(appsRes.data.applications || []);
+        const rawApps = appsRes.data.applications || [];
+        const mappedApps = rawApps.map((a: any) => ({
+          ...a,
+          status: a.status === "shortlisted" && a.interview_date ? "interview_scheduled" : a.status
+        }));
+        setApps(mappedApps);
         setJobs(jobsRes.data.jobs || []);
       })
       .catch(() => toast.error("Failed to load data"))
@@ -325,11 +478,12 @@ export default function CompanyJobApplications() {
     setSendingInterview(true);
     try {
       await API.post(`/job-applications/${interviewApp.id}/interview/`, interviewForm);
+      
       toast.success("Interview details sent!");
       setApps((prev) =>
         prev.map((a) =>
           a.id === interviewApp.id
-            ? { ...a, interview_date: interviewForm.date, interview_time: interviewForm.time, interview_location: interviewForm.location, interview_message: interviewForm.message }
+            ? { ...a, status: "interview_scheduled", interview_date: interviewForm.date, interview_time: interviewForm.time, interview_location: interviewForm.location, interview_message: interviewForm.message }
             : a
         )
       );
@@ -375,8 +529,6 @@ export default function CompanyJobApplications() {
     }
   };
 
-  const [offerSubFilter, setOfferSubFilter] = useState("all");
-
   const filtered = apps.filter((a) => {
     const nested = a.student && typeof a.student === "object" ? a.student : null;
     const studentName = nested?.student_name || a.student_name || "";
@@ -390,9 +542,19 @@ export default function CompanyJobApplications() {
       matchStatus = a.status === statusFilter;
     }
 
-    const matchJob = jobFilter === "all" || String(a.job) === jobFilter;
-    return matchSearch && matchStatus && matchJob;
+    if (jobFilter !== "all" && String(a.job) !== jobFilter) return false;
+
+    const organizationName = a.organization_name || nested?.organization_name || "Unknown Organization";
+    
+    if (orgFilter !== "all" && organizationName !== orgFilter) return false;
+
+    return matchSearch && matchStatus;
   });
+
+  const uniqueOrganizations = Array.from(new Set(apps.map(a => {
+    const nested = a.student && typeof a.student === "object" ? a.student : null;
+    return a.organization_name || nested?.organization_name || "Unknown Organization";
+  }))).filter(Boolean).sort();
 
   const counts: Record<string, number> = { 
     all: apps.length, 
@@ -421,6 +583,12 @@ export default function CompanyJobApplications() {
     profileSkills.length > 0 ||
     (Array.isArray(profileDetails?.projects) && profileDetails.projects.length > 0) ||
     (Array.isArray(profileDetails?.certifications) && profileDetails.certifications.length > 0);
+
+  const studentEmailForHistory = profileDetails?.email || profileApp?.student_email || (profileApp?.student && typeof profileApp.student === 'object' ? profileApp.student.email : null);
+  const companyApps = studentEmailForHistory ? apps.filter(a => {
+    const aEmail = a.student_email || (a.student && typeof a.student === 'object' ? a.student.email : null);
+    return aEmail === studentEmailForHistory;
+  }).sort((a, b) => new Date(b.applied_at || 0).getTime() - new Date(a.applied_at || 0).getTime()) : [];
 
   return (
     <div className="w-full space-y-6">
@@ -452,7 +620,7 @@ export default function CompanyJobApplications() {
             key={key}
             className={`bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-5 hover:shadow-xl hover:-translate-y-1 ${statusFilter === key ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200"
               }`}
-            onClick={() => setStatusFilter(statusFilter === key ? "all" : key)}
+            onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
           >
             <div className="flex items-center gap-4">
               <div className={`p-3 ${iconBg} rounded-xl`}>
@@ -473,19 +641,20 @@ export default function CompanyJobApplications() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
             placeholder="Search applicants..."
             className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
           className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium"
         >
           <option value="all">All Statuses</option>
           <option value="applied">Applied</option>
           <option value="shortlisted">Shortlisted</option>
+          <option value="interview_scheduled">Interview Scheduled</option>
           <option value="selected">Selected</option>
           <option value="rejected">Rejected</option>
           <option value="offer_released">Offers Released</option>
@@ -494,16 +663,36 @@ export default function CompanyJobApplications() {
           <option value="offer_expired">Offers Expired</option>
           <option value="auto_closed">Auto Closed</option>
         </select>
+        
+        <JobFilterDropdown 
+          jobs={jobs} 
+          value={jobFilter} 
+          onChange={(val) => { setJobFilter(val); setCurrentPage(1); }} 
+        />
+
+        <OrganizationFilterDropdown
+          organizations={uniqueOrganizations}
+          value={orgFilter}
+          onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
+        />
+
         <select
-          value={jobFilter}
-          onChange={(e) => setJobFilter(e.target.value)}
-          className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+          value={sortBy}
+          onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
+          className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium"
         >
-          <option value="all">All Jobs</option>
-          {jobs.map((j) => (
-            <option key={j.id} value={String(j.id)}>{j.title}</option>
-          ))}
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
         </select>
+        {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
+          <Button
+            variant="outline"
+            className="h-10 px-4 text-gray-600 border-gray-200"
+            onClick={() => { setSearch(""); setStatusFilter("all"); setJobFilter("all"); setOrgFilter("all"); setSortBy("newest"); setCurrentPage(1); }}
+          >
+            Clear Filters
+          </Button>
+        )}
       </div>
 
       {/* Applicants List */}
@@ -530,24 +719,18 @@ export default function CompanyJobApplications() {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
-              {filtered.map((app) => {
+            <>
+              <div className="divide-y divide-gray-50">
+              {[...filtered].sort((a, b) => {
+                const dateA = new Date(a.applied_at || 0).getTime();
+                const dateB = new Date(b.applied_at || 0).getTime();
+                return sortBy === "newest" ? dateB - dateA : dateA - dateB;
+              }).slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((app) => {
                 const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
                 const isUpd = updating === app.id;
                 const nested = app.student && typeof app.student === "object" ? app.student : null;
                 const studentName = nested?.student_name || app.student_name || "Student";
-                const studentEmail = nested?.email || app.student_email || "";
-
-                let skills: string[] = [];
-                if (nested && nested.skills) {
-                  if (Array.isArray(nested.skills)) {
-                    skills = nested.skills.filter(Boolean) as string[];
-                  } else if (typeof nested.skills === "string") {
-                    skills = nested.skills.split(",").map(s => s.trim()).filter(Boolean);
-                  }
-                } else if (app.student_skills) {
-                  skills = app.student_skills.split(",").map(s => s.trim()).filter(Boolean);
-                }
+                const organizationName = app.organization_name || nested?.organization_name || "Unknown Organization";
 
                 return (
                   <div
@@ -569,27 +752,11 @@ export default function CompanyJobApplications() {
                         <div className="min-w-0">
                           <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                            <Mail className="w-3 h-3" />{studentEmail}
+                            <Building2 className="w-3 h-3" />{organizationName}
                           </p>
                           <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                            <Briefcase className="w-3 h-3" />{app.job_title}
+                            <Calendar className="w-3 h-3" /> Applied on {new Date(app.applied_at || 0).toLocaleDateString()}
                           </p>
-                          {app.interview_date && (
-                            <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5">
-                              <Calendar className="w-3 h-3" />
-                              {app.interview_date} · {app.interview_time} · {app.interview_location}
-                            </p>
-                          )}
-                          {skills.slice(0, 3).length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-1.5">
-                              {skills.slice(0, 3).map((s: string) => (
-                                <span key={s} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">{s}</span>
-                              ))}
-                              {skills.length > 3 && (
-                                <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">+{skills.length - 3}</span>
-                              )}
-                            </div>
-                          )}
                         </div>
                       </div>
 
@@ -597,7 +764,6 @@ export default function CompanyJobApplications() {
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <div className="flex flex-col items-end gap-0.5 mr-2">
                           <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
-                          {cfg.sub && <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">{cfg.sub}</span>}
                         </div>
 
                         <Button
@@ -606,7 +772,7 @@ export default function CompanyJobApplications() {
                           className="h-7 text-xs gap-1 rounded-lg border-gray-200 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-300 transition-all duration-200"
                           onClick={() => handleViewProfile(app)}
                         >
-                          <Eye className="w-3 h-3" /> View
+                          <Eye className="w-3 h-3" /> View Profile
                         </Button>
 
                         {app.status === "applied" && (
@@ -621,33 +787,34 @@ export default function CompanyJobApplications() {
                         )}
 
                         {app.status === "shortlisted" && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs gap-1 rounded-lg border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:scale-[1.03] transition-all duration-200"
-                              disabled={isUpd}
-                              onClick={() => updateStatus(app.id, "selected")}
-                            >
-                              <CheckCircle2 className="w-3 h-3" /> Select
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs gap-1 rounded-lg border-gray-200 hover:bg-gray-50 transition-all duration-200"
-                              onClick={() => {
-                                setInterviewApp(app);
-                                setInterviewForm({
-                                  date: normalizeDateForInput(app.interview_date),
-                                  time: normalizeTimeForInput(app.interview_time),
-                                  location: app.interview_location || "",
-                                  message: app.interview_message || "",
-                                });
-                              }}
-                            >
-                              <Calendar className="w-3 h-3" /> Interview
-                            </Button>
-                          </>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs gap-1 rounded-lg border-blue-500 text-blue-600 hover:bg-blue-50 hover:scale-[1.03] transition-all duration-200"
+                            onClick={() => {
+                              setInterviewApp(app);
+                              setInterviewForm({
+                                date: normalizeDateForInput(app.interview_date),
+                                time: normalizeTimeForInput(app.interview_time),
+                                location: app.interview_location || "",
+                                message: app.interview_message || "",
+                              });
+                            }}
+                          >
+                            <Calendar className="w-3 h-3" /> Schedule Interview
+                          </Button>
+                        )}
+
+                        {app.status === "interview_scheduled" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs gap-1 rounded-lg border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:scale-[1.03] transition-all duration-200"
+                            disabled={isUpd}
+                            onClick={() => updateStatus(app.id, "selected")}
+                          >
+                            <CheckCircle2 className="w-3 h-3" /> Select
+                          </Button>
                         )}
 
                         {app.status === "selected" && (
@@ -664,53 +831,42 @@ export default function CompanyJobApplications() {
                             <Award className="w-3 h-3" /> Release Offer
                           </Button>
                         )}
-
-                        {(app.status === "applied" || app.status === "shortlisted") && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs text-red-500 border-red-200 hover:bg-red-50 hover:scale-[1.03] transition-all duration-200 gap-1 rounded-lg"
-                            disabled={isUpd}
-                            onClick={() => updateStatus(app.id, "rejected")}
-                          >
-                            <XCircle className="w-3 h-3" /> Reject
-                          </Button>
-                        )}
                       </div>
                     </div>
-
-                    {/* Offer Information Block */}
-                    {["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(app.status) && (
-                      <div className="mt-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100 flex flex-wrap gap-x-6 gap-y-3 items-center">
-                        <div>
-                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">CTC</p>
-                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_ctc || "N/A"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Location</p>
-                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_location || "N/A"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Joining Date</p>
-                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_joining_date ? new Date(app.offer_joining_date).toLocaleDateString() : "N/A"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider">Response Expiry</p>
-                          <p className="text-sm font-semibold text-gray-900 mt-0.5">{app.offer_expiry_date ? new Date(app.offer_expiry_date).toLocaleDateString() : "N/A"}</p>
-                        </div>
-                        {app.offer_letter_url && (
-                          <div className="ml-auto">
-                            <a href={app.offer_letter_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-100 hover:bg-blue-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-                              <Eye className="w-3.5 h-3.5" /> View Offer Letter
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })}
             </div>
+            
+            {/* Pagination Controls */}
+            {filtered.length > itemsPerPage && (
+              <div className="flex items-center justify-between px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB]">
+                <span className="text-sm text-[#6B7280]">
+                  Showing <span className="font-semibold text-[#1F2937]">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="font-semibold text-[#1F2937]">{Math.min(currentPage * itemsPerPage, filtered.length)}</span> of <span className="font-semibold text-[#1F2937]">{filtered.length}</span> applications
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    className="text-[#1F2937] border-[#E5E7EB] hover:bg-[#F5F6FA]"
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage * itemsPerPage >= filtered.length}
+                    onClick={() => setCurrentPage((p) => p + 1)}
+                    className="text-[#1F2937] border-[#E5E7EB] hover:bg-[#F5F6FA]"
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+            </>
           )}
         </CardContent>
       </Card>
@@ -787,6 +943,35 @@ export default function CompanyJobApplications() {
                 </div>
 
                 <Separator className="bg-gray-100" />
+
+                {companyApps.length > 1 && (
+                  <>
+                    <div className="space-y-3">
+                      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                        <Briefcase className="h-3.5 w-3.5 text-violet-500" /> Applications with Your Company
+                      </h3>
+                      <div className="rounded-xl border border-gray-100 bg-gray-50 overflow-hidden">
+                        <div className="divide-y divide-gray-100">
+                          {companyApps.map(a => {
+                            const cCfg = STATUS_CFG[a.status] || STATUS_CFG.applied;
+                            return (
+                              <div key={a.id} className="p-3 flex items-center justify-between gap-4">
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium text-gray-900 truncate">{a.job_title}</p>
+                                  <p className="text-xs text-gray-500 mt-0.5">Applied on {new Date(a.applied_at || 0).toLocaleDateString()}</p>
+                                </div>
+                                <span className={`text-[10px] px-2 py-0.5 rounded font-medium whitespace-nowrap ${cCfg.cls}`}>
+                                  {cCfg.label}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                    <Separator className="bg-gray-100" />
+                  </>
+                )}
 
                 {profileDetails?.summary && (
                   <>
@@ -868,6 +1053,55 @@ export default function CompanyJobApplications() {
                   </>
                 )}
 
+                {/* Interview Information Section */}
+                {profileApp?.interview_date && (
+                  <>
+                    <div className="space-y-4">
+                      <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5 text-blue-500" /> Interview Details
+                      </h3>
+                      
+                      <div className="rounded-xl bg-blue-50/50 border border-blue-100 p-5 space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Interview Status</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">
+                              {profileApp?.status === "interview_scheduled" ? "Scheduled" : 
+                               profileApp?.status === "selected" || ["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(profileApp?.status || "") ? "Completed" : "Scheduled"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Date</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">{profileApp?.interview_date || "N/A"}</p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Time</p>
+                            <p className="text-sm font-semibold text-gray-900 mt-1">{profileApp?.interview_time || "N/A"}</p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Location / Link</p>
+                            <p className="text-sm font-semibold text-blue-600 mt-1 hover:underline break-all">
+                              {profileApp?.interview_location?.startsWith('http') ? (
+                                <a href={profileApp.interview_location} target="_blank" rel="noreferrer">{profileApp.interview_location}</a>
+                              ) : (
+                                profileApp?.interview_location || "N/A"
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        {profileApp?.interview_message && (
+                          <div className="mt-2 pt-4 border-t border-blue-100">
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2">Message to Candidate</p>
+                            <p className="text-sm text-gray-700 whitespace-pre-wrap">{profileApp.interview_message}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <Separator className="bg-gray-100" />
+                  </>
+                )}
+
                 {/* Offer Information Section */}
                 {["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(profileApp?.status || "") && (
                   <>
@@ -937,6 +1171,33 @@ export default function CompanyJobApplications() {
                   <div className="text-center py-12 text-gray-400">
                     <User className="h-12 w-12 mx-auto mb-3 opacity-20" />
                     <p className="text-sm">This student hasn't completed their profile yet.</p>
+                  </div>
+                )}
+
+                {(profileApp?.status === "applied" || profileApp?.status === "shortlisted") && (
+                  <div className="mt-8 pt-4">
+                    <h3 className="text-xs font-semibold text-red-500 uppercase tracking-wider flex items-center gap-2 mb-3">
+                      <XCircle className="h-3.5 w-3.5" /> Danger Zone
+                    </h3>
+                    <div className="rounded-xl border border-red-200 bg-red-50 p-5 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-semibold text-red-900">Reject Candidate</p>
+                        <p className="text-xs text-red-700 mt-0.5">This will move the candidate to the rejected state. They will be notified if your settings are configured to do so.</p>
+                      </div>
+                      <Button
+                        variant="destructive"
+                        className="flex-shrink-0 bg-red-600 hover:bg-red-700"
+                        disabled={updating === profileApp?.id}
+                        onClick={() => {
+                          if (profileApp) {
+                            updateStatus(profileApp.id, "rejected");
+                            closeProfileDialog();
+                          }
+                        }}
+                      >
+                        Reject Candidate
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>

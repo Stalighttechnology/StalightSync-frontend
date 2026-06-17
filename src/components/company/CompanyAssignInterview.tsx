@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { apiFetch } from '@/lib/api'
-import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight } from 'lucide-react'
+import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search } from 'lucide-react'
 
 interface Interview {
   id: number;
@@ -51,6 +52,19 @@ const CompanyAssignInterview = () => {
   const [loading, setLoading] = useState(true)
   const [loadingJobRoles, setLoadingJobRoles] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState('')
+  const itemsPerPage = 10
+
+  const filteredRequests = requests.filter(req => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      req.interview_name.toLowerCase().includes(query) ||
+      req.job_role_title.toLowerCase().includes(query) ||
+      (req.status || 'pending').toLowerCase().includes(query)
+    );
+  });
 
   const fetchData = async () => {
     try {
@@ -88,6 +102,10 @@ const CompanyAssignInterview = () => {
   useEffect(() => {
     fetchData()
   }, [])
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [searchQuery])
 
   useEffect(() => {
     setJobRoles([])
@@ -163,6 +181,7 @@ const CompanyAssignInterview = () => {
         if (requestsRes.ok) {
           const freshRequests = await requestsRes.json()
           setRequests(freshRequests)
+          setCurrentPage(1)
         }
       } else {
         toast.error(data.error || 'Failed to submit request')
@@ -188,7 +207,7 @@ const CompanyAssignInterview = () => {
 
   return (
     <div className="lg:h-[calc(100vh-112px)] flex flex-col font-sans lg:overflow-hidden">
-      <div className="max-w-[1400px] w-full mx-auto flex flex-col lg:h-full gap-5">
+      <div className="w-full px-6 flex flex-col lg:h-full gap-5">
 
         {/* Header Section */}
         <div className="flex-shrink-0 flex flex-col gap-1 pb-2">
@@ -331,7 +350,7 @@ const CompanyAssignInterview = () => {
           {/* Right Main Area: Table Panel */}
           <div className="lg:col-span-8 w-full lg:h-full flex flex-col min-h-0">
             <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full overflow-hidden">
-              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-row items-center justify-between gap-4">
+              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="text-lg font-semibold text-slate-900">
                     Submission History
@@ -340,8 +359,21 @@ const CompanyAssignInterview = () => {
                     Track and review your assigned candidate pools
                   </p>
                 </div>
-                <div className="bg-[#eff6ff] text-[#1d4ed8] border border-[#dbeafe] rounded-full px-2.5 py-0.5 text-xs font-semibold select-none">
-                  Total: {requests.length}
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div className="relative flex-1 sm:w-64">
+                    <div className="relative">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search requests..."
+                        className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+                      />
+                    </div>
+                  </div>
+                  <div className="bg-[#eff6ff] text-[#1d4ed8] border border-[#dbeafe] rounded-full px-2.5 py-0.5 text-xs font-semibold select-none whitespace-nowrap hidden sm:block">
+                    Total: {filteredRequests.length}
+                  </div>
                 </div>
               </CardHeader>
 
@@ -357,9 +389,10 @@ const CompanyAssignInterview = () => {
                     </p>
                   </div>
                 ) : (
+                  <>
                   <div className="w-full overflow-x-auto">
                     <table className="w-full text-left border-collapse whitespace-nowrap">
-                      <thead className="bg-slate-50/50 border-b border-slate-200 sticky top-0 z-10">
+                      <thead className="sticky top-0 z-20 bg-white border-b border-slate-200">
                         <tr>
                           <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Interview Details</th>
                           <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Role</th>
@@ -368,7 +401,7 @@ const CompanyAssignInterview = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {requests.map((req) => (
+                        {filteredRequests.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((req) => (
                           <tr key={req.id} className="hover:bg-slate-50/40 transition-colors">
                             <td className="py-4 px-6 align-middle">
                               <div className="flex items-center gap-3">
@@ -426,6 +459,43 @@ const CompanyAssignInterview = () => {
                       </tbody>
                     </table>
                   </div>
+                  
+                  {filteredRequests.length > 0 && (
+                    <div className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between bg-white shrink-0 gap-4 mt-auto">
+                      <span className="text-sm text-slate-500 font-medium">
+                        Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredRequests.length)} of {filteredRequests.length} requests
+                      </span>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                          className="font-medium shadow-sm"
+                        >
+                          Previous
+                        </Button>
+                        <div className="flex items-center px-4 text-sm font-semibold text-slate-700 bg-slate-50/50 border border-slate-200 rounded-md">
+                          Page {currentPage} of {Math.ceil(filteredRequests.length / itemsPerPage) || 1}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={currentPage >= Math.ceil(filteredRequests.length / itemsPerPage)}
+                          onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredRequests.length / itemsPerPage), p + 1))}
+                          className="font-medium shadow-sm"
+                        >
+                          Next
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  {requests.length > 0 && filteredRequests.length === 0 && (
+                    <div className="py-12 text-center text-slate-500 text-sm mt-auto">
+                      No requests matched your search.
+                    </div>
+                  )}
+                  </>
                 )}
               </CardContent>
             </Card>

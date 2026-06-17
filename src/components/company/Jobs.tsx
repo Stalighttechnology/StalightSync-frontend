@@ -1,7 +1,7 @@
 // src/pages/company/Jobs.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
-  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy
+  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -332,8 +332,10 @@ function InterviewDialog({
   );
 }
 
-function JobDetailsModal({ job, onClose }: { job: Job; onClose: () => void }) {
+function JobDetailsModal({ job, organizations, onClose }: { job: Job; organizations: OrganizationOption[]; onClose: () => void }) {
   const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
+  const jobOrgs = (job.organization_ids || [])
+    .map(id => organizations.find(o => o.id === id)?.name || `Org ${id}`);
 
   return (
     <Dialog open onOpenChange={onClose}>
@@ -350,15 +352,11 @@ function JobDetailsModal({ job, onClose }: { job: Job; onClose: () => void }) {
               </div>
               <div>
                 <p className="text-[#1F2937] font-extrabold text-2xl tracking-tight">{job.title}</p>
-                <div className="flex items-center gap-2 text-[#6B7280] text-sm mt-1 font-medium">
-                  {job.company_name && job.company_name.toLowerCase() !== job.title.toLowerCase() && (
-                    <span className="text-[#6C3EF4] font-bold">{job.company_name}</span>
-                  )}
-                  <span className="text-gray-300">•</span>
-                  <span>{JOB_TYPE_LABELS[job.job_type] || job.job_type}</span>
-                  <span className="text-gray-300">•</span>
-                  <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
-                </div>
+                {job.company_name && job.company_name.toLowerCase() !== job.title.toLowerCase() && (
+                  <div className="flex items-center gap-2 text-[#6C3EF4] text-sm mt-1 font-bold">
+                    {job.company_name}
+                  </div>
+                )}
               </div>
             </DialogTitle>
           </DialogHeader>
@@ -370,6 +368,14 @@ function JobDetailsModal({ job, onClose }: { job: Job; onClose: () => void }) {
             <div className="flex-1 min-w-[150px] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3">
               <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider mb-1">Package</p>
               <p className="text-[#1F2937] font-semibold flex items-center gap-1"><DollarSign className="w-4 h-4 text-[#6C3EF4]" /> {job.package}</p>
+            </div>
+            <div className="flex-1 min-w-[150px] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3">
+              <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider mb-1">Job Type</p>
+              <p className="text-[#1F2937] font-semibold flex items-center gap-1"><Briefcase className="w-4 h-4 text-[#6C3EF4]" /> {JOB_TYPE_LABELS[job.job_type] || job.job_type}</p>
+            </div>
+            <div className="flex-1 min-w-[150px] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3">
+              <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider mb-1">Location</p>
+              <p className="text-[#1F2937] font-semibold flex items-center gap-1"><MapPin className="w-4 h-4 text-[#6C3EF4]" /> {job.location}</p>
             </div>
             <div className="flex-1 min-w-[150px] bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg p-3">
               <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider mb-1">Applications</p>
@@ -385,6 +391,24 @@ function JobDetailsModal({ job, onClose }: { job: Job; onClose: () => void }) {
 
           <div className="h-px bg-[#E5E7EB]" />
 
+          {/* Organizations Section */}
+          {jobOrgs.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Users className="w-4 h-4 text-[#6C3EF4]" /> Organizations
+              </p>
+              <div className="flex flex-col gap-2">
+                {jobOrgs.map((orgName, i) => (
+                  <div key={i} className="flex items-center gap-2 text-sm text-[#1F2937] bg-[#F9FAFB] px-3 py-2 rounded-lg border border-[#E5E7EB] font-medium">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#6C3EF4]" />
+                    {orgName}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Required Skills */}
           {skills.length > 0 && (
             <div>
               <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-2 mb-3">
@@ -420,6 +444,77 @@ function JobDetailsModal({ job, onClose }: { job: Job; onClose: () => void }) {
   );
 }
 
+function OrganizationFilterDropdown({ organizations, value, onChange }: { organizations: OrganizationOption[], value: string, onChange: (val: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredOrgs = organizations.filter(org => org.name.toLowerCase().includes(search.toLowerCase()));
+  const selectedOrg = organizations.find(o => String(o.id) === value);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="h-11 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] transition-all text-left font-medium shadow-sm"
+      >
+        <span className="truncate mr-2">
+          {value === "all" ? "All Organizations" : selectedOrg?.name || "Unknown Organization"}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      
+      {open && (
+        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+          <div className="p-2 border-b border-gray-100 relative">
+            <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              autoFocus
+              className="w-full bg-gray-50 border border-gray-100 text-gray-800 outline-none text-sm pl-8 pr-3 py-2 rounded-lg focus:ring-2 focus:ring-[#6C3EF4] transition-all placeholder:text-gray-400"
+              placeholder="Search organizations..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+            <button
+              onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-[#6C3EF4] transition-colors ${value === "all" ? "bg-violet-50 text-[#6C3EF4] font-semibold" : "text-[#1F2937] font-medium"}`}
+            >
+              All Organizations
+            </button>
+            {filteredOrgs.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No organizations found</div>
+            ) : (
+              filteredOrgs.map((org) => (
+                <button
+                  key={org.id}
+                  title={org.name}
+                  onClick={() => { onChange(String(org.id)); setOpen(false); setSearch(""); }}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-[#6C3EF4] transition-colors truncate block ${value === String(org.id) ? "bg-violet-50 text-[#6C3EF4] font-semibold" : "text-[#1F2937] font-medium"}`}
+                >
+                  {org.name}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
@@ -438,6 +533,7 @@ export default function CompanyJobs() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [orgFilter, setOrgFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const [expandedJob, setExpandedJob] = useState<number | null>(null);
@@ -613,7 +709,8 @@ export default function CompanyJobs() {
     const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.required_skills.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || j.status === statusFilter;
     const matchType = typeFilter === "all" || j.job_type === typeFilter;
-    return matchSearch && matchStatus && matchType;
+    const matchOrg = orgFilter === "all" || (j.organization_ids && j.organization_ids.includes(Number(orgFilter)));
+    return matchSearch && matchStatus && matchType && matchOrg;
   });
 
   const updateJobForm = (key: Exclude<keyof JobFormState, "organization_ids">, value: string) => setJobForm((prev) => ({ ...prev, [key]: value }));
@@ -732,6 +829,11 @@ export default function CompanyJobs() {
               className="pl-10 h-11 w-full bg-white border-[#E5E7EB] rounded-lg text-sm text-[#1F2937] placeholder:text-[#9CA3AF] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm"
             />
           </div>
+          <OrganizationFilterDropdown
+            organizations={approvedOrganizations}
+            value={orgFilter}
+            onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
+          />
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
@@ -752,11 +854,11 @@ export default function CompanyJobs() {
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
-          {(search || statusFilter !== "all" || typeFilter !== "all") && (
+          {(search || statusFilter !== "all" || typeFilter !== "all" || orgFilter !== "all") && (
             <Button
               variant="outline"
               className="h-11 gap-2 rounded-lg border-[#E5E7EB] text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm px-5 font-semibold"
-              onClick={() => { setSearch(""); setStatusFilter("all"); setTypeFilter("all"); setCurrentPage(1); }}
+              onClick={() => { setSearch(""); setStatusFilter("all"); setTypeFilter("all"); setOrgFilter("all"); setCurrentPage(1); }}
             >
               <FilterX className="w-4 h-4" /> Clear
             </Button>
@@ -787,6 +889,8 @@ export default function CompanyJobs() {
                   const isExpanded = expandedJob === job.id;
                   const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
                   const jobApps = applications.filter((a) => a.job === job.id);
+                  const jobOrgs = (job.organization_ids || [])
+                    .map(id => approvedOrganizations.find(o => o.id === id)?.name || `Org ${id}`);
 
                   return (
                     <div key={job.id} className="transition-all duration-200 border-b border-[#E5E7EB] last:border-0">
@@ -804,16 +908,13 @@ export default function CompanyJobs() {
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-2 text-sm font-medium mb-3 flex-wrap">
-                              {job.company_name && job.company_name.toLowerCase() !== job.title.toLowerCase() && (
-                                <>
-                                  <span className="text-[#6C3EF4] font-bold">{job.company_name}</span>
-                                  <span className="text-gray-300">•</span>
-                                </>
-                              )}
-                              <span className="text-[#6B7280]">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</span>
-                              <span className="text-gray-300">•</span>
-                              <span className="flex items-center gap-1 text-[#6B7280]"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3">
+                              <div className="flex items-center gap-2 text-[#4B5563]">
+                                <Building2 className="w-4 h-4 text-[#6C3EF4]" />
+                                <span className="text-sm font-semibold">
+                                  {jobOrgs.length} {jobOrgs.length === 1 ? 'Organization' : 'Organizations'}
+                                </span>
+                              </div>
                             </div>
 
                             {/* Footer Meta (Applications, Deadline, Updated) */}
@@ -904,7 +1005,7 @@ export default function CompanyJobs() {
           <InterviewDialog app={interviewApp} onClose={() => setInterviewApp(null)} onSend={sendInterview} />
         )}
         {viewJobDetails && (
-          <JobDetailsModal job={viewJobDetails} onClose={() => setViewJobDetails(null)} />
+          <JobDetailsModal job={viewJobDetails} organizations={approvedOrganizations} onClose={() => setViewJobDetails(null)} />
         )}
 
         {/* Create Job Dialog */}

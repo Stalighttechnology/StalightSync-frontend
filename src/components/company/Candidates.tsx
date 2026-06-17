@@ -1,17 +1,19 @@
 // src/pages/company/Candidates.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  Users, Search, GraduationCap, Mail,
+  Users, Search, GraduationCap,
   Code2, BookOpen, Award, Briefcase,
-  ChevronDown, ChevronUp, Target
+  ChevronDown, ChevronUp, Target, Eye, Building2, Calendar, FilterX, FileText, X
 } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose
+} from "@/components/ui/dialog";
 
 interface Candidate {
   id: number;
@@ -31,6 +33,8 @@ interface Candidate {
   batch_department: string | null;
   batch_section: string | null;
   job_applications: { [key: number]: string };
+  roll_number?: string;
+  organization_name?: string;
 }
 
 interface Job {
@@ -39,28 +43,16 @@ interface Job {
   description: string;
   location: string;
   allowed_batch_ids: number[];
-  batch_application_status: { [batch_id: number]: { total_students: number; applied: number; not_applied: number } };
 }
 
 interface BatchSummary {
   batch_id: number;
   batch_name: string;
-  batch_year: string;
-  batch_department: string;
-  batch_section: string;
-  job_statuses: { [job_id: number]: { applied: number; not_applied: number } };
-  total_students_in_batch?: number;
-  total_students_applied?: number;
-  total_not_applied?: number;
 }
 
 interface StudentInfo {
   student_id: number;
   student_name: string;
-  student_email: string;
-  student_skills: string | null;
-  cgpa: string | null;
-  roll_number: string;
   status?: string;
 }
 
@@ -81,7 +73,6 @@ interface JobBatchStudents {
 interface CompanyInfo {
   companyName: string;
   jobRole: string;
-  requiredSkills: string;
 }
 
 interface Stats {
@@ -98,211 +89,231 @@ interface ApiResponse {
   stats: Stats;
   job_batch_students: JobBatchStudents;
   filters: {
-    available_batches: Array<{batch_id: number; batch_name: string; batch_year: number}>;
     available_jobs: Array<{job_id: number; job_title: string}>;
   };
 }
 
-function CandidateRow({ candidate, jobs }: { candidate: Candidate; jobs: Job[] }) {
-  const [expanded, setExpanded] = useState(false);
+function StringFilterDropdown({ options, value, onChange, placeholder }: { options: string[], value: string, onChange: (val: string) => void, placeholder: string }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
 
-  const initials = candidate.student_name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  const skills =
-    candidate.student_skills
-      ?.split(",")
-      .map((s) => s.trim())
-      .filter(Boolean) || [];
-
-  const applicableJobs = jobs.filter(
-    (j) => candidate.batch_id && j.allowed_batch_ids.includes(candidate.batch_id)
-  );
-
-  const applicationStatus = applicableJobs.map((job) => ({
-    ...job,
-    application_status: candidate.job_applications[job.id] || 'not_applied',
-  }));
+  const filteredOpts = options.filter(opt => opt.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <>
-      <div
-        className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50 transition-colors duration-150"
-        onClick={() => setExpanded(!expanded)}
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="h-10 w-full sm:w-auto min-w-[180px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-left font-medium shadow-sm"
       >
-        <div className="flex items-center gap-3 flex-1">
-          <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-            <span className="text-sm font-semibold text-white">{initials}</span>
+        <span className="truncate mr-2">
+          {value === "all" ? placeholder : value}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      
+      {open && (
+        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+          <div className="p-2 border-b border-gray-100 relative">
+            <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              autoFocus
+              className="w-full bg-gray-50 border border-gray-100 text-gray-800 outline-none text-sm pl-8 pr-3 py-2 rounded-lg focus:ring-2 focus:ring-violet-400 transition-all placeholder:text-gray-400"
+              placeholder={`Search...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-gray-900 text-sm">{candidate.student_name}</p>
-            <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-              <Mail className="w-3 h-3" />
-              {candidate.student_email}
-            </p>
-            {candidate.batch_name && (
-              <p className="text-xs text-violet-600 font-semibold flex items-center gap-1 mt-1">
-                <GraduationCap className="w-3 h-3" />
-                {candidate.batch_name}
-              </p>
+          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+            <button
+              onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-600 transition-colors ${value === "all" ? "bg-violet-50 text-violet-600 font-semibold" : "text-gray-800 font-medium"}`}
+            >
+              {placeholder}
+            </button>
+            {filteredOpts.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">No results found</div>
+            ) : (
+              filteredOpts.map((opt) => (
+                <button
+                  key={opt}
+                  title={opt}
+                  onClick={() => { onChange(opt); setOpen(false); setSearch(""); }}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-600 transition-colors truncate block ${value === opt ? "bg-violet-50 text-violet-600 font-semibold" : "text-gray-800 font-medium"}`}
+                >
+                  {opt}
+                </button>
+              ))
             )}
           </div>
         </div>
+      )}
+    </div>
+  );
+}
 
-        <div className="flex items-center gap-3 flex-shrink-0">
-          {skills.length > 0 && (
-            <div className="hidden md:flex flex-wrap gap-1">
-              {skills.slice(0, 3).map((s) => (
-                <span key={s} className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">
-                  {s}
+function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate; jobs: Job[]; onClose: () => void }) {
+  const applications = jobs.map((job) => ({
+    ...job,
+    application_status: candidate.job_applications[job.id] || 'not_applied',
+  })).filter(job => job.application_status !== 'not_applied');
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col overflow-hidden rounded-xl border border-gray-200 shadow-2xl p-0 bg-white [&>button.absolute]:hidden">
+        <div className="p-6 border-b border-gray-100 bg-white z-50 shrink-0 sticky top-0 pointer-events-auto flex items-start justify-between">
+          <DialogHeader className="flex-1">
+            <DialogTitle className="flex items-center gap-4 text-gray-900 pr-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-violet-400 to-purple-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <span className="text-xl font-bold text-white">
+                  {candidate.student_name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)}
                 </span>
-              ))}
-              {skills.length > 3 && (
-                <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md">
-                  +{skills.length - 3}
-                </span>
-              )}
+              </div>
+              <div>
+                <p className="font-extrabold text-2xl tracking-tight">{candidate.student_name}</p>
+                <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 font-medium">
+                  {candidate.roll_number && (
+                    <span className="text-gray-700 bg-gray-200 px-2 py-0.5 rounded-md">{candidate.roll_number}</span>
+                  )}
+                  {candidate.organization_name && (
+                    <>
+                      {candidate.roll_number && <span className="text-gray-300">•</span>}
+                      <span className="flex items-center gap-1 text-violet-600">
+                        <Building2 className="w-3.5 h-3.5" />
+                        {candidate.organization_name}
+                      </span>
+                    </>
+                  )}
+                  {candidate.batch_name && (
+                    <>
+                      <span className="text-gray-300">•</span>
+                      <span className="flex items-center gap-1">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        {candidate.batch_name}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <DialogClose className="rounded-md p-2 bg-gray-50 opacity-70 transition-all hover:bg-gray-200 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0">
+            <X className="h-5 w-5 text-gray-600" />
+            <span className="sr-only">Close</span>
+          </DialogClose>
+        </div>
+
+        <div className="p-7 space-y-7 overflow-y-auto">
+          {/* Applications */}
+          {applications.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Briefcase className="w-4 h-4 text-violet-500" /> Applications With Your Company
+              </p>
+              <div className="space-y-3">
+                {applications.map(app => (
+                  <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-100 bg-gray-50">
+                    <span className="font-semibold text-gray-900 text-sm">{app.title}</span>
+                    <span
+                      className={`text-xs px-2.5 py-1 rounded-md font-bold border ${
+                        app.application_status === 'applied'     ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                        app.application_status === 'shortlisted' ? 'bg-violet-50 text-violet-700 border-violet-200' :
+                        app.application_status === 'interview_scheduled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                        app.application_status === 'selected'    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                        app.application_status === 'rejected'    ? 'bg-red-50 text-red-600 border-red-200' :
+                        app.application_status === 'offer_released' ? 'bg-cyan-50 text-cyan-700 border-cyan-200' :
+                        app.application_status === 'offer_accepted' ? 'bg-green-50 text-green-700 border-green-200' :
+                        app.application_status === 'offer_declined' ? 'bg-orange-50 text-orange-700 border-orange-200' :
+                        'bg-gray-100 text-gray-600 border-gray-200'
+                      }`}
+                    >
+                      {app.application_status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-          <span className="text-xs text-gray-400 hidden sm:inline-block">
-            {new Date(candidate.assigned_at).toLocaleDateString()}
-          </span>
-          <div className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-            {expanded ? (
-              <ChevronUp className="w-4 h-4 text-gray-400" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-gray-400" />
+
+          <div className="h-px bg-gray-100" />
+
+          {/* Professional Details */}
+          {[
+            { label: "Professional Summary", value: candidate.student_summary, icon: BookOpen },
+            { label: "Education", value: candidate.student_education, icon: GraduationCap },
+            { label: "Work Experience", value: candidate.student_work_experience, icon: Briefcase },
+            { label: "Projects", value: candidate.student_projects, icon: Code2 },
+            { label: "Certifications", value: candidate.student_certifications, icon: Award }
+          ].filter(s => s.value).map(({ label, value, icon: Icon }) => (
+            <div key={label}>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Icon className="w-4 h-4 text-violet-500" /> {label}
+              </p>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line bg-gray-50 p-4 rounded-lg border border-gray-100">
+                {value}
+              </p>
+            </div>
+          ))}
+
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CandidateRow({ candidate, onView }: { candidate: Candidate; onView: () => void }) {
+  const initials = candidate.student_name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
+  const appliedCount = Object.values(candidate.job_applications || {}).filter(status => status !== 'not_applied').length;
+
+  return (
+    <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors duration-150 border-b border-gray-100 last:border-0">
+      <div className="flex items-center gap-4 flex-1">
+        <div className="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+          <span className="text-sm font-semibold text-white">{initials}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="font-bold text-gray-900 text-sm">{candidate.student_name}</p>
+          </div>
+          
+          <div className="flex items-center gap-3 text-xs text-gray-500 mt-1 flex-wrap">
+            {candidate.organization_name && (
+              <span className="flex items-center gap-1 font-medium">
+                <Building2 className="w-3.5 h-3.5 text-violet-400" />
+                {candidate.organization_name}
+              </span>
             )}
+            <span className="flex items-center gap-1 font-medium text-emerald-600">
+              <FileText className="w-3.5 h-3.5 text-emerald-500" />
+              {appliedCount} Application{appliedCount !== 1 ? 's' : ''}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Expanded profile panel */}
-      {expanded && (
-        <div className="border-t border-gray-100 bg-gray-50 p-5 space-y-5">
-
-
-          {/* Job Applications Status */}
-          {applicationStatus.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-3">
-                <Briefcase className="w-3.5 h-3.5 text-violet-400" /> Job Applications & Batch Status
-              </p>
-              <div className="space-y-3">
-                {applicationStatus.map((job) => {
-                  const batchStatus = job.batch_application_status[candidate.batch_id!];
-                  return (
-                    <div
-                      key={job.id}
-                      className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-gray-900 text-sm truncate">{job.title}</p>
-                          <p className="text-xs text-gray-500 mt-0.5">{job.location || 'Location not specified'}</p>
-                        </div>
-                        <span
-                          className={`text-xs px-2.5 py-1 rounded-md font-medium border ml-3 ${
-                            job.application_status === 'applied'     ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                            job.application_status === 'shortlisted' ? 'bg-violet-50 text-violet-700 border-violet-200' :
-                            job.application_status === 'selected'    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                            job.application_status === 'rejected'    ? 'bg-red-50 text-red-600 border-red-200' :
-                            'bg-gray-100 text-gray-600 border-gray-200'
-                          }`}
-                        >
-                          {job.application_status === 'not_applied'
-                            ? 'Not Applied'
-                            : job.application_status.charAt(0).toUpperCase() + job.application_status.slice(1)}
-                        </span>
-                      </div>
-
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Professional Details */}
-          {candidate.student_summary && (
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                <BookOpen className="w-3.5 h-3.5 text-violet-400" /> Professional Summary
-              </p>
-              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{candidate.student_summary}</p>
-            </div>
-          )}
-
-          {candidate.student_education && (
-            <div>
-              <div className="h-px bg-gray-200 mb-4" />
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                <GraduationCap className="w-3.5 h-3.5 text-violet-400" /> Education
-              </p>
-              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{candidate.student_education}</p>
-            </div>
-          )}
-
-          {candidate.student_work_experience && (
-            <>
-              <div className="h-px bg-gray-200" />
-              <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                  <Briefcase className="w-3.5 h-3.5 text-violet-400" /> Work Experience
-                </p>
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{candidate.student_work_experience}</p>
-              </div>
-            </>
-          )}
-
-          {candidate.student_projects && (
-            <>
-              <div className="h-px bg-gray-200" />
-              <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                  <Code2 className="w-3.5 h-3.5 text-violet-400" /> Projects
-                </p>
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{candidate.student_projects}</p>
-              </div>
-            </>
-          )}
-
-          {candidate.student_certifications && (
-            <>
-              <div className="h-px bg-gray-200" />
-              <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-2">
-                  <Award className="w-3.5 h-3.5 text-violet-400" /> Certifications
-                </p>
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{candidate.student_certifications}</p>
-              </div>
-            </>
-          )}
-
-          {skills.length > 0 && (
-            <>
-              <div className="h-px bg-gray-200" />
-              <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-3">
-                  <Code2 className="w-3.5 h-3.5 text-violet-400" /> Skills & Technologies
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {skills.map((s) => (
-                    <span key={s} className="bg-violet-50 text-violet-700 border border-violet-200 text-xs px-2.5 py-1 rounded-md font-medium">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-    </>
+      <div className="flex items-center gap-3 flex-shrink-0">
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-2 border-gray-200 text-gray-600 hover:text-violet-600 hover:bg-violet-50 hover:border-violet-200 font-semibold transition-all"
+          onClick={onView}
+        >
+          <Eye className="w-4 h-4" /> View
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -310,24 +321,24 @@ export default function CompanyCandidates() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [batchSummary, setBatchSummary] = useState<BatchSummary[]>([]);
+  const [jobBatchStudents, setJobBatchStudents] = useState<JobBatchStudents>({});
   const [company, setCompany] = useState<CompanyInfo | null>(null);
   const [stats, setStats] = useState<Stats>({ total_candidates: 0, total_jobs: 0, total_batches: 0 });
-  const [jobBatchStudents, setJobBatchStudents] = useState<JobBatchStudents>({});
   const [availableJobs, setAvailableJobs] = useState<Array<{job_id: number; job_title: string}>>([]);
   const [loading, setLoading] = useState(true);
+  
   const [search, setSearch] = useState("");
-  const [selectedJobTitle, setSelectedJobTitle] = useState<string>("");
+  const [selectedJobTitle, setSelectedJobTitle] = useState<string>("all");
+  const [orgFilter, setOrgFilter] = useState("all");
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  const [summaryOpen, setSummaryOpen] = useState(false);
+  
+  const [viewCandidate, setViewCandidate] = useState<Candidate | null>(null);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedJobTitle]);
-
-  const requiredSkills = company?.requiredSkills
-    ? company.requiredSkills.split(",").map((skill) => skill.trim()).filter(Boolean)
-    : [];
+  }, [search, selectedJobTitle, orgFilter]);
 
   useEffect(() => {
     API.get("/company/candidates/")
@@ -336,9 +347,9 @@ export default function CompanyCandidates() {
         setCandidates(data?.candidates || []);
         setJobs(data?.jobs || []);
         setBatchSummary(data?.batch_summary || []);
+        setJobBatchStudents(data?.job_batch_students || {});
         setCompany(data?.company || null);
         setStats(data?.stats || { total_candidates: 0, total_jobs: 0, total_batches: 0 });
-        setJobBatchStudents(data?.job_batch_students || {});
         setAvailableJobs(data?.filters?.available_jobs || []);
       })
       .catch((err) => {
@@ -350,20 +361,29 @@ export default function CompanyCandidates() {
   const uniqueJobTitles = availableJobs.length > 0
     ? availableJobs.map(j => j.job_title).sort()
     : Array.from(new Set(jobs.map((j) => j.title))).sort();
+    
+  const uniqueOrganizations = Array.from(
+    new Set(candidates.map(c => c.organization_name).filter(Boolean))
+  ) as string[];
+
+  const STATUSES = ["applied", "shortlisted", "interview_scheduled", "selected", "rejected", "offer_released", "offer_accepted", "offer_declined", "not_applied"];
 
   const filtered = candidates.filter((c) => {
     const searchLower = search.toLowerCase();
     const matchesSearch =
       c.student_name.toLowerCase().includes(searchLower) ||
       c.student_email.toLowerCase().includes(searchLower) ||
-      (c.student_skills || "").toLowerCase().includes(searchLower);
+      (c.roll_number || "").toLowerCase().includes(searchLower);
     if (!matchesSearch) return false;
 
-    const applicableJobs = jobs.filter(
-      (j) => c.batch_id && j.allowed_batch_ids.includes(c.batch_id)
-    );
+    if (orgFilter !== "all" && c.organization_name !== orgFilter) {
+      return false;
+    }
 
-    if (selectedJobTitle) {
+    if (selectedJobTitle !== "all") {
+      const applicableJobs = jobs.filter(
+        (j) => c.batch_id && j.allowed_batch_ids.includes(c.batch_id)
+      );
       const hasJobTitle = applicableJobs.some((j) => j.title === selectedJobTitle);
       if (!hasJobTitle) return false;
     }
@@ -374,104 +394,63 @@ export default function CompanyCandidates() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Assigned Candidates</h2>
-          <p className="text-gray-500 text-sm mt-0.5">
-            {company ? `${company.jobRole} · ${company.companyName}` : "Loading company info…"}
+          <p className="text-gray-500 text-sm mt-1">
+            Manage candidates across your company job postings
           </p>
         </div>
         {candidates.length > 0 && (
-          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg">
-            {candidates.length} candidate{candidates.length !== 1 ? "s" : ""}
+          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+            {candidates.length} Candidate{candidates.length !== 1 ? "s" : ""}
           </span>
-        )}
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-violet-100 rounded-xl">
-              <Users className="w-5 h-5 text-violet-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500 font-medium">Total Candidates</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total_candidates}</p>
-            </div>
-          </div>
-        </div>
-
-        {company && (
-          <>
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-indigo-100 rounded-xl">
-                  <Briefcase className="w-5 h-5 text-indigo-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 font-medium">Total Jobs</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.total_jobs}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-purple-100 rounded-xl">
-                  <Target className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 font-medium">Total Batches</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.total_batches}</p>
-                </div>
-              </div>
-            </div>
-          </>
         )}
       </div>
 
       {/* Unified Search & Filters */}
       <div className="flex gap-4 items-end bg-white border border-gray-200 shadow-sm p-4 rounded-2xl flex-wrap">
         <div className="relative flex-1 min-w-[280px]">
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-            Search candidates
-          </label>
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, email, or skills…"
+              placeholder="Search by name, email, or USN..."
               className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
             />
           </div>
         </div>
 
         {uniqueJobTitles.length > 0 && (
-          <div className="min-w-[200px] flex-shrink-0">
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-              Filter by Job Title
-            </label>
-            <select
-              value={selectedJobTitle}
-              onChange={(e) => setSelectedJobTitle(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-gray-800 text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all h-10 cursor-pointer"
-            >
-              <option value="">All Job Titles</option>
-              {availableJobs.length > 0 && availableJobs.map((job) => (
-                <option key={job.job_id} value={job.job_title}>{job.job_title}</option>
-              ))}
-              {availableJobs.length === 0 && uniqueJobTitles.map((jobTitle) => (
-                <option key={jobTitle} value={jobTitle}>{jobTitle}</option>
-              ))}
-            </select>
-          </div>
+          <StringFilterDropdown
+            options={uniqueJobTitles}
+            value={selectedJobTitle}
+            onChange={(val) => setSelectedJobTitle(val)}
+            placeholder="All Job Titles"
+          />
+        )}
+        
+        <StringFilterDropdown
+          options={uniqueOrganizations}
+          value={orgFilter}
+          onChange={(val) => setOrgFilter(val)}
+          placeholder="All Organizations"
+        />
+        
+        {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
+          <Button
+            variant="outline"
+            className="h-10 gap-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-violet-50 hover:text-violet-700 transition-all shadow-sm px-5 font-semibold"
+            onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
+          >
+            <FilterX className="w-4 h-4" /> Clear
+          </Button>
         )}
       </div>
 
       {/* Batch Application Summary */}
-      {selectedJobTitle && jobBatchStudents && Object.keys(jobBatchStudents).length > 0 && (
+      {selectedJobTitle !== "all" && jobBatchStudents && Object.keys(jobBatchStudents).length > 0 && (
         <div className="bg-white border border-gray-200 shadow-sm rounded-xl overflow-hidden transition-all duration-200">
           <button
             onClick={() => setSummaryOpen(!summaryOpen)}
@@ -511,11 +490,6 @@ export default function CompanyCandidates() {
 
                     return (
                       <div key={job.id}>
-                        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                          <Briefcase className="w-4 h-4 text-violet-600" />
-                          {job.title}
-                        </h3>
-
                         {batchesToShow.length === 0 ? (
                           <p className="text-gray-500 text-sm">
                             No batch data available for this job
@@ -537,72 +511,56 @@ export default function CompanyCandidates() {
                                     </p>
                                   </div>
 
-                                  {/* Applied Students */}
-                                  <div className="mb-4">
-                                    <div className="flex items-center gap-2 mb-3">
-                                      <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                                      <p className="font-semibold text-emerald-700 text-sm">
-                                        Applied ({batchData.applied.length})
-                                      </p>
-                                    </div>
-                                    {batchData.applied.length > 0 ? (
-                                      <div className="space-y-2 ml-4 max-h-48 overflow-y-auto pr-1">
-                                        {batchData.applied.map((student) => (
-                                          <div key={student.student_id} className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between">
-                                            <div>
-                                              <p className="font-semibold text-gray-900 text-xs">{student.student_name}</p>
-                                              <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
-                                                <Mail className="w-2.5 h-2.5" />{student.student_email}
-                                              </p>
-                                              {student.student_skills && (
-                                                <p className="text-[10px] text-gray-500 mt-1">Skills: {student.student_skills}</p>
-                                              )}
-                                              {student.cgpa && (
-                                                <p className="text-[10px] text-gray-500">CGPA: {student.cgpa}</p>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Applied Students */}
+                                    <div>
+                                      <div className="flex items-center gap-2 mb-3">
+                                        <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                                        <p className="font-semibold text-emerald-700 text-sm">
+                                          Applied ({batchData.applied.length})
+                                        </p>
+                                      </div>
+                                      {batchData.applied.length > 0 ? (
+                                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                                          {batchData.applied.map((student) => (
+                                            <div key={student.student_id} className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                              <p className="font-semibold text-gray-900 text-xs truncate mr-2">{student.student_name}</p>
+                                              {student.status && (
+                                                <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold shrink-0">
+                                                  {student.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                                                </span>
                                               )}
                                             </div>
-                                            {student.status && (
-                                              <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold shrink-0 ml-3">
-                                                {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
-                                              </span>
-                                            )}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    ) : (
-                                      <p className="text-xs text-gray-400 ml-4">No students have applied yet</p>
-                                    )}
-                                  </div>
-
-                                  {/* Not Applied Students */}
-                                  <div>
-                                    <div className="flex items-center gap-2 mb-3">
-                                      <div className="h-2 w-2 rounded-full bg-red-500" />
-                                      <p className="font-semibold text-red-600 text-sm">
-                                        Not Applied ({batchData.not_applied.length})
-                                      </p>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <p className="text-xs text-gray-400">No students have applied yet</p>
+                                      )}
                                     </div>
-                                    {batchData.not_applied.length > 0 ? (
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 ml-4 max-h-60 overflow-y-auto pr-1">
-                                        {batchData.not_applied.map((student) => (
-                                          <div key={student.student_id} className="p-2.5 bg-red-50 rounded-xl border border-red-100">
-                                            <p className="font-semibold text-gray-900 text-xs truncate">{student.student_name}</p>
-                                            <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5 truncate">
-                                              <Mail className="w-2.5 h-2.5 shrink-0" />
-                                              <span className="truncate">{student.student_email}</span>
-                                            </p>
-                                            {student.student_skills && (
-                                              <p className="text-[10px] text-gray-500 mt-1 truncate">Skills: {student.student_skills}</p>
-                                            )}
-                                            {student.cgpa && (
-                                              <p className="text-[10px] text-gray-500">CGPA: {student.cgpa}</p>
-                                            )}
-                                          </div>
-                                        ))}
+
+                                    {/* Not Applied Students */}
+                                    <div>
+                                      <div className="flex items-center gap-2 mb-3">
+                                        <div className="h-2 w-2 rounded-full bg-gray-300" />
+                                        <p className="font-semibold text-gray-600 text-sm">
+                                          Not Applied ({batchData.not_applied.length})
+                                        </p>
                                       </div>
-                                    ) : (
-                                      <p className="text-xs text-gray-400 ml-4">All students have applied</p>
-                                    )}
+                                      {batchData.not_applied.length > 0 ? (
+                                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                                          {batchData.not_applied.map((student) => (
+                                            <div key={student.student_id} className="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
+                                              <p className="font-semibold text-gray-700 text-xs truncate mr-2">{student.student_name}</p>
+                                              <span className="text-[10px] bg-gray-100 text-gray-600 border border-gray-200 px-2 py-0.5 rounded-md font-semibold shrink-0">
+                                                Not Applied
+                                              </span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <p className="text-xs text-gray-400">All students have applied</p>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               );
@@ -643,7 +601,7 @@ export default function CompanyCandidates() {
             <>
               <div className="divide-y divide-gray-50">
                 {filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((c) => (
-                  <CandidateRow key={c.id} candidate={c} jobs={jobs} />
+                  <CandidateRow key={c.id} candidate={c} onView={() => setViewCandidate(c)} />
                 ))}
               </div>
               
@@ -728,6 +686,14 @@ export default function CompanyCandidates() {
           )}
         </CardContent>
       </Card>
+
+      {viewCandidate && (
+        <ViewCandidateModal
+          candidate={viewCandidate}
+          jobs={jobs}
+          onClose={() => setViewCandidate(null)}
+        />
+      )}
     </div>
   );
 }
