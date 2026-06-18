@@ -363,6 +363,20 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         // ignore
       }
 
+      if (document.fullscreenElement) {
+        try {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if ((document as any).webkitExitFullscreen) {
+            (document as any).webkitExitFullscreen();
+          } else if ((document as any).msExitFullscreen) {
+            (document as any).msExitFullscreen();
+          }
+        } catch (e) {
+          console.warn("Could not exit fullscreen", e);
+        }
+      }
+
       navigate(interviewHistoryRoute);
     } catch (error) {
       console.error("Error saving interview results:", error);

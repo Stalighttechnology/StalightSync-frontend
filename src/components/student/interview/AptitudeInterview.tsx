@@ -135,7 +135,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
           void (async () => {
             showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
             try {
-              await submit(true);
+              await submit(true, 'timer_expired');
               proctoring.completeSession();
             } catch (err) {
               console.error('Auto-submit on timer expiry failed:', err);
@@ -156,7 +156,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     };
   }, [timeLeft, submitted]);
 
-  const submit = async (autoSubmit?: boolean) => {
+  const submit = async (autoSubmit?: boolean, reason?: string) => {
     const scorableQuestions = questions
       .map((question, index) => ({ question, index }))
       .filter(({ question }) => question?.options && question?.correctAnswer !== undefined);
@@ -273,6 +273,10 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
           submissions: questionSubmissions,
         };
         if (sessionId) payload.sessionId = sessionId;
+        if (autoSubmit) {
+          payload.auto_submitted = true;
+          if (reason) payload.termination_reason = reason;
+        }
 
         let submitRes = await apiFetch('/interview/submit/', {
           method: 'POST',

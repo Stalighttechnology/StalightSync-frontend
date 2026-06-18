@@ -199,8 +199,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const faceProcessingRef = useRef(false);
   const noFaceStartRef = useRef<number | null>(null);
   const multipleFaceStartRef = useRef<number | null>(null);
-  const noFaceTriggeredRef = useRef(false);
-  const multipleFaceTriggeredRef = useRef(false);
+  const noFaceTriggeredRef = useRef<number | null>(null);
+  const multipleFaceTriggeredRef = useRef<number | null>(null);
   const monitorDragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
   const monitorRef = useRef<HTMLDivElement | null>(null);
   const [monitorOffset, setMonitorOffset] = useState({ x: 0, y: 0 });
@@ -432,8 +432,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       setFaceBox({ left: 0, top: 0, width: 100, height: 100 });
       noFaceStartRef.current = null;
       multipleFaceStartRef.current = null;
-      noFaceTriggeredRef.current = false;
-      multipleFaceTriggeredRef.current = false;
+      noFaceTriggeredRef.current = null;
+      multipleFaceTriggeredRef.current = null;
       faceProcessingRef.current = false;
       return;
     }
@@ -500,25 +500,31 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       if (nextStatus === 'multiple') {
         if (!multipleFaceStartRef.current) {
           multipleFaceStartRef.current = now;
-        } else if (now - multipleFaceStartRef.current >= 5000 && !multipleFaceTriggeredRef.current) {
-          multipleFaceTriggeredRef.current = true;
+        }
+        
+        const lastViolation = multipleFaceTriggeredRef.current || multipleFaceStartRef.current;
+        if (now - lastViolation >= 5000) {
+          multipleFaceTriggeredRef.current = now;
           proctor.recordViolation(ViolationType.MULTIPLE_FACES);
         }
       } else {
         multipleFaceStartRef.current = null;
-        multipleFaceTriggeredRef.current = false;
+        multipleFaceTriggeredRef.current = null;
       }
 
       if (nextStatus === 'none') {
         if (!noFaceStartRef.current) {
           noFaceStartRef.current = now;
-        } else if (now - noFaceStartRef.current >= 5000 && !noFaceTriggeredRef.current) {
-          noFaceTriggeredRef.current = true;
+        }
+
+        const lastViolation = noFaceTriggeredRef.current || noFaceStartRef.current;
+        if (now - lastViolation >= 5000) {
+          noFaceTriggeredRef.current = now;
           proctor.recordViolation(ViolationType.NO_FACE);
         }
       } else {
         noFaceStartRef.current = null;
-        noFaceTriggeredRef.current = false;
+        noFaceTriggeredRef.current = null;
       }
     });
 
@@ -566,25 +572,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       // during an active monitoring session and session hasn't ended.
       if (prevFullscreenRef.current && !isFs && proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
         proctor.recordViolation(ViolationType.FULLSCREEN_EXIT);
-        if (type === 'aptitude') {
-          // Silently re-enter fullscreen immediately on exit
-          try {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-              elem.requestFullscreen().catch(err => console.warn('Auto-re-enter fullscreen failed:', err));
-            } else if ((elem as any).webkitRequestFullscreen) {
-              (elem as any).webkitRequestFullscreen();
-            } else if ((elem as any).mozRequestFullScreen) {
-              (elem as any).mozRequestFullScreen();
-            } else if ((elem as any).msRequestFullscreen) {
-              (elem as any).msRequestFullscreen();
-            }
-          } catch (err) {
-            console.warn('Auto-re-enter fullscreen error:', err);
-          }
-        } else {
-          setShowFullscreenExitModal(true);
-        }
+        setShowFullscreenExitModal(true);
       }
       prevFullscreenRef.current = isFs;
     };
@@ -1133,7 +1121,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     };
   }, [type, proctor.isMonitoring, sessionEnded, proctor.terminated]);
 
-  const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean) => Promise<void>) | null) => {
+  const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean, reason?: string) => Promise<void>) | null) => {
     autoSubmitHandlerRef.current = handler;
   }, []);
 
@@ -1251,7 +1239,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
                     if (autoSubmitHandlerRef.current) {
                       try {
-                        await autoSubmitHandlerRef.current(true);
+                        await autoSubmitHandlerRef.current(true, 'fullscreen_exit');
                       } catch (err) {
                         console.error('Auto-submit failed:', err);
                       }

@@ -398,6 +398,21 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         proctoring.completeSession();
       }
 
+      // Exit fullscreen if active
+      try {
+        if (document.fullscreenElement || (document as any).webkitFullscreenElement || (document as any).mozFullScreenElement || (document as any).msFullscreenElement) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if ((document as any).webkitExitFullscreen) {
+            (document as any).webkitExitFullscreen();
+          } else if ((document as any).msExitFullscreen) {
+            (document as any).msExitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to exit fullscreen:', err);
+      }
+
       // Show completion screen with results for both manual and auto-submits.
       setCompletionResults(results);
       setShowCompletion(true);
@@ -527,10 +542,19 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     // preload default code if provided
     if (interviewData && interviewData.challenges && interviewData.challenges[currentChallengeIndex]) {
       const first = interviewData.challenges[currentChallengeIndex]
-      if ((first as any).defaultCode) setCode((first as any).defaultCode)
-      else {
+      if (challengeCodes[currentChallengeIndex] !== undefined) {
+        setCode(challengeCodes[currentChallengeIndex])
+      } else if ((first as any).defaultCode) {
+        setCode((first as any).defaultCode)
+      } else {
         setCode(`# ${first.title}\n# Write your solution here`)
       }
+      setRunOutput('')
+      setTestResults(null)
+      setAllPassed(false)
+      setIsCompleted(false)
+      setShowSuccessPopup(false)
+      setOutput('Run the code to see results.')
     }
   }, [interviewData, currentChallengeIndex])
 
@@ -539,7 +563,22 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   }
 
   const handleCodeChange = (val: string | undefined) => {
-    if (val !== undefined) setCode(val)
+    if (val !== undefined) {
+      setCode(val)
+      setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: val }))
+    }
+  }
+
+  const handlePrevious = () => {
+    if (currentChallengeIndex > 0) {
+      setCurrentChallengeIndex(prev => prev - 1)
+    }
+  }
+
+  const handleNext = () => {
+    if (interviewData && currentChallengeIndex < interviewData.challenges.length - 1) {
+      setCurrentChallengeIndex(prev => prev + 1)
+    }
   }
 
   const runCode = async () => {
@@ -605,13 +644,6 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
       if (interviewData && currentChallengeIndex < interviewData.challenges.length - 1) {
         setCurrentChallengeIndex(prev => prev + 1);
-        setCode('');
-        setRunOutput('');
-        setTestResults(null);
-        setAllPassed(false);
-        setIsCompleted(false);
-        setShowSuccessPopup(false);
-        setOutput('Run the code to see results.');
       } else {
         const overallScore = calculateOverallScore(nextScores);
         handleInterviewComplete({
@@ -936,6 +968,9 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                 {/* Bottom Controls */}
                 <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border mt-4">
                   <div className="flex flex-wrap items-center gap-3">
+                    <Button variant="outline" onClick={handlePrevious} disabled={currentChallengeIndex === 0} className="px-4 py-2 rounded transition border-gray-300 hover:bg-gray-100 text-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">Previous</Button>
+                    <Button variant="outline" onClick={handleNext} disabled={!interviewData || currentChallengeIndex >= interviewData.challenges.length - 1} className="px-4 py-2 rounded transition border-gray-300 hover:bg-gray-100 text-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">Next</Button>
+                    <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2 hidden sm:block"></div>
                     <Button onClick={runCode} disabled={isRunning} className="!bg-blue-600 hover:!bg-blue-700 !text-white px-4 py-2 rounded transition">{isRunning ? 'Running...' : 'Run Code'}</Button>
                     <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">{isCompleted ? 'Submit Code' : 'Save & Submit'}</Button>
                     {isCompleted && (

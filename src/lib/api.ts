@@ -93,10 +93,14 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
       const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`;
       console.log('[authenticatedFetch] Attempting token refresh');
 
+      const storedRefreshToken = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+      const refreshBody = storedRefreshToken ? JSON.stringify({ refresh: storedRefreshToken }) : undefined;
+
       const refreshRes = await fetch(refreshUrl, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        body: refreshBody,
       });
 
       if (refreshRes.ok) {
