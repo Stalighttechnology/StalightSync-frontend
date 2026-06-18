@@ -314,12 +314,25 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
     try {
       const challengeSubmissions =
-        (interviewData?.challenges || []).map((challenge, index) => ({
-          problemId: challenge.id || String(index + 1),
-          code,
-          language,
-          status: (results.scores[index] || 0) >= 70 ? 'passed' : 'submitted',
-        })) || [];
+        (interviewData?.challenges || []).map((challenge, index) => {
+          const score = results.scores[index] || 0;
+          const totalTests = challenge.hiddenTestCases?.length || 0;
+          const passedTests = Math.round((score / 100) * totalTests);
+          const submittedCode = index === currentChallengeIndex ? code : (challengeCodes[index] || "");
+          
+          return {
+            problemId: challenge.id || String(index + 1),
+            submitted_code: submittedCode,
+            language,
+            type: 'coding',
+            status: score >= 70 ? 'passed' : 'submitted',
+            problem_title: challenge.title || `Problem ${index + 1}`,
+            problem_statement: challenge.description || "",
+            passed_test_cases: passedTests,
+            total_test_cases: totalTests,
+            execution_result: score >= 70 ? 'Success' : (score > 0 ? 'Partial Success' : 'Failed')
+          };
+        }) || [];
 
       const violationsPayload = proctoring?.violations ? {
         totalViolations: proctoring.violations.totalViolations ?? 0,
@@ -507,6 +520,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [allPassed, setAllPassed] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const [challengeCodes, setChallengeCodes] = useState<Record<number, string>>({})
   const editorRef = useRef<any>(null)
 
   useEffect(() => {
@@ -587,6 +601,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       const nextScores = [...questionScores];
       nextScores[currentChallengeIndex] = questionScore;
       setQuestionScores(nextScores);
+      setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: code }));
 
       if (interviewData && currentChallengeIndex < interviewData.challenges.length - 1) {
         setCurrentChallengeIndex(prev => prev + 1);

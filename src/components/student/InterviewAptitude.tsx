@@ -217,13 +217,55 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     const percent = Math.round(Math.max(0, Math.min(100, earnedScore)));
     setScore(percent);
     setSubmitted(true);
-    // send results to backend (include sessionId and aptitude_score)
+    
     try {
       const id = (interviewData?.id) || providedInterviewId || params.id || null;
       if (id) {
+        const questionSubmissions = questions.map((question: any, index: number) => {
+          const key = getQuestionKey(question, index);
+          const userKey = answers[key];
+          
+          let isCorrect = false;
+          let selectedText = '';
+          const normalizedUserKey = userKey ? String(userKey).trim().toUpperCase() : '';
+          const normalizedCorrectAnswer = question.correctAnswer ? String(question.correctAnswer).trim().toUpperCase() : '';
+
+          if (userKey) {
+            if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
+              if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
+              selectedText = question.options[userKey] || '';
+            } else if (Array.isArray(question.options)) {
+               if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
+                 if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
+               }
+               const idx = (userKey || '').charCodeAt(0) - 65;
+               selectedText = question.options[idx] || '';
+               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+               if (!isCorrect && normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
+            } else {
+               selectedText = userKey;
+               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+               if (normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
+            }
+          }
+
+          return {
+            problemId: key,
+            code: answers[key] || "", 
+            language: "text",
+            status: userKey ? (isCorrect ? "correct" : "wrong") : "unanswered",
+            question_text: question.question || `Question ${index + 1}`,
+            options: question.options || [],
+            student_answer: selectedText || answers[key] || "",
+            correct_answer: question.correctAnswer || "",
+            is_correct: isCorrect,
+            marks_awarded: isCorrect ? perQuestionWeight : 0
+          };
+        });
+
         const submitRes = await apiFetch('/interview/submit/', {
           method: 'POST',
-          body: JSON.stringify({ interviewId: id, totalScore: percent, aptitude_score: percent, sessionId }),
+          body: JSON.stringify({ interviewId: id, totalScore: percent, aptitude_score: percent, sessionId, submissions: questionSubmissions }),
         });
 
         if (!submitRes.ok) {

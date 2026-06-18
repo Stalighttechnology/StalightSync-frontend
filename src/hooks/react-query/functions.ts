@@ -22,7 +22,7 @@ type interviewsType = {
   companyName?: string | null;
   companyLogo?: string | null;
   feedbackDetail?: any;
-  questions?: any;
+  questions_count?: number;
   assignedByName?: string | null;
   assignedByRole?: string | null;
   assignedByEmail?: string | null;
@@ -74,7 +74,7 @@ const normalizeInterview = (item: any) => ({
   companyName: item?.companyName ?? item?.company_name ?? null,
   companyLogo: item?.companyLogo ?? item?.company_logo ?? null,
   feedbackDetail: item?.feedbackDetail ?? item?.feedback_detail ?? null,
-  questions: item?.questions ?? null,
+  questions_count: item?.questions_count ?? 0,
   assignedByName: item?.assignedByName ?? item?.assigned_by_name ?? null,
   assignedByRole: item?.assignedByRole ?? item?.assigned_by_role ?? null,
   assignedByEmail: item?.assignedByEmail ?? item?.assigned_by_email ?? null,
@@ -82,8 +82,8 @@ const normalizeInterview = (item: any) => ({
   submissions: item?.submissions ?? {},
 })
 
-const fetchAllInterviews = async (): Promise<interviewsType> => {
-  const candidates = ['/interview/getall/', '/interviews/']
+const fetchAllInterviews = async (query: string = ''): Promise<interviewsType> => {
+  const candidates = [`/interview/getall/${query}`, `/interviews/${query}`]
   let lastStatus: number | null = null
 
   for (const endpoint of candidates) {
@@ -111,7 +111,7 @@ export const FetchMockInterviews = async () => {
 };
 
 export const FetchInterviewHistory = async () => {
-  const normalized = await fetchAllInterviews()
+  const normalized = await fetchAllInterviews('?history=true')
   return normalized.filter(
     (x) => x.isCompleted === true || typeof x.totalScore === 'number' || Boolean(x.feedBack)
   );

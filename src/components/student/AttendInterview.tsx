@@ -34,6 +34,9 @@ export type MockInterviewType = {
   recurring?: string
   candidateAccessTiming?: string
   showCountdown?: boolean
+  questions_count?: number
+  companyName?: string | null
+  companyLogo?: string | null
 }
 
 function CountdownBadge({ targetDate }: { targetDate: Date }) {
@@ -159,18 +162,25 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
       cell: ({ row }) => <div className="font-semibold text-slate-800 dark:text-slate-200 capitalize">{row.getValue("name")}</div>,
     },
     {
-      accessorKey: "createdAt",
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} className="flex items-center gap-1 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 -ml-4 font-semibold text-slate-700 dark:text-slate-300">
-          Created Date <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
-        </Button>
+      accessorKey: "companyName",
+      header: "Company",
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          {row.original.companyLogo && (
+            <img src={row.original.companyLogo} alt="Logo" className="w-6 h-6 rounded-md object-contain" />
+          )}
+          <span className="font-semibold text-slate-800 dark:text-slate-200">{row.original.companyName || 'Unknown'}</span>
+        </div>
       ),
-      cell: ({ row }) => <div className="text-slate-500 dark:text-slate-400">{new Date(row.getValue<string>("createdAt")).toLocaleDateString()}</div>,
     },
     {
-      accessorKey: "role",
-      header: "Role",
-      cell: ({ row }) => <span className="text-slate-600 dark:text-slate-300 font-medium">{row.getValue("role")}</span>
+      accessorKey: "questions_count",
+      header: "Question Count",
+      cell: ({ row }) => (
+        <span className="text-slate-600 dark:text-slate-300 font-medium">
+          {row.original.questions_count || 0} Questions
+        </span>
+      ),
     },
     {
       accessorKey: "interviewType",

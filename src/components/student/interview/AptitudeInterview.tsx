@@ -225,11 +225,43 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
         const questionSubmissions = questions.map((question: any, index: number) => {
           const key = getQuestionKey(question, index);
+          const userKey = answers[key];
+          
+          let isCorrect = false;
+          let selectedText = '';
+          const normalizedUserKey = userKey ? String(userKey).trim().toUpperCase() : '';
+          const normalizedCorrectAnswer = question.correctAnswer ? String(question.correctAnswer).trim().toUpperCase() : '';
+
+          if (userKey) {
+            if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
+              if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
+              selectedText = question.options[userKey] || '';
+            } else if (Array.isArray(question.options)) {
+               if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
+                 if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
+               }
+               const idx = (userKey || '').charCodeAt(0) - 65;
+               selectedText = question.options[idx] || '';
+               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+               if (!isCorrect && normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
+            } else {
+               selectedText = userKey;
+               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+               if (normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
+            }
+          }
+
           return {
             problemId: key,
-            code: answers[key] || "", // User selected option
+            code: answers[key] || "", 
             language: "text",
-            status: "submitted",
+            status: userKey ? (isCorrect ? "correct" : "wrong") : "unanswered",
+            question_text: question.question || `Question ${index + 1}`,
+            options: question.options || [],
+            student_answer: selectedText || answers[key] || "",
+            correct_answer: question.correctAnswer || "",
+            is_correct: isCorrect,
+            marks_awarded: isCorrect ? perQuestionWeight : 0
           };
         });
 

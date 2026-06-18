@@ -19,6 +19,7 @@ import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessm
 import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentCSV } from '../shared/assessment-export'
 import { toast } from 'sonner'
+import { AssessmentResultModal } from './AssessmentResultModal'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                                */
@@ -105,93 +106,86 @@ interface ResultCardProps {
   selected: boolean
   onToggle: () => void
   onShortlist: () => void
+  onViewResult: () => void
   isShortlisting: boolean
 }
 
-const ResultCard = ({ result, selected, onToggle, onShortlist, isShortlisting }: ResultCardProps) => {
+const ResultCard = ({ result, selected, onToggle, onShortlist, onViewResult, isShortlisting }: ResultCardProps) => {
   const score = result.score
 
+  const getScoreDotColor = (s: number | null) => {
+    if (s == null) return 'bg-gray-400'
+    if (s >= 70) return 'bg-emerald-500'
+    if (s >= 40) return 'bg-amber-500'
+    return 'bg-red-500'
+  }
+
+
   return (
-    <div className={`group flex flex-col sm:flex-row gap-4 p-4 sm:p-5 border rounded-xl transition-all duration-200
+    <div className={`group flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 sm:p-5 border rounded-xl transition-all duration-200
       ${selected
         ? 'bg-violet-50/50 dark:bg-violet-900/10 border-violet-300 dark:border-violet-700 shadow-sm'
         : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-700 hover:shadow-md'
       }`}
     >
-      {/* Checkbox */}
-      <div className="flex items-center shrink-0 pt-0.5 sm:pt-0">
+      {/* Checkbox & Avatar */}
+      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         <Checkbox
           checked={selected}
           onCheckedChange={onToggle}
-          className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600"
+          className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600 mt-1 sm:mt-0"
         />
-      </div>
-
-      {/* Avatar + identity */}
-      <div className="flex items-center gap-3 sm:w-60 shrink-0 min-w-0">
-        <div className={`w-11 h-11 bg-gradient-to-br ${avatarGradient(result.student_name || '?')} rounded-xl flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0`}>
+        <div className={`w-11 h-11 bg-gradient-to-br ${avatarGradient(result.student_name || '?')} rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0`}>
           {(result.student_name || '?').charAt(0).toUpperCase()}
         </div>
-        <div className="min-w-0">
-          <p className="font-semibold text-gray-900 dark:text-white text-sm leading-tight truncate">
-            {result.student_name || '—'}
-          </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-            {result.email || '—'}
-          </p>
-          {result.organization_name && (
-            <Badge variant="outline" className="text-[10px] mt-1 px-1.5 py-0 h-4 font-medium text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 w-fit">
-              <Building2 className="w-2.5 h-2.5 mr-0.5" />
-              {result.organization_name}
-            </Badge>
-          )}
-        </div>
       </div>
 
-      {/* Vertical divider (desktop) */}
-      <div className="hidden sm:block w-px bg-gray-100 dark:bg-gray-800 self-stretch shrink-0" />
+      {/* Info Hierarchy */}
+      <div className="flex-1 min-w-0 flex flex-col justify-center">
+        {/* 1. Candidate Name */}
+        <p className="font-semibold text-gray-900 dark:text-white text-base leading-tight truncate">
+          {result.student_name || '—'}
+        </p>
 
-      {/* Data cells */}
-      <div className="flex flex-wrap items-center gap-4 sm:gap-6 flex-1">
+        {/* 2. Organization */}
+        {result.organization_name && (
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 flex items-center gap-1.5 truncate">
+            <Building2 className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+            {result.organization_name}
+          </p>
+        )}
 
-        {/* Score */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Score</span>
-          <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-sm font-bold border w-fit ${scorePill(score)}`}>
-            {score != null ? `${Number(score.toFixed(2))}%` : '—'}
+        {/* 3. Job Role • Interview Name */}
+        <p className="text-sm text-gray-700 dark:text-gray-300 mt-1.5 truncate flex items-center gap-2">
+          <span className="font-medium">{result.job_name || '—'}</span>
+          <span className="text-gray-300 dark:text-gray-600">•</span>
+          <span>{result.interview_name || result.type || '—'}</span>
+        </p>
+
+        {/* 4. Score • Date */}
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate flex items-center gap-2">
+          <span className="flex items-center gap-1.5 font-medium text-gray-700 dark:text-gray-300">
+            <span className={`w-2 h-2 rounded-full ${getScoreDotColor(score)}`} />
+            {score != null ? `${Number(score.toFixed(2))}% Score` : 'No Score'}
           </span>
-        </div>
-
-        {/* Job Role */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Job Role</span>
-          <span className="text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1">
-            <Briefcase className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            <span className="truncate max-w-[140px]">{result.job_name || '—'}</span>
-          </span>
-        </div>
-
-        {/* Interview Name */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Interview Name</span>
-          <span className="text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            <span className="truncate max-w-[140px]">{result.interview_name || result.type || '—'}</span>
-          </span>
-        </div>
-
-        {/* Date — pushed right */}
-        <div className="flex flex-col gap-1 sm:ml-auto">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Date</span>
-          <span className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1">
+          <span className="text-gray-300 dark:text-gray-600">•</span>
+          <span className="flex items-center gap-1.5">
             <CalendarDays className="w-3.5 h-3.5 shrink-0" />
             {formatDate(result.date)}
           </span>
-        </div>
+        </p>
       </div>
 
-      {/* Shortlist action */}
-      <div className="flex items-center shrink-0">
+      {/* Actions */}
+      <div className="flex items-center gap-2 shrink-0 sm:ml-auto w-full sm:w-auto mt-2 sm:mt-0 justify-end">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onViewResult}
+          className="h-9 rounded-lg border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm shadow-sm"
+        >
+          View Result
+        </Button>
         {result.shortlisted ? (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
             <CheckCircle2 className="w-3.5 h-3.5" /> Shortlisted
@@ -253,10 +247,12 @@ const CompanyAssessmentResults = () => {
   const [loading, setLoading]           = useState(true)
   const [page, setPage]                 = useState(1)
   const [totalPages, setTotalPages]     = useState(1)
+  const [totalItems, setTotalItems]     = useState(0)
 
   const [selectedIds, setSelectedIds]   = useState<Set<string>>(new Set())
   const [shortlistingId, setShortlistingId] = useState<string | null>(null)
   const [isBulkShortlisting, setIsBulkShortlisting] = useState(false)
+  const [viewResultId, setViewResultId] = useState<string | null>(null)
 
   const debouncedSearch = useDebouncedValue(searchInput.trim().toLowerCase())
 
@@ -299,7 +295,13 @@ const CompanyAssessmentResults = () => {
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
       setInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
       setPage(data?.page ?? pageNumber)
-      setTotalPages(data?.total_pages ?? 1)
+      
+      // Compute total items and pages for client-side pagination (since backend might return all results)
+      const tItems = data?.total ?? data?.total_results ?? data?.stats?.totalInterviews ?? normalized.length
+      const tPages = Math.max(data?.total_pages || 1, Math.ceil(normalized.length / 10))
+      
+      setTotalPages(tPages)
+      setTotalItems(tItems)
       setSelectedIds(new Set()) // clear selection on page change
       setStats({
         totalStudents:   Number(data?.stats?.totalStudents  ?? 0),
@@ -320,6 +322,9 @@ const CompanyAssessmentResults = () => {
   /* ---------------------------------------------------------------- */
   /* Selection                                                         */
   /* ---------------------------------------------------------------- */
+  // Calculate paginated results for current page
+  const itemsPerPage = 10
+  const paginatedResults = results.slice((page - 1) * itemsPerPage, page * itemsPerPage)
 
   const toggleSelection = (id: string) => {
     setSelectedIds(prev => {
@@ -330,13 +335,20 @@ const CompanyAssessmentResults = () => {
   }
 
   const toggleAll = () => {
-    setSelectedIds(prev =>
-      prev.size === results.length ? new Set() : new Set(results.map(r => r.id))
-    )
+    setSelectedIds(prev => {
+      const allInPageSelected = paginatedResults.length > 0 && paginatedResults.every(r => prev.has(r.id))
+      const next = new Set(prev)
+      if (allInPageSelected) {
+        paginatedResults.forEach(r => next.delete(r.id))
+      } else {
+        paginatedResults.forEach(r => next.add(r.id))
+      }
+      return next
+    })
   }
 
-  const allSelected = results.length > 0 && selectedIds.size === results.length
-  const someSelected = selectedIds.size > 0 && !allSelected
+  const allSelected = paginatedResults.length > 0 && paginatedResults.every(r => selectedIds.has(r.id))
+  const someSelected = paginatedResults.some(r => selectedIds.has(r.id)) && !allSelected
 
   /* ---------------------------------------------------------------- */
   /* Shortlist                                                         */
@@ -414,6 +426,12 @@ const CompanyAssessmentResults = () => {
 
   return (
     <div className="space-y-6">
+
+      {/* Header */}
+      <div className="flex flex-col gap-1 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Assessment Results</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Review candidate interview performance and shortlist top performers</p>
+      </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -552,19 +570,20 @@ const CompanyAssessmentResults = () => {
                 </label>
 
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Showing <span className="font-semibold text-gray-700 dark:text-gray-300">{results.length}</span> result{results.length !== 1 ? 's' : ''}
-                  {hasActiveFilters ? ' matching filters' : ''}
+                  Showing <span className="font-semibold text-gray-700 dark:text-gray-300">{paginatedResults.length}</span> result{paginatedResults.length !== 1 ? 's' : ''} on this page
+                  {hasActiveFilters ? ' (matching filters)' : ''}
                 </p>
               </div>
 
               <div className="space-y-3">
-                {results.map(result => (
+                {paginatedResults.map(result => (
                   <ResultCard
                     key={result.id}
                     result={result}
                     selected={selectedIds.has(result.id)}
                     onToggle={() => toggleSelection(result.id)}
                     onShortlist={() => shortlistOne(result.id)}
+                    onViewResult={() => setViewResultId(result.id)}
                     isShortlisting={shortlistingId === result.id}
                   />
                 ))}
@@ -573,27 +592,51 @@ const CompanyAssessmentResults = () => {
               {/* Pagination */}
               <div className="flex items-center justify-between mt-6 pt-5 border-t border-gray-200 dark:border-gray-700">
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Page{' '}
-                  <span className="font-semibold text-gray-900 dark:text-white">{page}</span>{' '}
-                  of{' '}
-                  <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
+                  Showing <span className="font-semibold text-gray-900 dark:text-white">{results.length === 0 ? 0 : (page - 1) * 10 + 1}</span> to{' '}
+                  <span className="font-semibold text-gray-900 dark:text-white">{Math.min(page * 10, totalItems || results.length)}</span> of{' '}
+                  <span className="font-semibold text-gray-900 dark:text-white">{totalItems || results.length}</span> results
                 </p>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5 items-center">
                   <Button
                     variant="outline" size="sm"
                     onClick={() => setPage(p => p - 1)}
                     disabled={page <= 1 || loading}
-                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
+                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700 px-3"
                   >
-                    <ChevronLeft className="w-4 h-4" /> Previous
+                    Previous
                   </Button>
+                  
+                  {/* Page Numbers */}
+                  <div className="hidden sm:flex items-center gap-1 mx-2">
+                    {Array.from({ length: totalPages }).map((_, idx) => {
+                      const p = idx + 1;
+                      if (p === 1 || p === totalPages || (p >= page - 1 && p <= page + 1)) {
+                        return (
+                          <Button
+                            key={p}
+                            variant={page === p ? "default" : "ghost"}
+                            size="sm"
+                            onClick={() => setPage(p)}
+                            className={`w-8 h-8 p-0 rounded-md ${page === p ? 'bg-violet-600 hover:bg-violet-700 text-white' : 'text-gray-600 dark:text-gray-400'}`}
+                          >
+                            {p}
+                          </Button>
+                        )
+                      }
+                      if (p === page - 2 || p === page + 2) {
+                        return <span key={p} className="text-gray-400 text-sm">...</span>
+                      }
+                      return null;
+                    })}
+                  </div>
+
                   <Button
                     variant="outline" size="sm"
                     onClick={() => setPage(p => p + 1)}
                     disabled={page >= totalPages || loading}
-                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
+                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700 px-3"
                   >
-                    Next <ChevronRight className="w-4 h-4" />
+                    Next
                   </Button>
                 </div>
               </div>
@@ -601,6 +644,14 @@ const CompanyAssessmentResults = () => {
           )}
         </CardContent>
       </Card>
+
+      <AssessmentResultModal 
+        result={results.find(r => r.id === viewResultId) || null}
+        open={!!viewResultId}
+        onOpenChange={(open) => !open && setViewResultId(null)}
+        onShortlist={shortlistOne}
+        isShortlisting={!!shortlistingId && shortlistingId === viewResultId}
+      />
     </div>
   )
 }
