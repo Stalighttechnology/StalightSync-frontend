@@ -119,12 +119,14 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
   }, [globalFilterValue])
 
   const canDelete = (interview: MockInterviewType): boolean => {
-    if (currentUserId == null) return false
-    if (interview.createdBy != null) {
-      const creatorId = typeof interview.createdBy === "object" ? interview.createdBy?.id : interview.createdBy
-      if (creatorId != null) return String(creatorId) === currentUserId
+    const status = interview.isCompleted
+    if (status === false || status == null) {
+      const now = new Date()
+      const endDate = interview.endDate ? new Date(interview.endDate) : null
+      const isAfterEnd = endDate && endDate < now
+      if (isAfterEnd) return true
     }
-    return interview.role === "Candidate"
+    return false
   }
 
   const handleDelete = (interview: MockInterviewType) => {
@@ -135,17 +137,22 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
     if (!confirmDialog.interviewId) return
     try {
       setDeletingId(confirmDialog.interviewId)
-      const res = await apiFetch("/admin/interviews/", {
-        method: "DELETE",
+      const res = await apiFetch("/interview/submit/", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ interviewId: confirmDialog.interviewId }),
+        body: JSON.stringify({
+          interviewId: confirmDialog.interviewId,
+          totalScore: 0,
+          feedback: "Not Attended",
+          termination_reason: "Not Attended"
+        }),
       })
-      if (!res.ok) throw new Error("Failed to delete interview")
+      if (!res.ok) throw new Error("Failed to mark interview as not attended")
       setLocalData((prev) => prev.filter((i) => i.id !== confirmDialog.interviewId))
-      toast.success("Interview deleted")
+      toast.success("Interview marked as not attended")
       setConfirmDialog({ isOpen: false, interviewId: null, interviewTitle: "" })
     } catch (error) {
-      toast.error("Failed to delete interview")
+      toast.error("Failed to update interview")
     } finally {
       setDeletingId(null)
     }
@@ -379,7 +386,7 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
         onClose={() => setConfirmDialog({ ...confirmDialog, isOpen: false })}
         onConfirm={confirmDelete}
         title="Delete Interview"
-        description={`Are you sure you want to delete "${confirmDialog.interviewTitle}"?`}
+        description={`Are you sure you want to delete "${confirmDialog.interviewTitle}"? It will be marked as not attended.`}
         confirmText="Delete"
         isLoading={deletingId === confirmDialog.interviewId}
       />
