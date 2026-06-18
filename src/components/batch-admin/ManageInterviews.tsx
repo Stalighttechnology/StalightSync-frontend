@@ -548,6 +548,8 @@ const ManageInterviewsTab = () => {
     const [remarks, setRemarks] = useState<string>('')
     const [selectedReqId, setSelectedReqId] = useState<number | null>(null)
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
+    const [reqPage, setReqPage] = useState(1)
+    const reqPageSize = 10
 
     const fetchReqs = async () => {
       try {
@@ -556,6 +558,7 @@ const ManageInterviewsTab = () => {
         if (res.ok) {
           const data = await res.json()
           setReqs(data)
+          setReqPage(1)
         }
       } catch (error) {
         console.error('Error fetching interview requests:', error)
@@ -630,62 +633,96 @@ const ManageInterviewsTab = () => {
       return <div className="text-center py-8">Loading requests...</div>
     }
 
+    const reqTotalPages = Math.ceil(reqs.length / reqPageSize) || 1
+    const paginatedReqs = reqs.slice((reqPage - 1) * reqPageSize, reqPage * reqPageSize)
+
     return (
       <div className="space-y-4">
         {reqs.length === 0 ? (
           <p className="text-muted-foreground py-4 text-center">No interview requests found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
-                  <th className="py-3 px-4">Interview</th>
-                  <th className="py-3 px-4">Company</th>
-                  <th className="py-3 px-4">Job Role</th>
-                  <th className="py-3 px-4">Applicant Type</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Created Date</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                {reqs.map((req) => (
-                  <tr key={req.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-200">{req.interview_name}</td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.company_name}</td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.job_role_title}</td>
-                    <td className="py-3.5 px-4 capitalize">{req.applicant_type}</td>
-                    <td className="py-3.5 px-4">{getStatusBadge(req.status)}</td>
-                    <td className="py-3.5 px-4 text-slate-500">
-                      {new Date(req.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="py-3.5 px-4 text-right space-x-2">
-                      {req.status === 'pending' && (
-                        <>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleApprove(req.id)}
-                            className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 rounded-lg text-xs"
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openRejectDialog(req.id)}
-                            className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200 rounded-lg text-xs"
-                          >
-                            Reject
-                          </Button>
-                        </>
-                      )}
-                    </td>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
+                    <th className="py-3 px-4">Interview</th>
+                    <th className="py-3 px-4">Company</th>
+                    <th className="py-3 px-4">Job Role</th>
+                    <th className="py-3 px-4">Applicant Type</th>
+                    <th className="py-3 px-4">Created Date</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  {paginatedReqs.map((req) => (
+                    <tr key={req.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-200">{req.interview_name}</td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.company_name}</td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">{req.job_role_title}</td>
+                      <td className="py-3.5 px-4 capitalize">{req.applicant_type}</td>
+                      <td className="py-3.5 px-4 text-slate-500">
+                        {new Date(req.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="py-3.5 px-4 text-right space-x-2">
+                        {req.status === 'pending' ? (
+                          <>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleApprove(req.id)}
+                              className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 rounded-lg text-xs"
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openRejectDialog(req.id)}
+                              className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200 rounded-lg text-xs"
+                            >
+                              Reject
+                            </Button>
+                          </>
+                        ) : (
+                          getStatusBadge(req.status)
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Controls */}
+            {reqTotalPages > 1 && (
+              <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
+                  Showing {(reqPage - 1) * reqPageSize + 1} to {Math.min(reqPage * reqPageSize, reqs.length)} of {reqs.length} total • Page <span className="font-semibold text-slate-900 dark:text-white">{reqPage}</span> of <span className="font-semibold text-slate-900 dark:text-white">{reqTotalPages}</span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReqPage(reqPage - 1)}
+                    disabled={reqPage <= 1}
+                    className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40"
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReqPage(reqPage + 1)}
+                    disabled={reqPage >= reqTotalPages}
+                    className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40"
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* Reject Dialog */}

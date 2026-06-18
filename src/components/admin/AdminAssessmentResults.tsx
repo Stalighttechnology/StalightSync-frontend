@@ -27,6 +27,7 @@ import { AssessmentResultModal } from '@/components/company/AssessmentResultModa
 interface CompanyOption { id: number; name: string }
 interface JobOption     { id: number; title: string; company_id?: number }
 interface BatchOption   { id: number; name: string }
+interface InterviewOption { id: number; name: string; type?: string }
 
 type TabId = 'assessment' | 'interview'
 
@@ -194,19 +195,56 @@ const Pagination = ({ page, totalPages, loading, onPrev, onNext }: {
 /* Filter select wrapper (consistent sizing)                            */
 /* ------------------------------------------------------------------ */
 
+interface FilterOption { value: string; label: React.ReactNode }
+
 const FilterSelect = ({
-  value, onChange, placeholder, disabled, width = 'w-[160px]', children,
+  value, onChange, placeholder, disabled, width = 'w-[160px]', children, searchable, options
 }: {
   value: string; onChange: (v: string) => void; placeholder: string
-  disabled?: boolean; width?: string; children: React.ReactNode
-}) => (
-  <Select value={value} onValueChange={onChange} disabled={disabled}>
-    <SelectTrigger className={`${width} shrink-0 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50 [&>span]:truncate`}>
-      <SelectValue placeholder={placeholder} />
-    </SelectTrigger>
-    <SelectContent className="max-h-[200px]">{children}</SelectContent>
-  </Select>
-)
+  disabled?: boolean; width?: string; children?: React.ReactNode; searchable?: boolean; options?: FilterOption[]
+}) => {
+  const [search, setSearch] = useState('')
+
+  const renderContent = () => {
+    if (options && searchable) {
+      const filtered = options.filter(opt => 
+        opt.value === 'all' || 
+        (typeof opt.label === 'string' ? opt.label : opt.value).toLowerCase().includes(search.toLowerCase())
+      )
+      return (
+        <>
+          <div className="p-2 pb-1 sticky top-0 bg-white dark:bg-gray-900 z-10">
+            <div className="flex items-center px-2 py-1.5 border border-gray-200 dark:border-gray-800 rounded-md">
+              <Search className="w-4 h-4 mr-2 text-gray-500" />
+              <input
+                className="flex-1 bg-transparent border-none outline-none text-sm min-w-0"
+                placeholder="Search..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                onKeyDown={e => e.stopPropagation()}
+              />
+            </div>
+          </div>
+          {filtered.map(opt => (
+            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+          ))}
+        </>
+      )
+    }
+    return children
+  }
+
+  return (
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger className={`${width} shrink-0 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus:ring-violet-400 disabled:opacity-50 [&>span]:truncate`}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent className="max-h-[220px]">
+        {renderContent()}
+      </SelectContent>
+    </Select>
+  )
+}
 
 /* ================================================================== */
 /* Root component                                                       */
@@ -221,6 +259,7 @@ const AdminAssessmentResults = () => {
   const [companies, setCompanies] = useState<CompanyOption[]>([])
   const [jobs, setJobs]           = useState<JobOption[]>([])
   const [batches, setBatches]     = useState<BatchOption[]>([])
+  const [interviews, setInterviews] = useState<InterviewOption[]>([])
 
   /* Tab 1 (assessment) filters — dependent chain: name → batch */
   const [assessmentNameFilter, setAssessmentNameFilter] = useState('all')
@@ -298,6 +337,7 @@ const AdminAssessmentResults = () => {
       setCompanies(Array.isArray(data?.companies) ? data.companies : [])
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
       setBatches(Array.isArray(data?.batches) ? data.batches : [])
+      setInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
       setPage(data?.page ?? pageNumber)
       setTotalPages(data?.total_pages ?? 1)
       setStats({
@@ -310,7 +350,7 @@ const AdminAssessmentResults = () => {
       })
     } catch (err) {
       console.error('Error fetching results:', err)
-      setResults([]); setCompanies([]); setJobs([]); setBatches([]); setStats(emptyStats)
+      setResults([]); setCompanies([]); setJobs([]); setBatches([]); setInterviews([]); setStats(emptyStats)
     } finally {
       setLoading(false)
     }
@@ -323,11 +363,10 @@ const AdminAssessmentResults = () => {
   // Org -> Sync vs Campus is per-result; for filter purposes we look at currently loaded results
   const isCampusOrg = results.length > 0 && !!results[0].is_campus_org
 
-  // Tab 1: unique assessment names from currently loaded result set (server should ideally
-  // return a dedicated list; falling back to derive from results + batches)
+  // Tab 1: unique assessment names from server's unfiltered interviews list
   const assessmentNames = useMemo(
-    () => Array.from(new Set(results.map(r => r.interview_name).filter(Boolean))) as string[],
-    [results]
+    () => Array.from(new Set(interviews.map(i => i.name).filter(Boolean))) as string[],
+    [interviews]
   )
 
   // Tab 1: batches narrowed to the selected assessment name (server applies real filtering;
@@ -346,13 +385,11 @@ const AdminAssessmentResults = () => {
     [jobs, orgFilter]
   )
 
-  // Tab 2: interview names narrowed to selected job (derived from loaded results)
-  const availableInterviews = useMemo(() => {
-    const pool = jobFilter === 'all'
-      ? results
-      : results.filter(r => String(r.job_name) === availableJobs.find(j => String(j.id) === jobFilter)?.title)
-    return Array.from(new Set(pool.map(r => r.interview_name).filter(Boolean))) as string[]
-  }, [results, jobFilter, availableJobs])
+  // Tab 2: interview names from server's unfiltered interviews list
+  const availableInterviews = useMemo(
+    () => Array.from(new Set(interviews.map(i => i.name).filter(Boolean))) as string[],
+    [interviews]
+  )
 
   const showBranchSemester = isCampusOrg
 
@@ -447,10 +484,17 @@ const AdminAssessmentResults = () => {
                   </FilterSelect>
 
                   {/* Interview Name — narrowed by job */}
-                  <FilterSelect value={interviewFilter} onChange={setInterviewFilter} placeholder="Interview Name" width="w-[140px]">
-                    <SelectItem value="all">All Interviews</SelectItem>
-                    {availableInterviews.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
-                  </FilterSelect>
+                  <FilterSelect 
+                    value={interviewFilter} 
+                    onChange={setInterviewFilter} 
+                    placeholder="Interview Name" 
+                    width="w-[140px]"
+                    searchable
+                    options={[
+                      { value: 'all', label: 'All Interviews' },
+                      ...availableInterviews.map(name => ({ value: name, label: name }))
+                    ]}
+                  />
                 </>
               )}
 

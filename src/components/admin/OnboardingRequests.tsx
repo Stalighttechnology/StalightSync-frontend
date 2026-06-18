@@ -52,7 +52,7 @@ const OnboardingRequests: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
-  const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0 });
+  const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0, paused: 0 });
 
   useEffect(() => {
     fetchRequests();
@@ -71,7 +71,7 @@ const OnboardingRequests: React.FC = () => {
       const response = await API.get(`/admin/onboarding-requests/?${params}`);
       setRequests(response.data.requests || []);
       setTotalPages(response.data.total_pages || 1);
-      setCounts(response.data.counts || { all: 0, pending: 0, approved: 0, rejected: 0 });
+      setCounts(response.data.counts || { all: 0, pending: 0, approved: 0, rejected: 0, paused: 0 });
     } catch (error: any) {
       toast.error('Failed to load onboarding requests');
     } finally {
@@ -104,11 +104,12 @@ const OnboardingRequests: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-5 gap-4">
         {[
           { label: "All Requests", value: counts.all, color: "text-blue-600", bg: "bg-blue-100 dark:bg-blue-900" },
           { label: "Pending", value: counts.pending, color: "text-yellow-600", bg: "bg-yellow-100 dark:bg-yellow-900" },
           { label: "Approved", value: counts.approved, color: "text-green-600", bg: "bg-green-100 dark:bg-green-900" },
+          { label: "Paused", value: counts.paused, color: "text-orange-600", bg: "bg-orange-100 dark:bg-orange-900" },
           { label: "Rejected", value: counts.rejected, color: "text-red-600", bg: "bg-red-100 dark:bg-red-900" },
         ].map(({ label, value, color, bg }) => (
           <Card key={label}>
@@ -156,6 +157,7 @@ const OnboardingRequests: React.FC = () => {
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="paused">Paused</SelectItem>
                 <SelectItem value="rejected">Rejected</SelectItem>
               </SelectContent>
             </Select>
@@ -198,9 +200,9 @@ const OnboardingRequests: React.FC = () => {
                             request.status === 'approved' ? 'default' :
                             'destructive'
                           }
-                          className={request.status === 'approved' && request.access_enabled === false ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
+                          className={request.status === 'paused' || (request.status === 'approved' && request.access_enabled === false) ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
                         >
-                          {request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display}
+                          {request.status === 'paused' ? "Paused" : (request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display)}
                         </Badge>
                       </div>
 
@@ -727,7 +729,7 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
                 Cancel
               </Button>
 
-              {request?.status === 'approved' && request.source === 'company_organization' && request.mapping_id && (
+              {(request?.status === 'approved' || request?.status === 'paused') && request.source === 'company_organization' && request.mapping_id && (
                 request.access_enabled ? (
                   <Button
                     variant="destructive"

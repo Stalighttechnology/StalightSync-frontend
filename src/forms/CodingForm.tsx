@@ -162,57 +162,7 @@ const CodingInterviewForm = () => {
   const [errors,       setErrors]       = useState<Record<string, string>>({})
   const [minDT,        setMinDT]        = useState('')
   const [showStartTimeModal, setShowStartTimeModal] = useState(false)
-  const [showDraftModal, setShowDraftModal] = useState(false)
-  const [draftData, setDraftData] = useState<any>(null)
 
-  /* ── Draft Auto-Save ── */
-  useEffect(() => {
-    const saved = localStorage.getItem('coding_interview_draft')
-    if (saved) {
-      try {
-        const draft = JSON.parse(saved)
-        setDraftData(draft)
-        setShowDraftModal(true)
-      } catch (e) {}
-    }
-  }, [])
-
-  const resumeDraft = () => {
-    if (draftData) {
-      if (draftData.assignmentName) setAssignmentName(draftData.assignmentName)
-      if (draftData.numQuestions) setNumQuestions(draftData.numQuestions)
-      if (draftData.difficulty) setDifficulty(draftData.difficulty)
-      if (draftData.startDate) setStartDate(draftData.startDate)
-      if (draftData.endDate) setEndDate(draftData.endDate)
-      if (draftData.duration) setDuration(draftData.duration)
-      if (draftData.allowLate) setAllowLate(draftData.allowLate)
-      if (draftData.recurring) setRecurring(draftData.recurring)
-      if (draftData.accessWin) setAccessWin(draftData.accessWin)
-      if (draftData.autoSubmit !== undefined) setAutoSubmit(draftData.autoSubmit)
-      if (draftData.countdown !== undefined) setCountdown(draftData.countdown)
-      if (draftData.questions && draftData.questions.length > 0) setQuestions(draftData.questions)
-      if (draftData.step) setStep(draftData.step)
-      if (draftData.currentIdx !== undefined) setCurrentIdx(draftData.currentIdx)
-    }
-    setShowDraftModal(false)
-  }
-
-  const discardDraft = () => {
-    localStorage.removeItem('coding_interview_draft')
-    setShowDraftModal(false)
-    setAssignmentName(''); setNumQuestions('5'); setDifficulty('Medium')
-    setQuestions([]); setStep('setup'); setCurrentIdx(0)
-  }
-
-  useEffect(() => {
-    if (assignmentName || questions.length > 0) {
-      const draft = {
-        assignmentName, numQuestions, difficulty, startDate, endDate, duration,
-        allowLate, recurring, accessWin, autoSubmit, countdown, questions, step, currentIdx
-      }
-      localStorage.setItem('coding_interview_draft', JSON.stringify(draft))
-    }
-  }, [assignmentName, numQuestions, difficulty, startDate, endDate, duration, allowLate, recurring, accessWin, autoSubmit, countdown, questions, step, currentIdx])
 
   useEffect(() => {
     const tick = () => {
@@ -238,7 +188,7 @@ const CodingInterviewForm = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [currentIdx])
+  }, [currentIdx, step])
 
   /* ── Setup validation & advance ── */
   const handleSetup = () => {
@@ -379,8 +329,7 @@ const CodingInterviewForm = () => {
       })
       queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] })
 
-      /* clear draft & reset */
-      localStorage.removeItem('coding_interview_draft')
+      /* reset */
       setStep('setup'); setAssignmentName(''); setNumQuestions('5'); setDifficulty('Medium')
       setQuestions([]); setCurrentIdx(0); setStartDate(''); setEndDate('')
       setDuration('30'); setAllowLate('allow'); setRecurring('none')
@@ -879,35 +828,7 @@ const CodingInterviewForm = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Draft Found Modal */}
-      <Dialog open={showDraftModal} onOpenChange={(open) => !open && setShowDraftModal(false)}>
-        <DialogContent className="max-w-sm rounded-2xl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-slate-800 dark:text-white">
-              <Clock className="w-5 h-5 text-[#9333ea]" />
-              Interview Draft Found
-            </DialogTitle>
-            <DialogDescription className="pt-2 text-slate-600 dark:text-slate-400">
-              A saved draft was detected. Would you like to resume where you left off?
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
-            <Button
-              variant="outline"
-              onClick={discardDraft}
-              className="w-full sm:w-auto text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50 dark:hover:bg-red-950/30"
-            >
-              Discard Draft
-            </Button>
-            <Button
-              onClick={resumeDraft}
-              className="w-full sm:w-auto bg-[#9333ea] hover:bg-[#7e22ce] text-white"
-            >
-              Resume Draft
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
     </div>
   )
 }
