@@ -357,18 +357,18 @@ const CodingInterviewForm = () => {
                 <SI
                   type="number"
                   min={1}
-                  max={10}
+                  max={20}
                   value={numQuestions}
                   onChange={e => {
                     let v = parseInt(e.target.value || '1', 10)
-                    if (v > 10) { toast.error('Maximum 10 questions allowed'); v = 10 }
+                    if (v > 20) { toast.error('Maximum 20 challenges allowed'); v = 20 }
                     if (v < 1) v = 1
                     setNumQuestions(String(v))
                   }}
-                  placeholder="1 – 10"
+                  placeholder="1 – 20"
                 />
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                  You can create up to 10 coding questions
+                  You can create up to 20 coding challenges
                 </p>
               </div>
 

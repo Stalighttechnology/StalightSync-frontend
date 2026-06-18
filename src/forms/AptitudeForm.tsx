@@ -19,7 +19,6 @@ interface AptitudeQuestion {
     B: string
     C: string
     D: string
-    E: string
   }
   correctAnswer: string
 }
@@ -97,11 +96,11 @@ const AptitudeInterviewForm = () => {
       return
     }
 
-    const count = Math.min(10, Math.max(1, parseInt(numQuestions, 10) || 1))
+    const count = Math.min(50, Math.max(1, parseInt(numQuestions, 10) || 1))
 
     const initialQuestions: AptitudeQuestion[] = Array.from({ length: count }, () => ({
       question: '',
-      options: { A: '', B: '', C: '', D: '', E: '' },
+      options: { A: '', B: '', C: '', D: '' },
       correctAnswer: 'A',
     }))
 
@@ -171,8 +170,7 @@ const AptitudeInterviewForm = () => {
           A: optsArray[0] || '',
           B: optsArray[1] || '',
           C: optsArray[2] || '',
-          D: optsArray[3] || '',
-          E: '' // Keep E for form compatibility
+          D: optsArray[3] || ''
         }
 
         // Normalize correctAnswer: could be an index (0..3) or letter
@@ -187,7 +185,7 @@ const AptitudeInterviewForm = () => {
         return {
           question: q.question || '',
           options: optionsObj,
-          correctAnswer: ['A','B','C','D','E'].includes(correct) ? correct : 'A'
+          correctAnswer: ['A','B','C','D'].includes(correct) ? correct : 'A'
         }
       })
 
@@ -388,19 +386,19 @@ const AptitudeInterviewForm = () => {
                 <input
                   type="number"
                   min={1}
-                  max={25}
+                  max={50}
                   value={numQuestions}
                   onChange={e => {
                     let v = parseInt(e.target.value || '1', 10)
-                    if (v > 25) { toast.error('Maximum 25 questions allowed'); v = 25 }
+                    if (v > 50) { toast.error('Maximum 50 questions allowed'); v = 50 }
                     if (v < 1) v = 1
                     setNumQuestions(String(v))
                   }}
-                  placeholder="1 – 25"
+                  placeholder="1 – 50"
                   className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
                 />
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                  You can create up to 25 aptitude questions
+                  You can create up to 50 aptitude questions
                 </p>
               </div>
 
@@ -742,7 +740,7 @@ const AptitudeInterviewForm = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  {['A', 'B', 'C', 'D', 'E'].map(opt => (
+                  {['A', 'B', 'C', 'D'].map(opt => (
                     <SelectItem key={opt} value={opt}>Option {opt}</SelectItem>
                   ))}
                 </SelectGroup>
