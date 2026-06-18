@@ -216,7 +216,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
       if (autoSubmitHandlerRef.current) {
         try {
-          await autoSubmitHandlerRef.current(true);
+          await autoSubmitHandlerRef.current(true, 'max_violations');
         } catch (err) {
           console.error('Auto-submit failed on violation threshold:', err);
         }

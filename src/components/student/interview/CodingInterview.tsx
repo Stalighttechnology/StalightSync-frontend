@@ -308,7 +308,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     fetchInterviewData();
   }, [providedInterviewId, params.id]);
 
-  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean) => {
+  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean, reason?: string) => {
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
 
@@ -359,6 +359,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         violations: violationsPayload,
       };
       if (sessionId) payload.sessionId = sessionId;
+      if (autoSubmit) {
+        payload.auto_submitted = true;
+        if (reason) payload.termination_reason = reason;
+      }
 
       let response = await apiFetch('/interview/submit/', {
         method: 'POST',
@@ -443,12 +447,12 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   }, [questionScores]);
 
   // Helper to submit current attempt (used by proctoring wrapper for auto-submit)
-  const submitCurrentCoding = async (autoSubmit?: boolean) => {
+  const submitCurrentCoding = async (autoSubmit?: boolean, reason?: string) => {
     const finalScores = latestQuestionScoresRef.current || [];
     const totalChallenges = interviewData?.challenges?.length || 0;
     const normalizedScores = Array.from({ length: totalChallenges }, (_, index) => finalScores[index] ?? 0);
     const overallScore = calculateOverallScore(normalizedScores);
-    await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, autoSubmit);
+    await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, autoSubmit, reason);
   };
 
   // Register auto-submit handler with proctoring wrapper
@@ -488,7 +492,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             void (async () => {
               showProctoringToast('warning', '⏰ Time expired. Interview auto-submitted.');
               try {
-                await submitCurrentCoding(true);
+                await submitCurrentCoding(true, 'timer_expired');
                 proctoring.completeSession();
               } catch (err) {
                 console.error('Auto-submit on timer expiry failed:', err);
