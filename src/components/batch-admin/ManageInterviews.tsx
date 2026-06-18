@@ -33,6 +33,8 @@ interface Interview {
   duration_minutes?: number
   time_limit_per_question?: number
   passing_criteria?: string
+  start_date?: string
+  allowed_attempts?: number
 }
 
 const ManageInterviewsTab = () => {
@@ -78,9 +80,10 @@ const ManageInterviewsTab = () => {
     difficultyLevel: string
     interviewType: string
     questions: any[]
-    deadline: string
+    startDate: string
+    endDate: string
     durationMinutes: string
-    timeLimitPerQuestion: string
+    allowedAttempts: string
     passingCriteria: string
   }>({
     isOpen: false,
@@ -91,9 +94,10 @@ const ManageInterviewsTab = () => {
     difficultyLevel: 'Medium',
     interviewType: 'Coding Round',
     questions: [],
-    deadline: '',
+    startDate: '',
+    endDate: '',
     durationMinutes: '',
-    timeLimitPerQuestion: '',
+    allowedAttempts: '',
     passingCriteria: '',
   })
 
@@ -178,12 +182,17 @@ const ManageInterviewsTab = () => {
     return map[value.toLowerCase()] || 'Coding Round'
   }
 
+  const formatLocalDatetime = (dateString?: string) => {
+    if (!dateString) return '';
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
   const handleEditInterview = (interview: Interview) => {
-    let formattedDeadline = '';
-    const rawDeadline = (interview as any).deadline || (interview as any).deadline_date || (interview as any).endDate || (interview as any).end_date || '';
-    if (rawDeadline && !isNaN(Date.parse(rawDeadline))) {
-      formattedDeadline = new Date(rawDeadline).toISOString().split('T')[0];
-    }
+    let formattedStartDate = formatLocalDatetime((interview as any).start_date || (interview as any).startDate);
+    let formattedEndDate = formatLocalDatetime((interview as any).deadline || (interview as any).deadline_date || (interview as any).endDate || (interview as any).end_date);
 
     setEditDialog({
       isOpen: true,
@@ -198,9 +207,10 @@ const ManageInterviewsTab = () => {
         interview.interview_type
       ),
       questions: Array.isArray(interview.questions) ? JSON.parse(JSON.stringify(interview.questions)) : [],
-      deadline: formattedDeadline,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
       durationMinutes: interview.duration_minutes ? String(interview.duration_minutes) : '',
-      timeLimitPerQuestion: interview.time_limit_per_question ? String(interview.time_limit_per_question) : '',
+      allowedAttempts: (interview as any).allowed_attempts ? String((interview as any).allowed_attempts) : '1',
       passingCriteria: (interview as any).passing_criteria ? String((interview as any).passing_criteria) : '',
     })
   }
@@ -305,14 +315,16 @@ const ManageInterviewsTab = () => {
     }
 
     // Deadline validation
-    const today = new Date().toISOString().split('T')[0]
-    if (!editDialog.deadline) {
-      toast.error('Deadline is required')
+    if (!editDialog.endDate) {
+      toast.error('End date/deadline is required')
       return
     }
-    if (editDialog.deadline < today) {
-      toast.error('Deadline cannot be in the past')
-      return
+
+    if (editDialog.startDate && editDialog.endDate) {
+      if (new Date(editDialog.endDate) <= new Date(editDialog.startDate)) {
+        toast.error('End date must be after start date')
+        return
+      }
     }
 
     // Input validations
@@ -321,8 +333,8 @@ const ManageInterviewsTab = () => {
       return
     }
 
-    if (editDialog.timeLimitPerQuestion && (isNaN(Number(editDialog.timeLimitPerQuestion)) || Number(editDialog.timeLimitPerQuestion) < 0)) {
-      toast.error('Time limit per question must be a non-negative number of minutes')
+    if (editDialog.allowedAttempts && (isNaN(Number(editDialog.allowedAttempts)) || Number(editDialog.allowedAttempts) <= 0)) {
+      toast.error('Allowed attempts must be a positive number')
       return
     }
 
@@ -380,11 +392,11 @@ const ManageInterviewsTab = () => {
           difficultyLevel: editDialog.difficultyLevel,
           interviewType: editDialog.interviewType,
           questions: editDialog.questions,
-          deadline: editDialog.deadline,
-          endDate: new Date(editDialog.deadline + 'T23:59:59').toISOString(),
-          end_date: new Date(editDialog.deadline + 'T23:59:59').toISOString(),
+          startDate: editDialog.startDate ? new Date(editDialog.startDate).toISOString() : null,
+          endDate: new Date(editDialog.endDate).toISOString(),
+          end_date: new Date(editDialog.endDate).toISOString(),
           durationMinutes: editDialog.durationMinutes ? parseInt(editDialog.durationMinutes) : null,
-          timeLimitPerQuestion: editDialog.timeLimitPerQuestion ? parseInt(editDialog.timeLimitPerQuestion) : 0,
+          allowedAttempts: editDialog.allowedAttempts ? parseInt(editDialog.allowedAttempts) : null,
           passingCriteria: editDialog.passingCriteria.trim(),
         }),
       })
@@ -409,9 +421,10 @@ const ManageInterviewsTab = () => {
               interview_type: updatedInterview.interview_type || editDialog.interviewType,
               questions: editDialog.questions,
               questionsCount: editDialog.questions.length,
-              deadline: updatedInterview.deadline ?? editDialog.deadline,
+              start_date: updatedInterview.start_date || updatedInterview.startDate || editDialog.startDate,
+              deadline: updatedInterview.deadline || updatedInterview.end_date || editDialog.endDate,
               duration_minutes: updatedInterview.duration_minutes ?? (editDialog.durationMinutes ? parseInt(editDialog.durationMinutes) : null),
-              time_limit_per_question: updatedInterview.time_limit_per_question ?? (editDialog.timeLimitPerQuestion ? parseInt(editDialog.timeLimitPerQuestion) : 0),
+              allowed_attempts: updatedInterview.allowed_attempts ?? (editDialog.allowedAttempts ? parseInt(editDialog.allowedAttempts) : null),
               passing_criteria: updatedInterview.passing_criteria ?? editDialog.passingCriteria.trim(),
             }
             : interview
@@ -428,9 +441,10 @@ const ManageInterviewsTab = () => {
         difficultyLevel: 'Medium',
         interviewType: 'Coding Round',
         questions: [],
-        deadline: '',
+        startDate: '',
+        endDate: '',
         durationMinutes: '',
-        timeLimitPerQuestion: '',
+        allowedAttempts: '',
         passingCriteria: '',
       })
     } catch (error) {
@@ -497,9 +511,10 @@ const ManageInterviewsTab = () => {
       difficultyLevel: 'Medium',
       interviewType: 'Coding Round',
       questions: [],
-      deadline: '',
+      startDate: '',
+      endDate: '',
       durationMinutes: '',
-      timeLimitPerQuestion: '',
+      allowedAttempts: '',
       passingCriteria: '',
     })
   }
@@ -1559,23 +1574,37 @@ const ManageInterviewsTab = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="interview-deadline" className="text-xs font-bold text-slate-500">Deadline *</Label>
-                      {
-                        (() => {
-                          const today = new Date().toISOString().split('T')[0]
-                          return (
-                            <Input
-                              id="interview-deadline"
-                              type="date"
-                              value={editDialog.deadline}
-                              min={today}
-                              onChange={(e) => setEditDialog((current) => ({ ...current, deadline: e.target.value }))}
-                              className="h-10 rounded-xl"
-                            />
-                          )
-                        })()
-                      }
+                      <Label htmlFor="interview-start-date" className="text-xs font-bold text-slate-500">Start Date & Time</Label>
+                      {(() => {
+                        return (
+                          <Input
+                            id="interview-start-date"
+                            type="datetime-local"
+                            value={editDialog.startDate}
+                            onChange={(e) => setEditDialog((current) => ({ ...current, startDate: e.target.value }))}
+                            className="h-10 rounded-xl"
+                          />
+                        )
+                      })()}
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="interview-end-date" className="text-xs font-bold text-slate-500">End Date & Time *</Label>
+                      {(() => {
+                        return (
+                          <Input
+                            id="interview-end-date"
+                            type="datetime-local"
+                            value={editDialog.endDate}
+                            min={editDialog.startDate}
+                            onChange={(e) => setEditDialog((current) => ({ ...current, endDate: e.target.value }))}
+                            className="h-10 rounded-xl"
+                          />
+                        )
+                      })()}
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label htmlFor="interview-role" className="text-xs font-bold text-slate-500">Job Role</Label>
                       <Input
@@ -1610,12 +1639,12 @@ const ManageInterviewsTab = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="interview-time-limit-per-q" className="text-xs font-bold text-slate-500">Time Limit / Question (Mins)</Label>
+                      <Label htmlFor="interview-allowed-attempts" className="text-xs font-bold text-slate-500">Allowed Attempts</Label>
                       <Input
-                        id="interview-time-limit-per-q"
-                        value={editDialog.timeLimitPerQuestion}
-                        placeholder="e.g. 5 (0 for no limit)"
-                        onChange={(e) => setEditDialog((current) => ({ ...current, timeLimitPerQuestion: e.target.value }))}
+                        id="interview-allowed-attempts"
+                        value={editDialog.allowedAttempts}
+                        placeholder="e.g. 1"
+                        onChange={(e) => setEditDialog((current) => ({ ...current, allowedAttempts: e.target.value }))}
                         className="h-10 rounded-xl"
                       />
                     </div>

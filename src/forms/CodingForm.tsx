@@ -6,6 +6,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
 import { authenticatedFetch } from '@/lib/api'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 import {
   Code2, TestTube2, ChevronLeft, ChevronRight, CheckCircle2,
   Clock, Calendar, Layers, Hash, FileText, BarChart2,
@@ -149,15 +151,68 @@ const CodingInterviewForm = () => {
   const [recurring,    setRecurring]    = useState('none')
   const [accessWin,    setAccessWin]    = useState('window')
   const [autoSubmit,   setAutoSubmit]   = useState(true)
+
   const [countdown,    setCountdown]    = useState(true)
 
   /* ── Questions state ── */
   const [questions,    setQuestions]    = useState<CodingQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  /* ── Validation ── */
+  /* ── Validation & Modal ── */
   const [errors,       setErrors]       = useState<Record<string, string>>({})
   const [minDT,        setMinDT]        = useState('')
+  const [showStartTimeModal, setShowStartTimeModal] = useState(false)
+  const [showDraftModal, setShowDraftModal] = useState(false)
+  const [draftData, setDraftData] = useState<any>(null)
+
+  /* ── Draft Auto-Save ── */
+  useEffect(() => {
+    const saved = localStorage.getItem('coding_interview_draft')
+    if (saved) {
+      try {
+        const draft = JSON.parse(saved)
+        setDraftData(draft)
+        setShowDraftModal(true)
+      } catch (e) {}
+    }
+  }, [])
+
+  const resumeDraft = () => {
+    if (draftData) {
+      if (draftData.assignmentName) setAssignmentName(draftData.assignmentName)
+      if (draftData.numQuestions) setNumQuestions(draftData.numQuestions)
+      if (draftData.difficulty) setDifficulty(draftData.difficulty)
+      if (draftData.startDate) setStartDate(draftData.startDate)
+      if (draftData.endDate) setEndDate(draftData.endDate)
+      if (draftData.duration) setDuration(draftData.duration)
+      if (draftData.allowLate) setAllowLate(draftData.allowLate)
+      if (draftData.recurring) setRecurring(draftData.recurring)
+      if (draftData.accessWin) setAccessWin(draftData.accessWin)
+      if (draftData.autoSubmit !== undefined) setAutoSubmit(draftData.autoSubmit)
+      if (draftData.countdown !== undefined) setCountdown(draftData.countdown)
+      if (draftData.questions && draftData.questions.length > 0) setQuestions(draftData.questions)
+      if (draftData.step) setStep(draftData.step)
+      if (draftData.currentIdx !== undefined) setCurrentIdx(draftData.currentIdx)
+    }
+    setShowDraftModal(false)
+  }
+
+  const discardDraft = () => {
+    localStorage.removeItem('coding_interview_draft')
+    setShowDraftModal(false)
+    setAssignmentName(''); setNumQuestions('5'); setDifficulty('Medium')
+    setQuestions([]); setStep('setup'); setCurrentIdx(0)
+  }
+
+  useEffect(() => {
+    if (assignmentName || questions.length > 0) {
+      const draft = {
+        assignmentName, numQuestions, difficulty, startDate, endDate, duration,
+        allowLate, recurring, accessWin, autoSubmit, countdown, questions, step, currentIdx
+      }
+      localStorage.setItem('coding_interview_draft', JSON.stringify(draft))
+    }
+  }, [assignmentName, numQuestions, difficulty, startDate, endDate, duration, allowLate, recurring, accessWin, autoSubmit, countdown, questions, step, currentIdx])
 
   useEffect(() => {
     const tick = () => {
@@ -181,6 +236,10 @@ const CodingInterviewForm = () => {
     return () => clearInterval(id)
   }, [startDate, endDate])
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [currentIdx])
+
   /* ── Setup validation & advance ── */
   const handleSetup = () => {
     const e: Record<string, string> = {}
@@ -191,12 +250,31 @@ const CodingInterviewForm = () => {
     if (Object.keys(e).length) { setErrors(p => ({ ...p, ...e })); toast.error('Please fix the errors.'); return }
 
     const count = parseInt(numQuestions, 10)
-    setQuestions(Array.from({ length: count }, () => ({
-      title: '', description: '', sampleInput: '', sampleOutput: '',
-      constraints: '', testCases: [{ input: '', expectedOutput: '' }, { input: '', expectedOutput: '' }],
-    })))
+    
+    if (questions.length > 0) {
+      if (count < questions.length) {
+        if (!window.confirm(`Reducing question count will remove Questions ${count + 1}–${questions.length}. Continue?`)) {
+          return;
+        }
+        setQuestions(prev => prev.slice(0, count));
+      } else if (count > questions.length) {
+        const needed = count - questions.length;
+        const padding = Array.from({ length: needed }, () => ({
+          title: '', description: '', sampleInput: '', sampleOutput: '',
+          constraints: '', testCases: [{ input: '', expectedOutput: '' }, { input: '', expectedOutput: '' }],
+        }));
+        setQuestions(prev => [...prev, ...padding]);
+      }
+    } else {
+      setQuestions(Array.from({ length: count }, () => ({
+        title: '', description: '', sampleInput: '', sampleOutput: '',
+        constraints: '', testCases: [{ input: '', expectedOutput: '' }, { input: '', expectedOutput: '' }],
+      })))
+    }
+    
     setStep('questions')
-    setCurrentIdx(0)
+    // If current index is now out of bounds, reset it
+    if (currentIdx >= count) setCurrentIdx(count - 1 >= 0 ? count - 1 : 0)
   }
 
   /* ── Question helpers ── */
@@ -243,12 +321,26 @@ const CodingInterviewForm = () => {
 
     if (startDate && !isNaN(Date.parse(startDate))) {
       const s = new Date(startDate); const now = new Date(); now.setMinutes(now.getMinutes() - 2)
-      if (s < now) { toast.error('Start date/time cannot be in the past.'); return }
+      if (s < now) { 
+        setShowStartTimeModal(true)
+        return 
+      }
     }
     if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
       toast.error('End date must be after start date.'); return
     }
 
+    submitWithPayload()
+  }
+
+  const handleStartImmediately = () => {
+    setShowStartTimeModal(false)
+    setStartDate('')
+    // Need to use the latest state (empty startDate)
+    submitWithPayload(true)
+  }
+
+  const submitWithPayload = async (startImmediately = false) => {
     setIsSubmitting(true)
     try {
       const payload = {
@@ -256,7 +348,7 @@ const CodingInterviewForm = () => {
         description:           `Coding assessment with ${questions.length} questions`,
         difficultyLevel:       difficulty,
         interviewType:         'Coding Round',
-        startDate:             startDate ? new Date(startDate).toISOString() : null,
+        startDate:             startImmediately || !startDate ? null : new Date(startDate).toISOString(),
         endDate:               endDate   ? new Date(endDate).toISOString()   : null,
         duration:              parseInt(duration, 10),
         timeLimitPerQuestion:  0,
@@ -287,7 +379,8 @@ const CodingInterviewForm = () => {
       })
       queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] })
 
-      /* reset */
+      /* clear draft & reset */
+      localStorage.removeItem('coding_interview_draft')
       setStep('setup'); setAssignmentName(''); setNumQuestions('5'); setDifficulty('Medium')
       setQuestions([]); setCurrentIdx(0); setStartDate(''); setEndDate('')
       setDuration('30'); setAllowLate('allow'); setRecurring('none')
@@ -752,6 +845,69 @@ const CodingInterviewForm = () => {
           </button>
         )}
       </div>
+
+      {/* Start Time Error Modal */}
+      <Dialog open={showStartTimeModal} onOpenChange={setShowStartTimeModal}>
+        <DialogContent className="max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-amber-600">
+              <AlertCircle className="w-5 h-5" />
+              Start Time Passed
+            </DialogTitle>
+            <DialogDescription className="pt-2 text-slate-600">
+              The selected start time has already passed.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowStartTimeModal(false)
+                setStep('setup')
+              }}
+              className="w-full sm:w-auto"
+            >
+              Update Start Time
+            </Button>
+            <Button
+              onClick={handleStartImmediately}
+              className="w-full sm:w-auto bg-[#9333ea] hover:bg-[#7e22ce] text-white"
+            >
+              Start Immediately
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Draft Found Modal */}
+      <Dialog open={showDraftModal} onOpenChange={(open) => !open && setShowDraftModal(false)}>
+        <DialogContent className="max-w-sm rounded-2xl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-slate-800 dark:text-white">
+              <Clock className="w-5 h-5 text-[#9333ea]" />
+              Interview Draft Found
+            </DialogTitle>
+            <DialogDescription className="pt-2 text-slate-600 dark:text-slate-400">
+              A saved draft was detected. Would you like to resume where you left off?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={discardDraft}
+              className="w-full sm:w-auto text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50 dark:hover:bg-red-950/30"
+            >
+              Discard Draft
+            </Button>
+            <Button
+              onClick={resumeDraft}
+              className="w-full sm:w-auto bg-[#9333ea] hover:bg-[#7e22ce] text-white"
+            >
+              Resume Draft
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

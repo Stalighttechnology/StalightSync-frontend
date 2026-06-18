@@ -7,10 +7,11 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List, Trash2 } from 'lucide-react'
 import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 
 interface AptitudeQuestion {
   question: string
@@ -27,6 +28,9 @@ const AptitudeInterviewForm = () => {
   const queryClient = useQueryClient()
   const [step, setStep] = useState<'setup' | 'questions'>('setup')
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+
+  const [showDraftModal, setShowDraftModal] = useState(false)
+  const [draftData, setDraftData] = useState<any>(null)
 
   const [assignmentName, setAssignmentName] = useState('')
   const [numQuestions, setNumQuestions] = useState('5')
@@ -90,6 +94,57 @@ const AptitudeInterviewForm = () => {
     return () => clearInterval(interval)
   }, [startDate, endDate])
 
+  useEffect(() => {
+    const saved = localStorage.getItem('aptitude_interview_draft')
+    if (saved) {
+      try {
+        const draft = JSON.parse(saved)
+        setDraftData(draft)
+        setShowDraftModal(true)
+      } catch (e) {}
+    }
+  }, [])
+
+  const resumeDraft = () => {
+    if (draftData) {
+      if (draftData.assignmentName) setAssignmentName(draftData.assignmentName)
+      if (draftData.numQuestions) setNumQuestions(draftData.numQuestions)
+      if (draftData.difficultyLevel) setDifficultyLevel(draftData.difficultyLevel)
+      if (draftData.startDate) setStartDate(draftData.startDate)
+      if (draftData.endDate) setEndDate(draftData.endDate)
+      if (draftData.duration) setDuration(draftData.duration)
+      if (draftData.allowLateEntry) setAllowLateEntry(draftData.allowLateEntry)
+      if (draftData.recurring) setRecurring(draftData.recurring)
+      if (draftData.candidateAccessTiming) setCandidateAccessTiming(draftData.candidateAccessTiming)
+      if (draftData.autoSubmit !== undefined) setAutoSubmit(draftData.autoSubmit)
+      if (draftData.showCountdown !== undefined) setShowCountdown(draftData.showCountdown)
+      if (draftData.questions && draftData.questions.length > 0) setQuestions(draftData.questions)
+      if (draftData.step) setStep(draftData.step)
+      if (draftData.currentQuestionIndex !== undefined) setCurrentQuestionIndex(draftData.currentQuestionIndex)
+    }
+    setShowDraftModal(false)
+  }
+
+  const discardDraft = () => {
+    if (window.confirm('Are you sure you want to discard your saved draft? This cannot be undone.')) {
+      localStorage.removeItem('aptitude_interview_draft')
+      setShowDraftModal(false)
+      setDraftData(null)
+      setAssignmentName(''); setNumQuestions('5'); setDifficultyLevel('Medium')
+      setQuestions([]); setStep('setup'); setCurrentQuestionIndex(0)
+    }
+  }
+
+  useEffect(() => {
+    if (assignmentName || questions.length > 0) {
+      const draft = {
+        assignmentName, numQuestions, difficultyLevel, startDate, endDate, duration,
+        allowLateEntry, recurring, candidateAccessTiming, autoSubmit, showCountdown, questions, step, currentQuestionIndex
+      }
+      localStorage.setItem('aptitude_interview_draft', JSON.stringify(draft))
+    }
+  }, [assignmentName, numQuestions, difficultyLevel, startDate, endDate, duration, allowLateEntry, recurring, candidateAccessTiming, autoSubmit, showCountdown, questions, step, currentQuestionIndex])
+
   const handleSetup = () => {
     if (!assignmentName.trim()) {
       toast.error('Please enter an assignment name')
@@ -98,15 +153,32 @@ const AptitudeInterviewForm = () => {
 
     const count = Math.min(50, Math.max(1, parseInt(numQuestions, 10) || 1))
 
-    const initialQuestions: AptitudeQuestion[] = Array.from({ length: count }, () => ({
-      question: '',
-      options: { A: '', B: '', C: '', D: '' },
-      correctAnswer: 'A',
-    }))
+    if (questions.length > 0) {
+      if (count < questions.length) {
+        if (!window.confirm(`Reducing question count will remove Questions ${count + 1}–${questions.length}. Continue?`)) {
+          return;
+        }
+        setQuestions(prev => prev.slice(0, count));
+      } else if (count > questions.length) {
+        const needed = count - questions.length;
+        const padding = Array.from({ length: needed }, () => ({
+          question: '',
+          options: { A: '', B: '', C: '', D: '' },
+          correctAnswer: 'A',
+        }));
+        setQuestions(prev => [...prev, ...padding]);
+      }
+    } else {
+      const initialQuestions: AptitudeQuestion[] = Array.from({ length: count }, () => ({
+        question: '',
+        options: { A: '', B: '', C: '', D: '' },
+        correctAnswer: 'A',
+      }))
+      setQuestions(initialQuestions)
+    }
 
-    setQuestions(initialQuestions)
     setStep('questions')
-    setCurrentQuestionIndex(0)
+    if (currentQuestionIndex >= count) setCurrentQuestionIndex(count - 1 >= 0 ? count - 1 : 0)
   }
 
   // ========================
@@ -308,6 +380,7 @@ const AptitudeInterviewForm = () => {
       toast.success('Aptitude Interview Created')
       queryClient.invalidateQueries({ queryKey: [QueryKeys.fetch_interview] })
 
+      localStorage.removeItem('aptitude_interview_draft')
       setStep('setup')
       setAssignmentName('')
       setNumQuestions('5')
@@ -564,7 +637,16 @@ const AptitudeInterviewForm = () => {
         )}
 
         {/* CTA */}
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-between items-center mt-6 border-t border-slate-200 dark:border-slate-700/60 pt-6 pb-20">
+          <Button
+            variant="outline"
+            onClick={discardDraft}
+            className="px-6 h-11 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 border-red-200 dark:border-red-900/50"
+          >
+            <Trash2 className="w-4 h-4 mr-2" /> Discard Draft
+          </Button>
+          
+          <div className="flex gap-3">
           <button
             type="button"
             onClick={handleSetup}
@@ -603,6 +685,7 @@ const AptitudeInterviewForm = () => {
             </p>
           </div>
         )}
+        </div>
       </div>
     )
   }
@@ -799,6 +882,36 @@ const AptitudeInterviewForm = () => {
           </div>
         )}
       </div>
+
+      {/* Draft Found Modal */}
+      <Dialog open={showDraftModal} onOpenChange={(open) => !open && setShowDraftModal(false)}>
+        <DialogContent className="max-w-sm rounded-2xl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-slate-800 dark:text-white">
+              <Clock className="w-5 h-5 text-[#9333ea]" />
+              Interview Draft Found
+            </DialogTitle>
+            <DialogDescription className="pt-2 text-slate-600 dark:text-slate-400">
+              A saved draft was detected. Would you like to resume where you left off?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={discardDraft}
+              className="w-full sm:w-auto text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50 dark:hover:bg-red-950/30"
+            >
+              Discard Draft
+            </Button>
+            <Button
+              onClick={resumeDraft}
+              className="w-full sm:w-auto bg-[#9333ea] hover:bg-[#7e22ce] text-white"
+            >
+              Resume Draft
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
