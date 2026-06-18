@@ -17,6 +17,7 @@ import { apiFetch } from '@/lib/api'
 import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessment-types'
 import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentCSV } from '../shared/assessment-export'
+import { AssessmentResultModal } from '@/components/company/AssessmentResultModal'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                                */
@@ -117,7 +118,7 @@ const EmptyState = ({ hasActiveFilters }: { hasActiveFilters: boolean }) => (
 /* Result card                                                          */
 /* ------------------------------------------------------------------ */
 
-const ResultCard = ({ result, isCampusOrg }: { result: AssessmentResult; isCampusOrg: boolean }) => {
+const ResultCard = ({ result, isCampusOrg, onViewClick }: { result: AssessmentResult; isCampusOrg: boolean; onViewClick?: () => void }) => {
   const score = result.score
   return (
     <div className="group flex flex-col sm:flex-row gap-4 p-4 sm:p-5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-violet-300 dark:hover:border-violet-700 hover:shadow-md transition-all duration-200">
@@ -197,6 +198,13 @@ const ResultCard = ({ result, isCampusOrg }: { result: AssessmentResult; isCampu
             {formatDate(result.date)}
           </span>
         </div>
+
+        {/* View Result button */}
+        <div className="flex items-center sm:ml-4">
+          <Button variant="ghost" size="sm" onClick={onViewClick} className="text-violet-600 dark:text-violet-400 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20 font-medium shrink-0">
+            View Result
+          </Button>
+        </div>
       </div>
 
     </div>
@@ -230,6 +238,7 @@ const BatchAdminAssessmentResults = () => {
   const [stats, setStats]           = useState<AssessmentStats>(emptyStats)
   const [batches, setBatches]       = useState<BatchOption[]>([])
   const [availableInterviews, setAvailableInterviews] = useState<string[]>([])
+  const [viewResultId, setViewResultId] = useState<string | null>(null)
 
   const [batchFilter, setBatchFilter]                   = useState('all')
   const [interviewNameFilter, setInterviewNameFilter]   = useState('all')
@@ -405,7 +414,7 @@ const BatchAdminAssessmentResults = () => {
 
               <div className="space-y-3">
                 {results.map(result => (
-                  <ResultCard key={result.id} result={result} isCampusOrg={isCampusOrg} />
+                  <ResultCard key={result.id} result={result} isCampusOrg={isCampusOrg} onViewClick={() => setViewResultId(String(result.id))} />
                 ))}
               </div>
 
@@ -440,6 +449,12 @@ const BatchAdminAssessmentResults = () => {
           )}
         </CardContent>
       </Card>
+
+      <AssessmentResultModal
+        result={results.find(r => String(r.id) === String(viewResultId)) || null}
+        open={!!viewResultId}
+        onOpenChange={(open) => !open && setViewResultId(null)}
+      />
     </div>
   )
 }

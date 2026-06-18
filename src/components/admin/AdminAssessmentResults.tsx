@@ -18,6 +18,7 @@ import { apiFetch } from '@/lib/api'
 import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessment-types'
 import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentCSV } from '../shared/assessment-export'
+import { AssessmentResultModal } from '@/components/company/AssessmentResultModal'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                                */
@@ -213,6 +214,7 @@ const FilterSelect = ({
 
 const AdminAssessmentResults = () => {
   const [activeTab, setActiveTab] = useState<TabId>('assessment')
+  const [viewResultId, setViewResultId] = useState<string | null>(null)
 
   const [results, setResults]     = useState<AssessmentResult[]>([])
   const [stats, setStats]         = useState<AssessmentStats>(emptyStats)
@@ -499,6 +501,7 @@ const AdminAssessmentResults = () => {
                   {!isCampusOrg && <Th>Batch</Th>}
                   <Th className="text-right">Score</Th>
                   {activeTab === 'assessment' && <Th>Attempt Date</Th>}
+                  <Th className="text-right">Actions</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -528,6 +531,12 @@ const AdminAssessmentResults = () => {
                     {activeTab === 'assessment' && (
                       <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(r.date)}</Td>
                     )}
+
+                    <Td className="text-right">
+                      <Button variant="ghost" size="sm" onClick={() => setViewResultId(String(r.id))} className="text-violet-600 dark:text-violet-400 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20 font-medium">
+                        View Result
+                      </Button>
+                    </Td>
                   </tr>
                 ))}
               </tbody>
@@ -542,6 +551,12 @@ const AdminAssessmentResults = () => {
           )}
         </div>
       </Card>
+
+      <AssessmentResultModal
+        result={results.find(r => String(r.id) === String(viewResultId)) || null}
+        open={!!viewResultId}
+        onOpenChange={(open) => !open && setViewResultId(null)}
+      />
     </div>
   )
 }

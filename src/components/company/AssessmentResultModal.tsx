@@ -55,6 +55,7 @@ export function AssessmentResultModal({
   const [data, setData] = useState<DetailsData | null>(null)
   const [codingPage, setCodingPage] = useState(0)
   const [aptitudePage, setAptitudePage] = useState(0)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (open && result) {
@@ -62,13 +63,27 @@ export function AssessmentResultModal({
       setData(null)
       setCodingPage(0)
       setAptitudePage(0)
+      setErrorMsg(null)
       
       console.log({
         student_id: result.student_id,
         interview_id: result.interview_id,
       });
 
-      apiFetch(`/company/assessment-results/details/?student_id=${result.student_id}&interview_id=${result.interview_id}`)
+      if (!result.student_id || !result.interview_id) {
+        setLoading(false)
+        setErrorMsg("This assessment is missing valid student or interview information.")
+        return
+      }
+
+      let endpoint = '/company/assessment-results/details/'
+      if (window.location.pathname.includes('/batch-admin/')) {
+        endpoint = '/batch-admin/assessment-results/details/'
+      } else if (window.location.pathname.includes('/admin/')) {
+        endpoint = '/admin/assessment-results/details/'
+      }
+
+      apiFetch(`${endpoint}?student_id=${result.student_id}&interview_id=${result.interview_id}`)
         .then(res => {
           if (!res.ok) throw new Error("Failed to fetch assessment details")
           return res.json()
@@ -179,7 +194,7 @@ export function AssessmentResultModal({
                     }
                   })
 
-            setData({
+            const mappedData = {
               candidate: json.candidate,
               job: json.job,
               interview: json.interview,
@@ -189,12 +204,14 @@ export function AssessmentResultModal({
               wrong_answers: wrong,
               unanswered_questions: unanswered,
               questions: mappedQuestions
-            })
+            }
+            setData(mappedData)
           }
           setLoading(false)
         })
         .catch(err => {
-          console.error("Error fetching assessment result details:", err)
+          console.error(err)
+          setErrorMsg("Failed to load assessment details.")
           setLoading(false)
         })
     }
@@ -321,49 +338,54 @@ export function AssessmentResultModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl w-[92vw] max-h-[85vh] flex flex-col p-0 overflow-hidden bg-white dark:bg-gray-900">
-        <DialogHeader 
-          className="px-8 py-5 shrink-0 bg-white dark:bg-gray-900 z-20 flex flex-row justify-between items-center m-0 border-b border-gray-100 dark:border-gray-800 shadow-sm"
-          style={{ position: 'sticky', top: 0 }}
-        >
-          <div className="flex flex-col space-y-1 w-full">
-            <div className="flex justify-between items-start">
-              <div>
-                <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
-                  {data?.candidate?.name || result.student_name}
-                </DialogTitle>
-                <div className="flex items-center gap-2 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
-                  {(data?.candidate?.organization || result.organization_name) && <span className="font-medium text-gray-700 dark:text-gray-300">{data?.candidate?.organization || result.organization_name}</span>}
-                  {(data?.candidate?.organization || result.organization_name) && <span>•</span>}
-                  <span className="font-medium">{data?.job?.title || result.job_name || '—'}</span>
-                  <span>•</span>
-                  <span>{data?.interview?.name || result.interview_name || result.type || 'Assessment'}</span>
+      <DialogContent className="max-w-7xl w-[92vw] h-[85vh] p-0 gap-0 overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 flex flex-col shadow-2xl rounded-2xl">
+        <DialogHeader className="px-8 py-5 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 sticky top-0 z-20 shrink-0">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col space-y-1 w-full">
+              <div className="flex justify-between items-start">
+                <div>
+                  <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
+                    {data?.candidate?.name || result.student_name}
+                  </DialogTitle>
+                  <div className="flex items-center gap-2 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
+                    {(data?.candidate?.organization || result.organization_name) && <span className="font-medium text-gray-700 dark:text-gray-300">{data?.candidate?.organization || result.organization_name}</span>}
+                    {(data?.candidate?.organization || result.organization_name) && <span>•</span>}
+                    <span className="font-medium">{data?.job?.title || result.job_name || '—'}</span>
+                    <span>•</span>
+                    <span>{data?.interview?.name || result.interview_name || result.type || 'Assessment'}</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className={`text-2xl font-bold ${scoreColor}`}>
+                    {scoreVal != null ? `${scoreVal}% Score` : 'No Score'}
+                  </p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className={`text-2xl font-bold ${scoreColor}`}>
-                  {scoreVal != null ? `${scoreVal}% Score` : 'No Score'}
-                </p>
-              </div>
+              {totalQuestions > 0 && (
+                <div className="mt-4 flex flex-col gap-1.5">
+                  <div className="flex justify-between items-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    <span>Question {currentPage + 1} of {totalQuestions}</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-violet-600 transition-all" style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}></div>
+                  </div>
+                </div>
+              )}
             </div>
-            {totalQuestions > 0 && (
-              <div className="mt-4 flex flex-col gap-1.5">
-                <div className="flex justify-between items-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  <span>Question {currentPage + 1} of {totalQuestions}</span>
-                </div>
-                <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-violet-600 transition-all" style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}></div>
-                </div>
+            <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 ml-6 shrink-0">
+              <XCircle className="w-6 h-6" />
+            </Button>
+          </div>
+        </DialogHeader>
+        <ScrollArea className="flex-1 px-8 pt-4 pb-6 min-h-0 bg-white dark:bg-gray-900">
+          <div className="w-full">
+            {errorMsg && (
+              <div className="p-4 mb-4 text-red-600 bg-red-50 rounded-lg dark:bg-red-900/20 dark:text-red-400">
+                {errorMsg}
               </div>
             )}
-          </div>
-          <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 ml-6 -mt-10">
-            <XCircle className="w-6 h-6" />
-          </Button>
-        </DialogHeader>
-        <ScrollArea className="flex-1 min-h-0 overflow-y-auto px-8 pt-2 pb-4 bg-gray-50/50 dark:bg-gray-900/50">
-          <div className="w-full h-fit">
-            {loading ? (
+            
+            {!errorMsg && loading ? (
               <div className="flex flex-col items-center justify-center py-20 text-gray-500">
                 <Loader2 className="h-8 w-8 animate-spin text-violet-500 mb-4" />
                 <p className="text-sm">Loading detailed results...</p>
@@ -396,23 +418,25 @@ export function AssessmentResultModal({
               </Button>
             </div>
             
-            <div className="flex items-center">
-              {result.shortlisted ? (
-                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
-                  <CheckCircle2 className="w-4 h-4" /> Shortlisted
-                </span>
-              ) : (
-                <Button
-                  onClick={() => onShortlist(result.id)}
-                  disabled={isShortlisting}
-                  className="gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm h-9"
-                  size="sm"
-                >
-                  {isShortlisting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Shortlist Candidate
-                </Button>
-              )}
-            </div>
+            {window.location.pathname.includes('/company/') && (
+              <div className="flex items-center">
+                {result.shortlisted ? (
+                  <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
+                    <CheckCircle2 className="w-4 h-4" /> Shortlisted
+                  </span>
+                ) : (
+                  <Button
+                    onClick={() => onShortlist(result.id)}
+                    disabled={isShortlisting}
+                    className="gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm h-9"
+                    size="sm"
+                  >
+                    {isShortlisting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                    Shortlist Candidate
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
