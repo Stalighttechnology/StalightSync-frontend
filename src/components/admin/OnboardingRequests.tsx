@@ -307,7 +307,7 @@ interface OnboardingRequest {
   contact_person_email: string;
   contact_person_phone: string;
   contact_person_designation: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'paused';
   status_display: string;
   remarks?: string;
   created_at: string;
