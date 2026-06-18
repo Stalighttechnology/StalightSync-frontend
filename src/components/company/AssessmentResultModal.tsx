@@ -102,7 +102,7 @@ export function AssessmentResultModal({
                   id: String(sub.problemId || i),
                   problem_title: sub.problem_title,
                   problem_statement: sub.problem_statement,
-                  candidate_code: sub.code,
+                  candidate_code: sub.code || sub.submitted_code,
                   language_used: sub.language,
                   execution_result: sub.execution_result,
                   test_cases_passed: sub.passed_test_cases != null && sub.total_test_cases != null ? `${sub.passed_test_cases}/${sub.total_test_cases}` : undefined,
@@ -119,7 +119,7 @@ export function AssessmentResultModal({
                       id: String(qId),
                       problem_title: q.title || `Problem ${i + 1}`,
                       problem_statement: q.description || q.question || q.title || `Problem Statement ${i + 1}`,
-                      candidate_code: sub.code,
+                      candidate_code: sub.code || sub.submitted_code,
                       language_used: sub.language,
                       execution_result: sub.execution_result || sub.status,
                       test_cases_passed: sub.passed_test_cases != null && sub.total_test_cases != null ? `${sub.passed_test_cases}/${sub.total_test_cases}` : undefined,
@@ -138,7 +138,7 @@ export function AssessmentResultModal({
             const mappedQuestions = subsList.length > 0 && subsList.some((s:any) => s.question_text || s.student_answer)
               ? subsList.map((sub: any, i: number) => {
                   let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
-                  const candidateAnswer = sub.student_answer || sub.code || sub.answer || sub.candidate_answer || ''
+                  const candidateAnswer = sub.student_answer || sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
                   
                   if (candidateAnswer) {
                     if (sub.status?.toLowerCase() === 'correct' || sub.is_correct) {
@@ -169,7 +169,7 @@ export function AssessmentResultModal({
                   .map((q: any, i: number) => {
                     const qId = q.id || q.questionId || q.question_id || String(i)
                     const sub = (Array.isArray(subs) ? subs.find((s:any)=>s.problemId===qId) : (subs[qId] || subs[qId.replace('question-','')])) || {}
-                    const candidateAnswer = sub.code || sub.answer || sub.candidate_answer || ''
+                    const candidateAnswer = sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
                     const correctAnswer = q.correctAnswer || q.correct_answer || ''
                     let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
                     
