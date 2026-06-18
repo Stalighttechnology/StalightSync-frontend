@@ -192,7 +192,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   );
 
   const completeSessionRef = useRef<(() => void) | null>(null);
-  const autoSubmitHandlerRef = useRef<((autoSubmit?: boolean) => Promise<void>) | null>(null);
+  const autoSubmitHandlerRef = useRef<((autoSubmit?: boolean, reason?: string) => Promise<void>) | null>(null);
   const globalAutoSubmitTriggeredRef = useRef(false);
   const faceDetectionRef = useRef<FaceDetection | null>(null);
   const faceCheckTimerRef = useRef<number | null>(null);

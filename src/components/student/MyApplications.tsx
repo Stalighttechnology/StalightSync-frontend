@@ -484,9 +484,9 @@ export default function StudentMyApplications() {
                                   Offer Information
                                 </h4>
                               </div>
-                              {app.status === "offer_released" && app.offer_expiry_date && (
+                              {app.status === "offer_released" && app.offer_expired_at && (
                                 <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">
-                                  Expires in {Math.max(0, Math.ceil((new Date(app.offer_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days
+                                  Expires in {Math.max(0, Math.ceil((new Date(app.offer_expired_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days
                                 </Badge>
                               )}
                             </div>

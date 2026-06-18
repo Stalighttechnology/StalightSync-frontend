@@ -146,10 +146,104 @@ const handleSubmit = async () => {
   setLoading(true)
   setSubmissionModal(prev => ({ ...prev, open: false }))
 
-  try {
-    const setupStatements = datasets[problem.dataset as string] || []
-    const res = await executeQuery(query, setupStatements)
+  const normalizeQuery = (q: string) =>
+    q
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .replace(/\s*=\s*/g, '=')
+      .replace(/;$/, '')
 
+  try {
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
+    const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(problem.id)
+    const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
+
+    if (isSyntaxOnly && problem.expectedQuery) {
+      const userQuery = normalizeQuery(query)
+      const expectedQuery = normalizeQuery(problem.expectedQuery)
+      
+      let isCorrect = userQuery === expectedQuery
+      if (isCommandSyntax) {
+        isCorrect = userQuery.includes(expectedQuery)
+      }
+
+      if (isCorrect) {
+        await createProblemSubmission({
+          problemType: 'sql',
+          topic: sectionId,
+          problemId: String(problem.id),
+          language: 'sql',
+          code: query,
+          status: 'passed',
+          difficulty: problem.difficulty,
+        })
+        setSubmissionModal({
+          open: true,
+          status: 'passed',
+          title: 'Accepted',
+          message: sectionId === 'table-constraints' ? 'Constraint syntax is correct.' : 'Query matches expected syntax.'
+        })
+      } else {
+        setSubmissionModal({
+          open: true,
+          status: 'failed',
+          title: 'Wrong Answer',
+          message: sectionId === 'table-constraints' ? 'Query does not match expected constraint syntax.' : 'Query does not match expected syntax.'
+        })
+      }
+
+      setLoading(false)
+      return
+    }
+
+    const setupStatements = datasets[problem.dataset as string] || []
+
+    if (problem.expectedQuery) {
+      const studentResult = await executeQuery(query, setupStatements)
+      const expectedResult = await executeQuery(problem.expectedQuery, setupStatements)
+
+      setResult(studentResult)
+
+      let actual = normalize(studentResult.values || [])
+      let expected = normalize(expectedResult.values || [])
+
+      if (problem.ignoreOrder) {
+        actual = [...actual].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+        expected = [...expected].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+      }
+
+      if (JSON.stringify(actual) === JSON.stringify(expected)) {
+        await createProblemSubmission({
+          problemType: 'sql',
+          topic: sectionId,
+          problemId: String(problem.id),
+          language: 'sql',
+          code: query,
+          status: 'passed',
+          difficulty: problem.difficulty,
+        })
+
+        setSubmissionModal({
+          open: true,
+          status: 'passed',
+          title: 'Accepted',
+          message: 'Output matches expected result.'
+        })
+      } else {
+        setSubmissionModal({
+          open: true,
+          status: 'failed',
+          title: 'Wrong Answer',
+          message: 'Output does not match expected result.'
+        })
+      }
+
+      setLoading(false)
+      return
+    }
+
+    const res = await executeQuery(query, setupStatements)
     setResult(res)
 
     if (!problem.testCases || problem.testCases.length === 0) {

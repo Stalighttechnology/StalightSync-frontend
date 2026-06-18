@@ -551,70 +551,35 @@ export default function SqlSectionPage() {
     // 🔥 SYNTAX MATCHING SECTIONS
     // =====================================================
 
-    if (selectedProblem.expectedQuery && sectionId !== 'table-constraints') {
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
+    const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
+    const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
+    if (isSyntaxOnly && selectedProblem.expectedQuery) {
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(selectedProblem.expectedQuery)
-
-      if (userQuery === expectedQuery) {
-
-        await markSolved()
-
-        setSubmissionModal({
-          open: true,
-          status: 'passed',
-          title: 'Accepted',
-          message: 'Query matches expected syntax.'
-        })
-
-        setShowSuccessPopup(true)
-
-      } else {
-
-        setSubmissionModal({
-          open: true,
-          status: 'failed',
-          title: 'Wrong Answer',
-          message: 'Query does not match expected syntax.'
-        })
-
+      
+      let isCorrect = userQuery === expectedQuery
+      if (isCommandSyntax) {
+        isCorrect = userQuery.includes(expectedQuery)
       }
 
-      setLoading(false)
-      return
-    }
-
-    // =====================================================
-    // 🔥 TABLE CONSTRAINTS
-    // =====================================================
-
-    if (sectionId === 'table-constraints') {
-
-      const userQuery = normalizeQuery(query)
-      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
-
-      if (userQuery === expectedQuery) {
-
+      if (isCorrect) {
         await markSolved()
-
         setSubmissionModal({
           open: true,
           status: 'passed',
           title: 'Accepted',
-          message: 'Constraint syntax is correct.'
+          message: sectionId === 'table-constraints' ? 'Constraint syntax is correct.' : 'Query matches expected syntax.'
         })
-
         setShowSuccessPopup(true)
-
       } else {
-
         setSubmissionModal({
           open: true,
           status: 'failed',
           title: 'Wrong Answer',
-          message: 'Query does not match expected constraint syntax.'
+          message: sectionId === 'table-constraints' ? 'Query does not match expected constraint syntax.' : 'Query does not match expected syntax.'
         })
-
       }
 
       setLoading(false)
@@ -624,6 +589,49 @@ export default function SqlSectionPage() {
     // =====================================================
     // 🔥 NORMAL SQL JUDGE (SQLite sections)
     // =====================================================
+
+    const setupStatements =
+      datasets[(selectedProblem.dataset as string) || 'basic'] || []
+
+    if (selectedProblem.expectedQuery) {
+      const studentResult = await executeQuery(query, setupStatements)
+      const expectedResult = await executeQuery(selectedProblem.expectedQuery, setupStatements)
+
+      setResult(studentResult)
+
+      let actual = normalize(studentResult.values || [])
+      let expected = normalize(expectedResult.values || [])
+
+      if (selectedProblem.ignoreOrder) {
+        actual = [...actual].sort((a, b) =>
+          JSON.stringify(a).localeCompare(JSON.stringify(b))
+        )
+        expected = [...expected].sort((a, b) =>
+          JSON.stringify(a).localeCompare(JSON.stringify(b))
+        )
+      }
+
+      if (JSON.stringify(actual) === JSON.stringify(expected)) {
+        await markSolved()
+        setSubmissionModal({
+          open: true,
+          status: 'passed',
+          title: 'Accepted',
+          message: 'Output matches expected result.'
+        })
+        setShowSuccessPopup(true)
+      } else {
+        setSubmissionModal({
+          open: true,
+          status: 'failed',
+          title: 'Wrong Answer',
+          message: 'Output does not match expected result.'
+        })
+      }
+
+      setLoading(false)
+      return
+    }
 
     if (!selectedProblem.testCases || selectedProblem.testCases.length === 0) {
 
@@ -637,9 +645,6 @@ export default function SqlSectionPage() {
       setLoading(false)
       return
     }
-
-    const setupStatements =
-      datasets[(selectedProblem.dataset as string) || 'basic'] || []
 
     const res = await executeQuery(query, setupStatements)
 

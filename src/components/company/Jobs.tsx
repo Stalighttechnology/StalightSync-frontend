@@ -42,6 +42,11 @@ interface Job {
   shortlisted_count?: number;
   selected_count?: number;
   rejected_count?: number;
+  offer_released_count?: number;
+  offer_accepted_count?: number;
+  offer_declined_count?: number;
+  offer_expired_count?: number;
+  auto_closed_count?: number;
   allowed_batches: { id: number; name: string }[];
   created_at: string;
   all_organizations_paused?: boolean;

@@ -18,6 +18,7 @@ interface Question {
 
 interface CodingQuestion {
   id: string
+  problem_title?: string
   problem_statement: string
   candidate_code: string
   language_used: string
@@ -48,8 +49,8 @@ export function AssessmentResultModal({
   result: AssessmentResult | null
   open: boolean
   onOpenChange: (open: boolean) => void
-  onShortlist: (id: string) => void
-  isShortlisting: boolean
+  onShortlist?: (id: string) => void
+  isShortlisting?: boolean
 }) {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<DetailsData | null>(null)
@@ -333,7 +334,7 @@ export function AssessmentResultModal({
   const currentPage = isCoding ? codingPage : aptitudePage
   const setPage = isCoding ? setCodingPage : setAptitudePage
 
-  const scoreVal = data?.score != null ? data.score : result.score;
+  const scoreVal = data?.score != null ? data.score : (result?.score || 0);
   const scoreColor = scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
 
   return (
@@ -426,7 +427,7 @@ export function AssessmentResultModal({
                   </span>
                 ) : (
                   <Button
-                    onClick={() => onShortlist(result.id)}
+                    onClick={() => onShortlist?.(result.id)}
                     disabled={isShortlisting}
                     className="gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm h-9"
                     size="sm"
