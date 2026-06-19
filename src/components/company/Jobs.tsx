@@ -36,7 +36,7 @@ interface Job {
   eligibility: string;
   selection_process: string;
   deadline: string;
-  status: "active" | "inactive" | "closed";
+  status: "active" | "inactive" | "closed" | "paused" | "applications_closed" | "archived" | "completed";
   company_name: string;
   company_logo_url?: string;
   applicant_count: number;

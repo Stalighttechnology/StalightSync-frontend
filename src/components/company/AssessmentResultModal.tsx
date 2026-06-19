@@ -327,16 +327,16 @@ export function AssessmentResultModal({
       await new Promise(resolve => setTimeout(resolve, 400))
 
       const opt = {
-        margin: [6, 0, 6, 0],
+        margin: [6, 0, 6, 0] as [number, number, number, number],
         filename: `${data?.candidate?.name || result?.student_name || 'Candidate'}_Assessment_Report.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
+        image: { type: 'jpeg' as const, quality: 0.98 },
         html2canvas: {
           scale: 2,
           useCORS: true,
           windowWidth: 714,
           scrollY: 0
         },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
       }
 
       await html2pdf().set(opt).from(iframeDoc.body).save()
