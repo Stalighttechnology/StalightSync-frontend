@@ -120,7 +120,7 @@ export default function TopicPracticePage() {
 
   if (!topicData && topic) {
     return (
-      <div className='w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+      <div className='w-full px-4 sm:px-6 lg:px-8 py-8'>
         <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 border border-slate-200 dark:border-slate-800 shadow-xl text-center">
           <p className="text-slate-600 dark:text-slate-400 text-lg">Topic not found.</p>
         </div>
@@ -131,7 +131,7 @@ export default function TopicPracticePage() {
   const percent = total > 0 ? Math.round((solved / total) * 100) : 0
 
   return (
-    <div className='w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300'>
+    <div className='w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300'>
       
       {/* Navigation & Header card */}
       <div className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-md">

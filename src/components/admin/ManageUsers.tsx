@@ -54,7 +54,9 @@ interface User {
   username?: string
   email: string
   role: string
-  createdAt: Date
+  createdAt?: Date | string
+  created_at?: string
+  date_joined?: string
   image: string | null
   summary?: string
   work_experience?: any[]
@@ -440,7 +442,9 @@ const ManageUsersTab = () => {
                           <div className="flex items-center gap-4 mt-2">
                             <div className="flex items-center gap-1 text-sm text-muted-foreground">
                               <Calendar className="h-3 w-3" />
-                              Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
+                              Joined {(user.createdAt || user.created_at || user.date_joined) 
+                                ? new Date((user.createdAt || user.created_at || user.date_joined) as string | Date).toLocaleDateString() 
+                                : 'N/A'}
                             </div>
                             {user.batch && (
                               <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs">
@@ -604,8 +608,8 @@ const ManageUsersTab = () => {
                     <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
                       <p className="text-xs text-muted-foreground">Member Since</p>
                       <p className="font-medium">
-                        {viewDialog.user?.createdAt
-                          ? new Date(viewDialog.user.createdAt).toLocaleDateString()
+                        {(viewDialog.user?.createdAt || viewDialog.user?.created_at || viewDialog.user?.date_joined)
+                          ? new Date((viewDialog.user?.createdAt || viewDialog.user?.created_at || viewDialog.user?.date_joined) as string | Date).toLocaleDateString()
                           : 'N/A'}
                       </p>
                     </div>

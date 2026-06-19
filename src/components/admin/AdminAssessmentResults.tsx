@@ -536,7 +536,7 @@ const AdminAssessmentResults = () => {
               <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
                 <tr>
                   <Th>Student Name</Th>
-                  {activeTab === 'interview' && <Th>Organization</Th>}
+                  {activeTab === 'interview' && <Th>Companies</Th>}
                   {activeTab === 'interview' && <Th>Job Role</Th>}
                   <Th>{activeTab === 'interview' ? 'Interview Name' : 'Assessment Name'}</Th>
                   {activeTab === 'assessment' && <Th>Assessment Type</Th>}
@@ -577,7 +577,7 @@ const AdminAssessmentResults = () => {
                     )}
 
                     <Td className="text-right">
-                      <Button variant="ghost" size="sm" onClick={() => setViewResultId(String(r.id))} className="text-violet-600 dark:text-violet-400 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20 font-medium">
+                      <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
                         View Result
                       </Button>
                     </Td>

@@ -722,7 +722,7 @@ const InterviewHistory = () => {
   });
 
   return (
-    <div className="py-4 max-w-[1400px] mx-auto space-y-6 animate-in fade-in duration-700 px-4 md:px-0">
+    <div className="w-full py-4 space-y-6 animate-in fade-in duration-700 px-4 sm:px-6 lg:px-8">
       {/* Title Header with Modern Design */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-6 rounded-2xl border border-gray-200/60 dark:border-slate-800/80 shadow-sm">
         <div className="flex items-center gap-4">

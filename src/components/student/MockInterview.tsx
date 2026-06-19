@@ -4,12 +4,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Interview from '@/components/student/interview/interview'
 import { authenticatedFetch } from '@/lib/api'
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 
 const topics = ['Java', 'Python', 'SQL', 'System Design', 'Softskills', 'PowerBI']
 const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
 const durations = [15, 30, 45, 60]
 
 export default function MockInterviewPage() {
+  const navigate = useNavigate()
   const [selectedTopics, setSelectedTopics] = useState<string[]>(['Java'])
   const [difficulty, setDifficulty] = useState('Medium')
   const [duration, setDuration] = useState(30)
@@ -113,8 +116,14 @@ export default function MockInterviewPage() {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Mock Interview Setup</h1>
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
+      <div className="flex items-center gap-4 mb-6">
+        <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="gap-2">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Button>
+        <h1 className="text-2xl font-bold">Mock Interview Setup</h1>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>

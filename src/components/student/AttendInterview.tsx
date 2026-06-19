@@ -410,7 +410,7 @@ const AttendInterview = () => {
   });
 
   return (
-    <div className="py-4 max-w-7xl mx-auto space-y-6 px-0 animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div className="w-full py-4 space-y-6 px-4 sm:px-6 lg:px-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)]">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Attend Interview</h1>

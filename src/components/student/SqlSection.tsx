@@ -1141,7 +1141,7 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
   const progress = total > 0 ? Math.round((solved / total) * 100) : 0
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
 
       <div className="bg-white rounded-2xl p-6 border shadow-sm mb-8">
         <div className="flex justify-between items-center">

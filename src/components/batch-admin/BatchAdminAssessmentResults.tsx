@@ -97,6 +97,44 @@ const Chip = ({ label, onRemove }: { label: string; onRemove: () => void }) => (
 )
 
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Avatar + name cell                                                    */
+/* ------------------------------------------------------------------ */
+
+const StudentCell = ({ name }: { name: string }) => (
+  <div className="flex items-center gap-3 min-w-0">
+    <div className={`w-8 h-8 bg-gradient-to-br ${avatarGradient(name || '?')} rounded-lg flex items-center justify-center text-white font-semibold text-xs shadow-sm shrink-0`}>
+      {(name || '?').charAt(0).toUpperCase()}
+    </div>
+    <span className="font-medium text-gray-900 dark:text-white text-sm truncate">{name || '—'}</span>
+  </div>
+)
+
+/* ------------------------------------------------------------------ */
+/* Score cell                                                           */
+/* ------------------------------------------------------------------ */
+
+const ScoreCell = ({ score }: { score: number | null | undefined }) => (
+  <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold ${scorePill(score)}`}>
+    {score != null ? `${Number(score.toFixed(2))}%` : '—'}
+  </span>
+)
+
+/* ------------------------------------------------------------------ */
+/* Table shell                                                          */
+/* ------------------------------------------------------------------ */
+
+const Th = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <th className={`text-left text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 px-4 py-3 ${className}`}>
+    {children}
+  </th>
+)
+
+const Td = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <td className={`px-4 py-3 text-sm text-gray-800 dark:text-gray-200 ${className}`}>{children}</td>
+)
+
+/* ------------------------------------------------------------------ */
 /* Empty state                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -114,102 +152,6 @@ const EmptyState = ({ hasActiveFilters }: { hasActiveFilters: boolean }) => (
   </div>
 )
 
-/* ------------------------------------------------------------------ */
-/* Result card                                                          */
-/* ------------------------------------------------------------------ */
-
-const ResultCard = ({ result, isCampusOrg, onViewClick }: { result: AssessmentResult; isCampusOrg: boolean; onViewClick?: () => void }) => {
-  const score = result.score
-  return (
-    <div className="group flex flex-col sm:flex-row gap-4 p-4 sm:p-5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-violet-300 dark:hover:border-violet-700 hover:shadow-md transition-all duration-200">
-
-      {/* Avatar + identity */}
-      <div className="flex items-center gap-3 sm:w-56 shrink-0">
-        <div className={`w-11 h-11 bg-gradient-to-br ${avatarGradient(result.student_name || '?')} rounded-xl flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0`}>
-          {(result.student_name || '?').charAt(0).toUpperCase()}
-        </div>
-        <div className="min-w-0">
-          <p className="font-semibold text-gray-900 dark:text-white text-sm leading-tight truncate">
-            {result.student_name || '—'}
-          </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-            {result.batch || 'No Batch'}
-          </p>
-        </div>
-      </div>
-
-      {/* Vertical divider (desktop) */}
-      <div className="hidden sm:block w-px bg-gray-100 dark:bg-gray-800 self-stretch shrink-0" />
-
-      {/* Data cells */}
-      <div className="flex flex-wrap items-center gap-4 sm:gap-6 flex-1">
-
-        {/* Score */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Score</span>
-          <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-sm font-bold border w-fit ${scorePill(score)}`}>
-            {score != null ? `${Number(score.toFixed(2))}%` : '—'}
-          </span>
-        </div>
-
-        {/* Interview type */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Type</span>
-          <InterviewTypeBadge type={result.type} />
-        </div>
-
-        {/* Campus-org fields */}
-        {isCampusOrg ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Branch</span>
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1">
-                <GraduationCap className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                {result.branch || '—'}
-              </span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Semester</span>
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{result.semester || '—'}</span>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Batch</span>
-            <Badge variant="outline" className="text-xs font-medium text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 w-fit">
-              {result.batch || '—'}
-            </Badge>
-          </div>
-        )}
-
-        {/* Interview Name */}
-        <div className="flex flex-col gap-1 hidden sm:flex">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Interview Name</span>
-          <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate max-w-[200px]">
-            {result.interview_name || '—'}
-          </span>
-        </div>
-
-        {/* Date — pushed right */}
-        <div className="flex flex-col gap-1 sm:ml-auto">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500">Date</span>
-          <span className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1">
-            <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-            {formatDate(result.date)}
-          </span>
-        </div>
-
-        {/* View Result button */}
-        <div className="flex items-center sm:ml-4">
-          <Button variant="ghost" size="sm" onClick={onViewClick} className="text-violet-600 dark:text-violet-400 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/20 font-medium shrink-0">
-            View Result
-          </Button>
-        </div>
-      </div>
-
-    </div>
-  )
-}
 
 /* ------------------------------------------------------------------ */
 /* Filter select wrapper (consistent sizing)                            */
@@ -395,59 +337,85 @@ const BatchAdminAssessmentResults = () => {
         </div>
 
         {/* ── Content ────────────────────────────────────────────── */}
-        <CardContent className="p-4 sm:p-5">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-24 text-gray-500 space-y-4">
+        <div className="relative min-h-[400px]">
+          {loading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-[2px]">
               <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
-              <p className="text-sm">Loading assessment results…</p>
+              <p className="text-sm mt-2 text-gray-700 dark:text-gray-300 font-medium">Loading assessment results…</p>
             </div>
-          ) : results.length === 0 ? (
-            <EmptyState hasActiveFilters={hasActiveFilters} />
-          ) : (
-            <>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                Showing{' '}
-                <span className="font-semibold text-gray-700 dark:text-gray-300">{results.length}</span>{' '}
-                result{results.length !== 1 ? 's' : ''}
-                {hasActiveFilters ? ' matching your filters' : ''}
-              </p>
-
-              <div className="space-y-3">
-                {results.map(result => (
-                  <ResultCard key={result.id} result={result} isCampusOrg={isCampusOrg} onViewClick={() => setViewResultId(String(result.id))} />
-                ))}
-              </div>
-
-              {/* Pagination */}
-              <div className="flex items-center justify-between mt-6 pt-5 border-t border-gray-200 dark:border-gray-700">
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Page{' '}
-                  <span className="font-semibold text-gray-900 dark:text-white">{page}</span>{' '}
-                  of{' '}
-                  <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline" size="sm"
-                    onClick={() => setPage(p => p - 1)}
-                    disabled={page <= 1 || loading}
-                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
-                  >
-                    <ChevronLeft className="w-4 h-4" /> Previous
-                  </Button>
-                  <Button
-                    variant="outline" size="sm"
-                    onClick={() => setPage(p => p + 1)}
-                    disabled={page >= totalPages || loading}
-                    className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
-                  >
-                    Next <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </>
           )}
-        </CardContent>
+
+          {results.length === 0 && !loading ? (
+            <div className="py-20"><EmptyState hasActiveFilters={hasActiveFilters} /></div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+                <tr>
+                  <Th>Student Name</Th>
+                  <Th>Interview Name</Th>
+                  <Th>Assessment Type</Th>
+                  {isCampusOrg ? (
+                    <>
+                      <Th>Branch</Th>
+                      <Th>Semester</Th>
+                    </>
+                  ) : (
+                    <Th>Batch</Th>
+                  )}
+                  <Th className="text-right">Score</Th>
+                  <Th>Attempt Date</Th>
+                  <Th className="text-right">Actions</Th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {results.map(r => (
+                  <tr key={r.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors">
+                    <Td><StudentCell name={r.student_name} /></Td>
+                    <Td className="font-medium">{r.interview_name || '—'}</Td>
+                    <Td><InterviewTypeBadge type={r.interview_type || r.type} /></Td>
+
+                    {isCampusOrg ? (
+                      <>
+                        <Td className="text-gray-600 dark:text-gray-400">{r.branch || '—'}</Td>
+                        <Td className="text-gray-600 dark:text-gray-400">{r.semester || '—'}</Td>
+                      </>
+                    ) : (
+                      <Td className="text-gray-600 dark:text-gray-400">{r.batch || '—'}</Td>
+                    )}
+
+                    <Td className="text-right"><ScoreCell score={r.score} /></Td>
+                    <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(r.date)}</Td>
+                    <Td className="text-right">
+                      <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
+                        View Result
+                      </Button>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          )}
+
+          {/* Pagination */}
+          {!loading && results.length > 0 && (
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{' '}
+                <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setPage(p => p - 1)} disabled={page <= 1 || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+                  <ChevronLeft className="w-4 h-4" /> Previous
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPage(p => p + 1)} disabled={page >= totalPages || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+                  Next <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       </Card>
 
       <AssessmentResultModal

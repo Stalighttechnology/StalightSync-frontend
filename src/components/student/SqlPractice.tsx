@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -154,7 +154,7 @@ const SqlPracticePage = () => {
 
   return (
     <div className="w-full min-h-screen bg-gray-50 font-sans selection:bg-[#9333ea]/20 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         
         {/* ================= HEADER ================= */}
         <div className="mb-10">

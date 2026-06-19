@@ -240,7 +240,7 @@ export default function StudentMyApplications() {
 
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB] dark:bg-gray-950 font-sans antialiased pb-16">
-      <div className="max-w-6xl mx-auto w-full space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">

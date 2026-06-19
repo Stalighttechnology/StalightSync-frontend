@@ -121,7 +121,7 @@ const LearnPractice = () => {
   }, [])
 
   return (
-    <div className="py-2 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700 px-0">
+    <div className="w-full py-2 space-y-8 animate-in fade-in duration-700 px-4 sm:px-6 lg:px-8">
       {/* Header section with modern title and stats summary */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 dark:border-slate-800/60 pb-6">
         <div className="space-y-1.5">

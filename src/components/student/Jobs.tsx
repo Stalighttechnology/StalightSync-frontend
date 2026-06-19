@@ -189,7 +189,7 @@ export default function StudentJobs() {
 
   return (
     <div className="w-full min-h-screen bg-white font-sans antialiased pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
 
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">

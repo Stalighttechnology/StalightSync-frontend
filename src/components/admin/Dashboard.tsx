@@ -265,25 +265,25 @@ const AdminDashboardTab = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <StatCard
-          label="Total Users"
-          value={stats.totalUsers}
-          subtext="Active platform users"
+          label="Total Interviews Assigned"
+          value={stats.totalInterviews}
+          subtext="Assigned candidates"
           icon={<Users className="w-5 h-5" />}
-          accentFrom="#9333ea"
-          accentTo="#a855f7"
-          iconBg="rgba(147,51,234,0.10)"
-          iconColor="#9333ea"
-        />
-
-        <StatCard
-          label="Total Students"
-          value={totalStudents}
-          subtext="Across all batches"
-          icon={<UserCheck className="w-5 h-5" />}
           accentFrom="#3b82f6"
           accentTo="#6366f1"
           iconBg="rgba(59,130,246,0.10)"
           iconColor="#3b82f6"
+        />
+
+        <StatCard
+          label="Completed Assessments"
+          value={stats.completedInterviews}
+          subtext="Submitted results"
+          icon={<UserCheck className="w-5 h-5" />}
+          accentFrom="#9333ea"
+          accentTo="#a855f7"
+          iconBg="rgba(147,51,234,0.10)"
+          iconColor="#9333ea"
         />
 
         <StatCard
