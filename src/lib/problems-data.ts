@@ -5110,17 +5110,17 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: N (a non-negative integer).",
         "outputFormat": "Print the factorial and the number of recursive calls.",
         "sampleInput": "5",
-        "sampleOutput": "Factorial: 120\nCalls: 5"
+        "sampleOutput": "Factorial: 120\nCalls: 6"
       },
       "testCases": [
         {
           "input": "5",
-          "expectedOutput": "Factorial: 120\nCalls: 5",
+          "expectedOutput": "Factorial: 120\nCalls: 6",
           "description": "Basic factorial"
         },
         {
           "input": "1",
-          "expectedOutput": "Factorial: 1\nCalls: 1",
+          "expectedOutput": "Factorial: 1\nCalls: 2",
           "description": "Single call"
         },
         {
@@ -5130,7 +5130,7 @@ export const problemsData: Record<string, Problem[]> = {
         },
         {
           "input": "4",
-          "expectedOutput": "Factorial: 24\nCalls: 4",
+          "expectedOutput": "Factorial: 24\nCalls: 5",
           "description": "Smaller factorial"
         }
       ]
