@@ -41,11 +41,12 @@ interface Job {
   company_logo_url?: string;
   applicant_count: number;
   created_at: string;
+  status: string;
   has_applied?: boolean;
 }
 
 interface AppliedSet {
-  [jobId: number]: boolean;
+  [jobId: number]: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -96,7 +97,7 @@ export default function StudentJobs() {
         // Populate from jobs list has_applied
         jobsList.forEach((j: any) => {
           if (j.has_applied) {
-            appliedIds[j.id] = true;
+            appliedIds[j.id] = "applied";
           }
         });
 
@@ -104,7 +105,7 @@ export default function StudentJobs() {
         (appsRes.data.applications || []).forEach((a: any) => {
           const jobId = typeof a.job === 'object' && a.job !== null ? a.job.id : a.job;
           if (jobId) {
-            appliedIds[jobId] = true;
+            appliedIds[jobId] = a.status || "applied";
           }
         });
         setApplied(appliedIds);
@@ -162,7 +163,7 @@ export default function StudentJobs() {
         resume_id: selectedResumeId
       });
       toast.success(`Applied to ${selectedJob.title}!`);
-      setApplied((prev) => ({ ...prev, [selectedJob.id]: true }));
+      setApplied((prev) => ({ ...prev, [selectedJob.id]: "applied" }));
       setSelectedJob(null);
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Application failed");
@@ -278,7 +279,8 @@ export default function StudentJobs() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {filtered.map((job) => {
-                const isApplied = job.has_applied || applied[job.id];
+                const isApplied = job.has_applied || !!applied[job.id];
+                const applicationStatus = applied[job.id] || "applied";
                 const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
                 const packageNum = formatPackage(job.package);
 
@@ -308,9 +310,16 @@ export default function StudentJobs() {
                             </p>
                           </div>
                         </div>
-                        <Badge className={`rounded-md border px-2.5 py-1 text-xs font-semibold tracking-wide flex-shrink-0 shadow-none ${JOB_TYPE_COLORS[job.job_type] || "bg-[#F5F6FA] text-[#1F2937] border-[#E5E7EB]"}`}>
-                          {JOB_TYPE_LABELS[job.job_type] || job.job_type}
-                        </Badge>
+                        <div className="flex gap-2 items-center flex-shrink-0">
+                          {job.status !== 'active' && (
+                            <Badge className="rounded-md border border-amber-200 bg-amber-50 text-amber-700 px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase">
+                              {job.status.replace("_", " ")}
+                            </Badge>
+                          )}
+                          <Badge className={`rounded-md border px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase ${JOB_TYPE_COLORS[job.job_type] || "bg-[#F5F6FA] text-[#1F2937] border-[#E5E7EB]"}`}>
+                            {JOB_TYPE_LABELS[job.job_type] || job.job_type}
+                          </Badge>
+                        </div>
                       </div>
 
                       {/* "Card-in-Card" Data Display */}
@@ -370,17 +379,21 @@ export default function StudentJobs() {
                         </div>
 
                         <Button
-                          className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${isApplied
+                          className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${isApplied || job.status !== 'active'
                               ? "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB] hover:bg-[#F5F6FA] hover:text-[#6B7280] cursor-default shadow-none"
                               : "bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white border-transparent shadow-none"
                             }`}
-                          variant={isApplied ? "outline" : "default"}
-                          onClick={() => !isApplied && openApply(job)}
-                          disabled={isApplied}
+                          variant={isApplied || job.status !== 'active' ? "outline" : "default"}
+                          onClick={() => !isApplied && job.status === 'active' && openApply(job)}
+                          disabled={isApplied || job.status !== 'active'}
                         >
                           {isApplied ? (
+                            <span className="capitalize flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4" /> {applicationStatus.replace(/_/g, " ")}
+                            </span>
+                          ) : job.status !== 'active' ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4" /> Applied
+                              {job.status === 'paused' ? 'Applications Paused' : 'Applications Closed'}
                             </>
                           ) : (
                             <>

@@ -13,12 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
-  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2
+  Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2, Archive
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
+import Swal from "sweetalert2";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -78,16 +79,10 @@ interface Application {
 interface Stats {
   totalJobs: number;
   activeJobs: number;
-  totalApplications: number;
-  shortlisted: number;
-  selected: number;
-  applied: number;
-  rejected: number;
-  offerReleased: number;
-  offerAccepted: number;
-  offerDeclined: number;
-  offerExpired: number;
-  autoClosed: number;
+  pausedJobs: number;
+  applications: number;
+  offersAccepted: number;
+  offersDeclined: number;
 }
 
 interface JobFormState {
@@ -530,9 +525,8 @@ export default function CompanyJobs() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [viewJobDetails, setViewJobDetails] = useState<Job | null>(null);
   const [stats, setStats] = useState<Stats>({
-    totalJobs: 0, activeJobs: 0, totalApplications: 0,
-    shortlisted: 0, selected: 0, applied: 0, rejected: 0,
-    offerReleased: 0, offerAccepted: 0, offerDeclined: 0, offerExpired: 0, autoClosed: 0,
+    totalJobs: 0, activeJobs: 0, pausedJobs: 0,
+    applications: 0, offersAccepted: 0, offersDeclined: 0,
   });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -548,9 +542,12 @@ export default function CompanyJobs() {
   const [interviewApp, setInterviewApp] = useState<Application | null>(null);
   const [exporting, setExporting] = useState(false);
   const [showCreateJob, setShowCreateJob] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
   const [creatingJob, setCreatingJob] = useState(false);
   const [approvedOrganizations, setApprovedOrganizations] = useState<OrganizationOption[]>([]);
   const [repostJobId, setRepostJobId] = useState<number | null>(null);
+  const [editJobId, setEditJobId] = useState<number | null>(null);
+  const [editingJobAppsCount, setEditingJobAppsCount] = useState(0);
   const [originalOrgIds, setOriginalOrgIds] = useState<number[]>([]);
 
   const handleRepostClick = (job: Job) => {
@@ -570,6 +567,27 @@ export default function CompanyJobs() {
     });
     setOriginalOrgIds(job.organization_ids || []);
     setRepostJobId(job.id);
+    setEditJobId(null);
+    setShowCreateJob(true);
+  };
+
+  const handleEditClick = (job: Job) => {
+    setJobForm({
+      title: job.title,
+      description: job.description,
+      job_type: job.job_type,
+      location: job.location,
+      package: job.package,
+      required_skills: job.required_skills,
+      eligibility: job.eligibility || "",
+      selection_process: job.selection_process || "",
+      deadline: job.deadline || "",
+      organization_ids: job.organization_ids || [],
+    });
+    setOriginalOrgIds(job.organization_ids || []);
+    setEditJobId(job.id);
+    setRepostJobId(null);
+    setEditingJobAppsCount(job.applicant_count || 0);
     setShowCreateJob(true);
   };
   const [jobForm, setJobForm] = useState<JobFormState>({
@@ -586,18 +604,12 @@ export default function CompanyJobs() {
         setApprovedOrganizations(res.data.approved_organizations || []);
         const jobsData = res.data.jobs || [];
         setStats({
-          totalJobs: jobsData.length,
-          activeJobs: jobsData.filter((j: Job) => j.status === "active").length,
-          totalApplications: jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0), 0),
-          shortlisted: jobsData.reduce((sum: number, j: Job) => sum + (j.shortlisted_count || 0), 0),
-          selected: jobsData.reduce((sum: number, j: Job) => sum + (j.selected_count || 0), 0),
-          applied: jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0) - (j.shortlisted_count || 0) - (j.rejected_count || 0) - (j.selected_count || 0) - (j.offer_released_count || 0) - (j.offer_accepted_count || 0) - (j.offer_declined_count || 0) - (j.offer_expired_count || 0) - ((j as any).auto_closed_count || 0), 0),
-          rejected: jobsData.reduce((sum: number, j: Job) => sum + (j.rejected_count || 0), 0),
-          offerReleased: jobsData.reduce((sum: number, j: any) => sum + (j.offer_released_count || 0), 0),
-          offerAccepted: jobsData.reduce((sum: number, j: any) => sum + (j.offer_accepted_count || 0), 0),
-          offerDeclined: jobsData.reduce((sum: number, j: any) => sum + (j.offer_declined_count || 0), 0),
-          offerExpired: jobsData.reduce((sum: number, j: any) => sum + (j.offer_expired_count || 0), 0),
-          autoClosed: jobsData.reduce((sum: number, j: any) => sum + (j.auto_closed_count || 0), 0),
+          totalJobs: res.data.stats?.total_jobs || jobsData.length,
+          activeJobs: res.data.stats?.active_jobs || jobsData.filter((j: Job) => j.status === "active").length,
+          pausedJobs: res.data.stats?.paused_jobs || jobsData.filter((j: Job) => j.status === "paused").length,
+          applications: res.data.stats?.total_applications || jobsData.reduce((sum: number, j: Job) => sum + (j.applicant_count || 0), 0),
+          offersAccepted: res.data.stats?.offers_accepted || 0,
+          offersDeclined: res.data.stats?.offers_declined || 0,
         });
       })
       .catch(() => toast.error("Failed to load jobs"))
@@ -711,6 +723,10 @@ export default function CompanyJobs() {
   };
 
   const filtered = jobs.filter((j) => {
+    const isArchivedStatus = ["completed", "archived", "closed", "inactive"].includes(j.status);
+    if (showArchive && !isArchivedStatus) return false;
+    if (!showArchive && isArchivedStatus) return false;
+
     const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.required_skills.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || j.status === statusFilter;
     const matchType = typeFilter === "all" || j.job_type === typeFilter;
@@ -739,20 +755,83 @@ export default function CompanyJobs() {
     try {
       if (repostJobId) {
         const res = await API.post(`/company/jobs/${repostJobId}/repost/`, { ...jobForm });
-        toast.success(res.data?.message || "Job reposted successfully as a new posting.");
+        toast.success(res.data?.message || "Organizations added successfully.");
+      } else if (editJobId) {
+        await API.put("/company/jobs/", { job_id: editJobId, ...jobForm });
+        toast.success("Job updated successfully");
       } else {
         await API.post("/company/jobs/", { ...jobForm, status: "active" });
         toast.success("Job created successfully");
       }
       setShowCreateJob(false);
       setRepostJobId(null);
+      setEditJobId(null);
       setOriginalOrgIds([]);
       resetJobForm();
       fetchJobs();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || (repostJobId ? "Failed to repost job" : "Failed to create job"));
+      toast.error(err?.response?.data?.error || err.message || (editJobId ? "Failed to update job" : (repostJobId ? "Failed to repost job" : "Failed to create job")));
     } finally {
       setCreatingJob(false);
+    }
+  };
+
+  const handleJobAction = async (job: Job, action: "pause" | "resume" | "close_applications" | "archive") => {
+    const actionConfig = {
+      pause: {
+        title: "Pause Applications?",
+        text: "Students cannot apply until applications are resumed.",
+        confirmText: "Pause",
+        newStatus: "paused",
+        icon: "warning",
+        confirmColor: "#f59e0b"
+      },
+      resume: {
+        title: "Resume Applications?",
+        text: "Students will be able to apply again.",
+        confirmText: "Resume",
+        newStatus: "active",
+        icon: "info",
+        confirmColor: "#10b981"
+      },
+      close_applications: {
+        title: "Close Applications?",
+        text: "Students will no longer be able to apply for this job.",
+        confirmText: "Close Applications",
+        newStatus: "applications_closed",
+        icon: "warning",
+        confirmColor: "#ef4444"
+      },
+      archive: {
+        title: "Archive Job?",
+        text: "This job will be hidden from active listings. Reports remain available.",
+        confirmText: "Archive",
+        newStatus: "archived",
+        icon: "warning",
+        confirmColor: "#6b7280"
+      }
+    } as const;
+
+    const config = actionConfig[action];
+
+    const result = await Swal.fire({
+      title: config.title,
+      text: config.text,
+      icon: config.icon as any,
+      showCancelButton: true,
+      confirmButtonColor: config.confirmColor,
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: config.confirmText,
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await API.post(`/company/jobs/${job.id}/toggle/`, { status: config.newStatus });
+        toast.success(`Job marked as ${config.newStatus.replace("_", " ")}`);
+        fetchJobs();
+      } catch (err: any) {
+        toast.error(err.response?.data?.error || `Failed to ${action} job`);
+      }
     }
   };
 
@@ -767,59 +846,36 @@ export default function CompanyJobs() {
           </div>
           <Button
             className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white px-5 py-2.5 rounded-lg gap-2 transition-all font-semibold shadow-sm w-full md:w-auto"
-            onClick={() => { setRepostJobId(null); setOriginalOrgIds([]); resetJobForm(); setShowCreateJob(true); }}
+            onClick={() => { setRepostJobId(null); setEditJobId(null); setOriginalOrgIds([]); resetJobForm(); setShowCreateJob(true); }}
           >
             <Plus className="w-4 h-4 text-white" /> Post New Job
           </Button>
         </div>
 
-        {/* --- UPGRADED TWO-ROW STATS DASHBOARD --- */}
+        {/* --- STATS DASHBOARD --- */}
         <div className="space-y-4">
-
-          {/* Row 1: Key Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { label: "Total Jobs", value: stats.totalJobs, icon: Briefcase, color: "text-[#6C3EF4]", bg: "bg-[#6C3EF4]/10" },
-              { label: "Active Postings", value: stats.activeJobs, icon: Activity, color: "text-emerald-600", bg: "bg-emerald-50" },
-              { label: "Applications", value: stats.totalApplications, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-              { label: "Pending Responses", value: stats.offerReleased, icon: Mail, color: "text-amber-600", bg: "bg-amber-50" },
+              { label: "Active Jobs", value: stats.activeJobs, icon: Activity, color: "text-emerald-600", bg: "bg-emerald-50" },
+              { label: "Paused Jobs", value: stats.pausedJobs, icon: Calendar, color: "text-amber-600", bg: "bg-amber-50" },
+              { label: "Applications", value: stats.applications, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
+              { label: "Offers Accepted", value: stats.offersAccepted, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+              { label: "Offers Declined", value: stats.offersDeclined, icon: XCircle, color: "text-red-600", bg: "bg-red-50" },
             ].map(({ label, value, icon: Icon, color, bg }) => (
-              <div key={label} className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 hover:shadow-md transition-all duration-300">
+              <div key={label} className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4 hover:shadow-md transition-all duration-300">
                 <div className="flex items-center gap-3">
-                  <div className={`p-3 rounded-lg ${bg}`}>
-                    <Icon className={`w-5 h-5 ${color}`} />
+                  <div className={`p-2.5 rounded-lg ${bg}`}>
+                    <Icon className={`w-4 h-4 ${color}`} />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">{label}</p>
-                    <h3 className="text-2xl font-extrabold text-[#1F2937] mt-0.5 tracking-tight">{value}</h3>
+                    <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider">{label}</p>
+                    <h3 className="text-xl font-extrabold text-[#1F2937] mt-0.5 tracking-tight">{value}</h3>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-
-          {/* Row 2: Offer Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[
-              { label: "Offers Accepted", value: stats.offerAccepted, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
-              { label: "Offers Declined", value: stats.offerDeclined, icon: XCircle, color: "text-red-600", bg: "bg-red-50" },
-              { label: "Offers Expired", value: stats.offerExpired, icon: Calendar, color: "text-amber-600", bg: "bg-amber-50" },
-              { label: "Auto Closed", value: stats.autoClosed, icon: XCircle, color: "text-gray-600", bg: "bg-gray-100" },
-            ].map(({ label, value, icon: Icon, color, bg }) => (
-              <div key={label} className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-5 hover:shadow-md transition-all duration-300">
-                <div className="flex items-center gap-3">
-                  <div className={`p-3 rounded-lg ${bg}`}>
-                    <Icon className={`w-5 h-5 ${color}`} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">{label}</p>
-                    <h3 className="text-2xl font-extrabold text-[#1F2937] mt-0.5 tracking-tight">{value}</h3>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
         </div>
         {/* ---------------------------------------- */}
 
@@ -846,8 +902,12 @@ export default function CompanyJobs() {
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="closed">Closed</option>
+            <option value="paused">Paused</option>
+            <option value="applications_closed">Applications Closed</option>
+            <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
+            <option value="closed">Closed (Legacy)</option>
+            <option value="inactive">Inactive (Legacy)</option>
           </select>
           <select
             value={typeFilter}
@@ -872,8 +932,19 @@ export default function CompanyJobs() {
 
         {/* Job Listings Wrapper */}
         <Card className="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden mt-6">
-          <CardHeader className="pb-4 pt-6 border-b border-[#E5E7EB] px-6 bg-[#F5F6FA]/50">
-            <CardTitle className="text-lg font-bold text-[#1F2937]">Current Postings</CardTitle>
+          <CardHeader className="pb-4 pt-6 border-b border-[#E5E7EB] px-6 bg-[#F5F6FA]/50 flex flex-row items-center justify-between">
+            <CardTitle className="text-lg font-bold text-[#1F2937]">
+              {showArchive ? "Archived Postings" : "Current Postings"}
+            </CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { setShowArchive(!showArchive); setCurrentPage(1); }}
+              className="text-[#6B7280] border-[#E5E7EB] hover:bg-[#E5E7EB] h-9 gap-2 shadow-none"
+            >
+              <Archive className="w-4 h-4" />
+              {showArchive ? "View Current Postings" : "View Archive"}
+            </Button>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
@@ -897,6 +968,15 @@ export default function CompanyJobs() {
                   const jobOrgs = (job.organization_ids || [])
                     .map(id => approvedOrganizations.find(o => o.id === id)?.name || `Org ${id}`);
 
+                  const statusColors: Record<string, string> = {
+                    active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                    paused: "bg-amber-50 text-amber-700 border-amber-200",
+                    applications_closed: "bg-red-50 text-red-700 border-red-200",
+                    completed: "bg-blue-50 text-blue-700 border-blue-200",
+                    archived: "bg-gray-100 text-gray-700 border-gray-300",
+                  };
+                  const defaultColor = "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB]";
+                  
                   return (
                     <div key={job.id} className="transition-all duration-200 border-b border-[#E5E7EB] last:border-0">
                       <div className="p-4 sm:p-5 hover:bg-[#F9FAFB] transition-all duration-300">
@@ -905,11 +985,8 @@ export default function CompanyJobs() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-3 mb-1.5">
                               <h3 className="text-xl font-extrabold text-[#1F2937] tracking-tight truncate">{job.title}</h3>
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${job.status === "active"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB]"
-                                }`}>
-                                {job.status}
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${statusColors[job.status] || defaultColor}`}>
+                                {job.status.replace("_", " ")}
                               </span>
                             </div>
 
@@ -920,14 +997,32 @@ export default function CompanyJobs() {
                                   {jobOrgs.length} {jobOrgs.length === 1 ? 'Organization' : 'Organizations'}
                                 </span>
                               </div>
+                              <div className="flex items-center gap-2 text-[#4B5563]">
+                                <Briefcase className="w-4 h-4 text-[#6C3EF4]" />
+                                <span className="text-sm font-semibold">
+                                  {JOB_TYPE_LABELS[job.job_type] || job.job_type}
+                                </span>
+                              </div>
                             </div>
 
-                            {/* Footer Meta (Applications, Deadline, Updated) */}
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                              <div className="flex items-center gap-2 text-[#4B5563]">
-                                <Users className="w-4 h-4 text-[#6C3EF4]" />
-                                <span className="text-sm font-semibold">Applications: <span className="text-[#1F2937] font-extrabold">{job.applicant_count || 0}</span></span>
+                            {/* Pipeline Metrics */}
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3">
+                              <div className="flex items-center gap-2 text-[#4B5563] bg-blue-50/50 px-2 py-1 rounded-md border border-blue-100">
+                                <Users className="w-4 h-4 text-blue-600" />
+                                <span className="text-sm font-semibold">Apps: <span className="text-[#1F2937] font-extrabold">{job.applicant_count || 0}</span></span>
                               </div>
+                              <div className="flex items-center gap-2 text-[#4B5563] bg-amber-50/50 px-2 py-1 rounded-md border border-amber-100">
+                                <Star className="w-4 h-4 text-amber-600" />
+                                <span className="text-sm font-semibold">Shortlisted: <span className="text-[#1F2937] font-extrabold">{job.shortlisted_count || 0}</span></span>
+                              </div>
+                              <div className="flex items-center gap-2 text-[#4B5563] bg-emerald-50/50 px-2 py-1 rounded-md border border-emerald-100">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                                <span className="text-sm font-semibold">Selected: <span className="text-[#1F2937] font-extrabold">{job.selected_count || 0}</span></span>
+                              </div>
+                            </div>
+
+                            {/* Footer Meta (Deadline, Updated) */}
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                               {job.deadline && (
                                 <div className="flex items-center gap-2 text-[#4B5563]">
                                   <Calendar className="w-4 h-4 text-rose-500" />
@@ -944,23 +1039,65 @@ export default function CompanyJobs() {
                           </div>
 
                           {/* RIGHT: Action Buttons */}
-                          <div className="flex flex-row items-center gap-3 overflow-x-auto shrink-0 w-full lg:w-auto pb-1 lg:pb-0">
+                          <div className="flex flex-row flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto pb-1 lg:pb-0">
                             <Button
                               variant="outline"
-                              className="h-10 gap-2 border-[#E5E7EB] text-[#4B5563] hover:text-[#6C3EF4] hover:bg-purple-50 hover:border-purple-200 font-semibold min-w-[100px] lg:w-28 transition-all"
+                              className="h-9 gap-2 border-[#E5E7EB] text-[#4B5563] hover:text-[#6C3EF4] hover:bg-purple-50 hover:border-purple-200 font-semibold transition-all px-3"
                               onClick={() => setViewJobDetails(job)}
                             >
                               <Eye className="w-4 h-4" /> View
                             </Button>
+                            
+                            {/* Conditional Lifecycle Buttons */}
+                            {job.status === "active" && (
+                              <>
+                                <Button variant="outline" className="h-9 gap-2 border-amber-200 text-amber-700 hover:bg-amber-50 font-semibold transition-all px-3" onClick={() => handleJobAction(job, 'pause')}>
+                                  Pause
+                                </Button>
+                                <Button variant="outline" className="h-9 gap-2 border-red-200 text-red-700 hover:bg-red-50 font-semibold transition-all px-3" onClick={() => handleJobAction(job, 'close_applications')}>
+                                  Close Apps
+                                </Button>
+                              </>
+                            )}
+
+                            {job.status === "paused" && (
+                              <>
+                                <Button variant="outline" className="h-9 gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold transition-all px-3" onClick={() => handleJobAction(job, 'resume')}>
+                                  Resume
+                                </Button>
+                                <Button variant="outline" className="h-9 gap-2 border-red-200 text-red-700 hover:bg-red-50 font-semibold transition-all px-3" onClick={() => handleJobAction(job, 'close_applications')}>
+                                  Close Apps
+                                </Button>
+                              </>
+                            )}
+
+                            {["closed", "applications_closed", "completed"].includes(job.status) && (
+                              <Button variant="outline" className="h-9 gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 font-semibold transition-all px-3" onClick={() => handleJobAction(job, 'archive')}>
+                                Archive
+                              </Button>
+                            )}
+                            
                             <Button
                               variant="outline"
-                              className="h-10 gap-2 border-[#E5E7EB] text-[#4B5563] hover:text-[#6C3EF4] hover:bg-purple-50 hover:border-purple-200 font-semibold min-w-[100px] lg:w-28 transition-all"
-                              onClick={() => handleRepostClick(job)}
+                              className="h-9 gap-2 border-[#E5E7EB] text-[#4B5563] hover:text-[#6C3EF4] hover:bg-purple-50 hover:border-purple-200 font-semibold transition-all px-3"
+                              onClick={() => handleEditClick(job)}
                             >
-                              <Copy className="w-4 h-4" /> Repost
+                              <Briefcase className="w-4 h-4" /> Edit
                             </Button>
+
+                            {/* Add Organizations visible except archived */}
+                            {job.status !== "archived" && (
+                              <Button
+                                variant="outline"
+                                className="h-9 gap-2 border-[#E5E7EB] text-[#4B5563] hover:text-[#6C3EF4] hover:bg-purple-50 hover:border-purple-200 font-semibold transition-all px-3"
+                                onClick={() => handleRepostClick(job)}
+                              >
+                                <Plus className="w-4 h-4" /> Add Orgs
+                              </Button>
+                            )}
+
                             <Button
-                              className="h-10 gap-2 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white font-semibold min-w-[100px] lg:w-32 shadow-sm transition-all"
+                              className="h-9 gap-2 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white font-semibold shadow-sm transition-all px-4"
                               onClick={() => navigate(`/company/jobs/${job.id}/pipeline`)}
                             >
                               <Users className="w-4 h-4" /> Pipeline
@@ -1019,27 +1156,39 @@ export default function CompanyJobs() {
             <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2.5 text-[#1F2937] text-xl font-bold tracking-tight">
-                  <Briefcase className="w-5 h-5 text-[#6C3EF4]" /> {repostJobId ? "Reassign / Repost Role" : "Post a New Role"}
+                  <Briefcase className="w-5 h-5 text-[#6C3EF4]" /> {repostJobId ? "Add Organizations" : editJobId ? "Edit Job" : "Post a New Role"}
                 </DialogTitle>
                 <DialogDescription className="text-[#6B7280] text-sm mt-1.5">
-                  Provide detailed information to attract top candidates from assigned batches.
+                  {repostJobId ? "Add more organizations to this job without creating a duplicate posting." : "Provide detailed information to attract top candidates from assigned batches."}
                 </DialogDescription>
               </DialogHeader>
             </div>
 
             <form onSubmit={handleCreateJob} className="p-6 sm:p-8 space-y-6">
+              {editJobId && editingJobAppsCount > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-800 text-sm">
+                  <p className="font-bold mb-1 flex items-center gap-2"><Activity className="w-4 h-4" /> This job already has applications.</p>
+                  <p>Major fields are locked to protect application integrity. You may update: Deadline, Description, and Instructions. For major changes, create a new job version.</p>
+                </div>
+              )}
+              {repostJobId && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-blue-800 text-sm mb-4">
+                  <p className="font-bold flex items-center gap-2"><Building2 className="w-4 h-4" /> Adding organizations to an existing job.</p>
+                  <p>Other fields cannot be modified here. The newly added organizations will inherit the current job details.</p>
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Job Title *</Label>
-                  <Input required value={jobForm.title} onChange={(e) => updateJobForm("title", e.target.value)} placeholder="e.g. Senior Frontend Engineer" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Input required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.title} onChange={(e) => updateJobForm("title", e.target.value)} placeholder="e.g. Senior Frontend Engineer" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Description *</Label>
-                  <Textarea required rows={4} value={jobForm.description} onChange={(e) => updateJobForm("description", e.target.value)} placeholder="Describe the role, responsibilities, and expectations..." className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Textarea required disabled={repostJobId !== null} rows={4} value={jobForm.description} onChange={(e) => updateJobForm("description", e.target.value)} placeholder="Describe the role, responsibilities, and expectations..." className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Job Type *</Label>
-                  <select value={jobForm.job_type} onChange={(e) => updateJobForm("job_type", e.target.value)} className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm transition-all font-medium">
+                  <select disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.job_type} onChange={(e) => updateJobForm("job_type", e.target.value)} className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm transition-all font-medium disabled:bg-gray-50 disabled:text-gray-500">
                     {Object.entries(JOB_TYPE_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>{label}</option>
                     ))}
@@ -1047,26 +1196,28 @@ export default function CompanyJobs() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Location *</Label>
-                  <Input required value={jobForm.location} onChange={(e) => updateJobForm("location", e.target.value)} placeholder="e.g. Bengaluru, India (Hybrid)" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Input required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.location} onChange={(e) => updateJobForm("location", e.target.value)} placeholder="e.g. Bengaluru, India (Hybrid)" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Salary Package *</Label>
-                  <Input required value={jobForm.package} onChange={(e) => updateJobForm("package", e.target.value)} placeholder="e.g. 12 - 15 LPA / $80k - $100k" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Input required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.package} onChange={(e) => updateJobForm("package", e.target.value)} placeholder="e.g. 12 - 15 LPA / $80k - $100k" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Application Deadline</Label>
-                  <Input type="date" min={new Date().toISOString().split("T")[0]} value={jobForm.deadline} onChange={(e) => updateJobForm("deadline", e.target.value)} className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Input type="date" disabled={repostJobId !== null} min={new Date().toISOString().split("T")[0]} value={jobForm.deadline} onChange={(e) => updateJobForm("deadline", e.target.value)} className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Required Skills *</Label>
-                  <Textarea required rows={2} value={jobForm.required_skills} onChange={(e) => updateJobForm("required_skills", e.target.value)} placeholder="e.g. React, Node.js, PostgreSQL (Comma separated values)" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Textarea required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} rows={2} value={jobForm.required_skills} onChange={(e) => updateJobForm("required_skills", e.target.value)} placeholder="e.g. React, Node.js, PostgreSQL (Comma separated values)" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-3 md:col-span-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Organizations *</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {approvedOrganizations.map((org) => {
                       const isOriginal = originalOrgIds.includes(org.id);
-                      const isDisabled = (!org.access_enabled && !jobForm.organization_ids.includes(org.id)) || isOriginal;
+                      const isSelected = jobForm.organization_ids.includes(org.id);
+                      // In Add Orgs mode (repostJobId), original orgs cannot be modified.
+                      const isDisabled = (repostJobId !== null && isOriginal) || (editJobId !== null && editingJobAppsCount > 0);
                       return (
                         <label key={org.id} className={`flex items-center gap-3 rounded-lg border border-[#E5E7EB] px-4 py-3 text-sm font-medium shadow-sm ${isDisabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-[#1F2937]'}`}>
                           <input
@@ -1078,7 +1229,7 @@ export default function CompanyJobs() {
                           />
                           <div className="flex flex-col">
                             <span>{org.name}</span>
-                            {!org.access_enabled && (
+                            {!org.access_enabled && !isSelected && (
                               <span className="text-[10px] text-orange-600 font-semibold uppercase tracking-wider mt-0.5">
                                 Paused
                               </span>
@@ -1093,12 +1244,12 @@ export default function CompanyJobs() {
                   </div>
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Eligibility</Label>
-                  <Textarea rows={2} value={jobForm.eligibility} onChange={(e) => updateJobForm("eligibility", e.target.value)} placeholder="e.g. B.Tech CS/IT with minimum 7.5 CGPA..." className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Eligibility Criteria</Label>
+                  <Textarea disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} rows={2} value={jobForm.eligibility} onChange={(e) => updateJobForm("eligibility", e.target.value)} placeholder="e.g. B.Tech CS/IT with minimum 7.5 CGPA..." className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Selection Process</Label>
-                  <Textarea rows={2} value={jobForm.selection_process} onChange={(e) => updateJobForm("selection_process", e.target.value)} placeholder="e.g. 1. Online Assessment 2. Technical Interview 3. HR Interview" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm" />
+                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Selection Process / Instructions</Label>
+                  <Textarea disabled={repostJobId !== null} rows={2} value={jobForm.selection_process} onChange={(e) => updateJobForm("selection_process", e.target.value)} placeholder="e.g. 1. Online Assessment 2. Technical Interview 3. HR Interview" className="resize-none rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
                 </div>
               </div>
 

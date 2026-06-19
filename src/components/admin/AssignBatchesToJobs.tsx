@@ -12,6 +12,7 @@ import {
   Filter, Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import Swal from "sweetalert2";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select, SelectContent, SelectItem,
@@ -75,21 +76,37 @@ export default function AssignBatchesToJobs() {
 
   // ── Fetch jobs ──────────────────────────────────────────────────────────────
 
-  const fetchJobs = (page: number) => {
+  const fetchJobs = (page: number, searchArg?: string) => {
+    const activeSearch = searchArg !== undefined ? searchArg : jobSearch;
     setLoading(true);
-    API.get(`/admin/jobs/?page=${page}&page_size=${jobsPerPage}`)
+    
+    let url = `/admin/jobs/?page=${page}&page_size=${jobsPerPage}`;
+    if (activeSearch) {
+      url += `&search=${encodeURIComponent(activeSearch)}`;
+    }
+    
+    API.get(url)
       .then((res) => {
         setJobs(res.data.jobs || []);
         setTotalJobs(res.data.total || 0);
         setTotalJobPages(res.data.total_pages || 1);
-        setBatches(res.data.batches || []);
+        // Do not overwrite batches with filtered ones if a search is active,
+        // so that the dropdown still has the full list of batches.
+        if (!activeSearch) {
+          setBatches(res.data.batches || []);
+        }
         setJobPage(page);
       })
       .catch(() => toast.error("Failed to load jobs"))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchJobs(1); }, []);
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      fetchJobs(1, jobSearch);
+    }, 400);
+    return () => clearTimeout(delay);
+  }, [jobSearch]);
 
   // ── When job changes, load its assignments ──────────────────────────────────
 
@@ -221,10 +238,23 @@ export default function AssignBatchesToJobs() {
 
   const handleRemove = async (a: BatchAssignment) => {
     if (!selectedJob || selectedJob === "all") return;
+    
+    const result = await Swal.fire({
+      title: "Remove Batch Assignment?",
+      text: "Students from this batch will no longer be able to view or apply for this job.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Remove Assignment"
+    });
+
+    if (!result.isConfirmed) return;
+
     setRemoving(a.assignment_id);
     try {
       await API.delete("/admin/assign-batches/", {
-        data: { assignment_id: a.assignment_id }
+        assignment_id: a.assignment_id
       });
 
       const updated = assigned.filter(
@@ -236,9 +266,25 @@ export default function AssignBatchesToJobs() {
           ? { ...j, batch_assignments: updated }
           : j
       ));
-      toast.success("Assignment removed");
-    } catch {
-      toast.error("Remove failed");
+      
+      Swal.fire({
+        title: "Assignment Removed",
+        text: "The batch assignment has been removed successfully.",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false
+      });
+    } catch (err: any) {
+      if (err.response?.status === 400 && err.response?.data?.error) {
+        Swal.fire({
+          title: "Cannot Remove Assignment",
+          text: err.response.data.error,
+          icon: "error",
+          confirmButtonText: "OK"
+        });
+      } else {
+        toast.error("Remove failed");
+      }
     } finally {
       setRemoving(null);
     }
@@ -310,18 +356,13 @@ export default function AssignBatchesToJobs() {
                 <Briefcase className="w-5 h-5 text-blue-600" /> Select Job
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-                </div>
-              ) : (
-                <>
-                  <Button
-                    onClick={() => setShowJobSelector(!showJobSelector)}
-                    variant="outline"
-                    className="w-full justify-between"
-                  >
+            <CardContent className="relative">
+              <>
+                <Button
+                  onClick={() => setShowJobSelector(!showJobSelector)}
+                  variant="outline"
+                  className="w-full justify-between"
+                >
                     <span className="flex items-center gap-2">
                       <Briefcase className="w-4 h-4" />
                       {jobObj?.title || "Choose a job..."}
@@ -337,17 +378,21 @@ export default function AssignBatchesToJobs() {
                           value={jobSearch}
                           onChange={(e) => setJobSearch(e.target.value)}
                           placeholder="Search jobs..."
-                          className="pl-9"
+                          className="pl-9 pr-9"
                         />
+                        {loading && (
+                          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-blue-500" />
+                        )}
                       </div>
 
-                      <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                        {jobs
-                          .filter(j =>
-                            j.title.toLowerCase().includes(jobSearch.toLowerCase()) ||
-                            j.company_name.toLowerCase().includes(jobSearch.toLowerCase())
-                          )
-                          .map(j => {
+                      <div className="max-h-64 overflow-y-auto space-y-2 pr-1 relative">
+                        {loading && jobs.length === 0 ? (
+                          <div className="flex justify-center py-8">
+                            <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                          </div>
+                        ) : jobs.length === 0 ? (
+                          <p className="text-center text-sm text-gray-500 py-4">No matching jobs found</p>
+                        ) : jobs.map(j => {
                             const isSel = selectedJob === String(j.id);
                             return (
                               <label
@@ -422,7 +467,15 @@ export default function AssignBatchesToJobs() {
                             </div>
                           </div>
                           <p className="text-xs text-gray-500 text-center">
-                            {totalJobs} total jobs
+                            {jobSearch ? `Showing ${totalJobs} matching jobs` : `${totalJobs} total jobs`}
+                          </p>
+                        </div>
+                      )}
+
+                      {totalJobPages <= 1 && (
+                        <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
+                          <p className="text-xs text-gray-500 text-center">
+                            {jobSearch ? `Showing ${totalJobs} matching jobs` : `${totalJobs} total jobs`}
                           </p>
                         </div>
                       )}
@@ -448,7 +501,6 @@ export default function AssignBatchesToJobs() {
                     </div>
                   )}
                 </>
-              )}
             </CardContent>
           </Card>
 

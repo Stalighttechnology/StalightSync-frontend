@@ -25,6 +25,7 @@ interface Job {
   status: string; applicant_count: number; company_logo_url?: string;
   required_skills: string; created_at: string; deadline: string | null;
   allowed_batches: BatchMin[];
+  organizations?: { id: number; name: string }[];
 }
 interface Application {
   id: number; student_name: string; student_email: string;
@@ -307,6 +308,7 @@ export default function AdminJobsDashboard() {
   const [appLoading, setAppLoading]   = useState(false);
   const [appSearch, setAppSearch]     = useState("");
   const [appStatus, setAppStatus]     = useState("all");
+  const [appPage, setAppPage]         = useState(1);
 
   // Batch assign dialog
   const [assignJob, setAssignJob]     = useState<Job | null>(null);
@@ -351,7 +353,7 @@ export default function AdminJobsDashboard() {
 
   const fetchJobs = (p = 1) => {
     setLoading(true);
-    const params = new URLSearchParams({ page: String(p), page_size: "15" });
+    const params = new URLSearchParams({ page: String(p), page_size: "10" });
     const trimmedDeb = (debSearch || "").trim();
     if (trimmedDeb)                    params.append("search",   trimmedDeb);
     if (statusFilter  !== "all")       params.append("status",   statusFilter);
@@ -380,6 +382,7 @@ export default function AdminJobsDashboard() {
     setAppStats(null);
     setAppSearch("");
     setAppStatus("all");
+    setAppPage(1);
     loadApps(job.id, "all", "");
   };
 
@@ -398,13 +401,23 @@ export default function AdminJobsDashboard() {
   };
 
   const filteredApps = useMemo(() => {
-    if (!appSearch) return apps;
-    const s = appSearch.toLowerCase();
-    return apps.filter(a =>
-      a.student_name.toLowerCase().includes(s) ||
-      a.student_email.toLowerCase().includes(s)
-    );
+    let result = apps;
+    if (appSearch) {
+      const s = appSearch.toLowerCase();
+      result = apps.filter(a => {
+        const name = (a.student_name || a.student?.student_name || "").toLowerCase();
+        const email = (a.student_email || a.student?.email || "").toLowerCase();
+        return name.includes(s) || email.includes(s);
+      });
+    }
+    return result;
   }, [apps, appSearch]);
+
+  const appTotalPages = Math.ceil(filteredApps.length / 10) || 1;
+  const paginatedApps = useMemo(() => {
+    const start = (appPage - 1) * 10;
+    return filteredApps.slice(start, start + 10);
+  }, [filteredApps, appPage]);
 
   // ── Pipeline view ────────────────────────────────────────────────────────
   if (showPipeline) {
@@ -416,7 +429,7 @@ export default function AdminJobsDashboard() {
 
     return (
       <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-16">
-        <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-6 rounded-3xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 gap-4">
@@ -518,7 +531,7 @@ export default function AdminJobsDashboard() {
   if (selectedJob) {
     return (
       <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
-        <div className="max-w-7xl mx-auto space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div className="w-full space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
           
           {/* Header Card */}
           <div className="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
@@ -542,6 +555,8 @@ export default function AdminJobsDashboard() {
                   <h2 className="text-lg sm:text-xl font-black text-zinc-850 dark:text-zinc-100 leading-tight tracking-tight">{selectedJob.title}</h2>
                   <p className="text-zinc-500 dark:text-zinc-400 font-medium mt-1 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                     <span className="flex items-center gap-1.5 font-bold text-purple-600 dark:text-purple-400">{selectedJob.company_name}</span>
+                    <span className="text-zinc-350 dark:text-zinc-700 hidden sm:inline">•</span> 
+                    <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5 text-zinc-400" /> {selectedJob.organizations?.length || 1} Organizations</span>
                     <span className="text-zinc-350 dark:text-zinc-700 hidden sm:inline">•</span> 
                     <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-zinc-400" /> {selectedJob.location}</span>
                   </p>
@@ -572,6 +587,7 @@ export default function AdminJobsDashboard() {
                     onClick={() => {
                       const ns = isActive ? "all" : key;
                       setAppStatus(ns);
+                      setAppPage(1);
                       loadApps(selectedJob.id, ns, appSearch);
                     }}>
                     <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -602,8 +618,21 @@ export default function AdminJobsDashboard() {
               </div>
             </div>
           )}
+
+          {/* Linked Organizations */}
+          {(selectedJob.organizations?.length || 0) > 0 && (
+            <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md p-3 px-4.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm flex flex-col sm:flex-row gap-3.5 sm:items-center">
+              <span className="text-[10px] text-zinc-400 dark:text-zinc-550 font-bold uppercase tracking-widest flex-shrink-0">Linked Organizations:</span>
+              <div className="flex flex-wrap gap-2">
+                {selectedJob.organizations!.map(org => (
+                  <Badge key={org.id} className="bg-blue-50/50 dark:bg-blue-950/20 text-blue-650 dark:text-blue-300 hover:bg-blue-100 border border-blue-100 dark:border-blue-900/30 text-[10.5px] flex items-center gap-1.5 px-3 py-0.5 shadow-2xs transition-colors rounded-xl font-bold">
+                    <Building2 className="w-3.5 h-3.5" />{org.name}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
  
-          {/* Allowed batches */}
           {/* Applications Section */}
           <Card className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-3xl bg-white dark:bg-zinc-900 overflow-hidden">
             <CardHeader className="bg-zinc-50/40 dark:bg-zinc-950/10 border-b border-zinc-100 dark:border-zinc-850 pb-4 px-5 pt-4">
@@ -615,13 +644,13 @@ export default function AdminJobsDashboard() {
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
                   <Input 
                     value={appSearch}
-                    onChange={e => { setAppSearch(e.target.value); loadApps(selectedJob.id, appStatus, e.target.value); }}
+                    onChange={e => { setAppSearch(e.target.value); setAppPage(1); loadApps(selectedJob.id, appStatus, e.target.value); }}
                     placeholder="Search candidate name or email..." 
                     className="pl-10 pr-10 h-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-xl focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-zinc-850 dark:text-zinc-100 shadow-2xs text-sm" 
                   />
                   {appSearch && (
                     <button
-                      onClick={() => { setAppSearch(""); loadApps(selectedJob.id, appStatus, ""); }}
+                      onClick={() => { setAppSearch(""); setAppPage(1); loadApps(selectedJob.id, appStatus, ""); }}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-650 transition-colors p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       aria-label="Clear search"
                     >
@@ -646,10 +675,21 @@ export default function AdminJobsDashboard() {
                   <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">{apps.length === 0 ? "When students apply to this job listing, they will appear here." : "Try adjusting your search query or applicant status filter."}</p>
                 </div>
               ) : (
-                <div className="space-y-3 min-w-0">
-                  {filteredApps.map(app => (
-                    <AppRow key={app.id} app={app} />
-                  ))}
+                <div className="space-y-4">
+                  <div className="space-y-3 min-w-0">
+                    {paginatedApps.map(app => (
+                      <AppRow key={app.id} app={app} />
+                    ))}
+                  </div>
+                  {appTotalPages > 1 && (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-zinc-50/50 dark:bg-zinc-950/50 p-3 mt-4 rounded-xl border border-zinc-200/50 dark:border-zinc-800/50">
+                      <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Page <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{appPage}</span> of <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{appTotalPages}</span></p>
+                      <div className="flex gap-2">
+                        <Button variant="outline" disabled={appPage <= 1} onClick={() => setAppPage(p => p - 1)} className="h-8 px-3 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800">Previous</Button>
+                        <Button variant="outline" disabled={appPage >= appTotalPages} onClick={() => setAppPage(p => p + 1)} className="h-8 px-3 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800">Next</Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -661,7 +701,7 @@ export default function AdminJobsDashboard() {
 
   return (
     <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
-      <div className="max-w-7xl mx-auto space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div className="w-full space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50">
@@ -670,10 +710,6 @@ export default function AdminJobsDashboard() {
             <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-xs sm:text-sm font-semibold">Monitor all listings, applications, and placement pipeline</p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-            <Button variant="outline" onClick={() => setShowPipeline(true)} 
-              className="w-full sm:w-auto gap-2 h-10 px-4 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850 hover:text-purple-650 hover:border-purple-500 dark:hover:text-purple-400 dark:hover:border-purple-800 transition-all rounded-xl shadow-sm font-bold bg-transparent hover:scale-[1.02] active:scale-[0.98]">
-              <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" /> Pipeline View
-            </Button>
             <Button className="w-full sm:w-auto gap-2 h-10 px-5 bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-purple-500/25 transition-all rounded-xl font-bold hover:scale-[1.02] active:scale-[0.98]" 
               onClick={() => fetchJobs(page)} disabled={loading}>
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -776,6 +812,14 @@ export default function AdminJobsDashboard() {
               <div className="p-4 sm:p-6 space-y-4">
                 {filteredJobs.map(job => {
                   const typeLabel = JOB_TYPE_LABELS[job.job_type] || job.job_type;
+                  
+                  const metaParts = [];
+                  if (job.location) metaParts.push(job.location);
+                  if (job.package) metaParts.push(job.package);
+                  if (typeLabel) metaParts.push(typeLabel);
+                  if (job.deadline) metaParts.push(`Deadline: ${job.deadline}`);
+                  const metadataStr = metaParts.join(' • ');
+
                   return (
                     <div key={job.id} className="flex flex-col lg:flex-row lg:items-center justify-between p-5 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl gap-5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300 group">
                       {/* Job & Company */}
@@ -785,62 +829,36 @@ export default function AdminJobsDashboard() {
                             <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full bg-gradient-to-br from-purple-500/10 to-indigo-500/10 text-purple-650 dark:text-purple-400 font-extrabold text-xl flex items-center justify-center">
-                              {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Briefcase className="w-6 h-6" />}
+                              {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Building2 className="w-6 h-6" />}
                             </div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-extrabold text-zinc-850 dark:text-zinc-100 group-hover:text-[#6C3EF4] transition-colors truncate max-w-[320px] text-[15.5px] leading-snug">{job.title}</h3>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-bold mt-1 flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-[#6C3EF4] flex-shrink-0" />
-                            <span className="truncate">{job.company_name}</span>
+                          <h3 className="font-extrabold text-zinc-850 dark:text-zinc-100 group-hover:text-[#6C3EF4] transition-colors truncate max-w-[400px] text-[16px] leading-snug">{job.title}</h3>
+                          <p className="text-sm text-zinc-600 dark:text-zinc-300 font-semibold mt-1 truncate">
+                            {job.company_name}
                           </p>
-                          <div className="flex flex-wrap gap-2.5 text-xs font-semibold mt-4">
-                            {/* Job Type Badge */}
-                            <span className="flex items-center gap-1.5 bg-purple-50/50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100/60 dark:border-purple-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
-                              <Briefcase className="w-3.5 h-3.5 text-[#6C3EF4]" />
-                              <span>{typeLabel}</span>
-                            </span>
-                            {/* Location Badge */}
-                            <span className="flex items-center gap-1.5 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 border border-blue-100/60 dark:border-blue-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
-                              <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                              <span className="truncate max-w-[150px]">{job.location}</span>
-                            </span>
-                            {/* Package Badge */}
-                            <span className="flex items-center gap-1.5 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border border-emerald-100/60 dark:border-emerald-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
-                              <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>{job.package}</span>
-                            </span>
-                            {/* Deadline Badge */}
-                            {job.deadline ? (
-                              <span className="flex items-center gap-1.5 bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border border-rose-100/60 dark:border-rose-900/30 px-2.5 py-1 rounded-xl shadow-2xs transition-all duration-300 hover:scale-[1.02]">
-                                <Calendar className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
-                                <span>Due {job.deadline}</span>
-                              </span>
-                            ) : (
-                              <span className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-550 border border-zinc-200/70 px-2.5 py-1 rounded-xl shadow-2xs italic transition-all duration-300 hover:scale-[1.02]">
-                                No deadline
-                              </span>
-                            )}
-                          </div>
+                          <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-2 truncate font-medium">
+                            {metadataStr}
+                          </p>
                         </div>
                       </div>
 
                       {/* Status & Applicants & Actions */}
-                      <div className="flex items-center justify-between lg:justify-end gap-5 pt-4 lg:pt-0 border-t lg:border-t-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
-                        <div className="flex items-center gap-4">
+                      <div className="flex items-center justify-between lg:justify-end gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
+                        <div className="flex items-center gap-6">
                           {/* Applicants */}
-                          <div className="flex flex-col items-center gap-1">
-                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-555 font-bold uppercase tracking-wider">Applicants</span>
-                            <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 font-extrabold text-xs border border-purple-100 dark:border-purple-900/30 shadow-2xs">
+                          <div className="flex flex-col items-center min-w-[70px]">
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Applicants</span>
+                            <span className="text-[14px] font-bold text-zinc-800 dark:text-zinc-200 leading-none">
                               {job.applicant_count}
                             </span>
                           </div>
 
                           {/* Status */}
-                          <div className="flex flex-col items-center gap-1">
-                            <span className="text-[9.5px] text-zinc-400 dark:text-zinc-555 font-bold uppercase tracking-wider">Status</span>
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border shadow-2xs ${
+                          <div className="flex flex-col items-center min-w-[70px]">
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mb-1">Status</span>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border ${
                               job.status === 'active' 
                                 ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-450 border-emerald-250 dark:border-emerald-900/50' 
                                 : job.status === 'inactive'
@@ -855,9 +873,9 @@ export default function AdminJobsDashboard() {
                         {/* Button */}
                         <Button 
                           onClick={() => openJob(job)}
-                          className="bg-purple-600 hover:bg-purple-700 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 text-white font-bold transition-all rounded-xl text-xs h-9.5 px-4 inline-flex items-center gap-1.5 shadow-2xs"
+                          className="bg-purple-600 hover:bg-purple-700 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 text-white font-bold transition-all rounded-xl text-xs h-9 px-4 inline-flex items-center shadow-2xs"
                         >
-                          <Eye className="w-4 h-4" /> View Applications
+                          View Applications
                         </Button>
                       </div>
                     </div>

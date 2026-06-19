@@ -120,10 +120,11 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
 
         // Retry original request with a marker to avoid recursion
         const retryOptions = { ...(options || {}), _retry: true } as any;
+        retryOptions.headers = { ...headers };
         // ensure Authorization header uses updated token
         const storedTokenAfterRefresh = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || localStorage.getItem('token')) : null;
         if (storedTokenAfterRefresh) {
-          retryOptions.headers = { ...(retryOptions.headers || {}), Authorization: `Bearer ${storedTokenAfterRefresh}` };
+          retryOptions.headers.Authorization = `Bearer ${storedTokenAfterRefresh}`;
         }
 
         const retryRes = await fetch(fullUrl, {
@@ -226,6 +227,21 @@ export const API = {
     const res = await authenticatedFetch(url, {
       method: 'DELETE',
       body: data !== undefined ? JSON.stringify(data) : undefined,
+    });
+    const payload = await parseApiBody(res);
+
+    if (!res.ok) {
+      throw createApiError(payload, res.status);
+    }
+
+    return { data: payload, status: res.status };
+  },
+
+  put: async (url: string, data?: any, options?: RequestInit) => {
+    const res = await authenticatedFetch(url, {
+      ...options,
+      method: 'PUT',
+      body: data !== undefined ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
     });
     const payload = await parseApiBody(res);
 

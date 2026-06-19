@@ -96,6 +96,10 @@ const OnboardingRequests: React.FC = () => {
     setIsDialogOpen(true);
   };
 
+  const isBackendPaginated = requests.length <= pageSize && totalPages > 1;
+  const computedTotalPages = isBackendPaginated ? totalPages : (Math.ceil(requests.length / pageSize) || 1);
+  const displayRequests = isBackendPaginated ? requests : requests.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <div className="w-full space-y-6">
       <div>
@@ -183,7 +187,7 @@ const OnboardingRequests: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {requests.map((request) => (
+              {displayRequests.map((request) => (
                 <div
                   key={request.id}
                   className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
@@ -244,22 +248,22 @@ const OnboardingRequests: React.FC = () => {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {computedTotalPages > 1 && (
             <div className="flex justify-center gap-2 mt-6">
               <Button
                 variant="outline"
                 onClick={() => setPage(Math.max(1, page - 1))}
-                disabled={page === 1}
+                disabled={page <= 1}
               >
                 Previous
               </Button>
               <span className="flex items-center px-3">
-                Page {page} of {totalPages}
+                Page {page} of {computedTotalPages}
               </span>
               <Button
                 variant="outline"
-                onClick={() => setPage(Math.min(totalPages, page + 1))}
-                disabled={page === totalPages}
+                onClick={() => setPage(Math.min(computedTotalPages, page + 1))}
+                disabled={page >= computedTotalPages}
               >
                 Next
               </Button>
