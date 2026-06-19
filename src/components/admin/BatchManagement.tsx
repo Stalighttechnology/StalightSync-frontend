@@ -9,8 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { Plus, Users, Calendar, UserCheck, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { Plus, Users, Calendar, UserCheck, ChevronLeft, ChevronRight, Search, Power, CheckCircle, Ban } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
+import Swal from 'sweetalert2'
 
 interface Batch {
   id: string
@@ -25,6 +26,8 @@ interface Batch {
   batchAdminName?: string
   studentCount: number
   createdAt?: Date
+  is_active?: boolean
+  isActive?: boolean
 }
 
 interface AdminUser {
@@ -65,9 +68,13 @@ const BatchManagementTab = () => {
   const [adminName, setAdminName] = useState('')
   const [adminRole, setAdminRole] = useState('batch_admin')
 
+  // Auto-search batches with debounce
   useEffect(() => {
-    fetchBatches(1)
-  }, [])
+    const timer = setTimeout(() => {
+      fetchBatches(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
 
   // Filter admins when search query changes
   useEffect(() => {
@@ -104,11 +111,14 @@ const normaliseBatch = (raw: any): Batch => {
     raw.student_count ??
     0
 
+  const isActive = raw.isActive ?? raw.is_active ?? true
+
   return {
     ...raw,
     batchAdminId: adminId,
     batchAdminName: adminName,
     studentCount,
+    isActive,
   }
 }
 
@@ -160,6 +170,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
     toast.error('Failed to load batches')
   } finally {
     setLoading(false)
+    setInitialLoad(false)
   }
 }
 
@@ -309,6 +320,91 @@ const fetchBatches = async (pageNumber: number = 1) => {
     }
   }
 
+  const handleToggleStatus = async (batch: Batch) => {
+    try {
+      if (batch.isActive) {
+        // Fetch impact summary
+        const summaryRes = await apiFetch(`/batches/${batch.id}/impact_summary/`)
+        let summaryText = ''
+        if (summaryRes.ok) {
+          const summary = await summaryRes.json()
+          summaryText = `
+            <div class="text-left mt-4 text-sm text-gray-600">
+              <p class="font-bold mb-2 text-gray-800">Impact Summary:</p>
+              <ul class="list-disc pl-5 mb-4 space-y-1">
+                <li>Students: <strong>${summary.students}</strong></li>
+                <li>Applications: <strong>${summary.applications}</strong></li>
+                <li>Assessments: <strong>${summary.assessments}</strong></li>
+                <li>Interviews: <strong>${summary.interviews}</strong></li>
+              </ul>
+              <p class="font-bold mb-2 text-red-600">After disabling:</p>
+              <ul class="list-disc pl-5 space-y-1 mb-4 text-xs">
+                <li>Students cannot login.</li>
+                <li>Students cannot apply for jobs.</li>
+                <li>Students cannot attend assessments.</li>
+                <li>Students cannot attend interviews.</li>
+                <li>Students will not appear in assignment workflows.</li>
+                <li>Existing applications will remain preserved.</li>
+                <li>Existing assessment results will remain preserved.</li>
+                <li>Existing interview results will remain preserved.</li>
+              </ul>
+              <p class="text-xs italic text-gray-500">No data will be deleted. You can re-enable this batch at any time.</p>
+            </div>
+          `
+        }
+
+        const result = await Swal.fire({
+          title: 'Disable Batch?',
+          html: `<div class="text-left">Are you sure you want to disable <strong>${batch.name}</strong>?</div>${summaryText}`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#ef4444',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Yes, disable it',
+          cancelButtonText: 'Cancel'
+        })
+
+        if (result.isConfirmed) {
+          const res = await apiFetch(`/batches/${batch.id}/disable/`, { method: 'POST' })
+          if (res.ok) {
+            toast.success('Batch disabled successfully')
+            fetchBatches(page)
+          } else {
+            const err = await res.json().catch(() => ({}))
+            toast.error(err.error || 'Failed to disable batch')
+          }
+        }
+      } else {
+        const result = await Swal.fire({
+          title: 'Enable Batch?',
+          text: `Are you sure you want to enable ${batch.name}? Students will be able to login and apply for jobs again.`,
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#10b981',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Yes, enable it',
+          cancelButtonText: 'Cancel'
+        })
+
+        if (result.isConfirmed) {
+          const res = await apiFetch(`/batches/${batch.id}/enable/`, { method: 'POST' })
+          if (res.ok) {
+            toast.success('Batch enabled successfully')
+            fetchBatches(page)
+          } else {
+            const err = await res.json().catch(() => ({}))
+            toast.error(err.error || 'Failed to enable batch')
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error toggling status:', error)
+      toast.error('An error occurred')
+    }
+  }
+
+  const [initialLoad, setInitialLoad] = useState(true)
+
   /* ── Derived stats ───────────────────────────────────────────────── */
   // Prefer totals from server if provided (more accurate and efficient)
   const totalStudents = totalStudentsServer ?? batches.reduce((sum, b) => sum + (b.studentCount ?? 0), 0)
@@ -316,7 +412,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
 
   /* ── Render ──────────────────────────────────────────────────────── */
 
-  if (loading) {
+  if (initialLoad && loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
         <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
@@ -494,6 +590,11 @@ const fetchBatches = async (pageNumber: number = 1) => {
                     setSearchQuery(e.target.value)
                     setPage(1)
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      fetchBatches(1)
+                    }
+                  }}
                   onBlur={() => fetchBatches(1)}
                   className="pl-9 w-64 border-slate-200 dark:border-slate-700 focus:border-[#9333ea]"
                 />
@@ -522,6 +623,9 @@ const fetchBatches = async (pageNumber: number = 1) => {
                     <div className="flex items-center gap-3">
                       <h3 className="font-semibold text-gray-900 dark:text-white">{batch.name}</h3>
                       <Badge variant="secondary">{batch.year}</Badge>
+                      <Badge variant={batch.isActive ? "default" : "destructive"}>
+                        {batch.isActive ? "Active" : "Disabled"}
+                      </Badge>
                     </div>
                     <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
                       <span className="flex items-center gap-1">
@@ -541,6 +645,14 @@ const fetchBatches = async (pageNumber: number = 1) => {
                     </div>
                   </div>
                   <div className="flex gap-2">
+                    <Button
+                      variant={batch.isActive ? "destructive" : "default"}
+                      size="sm"
+                      onClick={() => handleToggleStatus(batch)}
+                    >
+                      {batch.isActive ? <Ban className="w-4 h-4 mr-1" /> : <CheckCircle className="w-4 h-4 mr-1" />}
+                      {batch.isActive ? 'Disable' : 'Enable'}
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"

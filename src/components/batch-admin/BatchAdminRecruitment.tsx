@@ -152,8 +152,8 @@ const BatchAdminRecruitment: React.FC = () => {
   const fetchAllBatchesData = async () => {
     setLoading(true);
     try {
-      // Fetch all batches managed by this batch admin
-      const batchesResponse = await API.get('/batches/');
+      // Fetch only active batches for assignment workflows
+      const batchesResponse = await API.get('/batches/?is_active=true');
       setBatches(batchesResponse.data);
 
       // If only one batch, auto-select it
