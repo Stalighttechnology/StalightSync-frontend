@@ -33,9 +33,6 @@ interface FormState {
   contact_person_email: string;
   contact_person_phone: string;
   contact_person_designation: string;
-  logo: File | null;
-  mou: File | null;
-  org_key: string;
 }
 
 const EMPTY: FormState = {
@@ -53,8 +50,6 @@ const EMPTY: FormState = {
   contact_person_phone: "",
   contact_person_designation: "",
   logo: null,
-  mou: null,
-  org_key: "",
 };
 
 interface StatusData {
@@ -250,8 +245,7 @@ export default function CompanyRequest() {
         form.city.trim() !== "" &&
         form.state.trim() !== "" &&
         form.pincode.trim() !== "" &&
-        form.logo !== null &&
-        form.org_key.trim() !== ""
+        form.logo !== null
       );
     }
     if (step === 2) {
@@ -263,9 +257,6 @@ export default function CompanyRequest() {
       );
     }
     if (step === 3) {
-      return form.mou !== null;
-    }
-    if (step === 4) {
       return declaration;
     }
     return true;
@@ -285,7 +276,7 @@ export default function CompanyRequest() {
       }
     }
     if (isStepValid()) {
-      setStep(prev => Math.min(prev + 1, 4));
+      setStep(prev => Math.min(prev + 1, 3));
     } else {
       toast.error("Please fill and verify all required fields for this step");
     }
@@ -318,10 +309,8 @@ export default function CompanyRequest() {
       fd.append("contact_person_email", form.contact_person_email);
       fd.append("contact_person_phone", form.contact_person_phone);
       fd.append("contact_person_designation", form.contact_person_designation);
-      fd.append("org_key", form.org_key);
 
       if (form.logo) fd.append("logo", form.logo);
-      if (form.mou) fd.append("mou", form.mou);
 
       const res = await fetch(`${API_BASE}/company/onboarding/`, {
         method: "POST",
@@ -401,8 +390,7 @@ export default function CompanyRequest() {
   const steps = [
     { num: 1, label: "Company Info" },
     { num: 2, label: "Contact Info" },
-    { num: 3, label: "Documents" },
-    { num: 4, label: "Review & Submit" }
+    { num: 3, label: "Review & Submit" }
   ];
 
   return (
@@ -451,14 +439,14 @@ export default function CompanyRequest() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Onboarding Progress</p>
-                  <p className="text-sm font-black text-purple-600 dark:text-purple-400">{Math.round((step / 4) * 100)}% Completed</p>
+                  <p className="text-sm font-black text-purple-600 dark:text-purple-400">{Math.round((step / 3) * 100)}% Completed</p>
                 </div>
               </div>
 
               {/* Graphical Steps */}
               <div className="relative mt-6 flex items-center justify-between">
                 <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-100 dark:bg-gray-800 -translate-y-1/2 z-0" />
-                <div className="absolute top-1/2 left-0 h-1 bg-[#9333ea] -translate-y-1/2 z-0 transition-all duration-500" style={{ width: `${((step - 1) / 3) * 100}%` }} />
+                <div className="absolute top-1/2 left-0 h-1 bg-[#9333ea] -translate-y-1/2 z-0 transition-all duration-500" style={{ width: `${((step - 1) / 2) * 100}%` }} />
 
                 {steps.map(s => (
                   <button
@@ -492,16 +480,14 @@ export default function CompanyRequest() {
                   <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-[#9333ea] dark:text-purple-400">
                     {step === 1 && <Building2 className="w-5 h-5" />}
                     {step === 2 && <User className="w-5 h-5" />}
-                    {step === 3 && <FileText className="w-5 h-5" />}
-                    {step === 4 && <FileCheck className="w-5 h-5" />}
+                    {step === 3 && <FileCheck className="w-5 h-5" />}
                   </div>
                   {steps[step - 1].label}
                 </CardTitle>
                 <CardDescription>
                   {step === 1 && "Enter your primary organization details and branding logo."}
                   {step === 2 && "Specify details for the primary coordinator representing the organization."}
-                  {step === 3 && "Upload signed MOU or placement partnership agreements."}
-                  {step === 4 && "Review details carefully and submit for administrator audit."}
+                  {step === 3 && "Review details carefully and submit for administrator audit."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6">
@@ -519,13 +505,6 @@ export default function CompanyRequest() {
                         <div className="relative">
                           <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                           <Input className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.website} onChange={e => set("website", e.target.value)} placeholder="Enter company website (e.g., https://www.stalight.com)" />
-                        </div>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-gray-900 dark:text-white font-bold">Organization Key <span className="text-rose-500">*</span></Label>
-                        <div className="relative">
-                          <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input required className="pl-9 transition-all duration-200 focus-visible:border-purple-500" value={form.org_key} onChange={e => set("org_key", e.target.value)} placeholder="Enter your organization key" />
                         </div>
                       </div>
                       <div className="md:col-span-2 space-y-2">
@@ -615,58 +594,8 @@ export default function CompanyRequest() {
                   </div>
                 )}
 
-                {/* ── STEP 3: VERIFICATION DOCUMENTS ── */}
+                {/* ── STEP 3: REVIEW & SUBMIT ── */}
                 {step === 3 && (
-                  <div className="space-y-6 animate-in fade-in duration-300">
-                    <div className="space-y-4">
-                      <Label className="text-gray-900 dark:text-white font-bold">Upload MOU / Agreement <span className="text-rose-500">*</span></Label>
-
-                      {!form.mou ? (
-                        <label className="flex flex-col items-center justify-center border-2 border-dashed border-purple-300 dark:border-purple-900 rounded-xl px-4 py-10 hover:bg-[#f3e8ff]/40 dark:hover:bg-purple-900/10 hover:border-purple-500 cursor-pointer transition-all duration-300">
-                          <Upload className="w-10 h-10 text-purple-500 mb-2" />
-                          <span className="text-sm font-semibold text-slate-700 dark:text-gray-300">
-                            Click to upload MOU/Agreement Document
-                          </span>
-                          <span className="text-xs text-slate-400 mt-1">Supported file types: PDF, DOC, DOCX (Max 10MB)</span>
-                          <input
-                            type="file"
-                            accept=".pdf,.doc,.docx"
-                            className="hidden"
-                            onChange={e => {
-                              const file = e.target.files?.[0];
-                              if (file) {
-                                if (file.size > 10 * 1024 * 1024) {
-                                  toast.error("File size exceeds 10MB limit");
-                                  return;
-                                }
-                                set("mou", file);
-                                toast.success("File selected: " + file.name);
-                              }
-                            }}
-                          />
-                        </label>
-                      ) : (
-                        <div className="flex items-center justify-between p-4 rounded-xl border border-purple-200 dark:border-purple-900/60 bg-[#9333ea]/5 dark:bg-purple-900/10 animate-in zoom-in-95 duration-200">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-lg text-purple-600">
-                              <FileText className="w-6 h-6" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-slate-800 dark:text-gray-200 break-all">{form.mou.name}</p>
-                              <p className="text-xs text-emerald-600 flex items-center gap-1 mt-0.5"><Check className="w-3.5 h-3.5" /> Selected ({(form.mou.size / (1024 * 1024)).toFixed(2)} MB)</p>
-                            </div>
-                          </div>
-                          <Button variant="ghost" size="icon" onClick={() => set("mou", null)} className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20">
-                            <Trash2 className="w-5 h-5" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* ── STEP 4: REVIEW & SUBMIT ── */}
-                {step === 4 && (
                   <div className="space-y-6 animate-in fade-in duration-300">
 
                     {/* Company Information Summary */}
@@ -683,12 +612,6 @@ export default function CompanyRequest() {
                           <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Website</p>
                           <p className="font-bold text-[#9333ea] dark:text-purple-400 mt-0.5 truncate">{form.website}</p>
                         </div>
-                        {form.org_key && (
-                          <div>
-                            <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Organization Key</p>
-                            <p className="font-bold text-purple-600 dark:text-purple-400 mt-0.5">{form.org_key}</p>
-                          </div>
-                        )}
                         <div className="sm:col-span-2">
                           <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Description</p>
                           <p className="font-semibold text-slate-600 dark:text-gray-300 mt-0.5 whitespace-pre-wrap">{form.description}</p>
@@ -733,16 +656,7 @@ export default function CompanyRequest() {
                       </div>
                     </div>
 
-                    {/* Documents Summary */}
-                    <div className="rounded-xl border border-slate-100 dark:border-gray-800 p-5 space-y-3">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        <FileText className="w-4 h-4" /> Documents
-                      </h4>
-                      <div className="text-sm">
-                        <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Uploaded File Name</p>
-                        <p className="font-bold text-slate-800 dark:text-gray-200 mt-0.5 break-all">{form.mou?.name || 'No file selected'}</p>
-                      </div>
-                    </div>
+
 
                     {/* Declaration */}
                     <div className="flex items-start gap-3 p-4 bg-purple-50/40 dark:bg-purple-950/10 rounded-xl border border-purple-100 dark:border-purple-900/40">
@@ -770,7 +684,7 @@ export default function CompanyRequest() {
                     <div />
                   )}
 
-                  {step < 4 ? (
+                  {step < 3 ? (
                     <Button type="button" onClick={nextStep} disabled={!isStepValid()} className="bg-[#9333ea] hover:bg-purple-700 text-white flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-xs px-6 py-5 rounded-xl transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:pointer-events-none shadow-md">
                       Next <ChevronRight className="w-4 h-4" />
                     </Button>
@@ -869,7 +783,10 @@ export default function CompanyRequest() {
                         <div className="p-2 bg-emerald-600 rounded-lg text-white"><Check className="w-5 h-5" /></div>
                         <div>
                           <p className="font-semibold text-emerald-900 dark:text-emerald-100">Account Created</p>
-                          <p className="text-sm text-emerald-800 dark:text-emerald-200">Use these credentials to log in. Organization access is controlled by admin approval.</p>
+                          <p className="text-sm text-emerald-800 dark:text-emerald-200">
+                            Your company account has been created successfully.<br />
+                            You may now log in and request access to organizations from the Organizations page using valid Organization Keys.
+                          </p>
                         </div>
                       </div>
                       <div className="space-y-3">

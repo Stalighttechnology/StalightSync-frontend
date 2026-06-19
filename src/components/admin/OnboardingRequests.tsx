@@ -678,14 +678,7 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
             {/* Action Buttons */}
             {request.status === 'pending' && (
               <div className="sticky bottom-0 flex flex-col gap-3 border-t bg-background/95 pt-4 pb-1 backdrop-blur sm:flex-row">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onClose}
-                  className="flex-1 !border-slate-300 !bg-white !text-slate-900 hover:!bg-slate-100 dark:!border-slate-600 dark:!bg-slate-900 dark:!text-slate-100 dark:hover:!bg-slate-800"
-                >
-                  Cancel
-                </Button>
+
                 <Button
                   type="button"
                   onClick={handleApprove}

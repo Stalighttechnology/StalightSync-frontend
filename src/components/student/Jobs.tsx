@@ -77,11 +77,19 @@ export default function StudentJobs() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [companyFilter, setCompanyFilter] = useState("all");
+  const [applicationStateFilter, setApplicationStateFilter] = useState("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [applying, setApplying] = useState(false);
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
   const [resumes, setResumes] = useState<any[]>([]);
   const [selectedResumeId, setSelectedResumeId] = useState<number | string>("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, typeFilter, companyFilter, applicationStateFilter]);
 
   useEffect(() => {
     Promise.all([
@@ -172,15 +180,27 @@ export default function StudentJobs() {
     }
   };
 
+  const uniqueCompanies = Array.from(new Set(jobs.map(j => j.company_name))).filter(Boolean).sort();
+
   const filtered = jobs.filter((j) => {
+    const isApplied = j.has_applied || !!applied[j.id];
     const matchSearch =
       !search ||
       j.title.toLowerCase().includes(search.toLowerCase()) ||
       j.company_name.toLowerCase().includes(search.toLowerCase()) ||
       j.required_skills.toLowerCase().includes(search.toLowerCase());
     const matchType = typeFilter === "all" || j.job_type === typeFilter;
-    return matchSearch && matchType;
+    const matchCompany = companyFilter === "all" || j.company_name === companyFilter;
+    const matchAppState = 
+      applicationStateFilter === "all" || 
+      (applicationStateFilter === "applied" && isApplied) || 
+      (applicationStateFilter === "not_applied" && !isApplied);
+      
+    return matchSearch && matchType && matchCompany && matchAppState;
   });
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const currentJobs = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const formatPackage = (pkg: string): string => {
     const match = pkg.match(/(\d+(?:\.\d+)?)/);
@@ -230,8 +250,8 @@ export default function StudentJobs() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1 group">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-4">
+          <div className="relative flex-1 min-w-[200px] group">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] group-focus-within:text-[#9333ea] transition-colors" />
             <Input
               value={search}
@@ -240,16 +260,45 @@ export default function StudentJobs() {
               className="pl-10 h-11 rounded-lg border border-[#E5E7EB] bg-white shadow-none focus-visible:ring-1 focus-visible:ring-[#9333ea] focus-visible:border-[#9333ea] text-sm font-medium text-[#1F2937] placeholder:text-[#6B7280]"
             />
           </div>
-          <div className="relative min-w-[200px]">
+          <div className="relative min-w-[160px]">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none"
+              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
             >
               <option value="all">All Job Types</option>
               {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
               ))}
+            </select>
+            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+              <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
+            </div>
+          </div>
+          <div className="relative min-w-[160px]">
+            <select
+              value={companyFilter}
+              onChange={(e) => setCompanyFilter(e.target.value)}
+              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
+            >
+              <option value="all">All Companies</option>
+              {uniqueCompanies.map((company) => (
+                <option key={company} value={company}>{company}</option>
+              ))}
+            </select>
+            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+              <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
+            </div>
+          </div>
+          <div className="relative min-w-[160px]">
+            <select
+              value={applicationStateFilter}
+              onChange={(e) => setApplicationStateFilter(e.target.value)}
+              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
+            >
+              <option value="all">All Status</option>
+              <option value="applied">Applied</option>
+              <option value="not_applied">Not Applied</option>
             </select>
             <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
               <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
@@ -278,7 +327,7 @@ export default function StudentJobs() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filtered.map((job) => {
+              {currentJobs.map((job) => {
                 const isApplied = job.has_applied || !!applied[job.id];
                 const applicationStatus = applied[job.id] || "applied";
                 const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
@@ -407,6 +456,43 @@ export default function StudentJobs() {
                   </Card>
                 );
               })}
+
+              {totalPages > 1 && (
+                <div className="flex justify-center items-center gap-2 mt-8 col-span-1 lg:col-span-2 pt-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <div className="flex items-center gap-1 hidden sm:flex">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                      <Button
+                        key={pageNum}
+                        variant={pageNum === currentPage ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`w-8 h-8 p-0 ${pageNum === currentPage ? 'bg-[#9333ea] text-white hover:bg-[#9147e0] border-transparent' : ''}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    ))}
+                  </div>
+                  <span className="sm:hidden text-sm font-medium text-gray-500">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

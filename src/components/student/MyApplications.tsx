@@ -16,6 +16,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -197,6 +204,9 @@ export default function StudentMyApplications() {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedInterviewApp, setSelectedInterviewApp] = useState<Application | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activeFilter, setActiveFilter] = useState("All");
+  const itemsPerPage = 10;
 
   const fetchApps = () => {
     setLoading(true);
@@ -209,6 +219,10 @@ export default function StudentMyApplications() {
   useEffect(() => {
     fetchApps();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter]);
 
   const handleOfferResponse = (appId: number, action: "accept-offer" | "decline-offer") => {
     API.post(`/student/job-applications/${appId}/${action}/`)
@@ -238,6 +252,22 @@ export default function StudentMyApplications() {
     }
   });
 
+  const filterOptions = ["All", "Applied", "Shortlisted", "Scheduled", "Selected", "Offers", "Rejected"];
+
+  const filteredApps = apps.filter(app => {
+    if (activeFilter === "All") return true;
+    if (activeFilter === "Applied") return app.status === "applied";
+    if (activeFilter === "Shortlisted") return app.status === "shortlisted";
+    if (activeFilter === "Scheduled") return app.interview_date && ["applied", "shortlisted"].includes(app.status);
+    if (activeFilter === "Selected") return app.status === "selected";
+    if (activeFilter === "Offers") return ["offer_released", "offer_accepted", "offer_declined", "offer_expired"].includes(app.status);
+    if (activeFilter === "Rejected") return app.status === "rejected";
+    return true;
+  });
+
+  const totalPages = Math.ceil(filteredApps.length / itemsPerPage);
+  const currentApps = filteredApps.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <div className="w-full min-h-screen bg-[#F9FAFB] dark:bg-gray-950 font-sans antialiased pb-16">
       <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
@@ -254,76 +284,79 @@ export default function StudentMyApplications() {
 
         {/* Dashboard Grid - Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
-          {(
-            Object.entries(STATUS_CFG) as [
-              keyof typeof STATUS_CFG,
-              (typeof STATUS_CFG)[keyof typeof STATUS_CFG]
-            ][]
-          ).map(([key, cfg]) => {
-            const Icon = cfg.icon;
-            return (
-              <Card key={key} className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
-                <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-                  <div className={`p-3 rounded-xl flex-shrink-0 ${cfg.iconCls}`}>
-                    <Icon className="w-5 h-5" strokeWidth={2.5} />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">{cfg.label}</p>
-                    <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts[key]}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+          {/* Total Applications */}
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
+            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+              <div className="p-3 rounded-xl flex-shrink-0 bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                <Briefcase className="w-5 h-5" strokeWidth={2.5} />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Total Applications</p>
+                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{apps.length}</p>
+              </div>
+            </CardContent>
+          </Card>
 
-        {/* Performance Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-6 duration-700">
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg">
-                  <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">Success Rate</p>
+          {/* In Progress */}
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
+            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+              <div className="p-3 rounded-xl flex-shrink-0 bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+                <TrendingUp className="w-5 h-5" strokeWidth={2.5} />
               </div>
-              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
-                {apps.length > 0 ? Math.round(((counts.selected + counts.shortlisted) / apps.length) * 100) : 0}%
-              </p>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">In Progress</p>
+                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts.applied + counts.shortlisted}</p>
+              </div>
             </CardContent>
           </Card>
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-[#f3e8ff] dark:bg-purple-900/20 p-2 rounded-lg">
-                  <TrendingUp className="w-4 h-4 text-[#9333ea] dark:text-purple-400" />
-                </div>
-                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">In Progress</p>
+
+          {/* Selected */}
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
+            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+              <div className="p-3 rounded-xl flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                <CheckCircle2 className="w-5 h-5" strokeWidth={2.5} />
               </div>
-              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
-                {counts.applied + counts.shortlisted}
-              </p>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Selected</p>
+                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts.selected}</p>
+              </div>
             </CardContent>
           </Card>
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-emerald-50 dark:bg-emerald-900/20 p-2 rounded-lg">
-                  <Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <p className="text-sm font-semibold text-[#6B7280] dark:text-gray-400">Offers Received</p>
+
+          {/* Offers */}
+          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
+            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+              <div className="p-3 rounded-xl flex-shrink-0 bg-[#f3e8ff] text-[#9333ea] dark:bg-purple-900/30 dark:text-purple-400">
+                <Award className="w-5 h-5" strokeWidth={2.5} />
               </div>
-              <p className="text-lg font-bold text-[#1F2937] dark:text-white">
-                {counts.selected}
-              </p>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Offers</p>
+                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">
+                  {counts.offer_released + counts.offer_accepted + counts.offer_declined + counts.offer_expired}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Applications List */}
         <div className="space-y-4 pt-4 animate-in fade-in slide-in-from-bottom-7 duration-700">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h3 className="text-lg font-bold text-[#1F2937] dark:text-white">Application History</h3>
+            <div className="flex items-center gap-2">
+              <Select value={activeFilter} onValueChange={setActiveFilter}>
+                <SelectTrigger className="w-[180px] bg-white dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 focus:ring-[#9333ea]">
+                  <SelectValue placeholder="Filter Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  {filterOptions.map((filter) => (
+                    <SelectItem key={filter} value={filter}>
+                      {filter}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           
           {loading ? (
@@ -333,7 +366,7 @@ export default function StudentMyApplications() {
                 <span className="text-sm font-semibold text-[#6B7280]">Loading your applications...</span>
               </div>
             </div>
-          ) : apps.length === 0 ? (
+          ) : filteredApps.length === 0 ? (
             <Card className="border border-dashed border-[#E5E7EB] dark:border-gray-800 bg-transparent shadow-none rounded-xl">
               <CardContent className="py-16 text-center flex flex-col items-center">
                 <div className="w-14 h-14 bg-white dark:bg-gray-800 rounded-2xl border border-[#E5E7EB] dark:border-gray-700 flex items-center justify-center mb-4 shadow-sm">
@@ -345,7 +378,7 @@ export default function StudentMyApplications() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-5">
-              {apps.map((app) => {
+              {currentApps.map((app) => {
                 const cfg = STATUS_CFG[app.status];
                 const Icon = cfg.icon;
 
@@ -414,13 +447,13 @@ export default function StudentMyApplications() {
                                 <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
                                 {cfg.label}
                               </Badge>
-                              {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                              {app.interview_date && ["applied", "shortlisted"].includes(app.status) && (
                                 <Badge className="border px-2.5 py-1 text-[11px] font-bold tracking-wide bg-violet-50 text-violet-700 border-violet-205 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20 shadow-none flex items-center gap-1.5 w-fit">
                                   <Calendar className="w-3.5 h-3.5 text-violet-600" />
                                   Scheduled
                                 </Badge>
                               )}
-                              {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                              {app.interview_date && ["applied", "shortlisted"].includes(app.status) && (
                                 <Button
                                   size="sm"
                                   className="h-7 text-[10px] gap-1 px-2.5 rounded-md bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white hover:opacity-90 transition-all duration-200"
@@ -441,7 +474,7 @@ export default function StudentMyApplications() {
                               <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
                               {cfg.label}
                             </Badge>
-                            {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                            {app.interview_date && ["applied", "shortlisted"].includes(app.status) && (
                               <Badge className="border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase bg-violet-50 text-violet-700 border-violet-205 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/20 shadow-none flex items-center gap-1.5">
                                 <Calendar className="w-3.5 h-3.5 text-violet-600" />
                                 Scheduled
@@ -453,7 +486,7 @@ export default function StudentMyApplications() {
                               <StatusTimeline status={app.status} />
                             </div>
                           )}
-                          {app.interview_date && app.status !== "rejected" && app.status !== "selected" && (
+                          {app.interview_date && ["applied", "shortlisted"].includes(app.status) && (
                             <Button
                               size="sm"
                               className="h-8 text-xs gap-1.5 rounded-lg bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white hover:scale-[1.03] hover:shadow-sm transition-all duration-200"
@@ -571,9 +604,9 @@ export default function StudentMyApplications() {
                             )}
                           </div>
                         </div>
-                      ) : ((app.interview_date && app.status !== "rejected" && app.status !== "selected" && app.status !== "auto_closed") || app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (
+                      ) : ((app.interview_date && ["applied", "shortlisted"].includes(app.status) && app.status !== "auto_closed") || app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (
                         <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
-                          {app.interview_date && app.status !== "rejected" && app.status !== "selected" ? (
+                          {app.interview_date && ["applied", "shortlisted"].includes(app.status) ? (
                             <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
                               <div className="flex items-center gap-2 mb-3.5">
                                 <Calendar className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
@@ -641,6 +674,43 @@ export default function StudentMyApplications() {
                   </Card>
                 );
               })}
+
+              {totalPages > 1 && (
+                <div className="flex justify-center items-center gap-2 mt-8 pt-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <div className="flex items-center gap-1 hidden sm:flex">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                      <Button
+                        key={pageNum}
+                        variant={pageNum === currentPage ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`w-8 h-8 p-0 ${pageNum === currentPage ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white border-transparent' : ''}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    ))}
+                  </div>
+                  <span className="sm:hidden text-sm font-medium text-gray-500">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -168,7 +168,7 @@ const ProfileField = ({
         label={label}
         id={id}
         value={value}
-        onChange={onChange || (() => {})}
+        onChange={onChange || (() => { })}
         type={type}
         isSelect={isSelect}
         isTextarea={isTextarea}
@@ -245,7 +245,7 @@ const AdminProfileTab = () => {
   })
   const [changingPassword, setChangingPassword] = useState(false)
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
-  
+
   const [isEditing, setIsEditing] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -360,7 +360,7 @@ const AdminProfileTab = () => {
         }
 
         localStorage.setItem(`admin_profile_details_${userData.id}`, JSON.stringify(profileDetails))
-        
+
         const cachedUser = localStorage.getItem('user_data')
         if (cachedUser) {
           try {
@@ -376,7 +376,7 @@ const AdminProfileTab = () => {
             console.error(e)
           }
         }
-        
+
         toast.success('Profile details updated successfully')
         setIsEditing(false)
         await loadUserData()
@@ -432,12 +432,12 @@ const AdminProfileTab = () => {
         if (response.ok) {
           const data = await response.json()
           const newPhotoUrl = data.profile_picture_url
-          
+
           setProfileDetails(prev => ({
             ...prev,
             photoUrl: newPhotoUrl
           }))
-          
+
           if (typeof window !== 'undefined') {
             const cachedUser = localStorage.getItem('user_data')
             if (cachedUser) {
@@ -602,7 +602,7 @@ const AdminProfileTab = () => {
                 )}
               </div>
               {/* Camera Badge */}
-              <button 
+              <button
                 onClick={handlePhotoUpload}
                 className="absolute bottom-0 right-0 w-8 h-8 rounded-full
                   bg-[#9333ea] hover:bg-[#a855f7] text-white flex items-center justify-center
@@ -617,7 +617,7 @@ const AdminProfileTab = () => {
                 className="hidden"
               />
             </div>
-            
+
             <h2 className="text-lg font-black text-slate-800 dark:text-white tracking-tight">
               {profileDetails.fullName || 'Administrator'}
             </h2>
@@ -662,11 +662,10 @@ const AdminProfileTab = () => {
                 <button
                   key={tab}
                   onClick={() => setActiveSubTab(tab)}
-                  className={`flex-shrink-0 px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ${
-                    activeSubTab === tab
+                  className={`flex-shrink-0 px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ${activeSubTab === tab
                       ? 'bg-[#9333ea] text-white rounded-xl shadow-sm'
                       : 'text-slate-500 dark:text-slate-400 hover:text-[#9333ea]'
-                  }`}
+                    }`}
                 >
                   {tab}
                 </button>
@@ -676,7 +675,7 @@ const AdminProfileTab = () => {
 
           {/* Active Tab Panel */}
           <div className="w-full">
-            
+
             {/* Details Tab */}
             {activeSubTab === 'Details' && (
               <div className="space-y-6">
@@ -857,7 +856,7 @@ const AdminProfileTab = () => {
           <div className="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 dark:border-slate-700 animate-in zoom-in duration-200">
             <div className="flex items-center justify-between mb-4">
               <SectionHeading icon={KeyRound} title="Change Password" />
-              <button 
+              <button
                 onClick={() => setIsPasswordModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
@@ -891,7 +890,7 @@ const AdminProfileTab = () => {
                   {[...Array(4)].map((_, i) => {
                     const strength = passwords.newPassword.length >= 12
                       ? 4 : passwords.newPassword.length >= 8 ? 3
-                      : passwords.newPassword.length >= 6 ? 2 : 1
+                        : passwords.newPassword.length >= 6 ? 2 : 1
                     return (
                       <div key={i}
                         className="flex-1 h-1 rounded-full transition-all duration-300"
