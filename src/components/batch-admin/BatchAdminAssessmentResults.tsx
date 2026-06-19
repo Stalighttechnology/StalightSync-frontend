@@ -16,7 +16,7 @@ import {
 import { apiFetch } from '@/lib/api'
 import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessment-types'
 import { normalizeResult, formatDate } from '../shared/assessment-helpers'
-import { exportAssessmentCSV } from '../shared/assessment-export'
+import { exportAssessmentPDF } from '../shared/assessment-export'
 import { AssessmentResultModal } from '@/components/company/AssessmentResultModal'
 
 /* ------------------------------------------------------------------ */
@@ -385,11 +385,11 @@ const BatchAdminAssessmentResults = () => {
 
             {/* Export */}
             <Button
-              onClick={() => exportAssessmentCSV(results, 'batch_admin', isCampusOrg)}
+              onClick={() => exportAssessmentPDF(results, 'batch_admin', isCampusOrg)}
               variant="outline"
               className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
             >
-              <Download className="w-4 h-4" /> Export
+              <Download className="w-4 h-4" /> Export PDF
             </Button>
           </div>
         </div>

@@ -728,7 +728,20 @@ export default function CompanyJobs() {
     if (!showArchive && isArchivedStatus) return false;
 
     const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.required_skills.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || j.status === statusFilter;
+    
+    let matchStatus = statusFilter === "all";
+    if (!matchStatus) {
+      const today = new Date().toISOString().split("T")[0];
+      const isClosedByDeadline = j.deadline && j.deadline < today;
+      if (statusFilter === "applications_closed") {
+        matchStatus = j.status === "applications_closed" || Boolean(isClosedByDeadline);
+      } else if (statusFilter === "active") {
+        matchStatus = j.status === "active" && !isClosedByDeadline;
+      } else {
+        matchStatus = j.status === statusFilter;
+      }
+    }
+
     const matchType = typeFilter === "all" || j.job_type === typeFilter;
     const matchOrg = orgFilter === "all" || (j.organization_ids && j.organization_ids.includes(Number(orgFilter)));
     return matchSearch && matchStatus && matchType && matchOrg;
@@ -903,11 +916,6 @@ export default function CompanyJobs() {
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
             <option value="paused">Paused</option>
-            <option value="applications_closed">Applications Closed</option>
-            <option value="completed">Completed</option>
-            <option value="archived">Archived</option>
-            <option value="closed">Closed (Legacy)</option>
-            <option value="inactive">Inactive (Legacy)</option>
           </select>
           <select
             value={typeFilter}

@@ -328,7 +328,18 @@ export default function AdminJobsDashboard() {
 
     return jobs.filter((j) => {
       // 1) status filter
-      if (statusFilter && statusFilter !== "all" && j.status !== statusFilter) return false;
+      if (statusFilter && statusFilter !== "all") {
+        const today = new Date().toISOString().split("T")[0];
+        const isClosedByDeadline = j.deadline && j.deadline < today;
+        
+        if (statusFilter === "applications_closed") {
+          if (j.status !== "applications_closed" && !isClosedByDeadline) return false;
+        } else if (statusFilter === "active") {
+          if (j.status !== "active" || isClosedByDeadline) return false;
+        } else {
+          if (j.status !== statusFilter) return false;
+        }
+      }
 
       // 2) local search across title, company_name, location (case-insensitive)
       if (!s) return true;
@@ -761,8 +772,10 @@ export default function AdminJobsDashboard() {
             className="h-10 w-full lg:w-auto min-w-[130px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Status</option>
             <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="closed">Closed</option>
+            <option value="paused">Paused</option>
+            <option value="applications_closed">Applications Closed</option>
+            <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
           </select>
           <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
             className="h-10 w-full lg:w-auto min-w-[150px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">

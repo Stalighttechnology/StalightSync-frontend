@@ -337,7 +337,7 @@ const BatchAdminRecruitment: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F6FA] dark:bg-gray-950 font-sans antialiased pb-16">
-      <div className="container mx-auto max-w-7xl py-8 px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="w-full py-8 px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
