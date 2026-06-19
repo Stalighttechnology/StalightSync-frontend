@@ -33,6 +33,7 @@ interface FormState {
   contact_person_email: string;
   contact_person_phone: string;
   contact_person_designation: string;
+  logo: File | null;
 }
 
 const EMPTY: FormState = {
