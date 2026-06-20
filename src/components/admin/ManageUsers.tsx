@@ -367,7 +367,6 @@ const ManageUsersTab = () => {
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="batch_admin">Batch Admin</SelectItem>
                   <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="company">Company</SelectItem>
                 </SelectContent>
               </Select>
             </div>

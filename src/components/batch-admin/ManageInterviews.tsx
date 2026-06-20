@@ -802,7 +802,11 @@ const ManageInterviewsTab = () => {
                     </CardTitle>
                     {totalCount > 0 && (
                       <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">
-                        Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, totalCount)} of {totalCount} total • Page {totalPages > 0 ? page : 0} of {totalPages}
+                        {searchQuery ? (
+                          `Showing ${filteredInterviews.length} filtered record${filteredInterviews.length !== 1 ? 's' : ''}`
+                        ) : (
+                          `Showing ${(page - 1) * pageSize + 1} to ${Math.min(page * pageSize, totalCount)} of ${totalCount} total • Page ${totalPages > 0 ? page : 0} of ${totalPages}`
+                        )}
                       </p>
                     )}
                   </div>
@@ -954,7 +958,7 @@ const ManageInterviewsTab = () => {
                 )}
 
                 {/* Pagination Controls */}
-                {totalPages > 1 && (
+                {totalPages > 1 && !searchQuery && (
                   <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
                     <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
                       Page <span className="font-semibold text-slate-900 dark:text-white">{page}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalPages}</span>
@@ -1013,7 +1017,11 @@ const ManageInterviewsTab = () => {
                   </CardTitle>
                   {totalCount > 0 && (
                     <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">
-                      Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, totalCount)} of {totalCount} total • Page {totalPages > 0 ? page : 0} of {totalPages}
+                      {searchQuery ? (
+                        `Showing ${filteredInterviews.length} filtered record${filteredInterviews.length !== 1 ? 's' : ''}`
+                      ) : (
+                        `Showing ${(page - 1) * pageSize + 1} to ${Math.min(page * pageSize, totalCount)} of ${totalCount} total • Page ${totalPages > 0 ? page : 0} of ${totalPages}`
+                      )}
                     </p>
                   )}
                 </div>
@@ -1165,7 +1173,7 @@ const ManageInterviewsTab = () => {
             )}
 
             {/* Pagination Controls */}
-            {totalPages > 1 && (
+            {totalPages > 1 && !searchQuery && (
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
                   Page <span className="font-semibold text-slate-900 dark:text-white">{page}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalPages}</span>
