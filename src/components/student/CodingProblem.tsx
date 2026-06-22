@@ -74,7 +74,7 @@ const SubmissionSuccessPopup = ({
         <div className="w-full space-y-2">
           <button
             onClick={onClose}
-            className="w-full h-9 bg-purple-650 hover:bg-purple-750 text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
+            className="w-full h-9 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
           >
             {primaryButtonText}
           </button>
@@ -507,13 +507,13 @@ export default function CodingProblemPage() {
             {/* Integrated IDE Container */}
             <div className={`overflow-hidden shadow-lg flex ${
               isFullscreen
-                ? 'fixed inset-0 z-50 h-screen w-screen rounded-none border-none flex-row'
+                ? 'fixed inset-0 z-50 h-[100dvh] w-screen rounded-none border-none flex-col md:flex-row'
                 : 'bg-slate-950 border border-slate-800 rounded-2xl flex-col'
             } ${isLightMode ? 'bg-slate-50 text-slate-900' : 'bg-slate-950 text-slate-100'}`}>
               
               {/* Fullscreen Description Panel (Left Side) */}
               {isFullscreen && (
-                <div className={`w-full md:w-[45%] h-full border-r overflow-y-auto p-6 flex flex-col gap-5 shadow-sm ${
+                <div className={`w-full md:w-[45%] h-[40dvh] md:h-full border-b md:border-b-0 md:border-r overflow-y-auto p-6 flex flex-col gap-5 shadow-sm ${
                   isLightMode
                     ? 'border-slate-300 bg-white text-slate-800'
                     : 'border-slate-850 bg-slate-900/40 text-slate-300'
@@ -693,7 +693,7 @@ export default function CodingProblemPage() {
                 </div>
 
                 {/* Editor Bottom Actions */}
-                <div className={`border-t px-4 py-2.5 flex items-center justify-between select-none shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-slate-900 border-slate-800 text-slate-100'}`}>
+                <div className={`border-t px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 select-none shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300 text-slate-800' : 'bg-slate-900 border-slate-800 text-slate-100'}`}>
                   <div>
                     {testResults ? (
                       <span className={`text-xs font-bold ${allPassed ? (isLightMode ? 'text-emerald-600' : 'text-emerald-500') : (isLightMode ? 'text-rose-600' : 'text-rose-500')}`}>
@@ -719,7 +719,7 @@ export default function CodingProblemPage() {
                       onClick={submitCode}
                       className={`rounded-lg font-bold text-xs h-8 px-4 shadow-sm cursor-pointer transition-colors duration-200 ${
                         isLightMode
-                          ? 'bg-purple-650 hover:bg-purple-750 text-white disabled:bg-slate-200 disabled:text-slate-400'
+                          ? 'bg-purple-600 hover:bg-purple-700 text-white disabled:bg-slate-200 disabled:text-slate-400'
                           : 'bg-purple-600 hover:bg-purple-700 text-white disabled:bg-slate-800 disabled:text-slate-500'
                       }`}
                       title={!allPassed ? 'Run tests and ensure all cases pass to submit' : undefined}

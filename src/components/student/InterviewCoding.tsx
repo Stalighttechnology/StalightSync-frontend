@@ -48,9 +48,8 @@ const SubmissionSuccessPopup = ({
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <div
-            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${
-              showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
-            }`}
+            className={`w-40 h-40 bg-[#c084fc] rounded-full opacity-0 transition-all duration-500 ${showCheckmark ? 'opacity-20 scale-100' : 'scale-50'
+              }`}
             style={{
               filter: 'blur(40px)',
             }}
@@ -65,9 +64,8 @@ const SubmissionSuccessPopup = ({
 
           <div className="relative z-10 flex justify-center mb-4">
             <div
-              className={`relative w-20 h-20 transition-all duration-500 ${
-                showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-              }`}
+              className={`relative w-20 h-20 transition-all duration-500 ${showCheckmark ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+                }`}
             >
               <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-full animate-pulse" />
               <div className="absolute inset-0 flex items-center justify-center">
@@ -77,9 +75,8 @@ const SubmissionSuccessPopup = ({
           </div>
 
           <h2
-            className={`text-3xl font-bold text-white transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
+            className={`text-3xl font-bold text-white transition-all duration-500 transform ${showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              }`}
           >
             {title}
           </h2>
@@ -87,18 +84,16 @@ const SubmissionSuccessPopup = ({
 
         <div className="px-8 py-8 text-center space-y-6">
           <div
-            className={`transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
+            className={`transition-all duration-500 transform ${showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              }`}
           >
             <p className="text-2xl font-bold text-[#9333ea] mb-2">{subtitle}</p>
             <p className="text-gray-600">{message}</p>
           </div>
 
           <div
-            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
+            className={`bg-[#f3e8ff] rounded-xl p-4 transition-all duration-500 transform ${showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              }`}
             style={{
               transitionDelay: '100ms',
             }}
@@ -111,9 +106,8 @@ const SubmissionSuccessPopup = ({
           </div>
 
           <div
-            className={`space-y-3 transition-all duration-500 transform ${
-              showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
+            className={`space-y-3 transition-all duration-500 transform ${showCheckmark ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              }`}
             style={{
               transitionDelay: '200ms',
             }}
@@ -154,6 +148,38 @@ const SubmissionSuccessPopup = ({
 };
 
 import { Check } from 'lucide-react'
+
+const ExitConfirmationPopup = ({
+  isOpen,
+  onClose,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6 text-center border border-gray-200 dark:border-gray-700">
+        <div className="mx-auto w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-4">
+          <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Exit Interview?</h3>
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
+          If you go back, your interview will be automatically submitted based on your latest saved drafts and test scores. Are you sure you want to exit?
+        </p>
+        <div className="flex gap-3 justify-center">
+          <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Cancel</Button>
+          <Button onClick={onConfirm} className="w-full sm:w-auto !bg-red-600 hover:!bg-red-700 !text-white">Auto-Submit & Exit</Button>
+        </div>
+      </div>
+    </div>
+  );
+};
 import { Link } from 'react-router-dom'
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -241,7 +267,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           });
           // compute timer totals based on question types
           try {
-            const aptitudeCount = (data.questions || []).filter((q:any) => q.type === 'aptitude').length;
+            const aptitudeCount = (data.questions || []).filter((q: any) => q.type === 'aptitude').length;
             const codingCount = (data.questions || []).length - aptitudeCount;
             const totalTimeSec = (aptitudeCount * 60) + (codingCount * 15 * 60);
 
@@ -313,7 +339,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           const totalTests = challenge.hiddenTestCases?.length || 0;
           const passedTests = Math.round((score / 100) * totalTests);
           const submittedCode = index === currentChallengeIndex ? code : (challengeCodes[index] || "");
-          
+
           return {
             problemId: challenge.id || String(index + 1),
             code: submittedCode,
@@ -333,11 +359,11 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-            interviewId: interviewId,
-            totalScore: results.averageScore,
-            sessionId: sessionId,
-            submissions: challengeSubmissions,
-            feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
+          interviewId: interviewId,
+          totalScore: results.averageScore,
+          sessionId: sessionId,
+          submissions: challengeSubmissions,
+          feedback: `Coding interview completed. Average score: ${results.averageScore}%`,
         }),
       });
 
@@ -428,7 +454,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         });
       }, 1000);
     }
-    return () => {};
+    return () => { };
     // Cleanup is handled by a separate unmount useEffect
   }, [timeLeft]);
 
@@ -449,7 +475,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   };
 
   // Local editor state (must be declared unconditionally before any early returns)
-  const [language, setLanguage] = useState<'python'|'javascript'>('python')
+  const [language, setLanguage] = useState<'python' | 'javascript'>('python')
   const [code, setCode] = useState<string>('')
   const [runOutput, setRunOutput] = useState<string>('')
   const [running, setRunning] = useState(false)
@@ -463,18 +489,25 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [allPassed, setAllPassed] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [challengeCodes, setChallengeCodes] = useState<Record<number, string>>({})
   const editorRef = useRef<any>(null)
+  const codeChangeTimeoutRef = useRef<any>(null)
 
   useEffect(() => {
-    // preload default code if provided
     if (interviewData && interviewData.challenges && interviewData.challenges[currentChallengeIndex]) {
       const first = interviewData.challenges[currentChallengeIndex]
-      if ((first as any).defaultCode) setCode((first as any).defaultCode)
-      else {
+      if (challengeCodes[currentChallengeIndex]) {
+        setCode(challengeCodes[currentChallengeIndex])
+      } else if ((first as any).defaultCode) {
+        setCode((first as any).defaultCode)
+      } else {
         setCode(`# ${first.title}\n# Write your solution here`)
       }
+      setTestResults(null)
+      setOutput('Run the code to see results.')
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interviewData, currentChallengeIndex])
 
   const handleEditorDidMount = (editor: any) => {
@@ -482,8 +515,30 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   }
 
   const handleCodeChange = (val: string | undefined) => {
-    if (val !== undefined) setCode(val)
+    if (val !== undefined) {
+      setCode(val)
+      if (codeChangeTimeoutRef.current) clearTimeout(codeChangeTimeoutRef.current)
+      codeChangeTimeoutRef.current = setTimeout(() => {
+        setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: val }))
+      }, 1500)
+    }
   }
+
+  useEffect(() => {
+    (window as any).autoSubmitInterview = () => {
+      const finalScores = latestQuestionScoresRef.current;
+      const overallScore = calculateOverallScore(finalScores);
+      handleInterviewComplete({
+        scores: finalScores,
+        averageScore: overallScore,
+        passed: overallScore >= 70,
+        totalScore: overallScore,
+      });
+    };
+    return () => {
+      delete (window as any).autoSubmitInterview;
+    };
+  }, []);
 
   const runCode = async () => {
     setIsRunning(true)
@@ -530,6 +585,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     setTestResults({ passed, total: allTests.length })
     setOutput(results.join('\n'))
     setAllPassed(passed === allTests.length)
+
+    const questionScore = calculateQuestionScore(passed, allTests.length);
+    const nextScores = [...questionScores];
+    nextScores[currentChallengeIndex] = questionScore;
+    setQuestionScores(nextScores);
+    latestQuestionScoresRef.current = nextScores;
+    setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: code }));
+
     setIsRunning(false)
   }
 
@@ -583,7 +646,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         <div style={{ color: "red", padding: "1rem", border: "1px solid red", borderRadius: "4px" }}>
           <strong>Error!</strong> {error}
         </div>
-        <button 
+        <button
           onClick={() => navigate(interviewHistoryRoute)}
           style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
         >
@@ -599,7 +662,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         <div style={{ color: "orange", padding: "1rem", border: "1px solid orange", borderRadius: "4px" }}>
           <strong>No Data!</strong> No interview data found.
         </div>
-        <button 
+        <button
           onClick={() => navigate(interviewHistoryRoute)}
           style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
         >
@@ -615,7 +678,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         <div style={{ color: "green", padding: "1rem", border: "1px solid green", borderRadius: "4px" }}>
           <strong>Interview Complete!</strong> All questions answered.
         </div>
-        <button 
+        <button
           onClick={() => navigate("/dashboard")}
           style={{ marginTop: "1rem", padding: "0.5rem 1rem", backgroundColor: "#0070f3", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}
         >
@@ -627,7 +690,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
   const currentChallenge = interviewData.challenges[currentChallengeIndex];
 
-  const aptitudeCount = interviewData?.challenges ? interviewData.challenges.filter((q:any) => q.type === 'aptitude').length : 0;
+  const aptitudeCount = interviewData?.challenges ? interviewData.challenges.filter((q: any) => q.type === 'aptitude').length : 0;
   const codingCount = interviewData?.challenges ? interviewData.challenges.length - aptitudeCount : 0;
   const aptitudeMinutes = aptitudeCount * 1;
   const codingMinutes = codingCount * 15;
@@ -654,11 +717,43 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             <p className="text-gray-600 dark:text-gray-400 mt-1">{interviewData.title || 'Interview Session'}</p>
           </div>
           <div>
-            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interview History</Button>
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => setShowExitConfirm(true)}>Back to Interview History</Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
+        {/* Question Navigation */}
+        <div className="mb-6 bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border flex flex-wrap gap-2 items-center">
+          <span className="text-sm font-medium mr-2 text-slate-700 dark:text-slate-300">Questions:</span>
+          {interviewData.challenges.map((chal: any, idx: number) => {
+            const isAttempted = challengeCodes[idx] !== undefined && challengeCodes[idx].trim().length > 0;
+            const hasScore = questionScores[idx] !== undefined;
+            let statusIcon = '❌';
+            let statusText = 'Not Attempted';
+            if (hasScore) {
+              statusIcon = '✅';
+              statusText = 'Saved';
+            } else if (isAttempted) {
+              statusIcon = '📝';
+              statusText = 'Draft';
+            }
+
+            return (
+              <Button
+                key={idx}
+                variant={currentChallengeIndex === idx ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setCurrentChallengeIndex(idx)}
+                className={`flex items-center gap-1.5 transition-all ${currentChallengeIndex === idx ? '!bg-blue-600 !text-white' : '!bg-white dark:!bg-gray-800 hover:!bg-gray-50'}`}
+                title={statusText}
+              >
+                <span>{idx + 1}</span>
+                <span className="text-xs">{statusIcon}</span>
+              </Button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-12rem)]">
           {/* Left Panel - Challenge Description */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between">
@@ -670,11 +765,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               )}
             </div>
 
-            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${
-              'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700'
-            }`}>
-              { /* Use difficulty if available, otherwise show 'Interview' */ }
-              { (currentChallenge as any).difficulty || 'Interview' }
+            <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700'
+              }`}>
+              { /* Use difficulty if available, otherwise show 'Interview' */}
+              {(currentChallenge as any).difficulty || 'Interview'}
             </span>
 
             <div className="space-y-4 mt-6">
@@ -687,33 +781,33 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               <div>
                 <h3 className="font-semibold mb-2">Sample Testcases</h3>
                 <div>
-  <h3 className="font-semibold mb-3">Sample Testcases</h3>
+                  <h3 className="font-semibold mb-3">Sample Testcases</h3>
 
-  <div className="space-y-4">
-    {(currentChallenge.sampleTestCases || []).map((t: any, i: number) => (
+                  <div className="space-y-4">
+                    {(currentChallenge.sampleTestCases || []).map((t: any, i: number) => (
 
-      <div key={i} className="border rounded-lg bg-white dark:bg-gray-800 shadow-sm">
+                      <div key={i} className="border rounded-lg bg-white dark:bg-gray-800 shadow-sm">
 
-        {/* INPUT */}
-        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b">
-          Input
-        </div>
-        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
-          {t.input}
-        </div>
+                        {/* INPUT */}
+                        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-b">
+                          Input
+                        </div>
+                        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
+                          {t.input}
+                        </div>
 
-        {/* OUTPUT */}
-        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-t">
-          Output
-        </div>
-        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
-          {t.output || t.expectedOutput}
-        </div>
+                        {/* OUTPUT */}
+                        <div className="px-3 py-2 text-xs font-semibold text-gray-500 border-t">
+                          Output
+                        </div>
+                        <div className="px-3 py-2 font-mono text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900">
+                          {t.output || t.expectedOutput}
+                        </div>
 
-      </div>
-    ))}
-  </div>
-</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {testResults && (
@@ -732,7 +826,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             </div>
 
             <div className="mt-auto pt-6">
-              <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interviews</Button>
+              <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => setShowExitConfirm(true)}>Back to Interviews</Button>
             </div>
           </div>
 
@@ -795,22 +889,22 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                   </CardHeader>
                   <CardContent>
                     <pre className="bg-black text-white border border-slate-700 p-4 rounded-md text-sm font-mono whitespace-pre-wrap break-words h-[220px] max-h-[220px] overflow-y-auto overflow-x-auto">
-      {output.split('\n').map((line, i) => {
-        const lower = String(line).toLowerCase();
-        const isFailed = lower.includes('failed') || lower.includes('error');
-        const isPassed = lower.includes('passed');
+                      {output.split('\n').map((line, i) => {
+                        const lower = String(line).toLowerCase();
+                        const isFailed = lower.includes('failed') || lower.includes('error');
+                        const isPassed = lower.includes('passed');
 
-        return (
-          <div
-            key={i}
-            className={isFailed ? 'text-red-400' : 'text-white'}
-            style={isPassed && !isFailed ? { color: '#4ade80' } : undefined}
-          >
-            {line}
-          </div>
-        )
-      })}
-    </pre>
+                        return (
+                          <div
+                            key={i}
+                            className={isFailed ? 'text-red-400' : 'text-white'}
+                            style={isPassed && !isFailed ? { color: '#4ade80' } : undefined}
+                          >
+                            {line}
+                          </div>
+                        )
+                      })}
+                    </pre>
                   </CardContent>
                 </Card>
 
@@ -818,7 +912,9 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                 <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border mt-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <Button onClick={runCode} disabled={isRunning} className="!bg-blue-600 hover:!bg-blue-700 !text-white px-4 py-2 rounded transition">{isRunning ? 'Running...' : 'Run Code'}</Button>
-                    <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">{isCompleted ? 'Submit Code' : 'Save & Submit'}</Button>
+                    <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">
+                      {interviewData && currentChallengeIndex === interviewData.challenges.length - 1 ? 'Save and submit' : 'Save & Next'}
+                    </Button>
                     {isCompleted && (
                       <Button variant="ghost" size="sm" className="!bg-gray-700 !text-white px-4 py-2 rounded transition hover:!bg-gray-800" onClick={() => { setCode(''); setAllPassed(false); setTestResults(null); setOutput('Run the code to see results.'); setIsCompleted(false); setShowSuccessPopup(false); }}>
                         Clear & Start Over
@@ -849,6 +945,19 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       </div>
       {/* Success Popup */}
       <SubmissionSuccessPopup isOpen={showSuccessPopup} onClose={() => setShowSuccessPopup(false)} />
+      {/* Exit Confirmation Popup */}
+      <ExitConfirmationPopup 
+        isOpen={showExitConfirm} 
+        onClose={() => setShowExitConfirm(false)} 
+        onConfirm={async () => {
+          setShowExitConfirm(false);
+          const finalScores = latestQuestionScoresRef.current || [];
+          const totalChallenges = interviewData?.challenges?.length || 0;
+          const normalizedScores = Array.from({ length: totalChallenges }, (_, index) => finalScores[index] ?? 0);
+          const overallScore = calculateOverallScore(normalizedScores);
+          await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, true, 'user_exited', true);
+        }} 
+      />
     </div>
   )
 }

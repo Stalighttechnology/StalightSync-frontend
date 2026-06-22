@@ -12,6 +12,38 @@ import { CheckCircle, AlertCircle, ShieldCheck, ArrowRight } from 'lucide-react'
 import { useProctoringContext } from '@/components/proctoring'
 import { showProctoringToast } from '@/lib/proctoringToast'
 
+const ExitConfirmationPopup = ({
+  isOpen,
+  onClose,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6 text-center border border-gray-200 dark:border-gray-700">
+        <div className="mx-auto w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-4">
+          <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Exit Interview?</h3>
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
+          If you go back, your interview will be automatically submitted based on your latest saved drafts and test scores. Are you sure you want to exit?
+        </p>
+        <div className="flex gap-3 justify-center">
+          <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">Cancel</Button>
+          <Button onClick={onConfirm} className="w-full sm:w-auto !bg-red-600 hover:!bg-red-700 !text-white">Auto-Submit & Exit</Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 interface SubmissionSuccessPopupProps {
   isOpen: boolean;
   onClose: () => void;
@@ -308,7 +340,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     fetchInterviewData();
   }, [providedInterviewId, params.id]);
 
-  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean, reason?: string) => {
+  const handleInterviewComplete = async (results: InterviewResults, autoSubmit?: boolean, reason?: string, skipCompletionScreen?: boolean) => {
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
 
@@ -319,7 +351,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           const totalTests = challenge.hiddenTestCases?.length || 0;
           const passedTests = Math.round((score / 100) * totalTests);
           const submittedCode = index === currentChallengeIndex ? code : (challengeCodes[index] || "");
-          
+
           return {
             problemId: challenge.id || String(index + 1),
             submitted_code: submittedCode,
@@ -417,9 +449,13 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         console.warn('Failed to exit fullscreen:', err);
       }
 
-      // Show completion screen with results for both manual and auto-submits.
-      setCompletionResults(results);
-      setShowCompletion(true);
+      if (skipCompletionScreen) {
+        navigate(interviewHistoryRoute);
+      } else {
+        // Show completion screen with results for both manual and auto-submits.
+        setCompletionResults(results);
+        setShowCompletion(true);
+      }
 
       // clear persisted timer key for this interview
       try {
@@ -539,8 +575,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const [allPassed, setAllPassed] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
   const [showSuccessPopup, setShowSuccessPopup] = useState(false)
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [challengeCodes, setChallengeCodes] = useState<Record<number, string>>({})
   const editorRef = useRef<any>(null)
+  const codeChangeTimeoutRef = useRef<any>(null)
 
   useEffect(() => {
     // preload default code if provided
@@ -569,7 +607,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const handleCodeChange = (val: string | undefined) => {
     if (val !== undefined) {
       setCode(val)
-      setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: val }))
+      if (codeChangeTimeoutRef.current) clearTimeout(codeChangeTimeoutRef.current)
+      codeChangeTimeoutRef.current = setTimeout(() => {
+        setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: val }))
+      }, 1500)
     }
   }
 
@@ -630,6 +671,14 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     setTestResults({ passed, total: allTests.length })
     setOutput(results.join('\n'))
     setAllPassed(passed === allTests.length)
+
+    const questionScore = calculateQuestionScore(passed, allTests.length);
+    const nextScores = [...questionScores];
+    nextScores[currentChallengeIndex] = questionScore;
+    setQuestionScores(nextScores);
+    latestQuestionScoresRef.current = nextScores;
+    setChallengeCodes(prev => ({ ...prev, [currentChallengeIndex]: code }));
+
     setIsRunning(false)
   }
 
@@ -751,11 +800,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                 <span className="mt-1.5 text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#9333ea] to-pink-500 tracking-tighter">
                   {completionResults.averageScore}%
                 </span>
-                <span className={`mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-bold ${
-                  completionResults.averageScore >= 70
+                <span className={`mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-bold ${completionResults.averageScore >= 70
                     ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-800/40'
                     : 'text-[#9333ea] dark:text-purple-300 bg-purple-50 dark:bg-purple-950/20 border-purple-100 dark:border-purple-800/40'
-                }`}>
+                  }`}>
                   {completionResults.averageScore >= 70 ? '🎉 Passed the interview' : 'Keep practicing to improve'}
                 </span>
               </div>
@@ -810,11 +858,43 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             <p className="text-gray-600 dark:text-gray-400 mt-1">{interviewData.title || 'Interview Session'}</p>
           </div>
           <div>
-            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interview History</Button>
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => setShowExitConfirm(true)}>Back to Interview History</Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
+        {/* Question Navigation */}
+        <div className="mb-6 bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border flex flex-wrap gap-2 items-center">
+          <span className="text-sm font-medium mr-2 text-slate-700 dark:text-slate-300">Questions:</span>
+          {interviewData.challenges.map((chal: any, idx: number) => {
+            const isAttempted = challengeCodes[idx] !== undefined && challengeCodes[idx].trim().length > 0;
+            const hasScore = questionScores[idx] !== undefined;
+            let statusIcon = '❌';
+            let statusText = 'Not Attempted';
+            if (hasScore) {
+              statusIcon = '✅';
+              statusText = 'Saved';
+            } else if (isAttempted) {
+              statusIcon = '📝';
+              statusText = 'Draft';
+            }
+
+            return (
+              <Button
+                key={idx}
+                variant={currentChallengeIndex === idx ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setCurrentChallengeIndex(idx)}
+                className={`flex items-center gap-1.5 transition-all ${currentChallengeIndex === idx ? '!bg-blue-600 !text-white' : '!bg-white dark:!bg-gray-800 hover:!bg-gray-50'}`}
+                title={statusText}
+              >
+                <span>{idx + 1}</span>
+                <span className="text-xs">{statusIcon}</span>
+              </Button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-12rem)]">
           {/* Left Panel - Challenge Description */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between">
@@ -827,8 +907,8 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             </div>
 
             <span className={`inline-flex w-fit mt-3 items-center px-3 py-1 rounded-full text-xs font-medium ${interviewData.difficulty === 'Easy' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-700' :
-                interviewData.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
-                  'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
+              interviewData.difficulty === 'Medium' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700' :
+                'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'
               }`}>
               {interviewData.difficulty}
             </span>
@@ -888,7 +968,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
             </div>
 
             <div className="mt-auto pt-6">
-              <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => navigate(interviewHistoryRoute)}>Back to Interviews</Button>
+              <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700" onClick={() => setShowExitConfirm(true)}>Back to Interviews</Button>
             </div>
           </div>
 
@@ -976,7 +1056,9 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
                     <Button variant="outline" onClick={handleNext} disabled={!interviewData || currentChallengeIndex >= interviewData.challenges.length - 1} className="px-4 py-2 rounded transition border-gray-300 hover:bg-gray-100 text-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">Next</Button>
                     <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2 hidden sm:block"></div>
                     <Button onClick={runCode} disabled={isRunning} className="!bg-blue-600 hover:!bg-blue-700 !text-white px-4 py-2 rounded transition">{isRunning ? 'Running...' : 'Run Code'}</Button>
-                    <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">{isCompleted ? 'Submit Code' : 'Save & Submit'}</Button>
+                    <Button disabled={isRunning || code.trim().length === 0} onClick={submitCode} className="!bg-green-600 hover:!bg-green-700 !text-white px-4 py-2 rounded transition !border-green-600 disabled:!bg-slate-400 disabled:!text-white disabled:!border-slate-400 disabled:opacity-100">
+                      {interviewData && currentChallengeIndex === interviewData.challenges.length - 1 ? 'Save and submit' : 'Save & Next'}
+                    </Button>
                     {isCompleted && (
                       <Button variant="ghost" size="sm" className="!bg-gray-700 !text-white px-4 py-2 rounded transition hover:!bg-gray-800" onClick={() => { setCode(''); setAllPassed(false); setTestResults(null); setOutput('Run the code to see results.'); setIsCompleted(false); setShowSuccessPopup(false); }}>
                         Clear & Start Over
@@ -1007,6 +1089,20 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
       </div>
       {/* Success Popup */}
       <SubmissionSuccessPopup isOpen={showSuccessPopup} onClose={() => setShowSuccessPopup(false)} />
+      {/* Exit Confirmation Popup */}
+      <ExitConfirmationPopup 
+        isOpen={showExitConfirm} 
+        onClose={() => setShowExitConfirm(false)} 
+        onConfirm={async () => {
+          setShowExitConfirm(false);
+          proctoring.completeSession();
+          const finalScores = latestQuestionScoresRef.current || [];
+          const totalChallenges = interviewData?.challenges?.length || 0;
+          const normalizedScores = Array.from({ length: totalChallenges }, (_, index) => finalScores[index] ?? 0);
+          const overallScore = calculateOverallScore(normalizedScores);
+          await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, true, 'user_exited', true);
+        }} 
+      />
     </div>
   )
 }
