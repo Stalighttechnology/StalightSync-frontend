@@ -215,9 +215,24 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       accessorKey: "totalScore",
       header: () => <span className="text-slate-700 dark:text-slate-300 font-bold">Score</span>,
       cell: ({ row }) => {
-        const score = row.getValue<number | null>("totalScore")
+        const fbStr = row.original.feedBack;
+        let isNotAttended = false;
+        if (fbStr) {
+          try {
+            const fbObj = JSON.parse(fbStr);
+            isNotAttended = fbObj.termination_reason === "Not Attended" || fbObj.feedback === "Not Attended";
+          } catch (e) {
+            isNotAttended = fbStr === "Not Attended";
+          }
+        }
+        
+        if (isNotAttended) {
+          return <span className="text-slate-400 dark:text-slate-500 font-bold uppercase text-[10px] tracking-widest whitespace-nowrap">Not Attended</span>;
+        }
+
+        const score = row.getValue<number | null>("totalScore");
         if (typeof score !== "number") {
-          return <span className="text-slate-400 dark:text-slate-600 font-medium">---</span>
+          return <span className="text-slate-400 dark:text-slate-600 font-medium">---</span>;
         }
         return (
           <span className={`font-extrabold text-sm flex items-center gap-1 ${score >= 80

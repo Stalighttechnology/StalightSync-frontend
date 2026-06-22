@@ -17,6 +17,7 @@ import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote, RotateCw, Mountain,
 interface DashboardHeaderProps {
   completedInterViews: number;
   totalInterViews: number;
+  notAttendedInterViews?: number;
   userName?: string;
   completionPercentage?: number;
 }
@@ -72,6 +73,12 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
                     <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.completedInterViews === 0 ? "00" : props.completedInterViews}</span>
                     <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Completed</h2>
                 </div>
+                {(props.notAttendedInterViews ?? 0) > 0 && (
+                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.notAttendedInterViews}</span>
+                    <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Not Attended</h2>
+                </div>
+                )}
             </div>
         </div>
       </div>
@@ -875,8 +882,9 @@ const Dashboard = () => {
   }) || [];
   
   const totalInterViews = Data?.interviews?.length || 0;
-  const completedInterViews = parsedFeedback.filter((f: any) => f.status === "completed").length;
-  const inProgressInterViews = totalInterViews - completedInterViews;
+  const notAttendedInterViews = parsedFeedback.filter((f: any) => f.termination_reason === "Not Attended" || f.feedback === "Not Attended").length;
+  const completedInterViews = parsedFeedback.filter((f: any) => f.status === "completed" && f.termination_reason !== "Not Attended" && f.feedback !== "Not Attended").length;
+  const inProgressInterViews = totalInterViews - completedInterViews - notAttendedInterViews;
   const completionPercentage = parsedFeedback.length > 0 ? Math.round(parsedFeedback.reduce((sum: number, f: any) => sum + (f.score || 0), 0) / parsedFeedback.length) : 0;
   const weakestSkills = getWeakestSkills();
 
@@ -889,6 +897,7 @@ const Dashboard = () => {
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 
             totalInterViews={totalInterViews} 
+            notAttendedInterViews={notAttendedInterViews}
             userName={Data?.user?.name ?? ''}
             completionPercentage={completionPercentage}
           />
