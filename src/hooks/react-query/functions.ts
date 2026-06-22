@@ -8,6 +8,11 @@ type interviewsType = {
   difficultyLevel: string;
   interviewType: string;
   isCompleted: boolean | null;
+  completed_date?: string | null;
+  score?: number | null;
+  status?: string | null;
+  interview_type?: string;
+  difficulty_level?: string;
   feedBack?: string | null;
   totalScore?: number | null;
   startDate?: string | null;
@@ -42,7 +47,7 @@ const normalizeScore = (value: any) => {
 const normalizeInterview = (item: any) => ({
   id: String(item?.id ?? ''),
   name: item?.name ?? item?.title ?? 'Interview',
-  createdAt: item?.createdAt ?? item?.created_at ?? new Date().toISOString(),
+  createdAt: item?.createdAt ?? item?.created_at ?? item?.completed_date ?? new Date().toISOString(),
   role: item?.role ?? 'Candidate',
   difficultyLevel: item?.difficultyLevel ?? item?.difficulty_level ?? item?.difficulty ?? 'Medium',
   interviewType: item?.interviewType ?? item?.interview_type ?? 'Interview',
@@ -56,8 +61,8 @@ const normalizeInterview = (item: any) => ({
       : typeof item?.is_completed === 'boolean'
         ? item.is_completed
         : null,
-  feedBack: item?.feedBack ?? item?.feedback ?? null,
-  totalScore: normalizeScore(item?.totalScore ?? item?.total_score),
+  feedBack: item?.status === 'not_attended' ? 'Not Attended' : (item?.feedBack ?? item?.feedback ?? null),
+  totalScore: item?.score !== undefined && item?.score !== null ? item.score : normalizeScore(item?.totalScore ?? item?.total_score),
   assignedToCurrentUser:
     typeof item?.assignedToCurrentUser === 'boolean'
       ? item.assignedToCurrentUser
@@ -80,6 +85,11 @@ const normalizeInterview = (item: any) => ({
   assignedByEmail: item?.assignedByEmail ?? item?.assigned_by_email ?? null,
   assignedByOrg: item?.assignedByOrg ?? item?.assigned_by_org ?? null,
   submissions: item?.submissions ?? {},
+  completed_date: item?.completed_date ?? item?.createdAt ?? item?.created_at ?? null,
+  score: item?.score !== undefined && item?.score !== null ? item.score : normalizeScore(item?.totalScore ?? item?.total_score),
+  status: item?.status ?? (item?.isCompleted ? 'completed' : 'pending'),
+  interview_type: item?.interview_type ?? item?.interviewType ?? 'Interview',
+  difficulty_level: item?.difficulty_level ?? item?.difficultyLevel ?? item?.difficulty ?? 'Medium',
 })
 
 const fetchAllInterviews = async (query: string = ''): Promise<interviewsType> => {
@@ -113,6 +123,6 @@ export const FetchMockInterviews = async () => {
 export const FetchInterviewHistory = async () => {
   const normalized = await fetchAllInterviews('?history=true')
   return normalized.filter(
-    (x) => x.isCompleted === true || typeof x.totalScore === 'number' || Boolean(x.feedBack)
+    (x) => x.isCompleted === true || typeof x.totalScore === 'number' || Boolean(x.feedBack) || x.status === 'completed' || x.status === 'not_attended'
   );
 };

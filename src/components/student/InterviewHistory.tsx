@@ -16,7 +16,6 @@ import {
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import Loader from "@/components/ui/loader";
-import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export type InterviewHistoryType = {
@@ -43,24 +42,26 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 6 })
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [localData, setLocalData] = useState<InterviewHistoryType[]>([])
-  const [confirmDialog, setConfirmDialog] = useState<{
-    isOpen: boolean
-    interviewId: string | null
-    interviewTitle: string
-  }>({
-    isOpen: false,
-    interviewId: null,
-    interviewTitle: "",
-  })
-
   const [selectedInterview, setSelectedInterview] = useState<InterviewHistoryType | null>(null)
   const [isDetailOpen, setIsDetailOpen] = useState(false)
 
-  const handleView = (interview: InterviewHistoryType) => {
-    setSelectedInterview(interview)
-    setIsDetailOpen(true)
+  const handleView = async (interview: InterviewHistoryType) => {
+    try {
+      const toastId = toast.loading("Loading details...");
+      const res = await apiFetch(`/interview/get/${interview.id}/`);
+      toast.dismiss(toastId);
+      if (res.ok) {
+        const fullInterview = await res.json();
+        setSelectedInterview(fullInterview);
+        setIsDetailOpen(true);
+      } else {
+        toast.error("Failed to load interview details");
+      }
+    } catch (error) {
+      toast.dismiss();
+      toast.error("An error occurred while loading details");
+    }
   }
 
   useEffect(() => {
@@ -97,39 +98,6 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       return !!(nameMatch || roleMatch || typeMatch || diffMatch || scoreMatch || dateMatch)
     })
   }, [localData, globalFilterValue])
-
-  const canDelete = (interview: InterviewHistoryType): boolean => {
-    if (currentUserId == null) return false
-    if (interview.createdBy != null) {
-      const creatorId = typeof interview.createdBy === "object" ? interview.createdBy?.id : interview.createdBy
-      if (creatorId != null) return String(creatorId) === currentUserId
-    }
-    return interview.role === "Candidate"
-  }
-
-  const handleDelete = (interview: InterviewHistoryType) => {
-    setConfirmDialog({ isOpen: true, interviewId: interview.id, interviewTitle: interview.name })
-  }
-
-  const confirmDelete = async () => {
-    if (!confirmDialog.interviewId) return
-    try {
-      setDeletingId(confirmDialog.interviewId)
-      const res = await apiFetch("/admin/interviews/", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ interviewId: confirmDialog.interviewId }),
-      })
-      if (!res.ok) throw new Error("Failed to delete interview")
-      setLocalData((prev) => prev.filter((i) => i.id !== confirmDialog.interviewId))
-      toast.success("Interview deleted")
-      setConfirmDialog({ isOpen: false, interviewId: null, interviewTitle: "" })
-    } catch (error) {
-      toast.error("Failed to delete interview")
-    } finally {
-      setDeletingId(null)
-    }
-  }
 
   const columns: ColumnDef<InterviewHistoryType>[] = [
     {
@@ -261,18 +229,6 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           >
             <Eye className="w-4 h-4" />
           </Button>
-          {canDelete(row.original) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleDelete(row.original)}
-              disabled={deletingId === row.original.id}
-              className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors p-1.5 h-auto w-auto"
-              title="Delete History Record"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          )}
         </div>
       ),
     }
@@ -365,15 +321,6 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           </div>
         </>
       )}
-      <ConfirmationDialog
-        isOpen={confirmDialog.isOpen}
-        onClose={() => setConfirmDialog({ ...confirmDialog, isOpen: false })}
-        onConfirm={confirmDelete}
-        title="Delete History"
-        description={`Are you sure you want to delete this record?`}
-        confirmText="Delete"
-        isLoading={deletingId === confirmDialog.interviewId}
-      />
 
       {/* Interview Detail Modal */}
       <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
