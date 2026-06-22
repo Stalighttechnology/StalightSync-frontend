@@ -151,6 +151,7 @@ const CodingInterviewForm = () => {
   const [recurring,    setRecurring]    = useState('none')
   const [accessWin,    setAccessWin]    = useState('window')
   const [autoSubmit,   setAutoSubmit]   = useState(true)
+  const [shuffleQuestions, setShuffleQuestions] = useState(true)
 
   const [countdown,    setCountdown]    = useState(true)
 
@@ -304,6 +305,7 @@ const CodingInterviewForm = () => {
         timeLimitPerQuestion:  0,
         autoSubmit, allowLateEntry: allowLate, recurring,
         candidateAccessTiming: accessWin, showCountdown: countdown,
+        shuffle_questions: shuffleQuestions,
         questions: questions.map((q, i) => ({
           id: (i + 1).toString(), title: q.title, description: q.description,
           difficulty, inputFormat: 'Standard input', outputFormat: 'Standard output',
@@ -334,6 +336,7 @@ const CodingInterviewForm = () => {
       setQuestions([]); setCurrentIdx(0); setStartDate(''); setEndDate('')
       setDuration('30'); setAllowLate('allow'); setRecurring('none')
       setAccessWin('window'); setAutoSubmit(true); setCountdown(true); setErrors({})
+      setShuffleQuestions(true)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create assignment')
     } finally {
@@ -527,6 +530,7 @@ const CodingInterviewForm = () => {
           <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
             <ToggleChip id="autoSubmit2" label="Auto-submit when time ends"         checked={autoSubmit} onChange={setAutoSubmit} />
             <ToggleChip id="countdown2"  label="Show countdown before interview"    checked={countdown}  onChange={setCountdown}  />
+            <ToggleChip id="shuffleQ"    label="Shuffle Question Order"             checked={shuffleQuestions} onChange={setShuffleQuestions} />
           </div>
         </Panel>
 

@@ -47,6 +47,8 @@ const AptitudeInterviewForm = () => {
   const [recurring, setRecurring] = useState('none')
   const [candidateAccessTiming, setCandidateAccessTiming] = useState('window')
   const [showCountdown, setShowCountdown] = useState(true)
+  const [shuffleQuestions, setShuffleQuestions] = useState(true)
+  const [shuffleAptitudeOptions, setShuffleAptitudeOptions] = useState(true)
 
   const [dateError, setDateError] = useState<string>('')
   const [minDateTime, setMinDateTime] = useState<string>('')
@@ -309,6 +311,8 @@ const AptitudeInterviewForm = () => {
         recurring: recurring,
         candidateAccessTiming: candidateAccessTiming,
         showCountdown: showCountdown,
+        shuffle_questions: shuffleQuestions,
+        shuffle_aptitude_options: shuffleAptitudeOptions,
         questions: questions.map((q, index) => ({
           id: (index + 1).toString(),
           question: q.question,
@@ -343,6 +347,8 @@ const AptitudeInterviewForm = () => {
       setRecurring('none')
       setCandidateAccessTiming('window')
       setShowCountdown(true)
+      setShuffleQuestions(true)
+      setShuffleAptitudeOptions(true)
 
     } catch (err) {
       toast.error('Error creating aptitude interview')
@@ -572,6 +578,20 @@ const AptitudeInterviewForm = () => {
                 <input type="checkbox" checked={showCountdown} onChange={e => setShowCountdown(e.target.checked)} className="sr-only" />
               </div>
               Show countdown before interview
+            </label>
+            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${shuffleQuestions ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${shuffleQuestions ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${shuffleQuestions ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                <input type="checkbox" checked={shuffleQuestions} onChange={e => setShuffleQuestions(e.target.checked)} className="sr-only" />
+              </div>
+              Shuffle Question Order
+            </label>
+            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${shuffleAptitudeOptions ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${shuffleAptitudeOptions ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${shuffleAptitudeOptions ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                <input type="checkbox" checked={shuffleAptitudeOptions} onChange={e => setShuffleAptitudeOptions(e.target.checked)} className="sr-only" />
+              </div>
+              Shuffle Option Order
             </label>
           </div>
         </div>

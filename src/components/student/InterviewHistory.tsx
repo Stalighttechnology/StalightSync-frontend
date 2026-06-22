@@ -615,11 +615,16 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                               {isAptitude && q.options && (
                                 <div className="grid grid-cols-1 gap-2 pt-1">
                                   {(() => {
-                                    let opts: { key: string; text: string }[] = [];
+                                    let opts: { key: string; originalLetter?: string; text: string }[] = [];
                                     if (typeof q.options === 'object' && !Array.isArray(q.options)) {
                                       opts = Object.entries(q.options).map(([k, v]) => ({ key: String(k), text: String(v) }));
                                     } else if (Array.isArray(q.options)) {
-                                      opts = q.options.map((v: any, i: number) => ({ key: String.fromCharCode(65 + i), text: String(v) }));
+                                      opts = q.options.map((v: any, i: number) => {
+                                        if (typeof v === 'object' && v !== null && 'id' in v) {
+                                          return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + v.id), text: String(v.text) };
+                                        }
+                                        return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + i), text: String(v) };
+                                      });
                                     }
 
                                     const userSelectedKey = submission?.code || "";
@@ -628,7 +633,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                     return opts.map((optObj, idx) => {
                                       const isSelected = userSelectedKey.trim().toUpperCase() === optObj.key.trim().toUpperCase() ||
                                                         userSelectedKey.trim().toLowerCase() === optObj.text.trim().toLowerCase();
-                                      const isCorrect = correctKey === optObj.key.trim().toUpperCase() ||
+                                      const isCorrect = correctKey === (optObj.originalLetter || optObj.key).trim().toUpperCase() ||
                                                         correctKey === optObj.text.trim().toUpperCase();
 
                                       let borderClass = "border-slate-100 dark:border-slate-850 bg-slate-50/30 dark:bg-slate-900/10 text-slate-700 dark:text-slate-300";

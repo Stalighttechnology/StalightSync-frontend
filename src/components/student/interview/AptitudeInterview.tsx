@@ -177,19 +177,27 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         return;
       }
 
-      if (Array.isArray(question.options) && /^[A-Z]$/.test(normalizedCorrectAnswer)) {
-        if (normalizedUserKey === normalizedCorrectAnswer) {
-          earnedScore += perQuestionWeight;
-        }
-        return;
-      }
-
       let selectedText = '';
       if (question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
         selectedText = question.options[userKey] || '';
       } else if (Array.isArray(question.options)) {
         const idx = (userKey || '').charCodeAt(0) - 65;
-        selectedText = question.options[idx] || '';
+        const selectedOpt = question.options[idx];
+        let originalLetter = userKey;
+        
+        if (selectedOpt && typeof selectedOpt === 'object' && 'id' in selectedOpt) {
+          originalLetter = String.fromCharCode(65 + selectedOpt.id);
+          selectedText = selectedOpt.text || '';
+        } else {
+          selectedText = typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
+        }
+        
+        if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
+          if (originalLetter === normalizedCorrectAnswer) {
+            earnedScore += perQuestionWeight;
+            return;
+          }
+        }
       }
 
       const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
@@ -237,11 +245,20 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
               if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
               selectedText = question.options[userKey] || '';
             } else if (Array.isArray(question.options)) {
-               if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
-                 if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
-               }
                const idx = (userKey || '').charCodeAt(0) - 65;
-               selectedText = question.options[idx] || '';
+               const selectedOpt = question.options[idx];
+               let originalLetter = userKey;
+               
+               if (selectedOpt && typeof selectedOpt === 'object' && 'id' in selectedOpt) {
+                 originalLetter = String.fromCharCode(65 + selectedOpt.id);
+                 selectedText = selectedOpt.text || '';
+               } else {
+                 selectedText = typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
+               }
+
+               if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
+                 if (originalLetter === normalizedCorrectAnswer) isCorrect = true;
+               }
                const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
                if (!isCorrect && normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
             } else {
@@ -257,7 +274,9 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
             language: "text",
             status: userKey ? (isCorrect ? "correct" : "wrong") : "unanswered",
             question_text: question.question || `Question ${index + 1}`,
-            options: question.options || [],
+            options: Array.isArray(question.options) 
+              ? question.options.map((opt: any) => typeof opt === 'object' && opt !== null ? opt.text : opt)
+              : question.options || [],
             student_answer: selectedText || answers[key] || "",
             correct_answer: question.correctAnswer || "",
             is_correct: isCorrect,
@@ -580,7 +599,12 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                     opts = [];
                   }
                 } else if (Array.isArray(q.options)) {
-                  opts = q.options.map((v: any, i: number) => ({ key: String.fromCharCode(65 + i), text: String(v) }));
+                  opts = q.options.map((v: any, i: number) => {
+                    if (typeof v === 'object' && v !== null && 'id' in v) {
+                      return { key: String.fromCharCode(65 + i), text: String(v.text) };
+                    }
+                    return { key: String.fromCharCode(65 + i), text: String(v) };
+                  });
                 } else if (typeof q.options === 'string') {
                   const parts = q.options.split(/\r?\n/).map((s: string) => s.trim()).filter(Boolean);
                   opts = parts.map((v: string, i: number) => ({ key: String.fromCharCode(65 + i), text: v }));
