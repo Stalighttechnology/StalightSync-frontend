@@ -418,24 +418,39 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                   {/* Score */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Score</span>
-                    {selectedInterview.totalScore != null ? (
-                      <>
-                        <span className={`text-3xl font-extrabold flex items-center gap-0.5 ${
-                          selectedInterview.totalScore >= 80
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : selectedInterview.totalScore >= 50
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-rose-600 dark:text-rose-400"
-                        }`}>
-                          {Math.round(selectedInterview.totalScore)}%
-                        </span>
-                        <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none">
-                          {selectedInterview.totalScore >= 70 ? "Passed" : "Below Criteria"}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-lg font-bold text-slate-400">---</span>
-                    )}
+                    {(() => {
+                      const fbStr = selectedInterview.feedBack;
+                      let isNotAttended = false;
+                      if (fbStr) {
+                        try {
+                          const fbObj = JSON.parse(fbStr);
+                          isNotAttended = fbObj.termination_reason === "Not Attended" || fbObj.feedback === "Not Attended";
+                        } catch (e) {
+                          isNotAttended = fbStr === "Not Attended";
+                        }
+                      }
+                      if (isNotAttended) {
+                        return <span className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-2 text-center leading-snug">Not<br/>Attended</span>;
+                      }
+                      return selectedInterview.totalScore != null ? (
+                        <>
+                          <span className={`text-3xl font-extrabold flex items-center gap-0.5 ${
+                            selectedInterview.totalScore >= 80
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : selectedInterview.totalScore >= 50
+                                ? "text-amber-600 dark:text-amber-400"
+                                : "text-rose-600 dark:text-rose-400"
+                          }`}>
+                            {Math.round(selectedInterview.totalScore)}%
+                          </span>
+                          <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none">
+                            {selectedInterview.totalScore >= 70 ? "Passed" : "Below Criteria"}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-lg font-bold text-slate-400">---</span>
+                      );
+                    })()}
                   </div>
 
                   {/* Target Role */}

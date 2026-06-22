@@ -87,7 +87,7 @@ const normalizeInterview = (item: any) => ({
   submissions: item?.submissions ?? {},
   completed_date: item?.completed_date ?? item?.createdAt ?? item?.created_at ?? null,
   score: item?.score !== undefined && item?.score !== null ? item.score : normalizeScore(item?.totalScore ?? item?.total_score),
-  status: item?.status ?? (item?.isCompleted ? 'completed' : 'pending'),
+  status: item?.status ?? item?.assignmentStatus ?? item?.assignment_status ?? (item?.isCompleted ? 'completed' : 'pending'),
   interview_type: item?.interview_type ?? item?.interviewType ?? 'Interview',
   difficulty_level: item?.difficulty_level ?? item?.difficultyLevel ?? item?.difficulty ?? 'Medium',
 })
@@ -116,8 +116,8 @@ const fetchAllInterviews = async (query: string = ''): Promise<interviewsType> =
 }
 
 export const FetchMockInterviews = async () => {
-  // Attend Interview should show both pending and submitted rounds with status.
-  return fetchAllInterviews()
+  // Attend Interview should show only active assigned rounds
+  return fetchAllInterviews('?active=true')
 };
 
 export const FetchInterviewHistory = async () => {

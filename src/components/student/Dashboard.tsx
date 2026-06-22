@@ -66,19 +66,17 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
 
             <div className='flex flex-wrap items-center justify-center sm:justify-end z-10 gap-4 sm:gap-6 md:gap-8'>
                 <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
-                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.totalInterViews === 0 ? "00" : props.totalInterViews}</span>
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.totalInterViews === 0 ? "0" : props.totalInterViews}</span>
                     <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Interviews</h2>
                 </div>
                 <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
-                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.completedInterViews === 0 ? "00" : props.completedInterViews}</span>
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.completedInterViews === 0 ? "0" : props.completedInterViews}</span>
                     <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Completed</h2>
                 </div>
-                {(props.notAttendedInterViews ?? 0) > 0 && (
                 <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/40 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700 backdrop-blur-md shadow-md min-w-[120px]">
-                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.notAttendedInterViews}</span>
+                    <span className='text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white font-bold'>{props.notAttendedInterViews === 0 ? "0" : props.notAttendedInterViews}</span>
                     <h2 className='text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 font-medium'>Not Attended</h2>
                 </div>
-                )}
             </div>
         </div>
       </div>

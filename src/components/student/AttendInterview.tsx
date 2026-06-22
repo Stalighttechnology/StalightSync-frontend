@@ -103,8 +103,7 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
 
   useEffect(() => {
     if (query.data) {
-      const filtered = query.data.filter((interview: MockInterviewType) => interview.isCompleted !== true)
-      setLocalData(filtered)
+      setLocalData(query.data)
     }
   }, [query.data])
 
