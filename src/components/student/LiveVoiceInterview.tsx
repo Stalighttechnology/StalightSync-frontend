@@ -307,7 +307,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       if (!res.ok) throw new Error(data.error || "Failed to end interview");
 
       proctoring.completeSession();
-      navigate(`/interview-history`);
+      navigate('/interview-history');
     } catch (err: any) {
       setError(err.message);
       setIsEnding(false);
@@ -350,29 +350,40 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   useEffect(() => {
     proctoring.registerAutoSubmitHandler?.(async (autoSubmit?: boolean) => {
       if (sessionId) {
-        await handleEndInterview(true);
+        setIsEnding(true);
+        setMicStatus("processing");
+        if (synthesisRef.current) synthesisRef.current.cancel();
+        if (recognitionRef.current) { try { recognitionRef.current.stop(); } catch(e) {} }
+        await stopRecordingAndUpload();
+        await authenticatedFetch(`/interviews/live/end/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId }),
+        }).catch(console.error);
+        
+        proctoring.completeSession();
+        navigate('/interview-history');
       } else {
         proctoring.completeSession();
-        navigate(`/interview-history`);
+        navigate('/interview-history');
       }
     });
     return () => proctoring.registerAutoSubmitHandler?.(null);
-  }, [proctoring, sessionId]); // handleEndInterview uses state, but it's simpler to just inline.
+  }, [proctoring, sessionId, navigate]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 md:p-8 flex flex-col items-center">
       <div className="w-full max-w-4xl space-y-6">
         
-          <>
-            {/* Header */}
-            <div className="flex items-center justify-between">
+        {/* Header */}
+        <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Live AI Voice Interview</h1>
           <div className="flex items-center space-x-4">
             <div className="px-3 py-1 bg-white dark:bg-slate-800 rounded-full shadow-sm text-sm font-medium flex items-center">
               {renderMicStatus()}
             </div>
             {isStarted && (
-              <Button variant="destructive" size="sm" onClick={handleEndInterview} disabled={isEnding}>
+              <Button variant="destructive" size="sm" onClick={() => handleEndInterview(false)} disabled={isEnding}>
                 {isEnding ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <StopCircle className="w-4 h-4 mr-2" />}
                 End Interview
               </Button>
