@@ -289,12 +289,13 @@ export async function executeCode(data: { code: string; language: string; input:
     },
     body: JSON.stringify(data),
   });
+
   const payload = await res.json().catch(() => ({} as any));
 
   if (!res.ok) {
     return {
       stdout: '',
-      stderr: payload?.error || `Execution failed with status ${res.status}`,
+      stderr: payload?.message || payload?.error || `Execution failed with status ${res.status}`,
       exitCode: res.status,
     };
   }
