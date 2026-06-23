@@ -78,7 +78,7 @@ const Login = () => {
   }
 
   return (
-    <main className="relative min-h-screen w-full flex items-center justify-center bg-[#F7F4FF] p-4 sm:p-6 overflow-hidden">
+    <main className="relative h-[100dvh] w-full flex items-center justify-center bg-[#F7F4FF] p-4 sm:p-6 lg:p-8 overflow-hidden">
 
       {/* Background Blur Effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -86,28 +86,30 @@ const Login = () => {
         <div className="absolute bottom-[-120px] right-[-120px] h-[320px] w-[320px] rounded-full bg-[#8B5CF6]/10 blur-3xl"></div>
       </div>
 
-      {/* Main Split Card - Adjusted for 100% visibility without scrolling */}
-      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row overflow-hidden rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] max-h-[95vh] lg:max-h-[700px]">
+      {/* Main Split Card */}
+      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] overflow-hidden h-[calc(100dvh-32px)] sm:h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)] max-h-[720px]">
 
         {/* LEFT SIDE: Illustration */}
-        <section className="relative hidden lg:flex lg:w-1/2 items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
+        <section className="relative hidden lg:flex lg:w-1/2 h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
           {/* Decorative Shapes */}
           <div className="absolute right-[-150px] top-[-150px] h-[400px] w-[400px] rounded-full bg-white/10"></div>
           <div className="absolute bottom-[-150px] left-[-100px] h-[400px] w-[400px] rounded-full bg-white/5"></div>
 
           {/* Illustration Container */}
-          <div className="relative z-10 w-full max-w-md p-8">
-            <AuthIllustration />
+          <div className="relative z-10 w-full max-w-[85%] h-full flex items-center justify-center p-6">
+            <div className="w-full max-h-full flex items-center justify-center">
+              <AuthIllustration />
+            </div>
           </div>
         </section>
 
         {/* RIGHT SIDE: Form */}
-        <section className="relative flex w-full lg:w-1/2 flex-col justify-center bg-[#FCFAFF] px-6 py-8 sm:px-10 lg:px-12">
+        <section className="relative flex w-full lg:w-1/2 flex-col bg-[#FCFAFF] overflow-y-auto">
           {/* Soft Shape */}
           <div className="absolute right-[-80px] top-[-80px] h-[200px] w-[200px] rounded-full bg-[#7C3AED]/5 pointer-events-none"></div>
 
           {/* Form Container */}
-          <div className="relative z-10 w-full max-w-[380px] mx-auto">
+          <div className="relative z-10 w-full max-w-[380px] m-auto px-6 py-8 sm:px-10 lg:px-12 shrink-0">
 
             {/* Mobile Image */}
             <div className="mb-4 flex justify-center lg:hidden">

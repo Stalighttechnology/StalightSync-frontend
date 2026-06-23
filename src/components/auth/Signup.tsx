@@ -262,7 +262,7 @@ const Signup = () => {
       </div>
 
       {/* Main Split Card */}
-      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] overflow-hidden h-[95%] lg:h-full max-h-[720px]">
+      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] overflow-hidden h-[calc(100dvh-32px)] sm:h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)] max-h-[720px]">
 
         {/* LEFT SIDE */}
         <section className="relative hidden lg:flex lg:w-1/2 h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
