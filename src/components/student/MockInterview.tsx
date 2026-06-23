@@ -75,31 +75,32 @@ export default function MockInterviewPage() {
         return
       }
 
-      const ques = selectedTopics.map((topic, i) => `${i + 1}. Ask about ${topic} (${difficulty})`).join('\n')
-
-      const interData = {
-        id: 'mock-session',
-        questions: ques,
-        startInterview: true,
-        apiKey: '',
-        topics: selectedTopics,
-        difficulty,
-        duration,
-        noOfQuestions: Math.max(selectedTopics.length * 2, 5),
-        role: 'Candidate',
+      const payload = {
         name: `Mock Interview - ${selectedTopics.join(', ') || 'General'}`,
-      }
+        type: 'General',
+        interviewType: 'Live Voice Interview',
+        difficultyLevel: difficulty,
+        duration: duration,
+        techStack: selectedTopics.join(', '),
+        jobRole: 'Candidate',
+        skills: selectedTopics.join(', '),
+        recordingEnabled: false,
+        transcriptEnabled: true,
+        questionDistribution: { technical: 80, behavioral: 10, hr: 10 }
+      };
 
-      const fullRes = await authenticatedFetch('profile/gemini-key/?full=1')
-      let fullKey = ''
-      if (fullRes.ok) {
-        const fullData = await fullRes.json()
-        fullKey = fullData.full_key || ''
-      }
+      const res = await authenticatedFetch('interview/gemini/', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
 
-      interData.apiKey = fullKey
-      setInterviewData(interData)
-      setIsRunning(true)
+      if (res.ok) {
+        const data = await res.json();
+        navigate(`/interview/${data.id}/live-voice`);
+      } else {
+        const err = await res.json();
+        console.error("Failed to create mock interview:", err);
+      }
       setIsStarting(false)
     } catch (error) {
       console.error('handleStart error', error)

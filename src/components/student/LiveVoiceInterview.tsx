@@ -1,0 +1,516 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Loader2, Mic, MicOff, Send, PlayCircle, StopCircle, User, Bot, AlertCircle, Check } from "lucide-react";
+import { authenticatedFetch } from "@/lib/api";
+
+// Microphone Status Enum
+type MicStatus = "listening" | "processing" | "speaking" | "blocked" | "idle";
+
+interface TranscriptMessage {
+  speaker: "AI" | "User";
+  message: string;
+  timestamp: string;
+}
+
+interface LiveVoiceInterviewProps {
+  isMock?: boolean;
+}
+
+export default function LiveVoiceInterview({ isMock = false }: LiveVoiceInterviewProps) {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  const [isStarted, setIsStarted] = useState(false);
+  const [isEnding, setIsEnding] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [micStatus, setMicStatus] = useState<MicStatus>("idle");
+  const [currentQuestion, setCurrentQuestion] = useState<string>("Waiting to start...");
+  const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
+
+  // Web Speech & Recording Refs
+  const recognitionRef = useRef<any>(null);
+  const synthesisRef = useRef<SpeechSynthesis | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  useEffect(() => {
+    // Scroll to bottom of transcript
+    if (transcriptEndRef.current) {
+      transcriptEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [transcript]);
+
+  // Initialize Web Speech API
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      synthesisRef.current = window.speechSynthesis;
+      const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+      
+      if (SpeechRecognition) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = true;
+        recognitionRef.current.interimResults = true;
+        
+        recognitionRef.current.onresult = (event: any) => {
+          let finalTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            }
+          }
+          if (finalTranscript) {
+             setInputText(prev => (prev ? prev + " " : "") + finalTranscript.trim());
+          }
+        };
+
+        recognitionRef.current.onerror = (event: any) => {
+          console.error("Speech recognition error", event.error);
+          if (event.error === 'not-allowed') {
+            setMicStatus('blocked');
+          }
+        };
+      }
+    }
+
+    return () => {
+      // Cleanup
+      if (synthesisRef.current) {
+        synthesisRef.current.cancel();
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e) {}
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, []);
+
+  const speakText = (text: string) => {
+    if (!synthesisRef.current) return;
+    
+    // Cancel any ongoing speech
+    synthesisRef.current.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    utterance.onstart = () => {
+      setMicStatus("speaking");
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e) {}
+      }
+    };
+    
+    utterance.onend = () => {
+      setMicStatus("listening");
+      if (recognitionRef.current) {
+        try { 
+           recognitionRef.current.start(); 
+        } catch(e) {
+           console.error("Could not start recognition", e);
+        }
+      }
+    };
+
+    synthesisRef.current.speak(utterance);
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          audioChunksRef.current.push(e.data);
+        }
+      };
+
+      mediaRecorder.start();
+    } catch (err) {
+      console.error("Error accessing microphone:", err);
+      setMicStatus("blocked");
+      setError("Microphone access denied. Please allow microphone permissions.");
+      throw err;
+    }
+  };
+
+  const stopRecordingAndUpload = async () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      return new Promise<void>((resolve) => {
+        mediaRecorderRef.current!.onstop = async () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          
+          const formData = new FormData();
+          formData.append("audio", audioBlob, "recording.webm");
+          formData.append("session_id", String(sessionId));
+          
+          try {
+            await authenticatedFetch(`/interviews/live/upload-audio/`, {
+              method: "POST",
+              body: formData,
+            });
+          } catch (err) {
+            console.error("Failed to upload audio:", err);
+          }
+          resolve();
+        };
+        
+        mediaRecorderRef.current!.stop();
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(track => track.stop());
+        }
+      });
+    }
+  };
+
+  const handleStartInterview = async () => {
+    try {
+      setMicStatus("processing");
+      setError(null);
+
+      // Start mic and recording first
+      await startRecording();
+
+      const res = await authenticatedFetch(`/interviews/live/start/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interview_id: id }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to start interview");
+
+      setIsStarted(true);
+      setSessionId(data.session_id);
+
+      if (data.timeline && data.timeline.length > 0) {
+        // Session Recovery: Load existing timeline
+        const recoveredTranscript = data.timeline.map((msg: any) => ({
+          speaker: msg.role === 'model' ? 'AI' : 'User',
+          message: msg.content,
+          timestamp: msg.timestamp || new Date().toISOString()
+        }));
+        setTranscript(recoveredTranscript);
+        setCurrentQuestion(data.question || "Welcome back to your interview.");
+        // We only speak the question if the user hasn't already answered it, but the last message is from the AI.
+        if (recoveredTranscript[recoveredTranscript.length - 1].speaker === 'AI') {
+          speakText(recoveredTranscript[recoveredTranscript.length - 1].message);
+        }
+      } else {
+        // New session
+        setCurrentQuestion(data.question || "Welcome to the AI Voice Interview.");
+        setTranscript([
+          {
+            speaker: "AI",
+            message: data.question || "Welcome to the AI Voice Interview.",
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        
+        // Speak the first question
+        speakText(data.question || "Welcome to the AI Voice Interview.");
+      }
+      
+    } catch (err: any) {
+      setError(err.message);
+      setMicStatus("idle");
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!inputText.trim()) return;
+
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch(e) {}
+    }
+
+    const userMessage = inputText.trim();
+    setInputText("");
+    
+    // Add User message to transcript optimistically
+    setTranscript((prev) => [
+      ...prev,
+      { speaker: "User", message: userMessage, timestamp: new Date().toISOString() },
+    ]);
+
+    try {
+      setMicStatus("processing");
+      const res = await authenticatedFetch(`/interviews/live/message/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          session_id: sessionId,
+          answer: userMessage,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send message");
+
+      // Update current question and add AI response to transcript
+      if (data.next_question) {
+        setCurrentQuestion(data.next_question);
+        setTranscript((prev) => [
+          ...prev,
+          { speaker: "AI", message: data.next_question, timestamp: new Date().toISOString() },
+        ]);
+        
+        // Speak the next question
+        speakText(data.next_question);
+      } else {
+        setMicStatus("idle");
+      }
+    } catch (err: any) {
+      setError(err.message);
+      setMicStatus("idle");
+    }
+  };
+
+  const handleEndInterview = async () => {
+    if (!window.confirm("Are you sure you want to end the interview?")) return;
+
+    try {
+      setIsEnding(true);
+      setMicStatus("processing");
+
+      if (synthesisRef.current) {
+        synthesisRef.current.cancel();
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e) {}
+      }
+
+      // Upload audio first
+      await stopRecordingAndUpload();
+
+      const res = await authenticatedFetch(`/interviews/live/end/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to end interview");
+
+      setIsCompleted(true);
+    } catch (err: any) {
+      setError(err.message);
+      setIsEnding(false);
+      setMicStatus("idle");
+    }
+  };
+
+  const renderMicStatus = () => {
+    switch (micStatus) {
+      case "listening":
+        return <span className="flex items-center text-green-500"><Mic className="w-4 h-4 mr-1 animate-pulse" /> Listening</span>;
+      case "processing":
+        return <span className="flex items-center text-amber-500"><Loader2 className="w-4 h-4 mr-1 animate-spin" /> Processing</span>;
+      case "speaking":
+        return <span className="flex items-center text-blue-500"><PlayCircle className="w-4 h-4 mr-1 animate-pulse" /> AI Speaking</span>;
+      case "blocked":
+        return <span className="flex items-center text-red-500"><MicOff className="w-4 h-4 mr-1" /> Mic Blocked</span>;
+      default:
+        return <span className="flex items-center text-slate-500"><Mic className="w-4 h-4 mr-1" /> Ready</span>;
+    }
+  };
+
+  const handleMicToggle = () => {
+    if (micStatus === "listening") {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e) {}
+      }
+      setMicStatus("idle");
+    } else if (micStatus === "idle" || micStatus === "speaking") {
+      if (synthesisRef.current) {
+        synthesisRef.current.cancel(); // stop AI speaking
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.start(); } catch(e) {}
+      }
+      setMicStatus("listening");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 md:p-8 flex flex-col items-center">
+      <div className="w-full max-w-4xl space-y-6">
+        
+        {isCompleted ? (
+          <Card className="border-0 shadow-lg text-center py-12">
+            <CardContent className="space-y-6 flex flex-col items-center">
+              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Interview Completed!</h2>
+                <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                  Your interview has been successfully submitted. The AI evaluation is currently processing. You may safely leave this page.
+                </p>
+              </div>
+              <Button onClick={() => navigate('/interview-history')} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white mt-4">
+                View Interview History
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            {/* Header */}
+            <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Live AI Voice Interview</h1>
+          <div className="flex items-center space-x-4">
+            <div className="px-3 py-1 bg-white dark:bg-slate-800 rounded-full shadow-sm text-sm font-medium flex items-center">
+              {renderMicStatus()}
+            </div>
+            {isStarted && (
+              <Button variant="destructive" size="sm" onClick={handleEndInterview} disabled={isEnding}>
+                {isEnding ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <StopCircle className="w-4 h-4 mr-2" />}
+                End Interview
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {error && (
+          <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-4 rounded-xl flex items-center">
+            <AlertCircle className="w-5 h-5 mr-2" />
+            {error}
+          </div>
+        )}
+
+        {!isStarted ? (
+          <Card className="border-0 shadow-lg">
+            <CardHeader>
+              <CardTitle>Ready to Begin?</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-600 dark:text-slate-400">
+                Please ensure your microphone is connected and working. 
+                For this initial test phase, you can type your answers manually or speak into the microphone.
+              </p>
+            </CardContent>
+            <CardFooter>
+              <Button onClick={handleStartInterview} className="w-full bg-[#9333ea] hover:bg-[#7e22ce] text-white">
+                <PlayCircle className="w-5 h-5 mr-2" /> Start Interview
+              </Button>
+            </CardFooter>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[70vh]">
+            
+            {/* Transcript Area */}
+            <Card className="md:col-span-2 flex flex-col border-0 shadow-lg h-full overflow-hidden">
+              <CardHeader className="bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 py-4">
+                <CardTitle className="text-lg">Conversation Transcript</CardTitle>
+              </CardHeader>
+              <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-900/50">
+                {transcript.map((msg, idx) => (
+                  <div key={idx} className={`flex ${msg.speaker === "User" ? "justify-end" : "justify-start"}`}>
+                    <div className={`flex max-w-[80%] ${msg.speaker === "User" ? "flex-row-reverse" : "flex-row"}`}>
+                      <div className={`flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center ${
+                        msg.speaker === "User" ? "bg-blue-100 text-blue-600 ml-3" : "bg-purple-100 text-purple-600 mr-3"
+                      }`}>
+                        {msg.speaker === "User" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                      </div>
+                      <div className={`p-3 rounded-2xl ${
+                        msg.speaker === "User" 
+                          ? "bg-blue-600 text-white rounded-tr-none" 
+                          : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-tl-none"
+                      }`}>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.message}</p>
+                        <p className={`text-[10px] mt-1 ${msg.speaker === "User" ? "text-blue-200 text-right" : "text-slate-400"}`}>
+                          {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div ref={transcriptEndRef} />
+              </CardContent>
+              <CardFooter className="bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 p-4">
+                <div className="flex w-full flex-col space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className={`shrink-0 rounded-full w-10 h-10 ${micStatus === 'listening' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100 hover:text-red-600' : 'bg-slate-100 text-slate-500 border-transparent hover:bg-slate-200 hover:text-slate-700'}`}
+                      onClick={handleMicToggle}
+                      title={micStatus === 'listening' ? "Mute Microphone" : "Unmute Microphone"}
+                    >
+                      {micStatus === 'listening' ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                    </Button>
+                    <input
+                      type="text"
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                      placeholder="Type your answer or speak into the microphone..."
+                      className="flex-1 bg-slate-100 dark:bg-slate-900 border-0 focus:ring-2 focus:ring-[#9333ea] rounded-xl px-4 py-2.5 text-sm"
+                      disabled={micStatus === "processing"}
+                    />
+                    <Button 
+                      onClick={handleSendMessage} 
+                      disabled={!inputText.trim() || micStatus === "processing"}
+                      className="bg-[#9333ea] hover:bg-[#7e22ce] text-white rounded-xl px-4 py-2.5 h-auto shrink-0"
+                    >
+                      {micStatus === "processing" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                      Send
+                    </Button>
+                  </div>
+                  {micStatus === 'listening' && (
+                    <p className="text-[10px] font-medium text-emerald-600 animate-pulse px-12">
+                      Listening to your answer... Click Send when you are done.
+                    </p>
+                  )}
+                </div>
+              </CardFooter>
+            </Card>
+            
+            {/* AI Question Area */}
+            <Card className="flex flex-col border-0 shadow-lg h-full overflow-hidden bg-gradient-to-br from-[#9333ea]/5 to-blue-500/5 dark:from-[#9333ea]/10 dark:to-blue-500/10">
+              <CardHeader className="border-b border-slate-200/50 dark:border-slate-700/50 py-4">
+                <CardTitle className="text-lg flex items-center">
+                  <Bot className="w-5 h-5 mr-2 text-[#9333ea]" /> Current Question
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex-1 flex items-center justify-center p-6 text-center">
+                <div className="space-y-4">
+                  {micStatus === "speaking" && (
+                    <div className="flex justify-center mb-6">
+                      <div className="flex items-center justify-center space-x-1 h-12">
+                        <div className="w-1.5 h-4 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_0ms]"></div>
+                        <div className="w-1.5 h-8 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_200ms]"></div>
+                        <div className="w-1.5 h-12 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_400ms]"></div>
+                        <div className="w-1.5 h-6 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_600ms]"></div>
+                        <div className="w-1.5 h-4 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_800ms]"></div>
+                      </div>
+                    </div>
+                  )}
+                  <p className="text-xl font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                    {currentQuestion}
+                  </p>
+                </div>
+              </CardContent>
+              </Card>
+            </div>
+          )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

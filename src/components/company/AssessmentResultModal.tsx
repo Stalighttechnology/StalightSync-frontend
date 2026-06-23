@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Loader2, CheckCircle2, XCircle, MinusCircle, ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { Loader2, CheckCircle2, XCircle, MinusCircle, ChevronLeft, ChevronRight, Download, Play, Pause, AlertCircle, FileText, Activity, Clock } from 'lucide-react'
 import html2pdf from 'html2pdf.js'
 import { apiFetch } from '@/lib/api'
 import { AssessmentResult } from '../shared/assessment-types'
@@ -38,6 +39,16 @@ interface DetailsData {
   unanswered_questions?: number
   questions?: Question[]
   coding_questions?: CodingQuestion[]
+  ai_session?: {
+    id: number;
+    recording_url?: string;
+    transcript_url?: string;
+    evaluation_url?: string;
+    final_report_url?: string;
+    session_status?: string;
+    started_at?: string;
+    ended_at?: string;
+  }
 }
 
 // ─── Normalize answer for comparison: strip letter prefix, trim, lowercase ─────
@@ -298,6 +309,9 @@ export function AssessmentResultModal({
   const [aptitudePage, setAptitudePage] = useState(0)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)
+  const [transcriptData, setTranscriptData] = useState<any[] | null>(null)
+  const [evaluationData, setEvaluationData] = useState<any[] | null>(null)
+  const [reportData, setReportData] = useState<any | null>(null)
 
   const handleExportPDF = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -355,6 +369,9 @@ export function AssessmentResultModal({
       setCodingPage(0)
       setAptitudePage(0)
       setErrorMsg(null)
+      setTranscriptData(null)
+      setEvaluationData(null)
+      setReportData(null)
 
       if (!result.student_id || !result.interview_id) {
         setLoading(false)
@@ -432,7 +449,8 @@ export function AssessmentResultModal({
               job: json.job,
               interview: json.interview,
               coding_questions,
-              score: json.totalScore != null ? json.totalScore : result.score || 0
+              score: json.totalScore != null ? json.totalScore : result.score || 0,
+              ai_session: json.ai_session
             })
           } else {
             let correct = 0, wrong = 0, unanswered = 0
@@ -505,9 +523,23 @@ export function AssessmentResultModal({
               correct_answers: correct,
               wrong_answers: wrong,
               unanswered_questions: unanswered,
-              questions: mappedQuestions
+              questions: mappedQuestions,
+              ai_session: json.ai_session
             })
           }
+          
+          if (json.ai_session) {
+            if (json.ai_session.transcript_url) {
+              fetch(json.ai_session.transcript_url).then(r => r.json()).then(setTranscriptData).catch(e => console.error('Failed to load transcript', e));
+            }
+            if (json.ai_session.evaluation_url) {
+              fetch(json.ai_session.evaluation_url).then(r => r.json()).then(setEvaluationData).catch(e => console.error('Failed to load evaluation', e));
+            }
+            if (json.ai_session.final_report_url) {
+              fetch(json.ai_session.final_report_url).then(r => r.json()).then(setReportData).catch(e => console.error('Failed to load report', e));
+            }
+          }
+          
           setLoading(false)
         })
         .catch(err => {
@@ -621,10 +653,154 @@ export function AssessmentResultModal({
     )
   }
 
+  const renderVoice = () => {
+    if (!data?.ai_session)
+      return <div className="text-center py-20 text-gray-500"><p>No AI Voice Interview session available.</p></div>
+
+    const session = data.ai_session;
+    return (
+      <Tabs defaultValue="overview" className="w-full">
+        <TabsList className="mb-6 bg-gray-100 dark:bg-gray-800/60 p-1 h-auto rounded-xl w-full flex overflow-x-auto custom-scrollbar">
+          <TabsTrigger value="overview" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">Overview</TabsTrigger>
+          <TabsTrigger value="transcript" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">Transcript</TabsTrigger>
+          <TabsTrigger value="recording" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">Recording</TabsTrigger>
+          <TabsTrigger value="analysis" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">Question Analysis</TabsTrigger>
+          <TabsTrigger value="feedback" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">AI Feedback</TabsTrigger>
+          <TabsTrigger value="timeline" className="rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:shadow-sm data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400 flex-1 whitespace-nowrap">Timeline</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="overview" className="space-y-6 mt-0">
+           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
+                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Status</p>
+                 <p className="font-bold text-gray-900 dark:text-white capitalize">{session.session_status?.replace('_', ' ')}</p>
+              </div>
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
+                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Started</p>
+                 <p className="font-bold text-gray-900 dark:text-white text-sm">{session.started_at ? new Date(session.started_at).toLocaleString() : 'N/A'}</p>
+              </div>
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
+                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Ended</p>
+                 <p className="font-bold text-gray-900 dark:text-white text-sm">{session.ended_at ? new Date(session.ended_at).toLocaleString() : 'N/A'}</p>
+              </div>
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
+                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Total Questions</p>
+                 <p className="font-bold text-gray-900 dark:text-white text-xl">{evaluationData?.length || 0}</p>
+              </div>
+           </div>
+           
+           {reportData && (
+              <div className="p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm">
+                 <h4 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2"><Activity className="w-4 h-4"/> Overall Performance</h4>
+                 <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{reportData.summary || 'No summary available'}</p>
+                 
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-gray-100 dark:border-gray-800">
+                    <div>
+                       <h5 className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3 flex items-center gap-2"><CheckCircle2 className="w-4 h-4"/> Strengths</h5>
+                       <ul className="space-y-2">
+                          {(reportData.strengths || []).map((s: string, i: number) => <li key={i} className="text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2"><span className="text-emerald-500 mt-0.5">•</span> <span>{s}</span></li>)}
+                       </ul>
+                    </div>
+                    <div>
+                       <h5 className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-3 flex items-center gap-2"><AlertCircle className="w-4 h-4"/> Areas for Improvement</h5>
+                       <ul className="space-y-2">
+                          {(reportData.weaknesses || []).map((w: string, i: number) => <li key={i} className="text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span> <span>{w}</span></li>)}
+                       </ul>
+                    </div>
+                 </div>
+              </div>
+           )}
+        </TabsContent>
+        
+        <TabsContent value="transcript" className="mt-0">
+          <div className="space-y-4">
+            {transcriptData && transcriptData.length > 0 ? transcriptData.map((turn: any, i: number) => (
+              <div key={i} className={`p-4 rounded-2xl ${turn.role === 'interviewer' ? 'bg-violet-50 dark:bg-violet-900/10 border border-violet-100 dark:border-violet-900/30' : 'bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-800'}`}>
+                <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${turn.role === 'interviewer' ? 'text-violet-600 dark:text-violet-400' : 'text-gray-500'}`}>{turn.role === 'interviewer' ? 'Interviewer' : 'Candidate'}</p>
+                <p className="text-sm text-gray-900 dark:text-gray-100 whitespace-pre-wrap">{turn.text}</p>
+              </div>
+            )) : <p className="text-sm text-gray-500 text-center py-8">No transcript available.</p>}
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="recording" className="mt-0">
+          {session.recording_url ? (
+            <div className="flex flex-col items-center justify-center p-12 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-800 rounded-2xl">
+              <audio controls className="w-full max-w-md" src={session.recording_url}>
+                Your browser does not support the audio element.
+              </audio>
+              <p className="text-xs text-gray-500 mt-4">Full interview audio recording</p>
+            </div>
+          ) : (
+             <div className="text-center py-12 text-gray-500 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-800 rounded-2xl">
+               <p className="text-sm">Recording not available or retention policy expired.</p>
+             </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="analysis" className="mt-0">
+          <div className="space-y-6">
+            {evaluationData && evaluationData.length > 0 ? evaluationData.map((ev: any, i: number) => (
+              <div key={i} className="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+                <div className="flex justify-between items-start mb-4 gap-4">
+                   <h4 className="font-bold text-gray-900 dark:text-white flex-1 leading-relaxed">Q: {ev.question_text || ev.question}</h4>
+                   <Badge variant="outline" className={`shrink-0 ${ev.score >= 8 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ev.score >= 5 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                     Score: {ev.score}/10
+                   </Badge>
+                </div>
+                <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl mb-4 border border-gray-100 dark:border-gray-800">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Candidate Answer</p>
+                  <p className="text-sm text-gray-800 dark:text-gray-200">{ev.candidate_answer}</p>
+                </div>
+                <div className="p-4 bg-violet-50/50 dark:bg-violet-900/10 rounded-xl border border-violet-100 dark:border-violet-900/30">
+                  <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-2">Evaluation Feedback</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{ev.feedback}</p>
+                </div>
+              </div>
+            )) : <p className="text-sm text-gray-500 text-center py-8">No question-level analysis available.</p>}
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="feedback" className="mt-0">
+           <div className="p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm">
+              <h4 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                 <Activity className="w-4 h-4 text-violet-500" />
+                 Detailed AI Feedback
+              </h4>
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                 {reportData?.detailed_feedback || reportData?.feedback || 'No detailed feedback available.'}
+              </p>
+           </div>
+        </TabsContent>
+        
+        <TabsContent value="timeline" className="mt-0">
+          <div className="relative border-l border-gray-200 dark:border-gray-800 ml-4 py-2 space-y-8 pl-6">
+            {transcriptData && transcriptData.length > 0 ? transcriptData.map((turn: any, i: number) => (
+              <div key={i} className="relative">
+                 <div className="absolute w-3 h-3 bg-violet-500 rounded-full -left-[31px] top-1 ring-4 ring-white dark:ring-gray-900"></div>
+                 <p className="text-xs font-bold text-gray-500 mb-1 flex items-center gap-2">
+                    <Clock className="w-3 h-3"/> 
+                    {new Date(turn.timestamp || Date.now()).toLocaleTimeString()} 
+                    <span className="uppercase ml-2 tracking-wider text-violet-600 dark:text-violet-400">{turn.role}</span>
+                 </p>
+                 <p className="text-sm text-gray-800 dark:text-gray-200">{turn.text}</p>
+              </div>
+            )) : <p className="text-sm text-gray-500">No timeline available.</p>}
+          </div>
+        </TabsContent>
+      </Tabs>
+    )
+  }
+
   const isCoding =
     result?.interview_type?.toLowerCase().includes('coding') ||
     result?.type?.toLowerCase().includes('coding')
-  const totalQuestions = isCoding ? (data?.coding_questions?.length || 0) : (data?.questions?.length || 0)
+  
+  const isVoice =
+    result?.interview_type?.toLowerCase().includes('voice') ||
+    result?.type?.toLowerCase().includes('voice')
+
+  const totalQuestions = isVoice ? 0 : (isCoding ? (data?.coding_questions?.length || 0) : (data?.questions?.length || 0))
   const currentPage = isCoding ? codingPage : aptitudePage
   const setPage = isCoding ? setCodingPage : setAptitudePage
 
@@ -719,13 +895,13 @@ export function AssessmentResultModal({
               </div>
             ) : (
               <div>
-                {isCoding ? renderCoding() : renderAptitude()}
+                {isVoice ? renderVoice() : isCoding ? renderCoding() : renderAptitude()}
               </div>
             )}
           </div>
         </ScrollArea>
 
-        {totalQuestions > 0 && (
+        {!isVoice && totalQuestions > 0 && (
           <div className="px-8 py-2 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 flex justify-between items-center shrink-0 z-20 w-full h-14">
             <div className="flex items-center gap-6">
               <Button

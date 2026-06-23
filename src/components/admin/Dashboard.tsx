@@ -188,6 +188,9 @@ const AdminDashboardTab = () => {
     totalInterviews: 0,
     completedInterviews: 0,
     averageScore: 0,
+    totalAiInterviews: 0,
+    completedAiInterviews: 0,
+    averageAiScore: 0,
   })
   const [batches, setBatches] = useState<Batch[]>([])
   const [loading, setLoading] = useState(true)
@@ -204,6 +207,9 @@ const AdminDashboardTab = () => {
           totalInterviews: statsJson.totalInterviews || 0,
           completedInterviews: statsJson.completedInterviews || 0,
           averageScore: statsJson.averageScore || 0,
+          totalAiInterviews: statsJson.totalAiInterviews || 0,
+          completedAiInterviews: statsJson.completedAiInterviews || 0,
+          averageAiScore: statsJson.averageAiScore || 0,
         })
         setBatches(statsJson.batches || [])
       } catch (error) {
@@ -317,6 +323,47 @@ const AdminDashboardTab = () => {
           accentTo="#16a34a"
           iconBg="rgba(34,197,94,0.10)"
           iconColor="#22c55e"
+        />
+      </div>
+
+      {/* ── AI Analytics ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <StatCard
+          label="Total AI Interviews"
+          value={stats.totalAiInterviews}
+          subtext="Assigned voice assessments"
+          icon={<LayoutDashboard className="w-5 h-5" />}
+          accentFrom="#ec4899"
+          accentTo="#f43f5e"
+          iconBg="rgba(236,72,153,0.10)"
+          iconColor="#ec4899"
+        />
+
+        <StatCard
+          label="Completed AI Interviews"
+          value={stats.completedAiInterviews}
+          subtext="Processed by Gemini"
+          icon={<ShieldCheck className="w-5 h-5" />}
+          accentFrom="#06b6d4"
+          accentTo="#0ea5e9"
+          iconBg="rgba(6,182,212,0.10)"
+          iconColor="#06b6d4"
+        />
+
+        <StatCard
+          label="Average AI Score"
+          value={
+            <span>
+              {stats.averageAiScore}
+              <span className="text-xl font-bold text-slate-300 dark:text-slate-600 ml-0.5">%</span>
+            </span>
+          }
+          subtext="Overall AI performance"
+          icon={<TrendingUp className="w-5 h-5" />}
+          accentFrom="#f59e0b"
+          accentTo="#eab308"
+          iconBg="rgba(245,158,11,0.10)"
+          iconColor="#f59e0b"
         />
       </div>
 

@@ -10,7 +10,7 @@ import { QueryKeys } from '@/hooks/react-query/keys'
 import { authenticatedFetch, getCurrentUser } from '@/lib/api'
 import {
   Clock, Calendar, Layers, Cpu, BarChart2,
-  Hash, FileText, RefreshCw, Users, CheckSquare, Timer, AlertCircle,
+  Hash, FileText, RefreshCw, Users, CheckSquare, Timer, AlertCircle, Mic
 } from 'lucide-react'
 
 /* ─── Field wrapper ──────────────────────────────────────────── */
@@ -153,6 +153,15 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
   const [numQuestions,     setNumQuestions]     = useState('5')
   const [interviewTitle,   setInterviewTitle]   = useState('')
 
+  /* ── AI Voice specific ── */
+  const [jobRole,          setJobRole]          = useState('')
+  const [skills,           setSkills]           = useState('')
+  const [recordingEnabled, setRecordingEnabled] = useState(true)
+  const [transcriptEnabled,setTranscriptEnabled]= useState(true)
+  const [techPercent,      setTechPercent]      = useState('60')
+  const [behavPercent,     setBehavPercent]     = useState('20')
+  const [hrPercent,        setHrPercent]        = useState('20')
+
   /* ── Scheduling ── */
   const [startDate,        setStartDate]        = useState('')
   const [endDate,          setEndDate]          = useState('')
@@ -226,6 +235,15 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
         difficultyLevel:    difficulty,
         noOfQuestions:      parseInt(numQuestions, 10),
         interviewType,
+        jobRole:            interviewType === 'Live Voice Interview' ? jobRole : undefined,
+        skills:             interviewType === 'Live Voice Interview' ? skills.split(',').map(s => s.trim()).filter(Boolean) : undefined,
+        recordingEnabled:   interviewType === 'Live Voice Interview' ? recordingEnabled : undefined,
+        transcriptEnabled:  interviewType === 'Live Voice Interview' ? transcriptEnabled : undefined,
+        questionDistribution: interviewType === 'Live Voice Interview' ? {
+          technical: parseInt(techPercent, 10) || 0,
+          behavioral: parseInt(behavPercent, 10) || 0,
+          hr: parseInt(hrPercent, 10) || 0
+        } : undefined,
         userId:             currentUser?.id ? String(currentUser.id) : undefined,
         startDate:          startDate ? new Date(startDate).toISOString() : null,
         endDate:            endDate   ? new Date(endDate).toISOString()   : null,
@@ -258,6 +276,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
       /* reset */
       setType('Technical'); setTechStack(''); setExperience('0-1 years')
       setDifficulty('Easy'); setNumQuestions('5'); setInterviewTitle('')
+      setJobRole(''); setSkills('')
       setStartDate(''); setEndDate(''); setDuration('30')
       setAllowLateEntry('allow'); setRecurring('none'); setAccessTiming('window')
       setAutoSubmit(true); setShowCountdown(true); setErrors({})
@@ -396,6 +415,86 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
 
         </div>
       </Panel>
+
+      {/* ════════════════════════════════
+          PANEL 1.5 — AI Voice Configuration (Conditional)
+      ════════════════════════════════ */}
+      {interviewType === 'Live Voice Interview' && (
+        <Panel>
+          <SectionHeader
+            icon={<Mic className="w-4 h-4" />}
+            title="AI Voice Interview Settings"
+            subtitle="Configure the AI persona and specific role expectations"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Target Job Role" icon={<FileText className="w-3 h-3" />} required error={!jobRole.trim() && hasErrors ? 'Job Role is required for AI Voice Interview' : ''}>
+              <StyledInput
+                type="text"
+                value={jobRole}
+                onChange={e => setJobRole(e.target.value)}
+                placeholder="e.g., Senior React Developer"
+              />
+            </Field>
+
+            <Field label="Required Skills" icon={<Cpu className="w-3 h-3" />} hint="Comma separated list of skills to test">
+              <StyledInput
+                type="text"
+                value={skills}
+                onChange={e => setSkills(e.target.value)}
+                placeholder="e.g., React, TypeScript, System Design"
+              />
+            </Field>
+          </div>
+
+          <div className="mt-4">
+            <label className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block mb-2">Question Distribution (%)</label>
+            <div className="grid grid-cols-3 gap-4">
+              <Field label="Technical">
+                <StyledInput
+                  type="number"
+                  value={techPercent}
+                  onChange={e => setTechPercent(e.target.value)}
+                  placeholder="60"
+                  min="0" max="100"
+                />
+              </Field>
+              <Field label="Behavioral">
+                <StyledInput
+                  type="number"
+                  value={behavPercent}
+                  onChange={e => setBehavPercent(e.target.value)}
+                  placeholder="20"
+                  min="0" max="100"
+                />
+              </Field>
+              <Field label="HR">
+                <StyledInput
+                  type="number"
+                  value={hrPercent}
+                  onChange={e => setHrPercent(e.target.value)}
+                  placeholder="20"
+                  min="0" max="100"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
+            <ToggleChip
+              id="recordingEnabled"
+              label="Enable Audio Recording"
+              checked={recordingEnabled}
+              onChange={setRecordingEnabled}
+            />
+            <ToggleChip
+              id="transcriptEnabled"
+              label="Enable Transcript Generation"
+              checked={transcriptEnabled}
+              onChange={setTranscriptEnabled}
+            />
+          </div>
+        </Panel>
+      )}
 
       {/* ════════════════════════════════
           PANEL 2 — Timing & Scheduling

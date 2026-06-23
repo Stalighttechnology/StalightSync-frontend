@@ -4,13 +4,15 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { apiFetch, getCurrentUser } from '@/lib/api'
+// import { getDeviceDetails } from '@/lib/utils'
+import GeminiSettingsCard from '@/components/common/GeminiSettingsCard'
 import {
   User, Mail, Shield, Lock, CalendarDays,
   Camera, Eye, EyeOff, KeyRound,
   ShieldCheck, Phone, Globe, GraduationCap,
-  Clock, Activity, FileText, Check, Edit2, X, Laptop
+  Clock, Activity, FileText, Check, Edit2, X, Laptop, Bot, TestTube
 } from 'lucide-react'
-import { apiFetch, getCurrentUser } from '@/lib/api'
 
 const Linkedin = ({ className, ...props }: { className?: string } & React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -70,6 +72,8 @@ function getDeviceDetails(): string {
 
   return `${os} (${browser})`
 }
+
+
 
 /* ── Info Row ───────────────────────────────────────────────────── */
 const InfoRow = ({
@@ -245,6 +249,12 @@ const AdminProfileTab = () => {
   })
   const [changingPassword, setChangingPassword] = useState(false)
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
+
+  // Gemini Settings State (Moved to GeminiSettingsCard, but keeping basic state for any dependencies if needed, or remove them)
+  const [geminiKey, setGeminiKey] = useState('')
+  const [isValidatingKey, setIsValidatingKey] = useState(false)
+  const [keyLastValidatedAt, setKeyLastValidatedAt] = useState<string | null>(null)
+  const [recordingRetentionDays, setRecordingRetentionDays] = useState('30')
 
   const [isEditing, setIsEditing] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -511,6 +521,8 @@ const AdminProfileTab = () => {
     }
   }
 
+  // handleValidateGeminiKey logic moved to GeminiSettingsCard
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
@@ -524,6 +536,7 @@ const AdminProfileTab = () => {
 
   const tabItems = [
     'Details',
+    ...(['admin', 'batch_admin'].includes(userData?.role) ? ['Organization Settings'] : []),
     ...(userData?.role === 'admin' ? ['Other', 'Login Activity'] : [])
   ]
 
@@ -780,6 +793,11 @@ const AdminProfileTab = () => {
               </div>
             )}
 
+            {/* Organization Settings Tab */}
+            {activeSubTab === 'Organization Settings' && ['admin', 'batch_admin'].includes(userData?.role) && (
+              <GeminiSettingsCard />
+            )}
+
             {/* Other Tab */}
             {activeSubTab === 'Other' && (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
@@ -817,7 +835,7 @@ const AdminProfileTab = () => {
             )}
 
             {/* Login Activity Tab */}
-            {activeSubTab === 'Login Activity' && (
+            {userData?.role === 'admin' && activeSubTab === 'Login Activity' && (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                 <SectionHeading icon={ShieldCheck} title="Permissions & System Details" />
                 <div className="space-y-0">
@@ -844,6 +862,20 @@ const AdminProfileTab = () => {
                     pill
                     accent
                   />
+                </div>
+              </div>
+            )}
+
+            {/* Other Tab */}
+            {userData?.role === 'admin' && activeSubTab === 'Other' && (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <SectionHeading icon={Globe} title="Organization Configuration" />
+                <div className="space-y-4">
+                  <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700/60">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                      Additional settings will be added here.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}

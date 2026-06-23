@@ -65,6 +65,11 @@ const CompleteProfile = () => {
   const [imageError, setImageError] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
 
+  // Gemini Settings
+  const [geminiKey, setGeminiKey] = useState("");
+  const [isValidatingKey, setIsValidatingKey] = useState(false);
+  const [keyLastValidatedAt, setKeyLastValidatedAt] = useState<string | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -98,6 +103,10 @@ const CompleteProfile = () => {
           };
           setFormData(normalizedProfile);
           const currentUser = await getCurrentUser();
+          if (currentUser?.api_key_last_validated_at) {
+            setKeyLastValidatedAt(new Date(currentUser.api_key_last_validated_at).toLocaleString());
+          }
+          if (data.interviewStats) setInterviewStats(data.interviewStats);
           setUserData({ ...currentUser, ...data.profile });
           if (currentUser?.batch?.id) {
             const batchRes = await apiFetch(`/batches/${currentUser.batch.id}/`);
@@ -228,6 +237,33 @@ const CompleteProfile = () => {
       toast.error("Error uploading resume.");
     } finally {
       setUploadingResume(false);
+    }
+  };
+
+  const handleValidateGeminiKey = async () => {
+    if (!geminiKey.trim()) {
+      toast.error('Please enter a Gemini API Key to validate.');
+      return;
+    }
+    setIsValidatingKey(true);
+    try {
+      const res = await apiFetch('/api/gemini/validate-key/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: geminiKey, context: 'student' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'API Key successfully validated and saved!');
+        setKeyLastValidatedAt(new Date().toLocaleString());
+        setGeminiKey(''); // clear input after saving
+      } else {
+        toast.error(data.message || 'Invalid API Key.');
+      }
+    } catch (err) {
+      toast.error('Error validating API key.');
+    } finally {
+      setIsValidatingKey(false);
     }
   };
 
@@ -1021,6 +1057,57 @@ const CompleteProfile = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Personal AI Integration Section */}
+              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md mt-6">
+                <CardHeader className="pb-3 flex flex-row items-center gap-3">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Personal AI Integration</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-2">
+                  <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-medium">
+                    Connect your personal Google Gemini API Key to enable AI-powered "Learn &amp; Practice" Mock Interviews. Assigned interviews will use your organization's key.
+                  </p>
+                  
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-bold text-slate-500 dark:text-slate-400">Gemini API Key</Label>
+                      <div className="flex gap-3">
+                        <Input
+                          type="password"
+                          placeholder="AIzaSy..."
+                          value={geminiKey}
+                          onChange={(e) => setGeminiKey(e.target.value)}
+                          className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                        />
+                        <Button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleValidateGeminiKey();
+                          }}
+                          disabled={isValidatingKey || !geminiKey.trim()}
+                          className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl h-10 px-5 font-bold shadow-md transition-all disabled:opacity-50"
+                        >
+                          {isValidatingKey ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            "Validate & Save"
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {keyLastValidatedAt && (
+                      <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span className="font-semibold text-xs">Last Validated: {keyLastValidatedAt}</span>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Bottom Actions Form Submissions */}

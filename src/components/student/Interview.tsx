@@ -7,6 +7,7 @@ import CodingInterview from '@/components/student/interview/CodingInterview';
 import ChatInterview from '@/components/student/interview/ChatInterview';
 import AptitudeInterview from '@/components/student/interview/AptitudeInterview';
 import Interview from '@/components/student/interview/interview';
+import LiveVoiceInterview from '@/components/student/LiveVoiceInterview';
 import { ProctoringWrapper } from '@/components/proctoring';
 
 const InterviewPage = () => {
@@ -105,7 +106,15 @@ const InterviewPage = () => {
     return <ChatInterview interviewId={id} />;
   }
 
-  // Default to the new consolidated Interview component
+  if (normalizedType.includes('voice') || normalizedType === 'live voice interview') {
+    return (
+      <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked}>
+        <LiveVoiceInterview />
+      </ProctoringWrapper>
+    );
+  }
+
+  // Default to the old legacy Interview component for backward compatibility
   return <Interview interviewData={{
     id: id!,
     name: data?.name || 'Interview Session',

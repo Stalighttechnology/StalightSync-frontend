@@ -15,6 +15,7 @@ import {
   Briefcase, Users, Phone, Mail, Map, Globe
 } from "lucide-react";
 import { toast } from "sonner";
+import GeminiSettingsCard from "@/components/common/GeminiSettingsCard";
 
 interface CompanyProfileData {
   id?: string;
@@ -679,6 +680,9 @@ export default function CompanyProfile() {
               </form>
             </CardContent>
           </Card>
+
+          {/* AI Voice Interview Integration */}
+          <GeminiSettingsCard />
         </div>
       </div>
     </div>

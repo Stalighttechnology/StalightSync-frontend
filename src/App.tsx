@@ -27,6 +27,7 @@ import Interview from '@/components/student/Interview'
 import InterviewCoding from '@/components/student/InterviewCoding'
 import InterviewAptitude from '@/components/student/InterviewAptitude'
 import InterviewGemini from '@/components/student/InterviewGemini'
+import LiveVoiceInterview from '@/components/student/LiveVoiceInterview'
 import AdminDashboard from '@/components/admin/Dashboard'
 import AdminAssignInterview from '@/components/admin/AssignInterview'
 import AdminBatchManagement from '@/components/admin/BatchManagement'
@@ -118,6 +119,7 @@ function App(): ReactElement {
           <Route path="/interview/:id/coding" element={<InterviewCoding />} />
           <Route path="/interview/:id/aptitude" element={<InterviewAptitude />} />
           <Route path="/interview/:id/gemini" element={<InterviewGemini />} />
+          <Route path="/interview/:id/live-voice" element={<LiveVoiceInterview />} />
         </Route>
         <Route
           path="/admin"
