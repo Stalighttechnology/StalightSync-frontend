@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
-import { Check, Sun, Moon } from 'lucide-react'
+import { Check, Sun, Moon, Laptop } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -569,6 +569,12 @@ export default function CodingProblemPage() {
                 {/* IDE Header */}
                 <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 select-none shrink-0 border-b ${isLightMode ? 'bg-slate-100 border-slate-300' : 'bg-slate-900 border-slate-800'}`}>
                   <div className="flex items-center gap-3">
+                    {/* macOS Window Controls */}
+                    <div className="flex items-center gap-1.5 mr-2 shrink-0">
+                      <span className="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e] block shrink-0" />
+                      <span className="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dfa123] block shrink-0" />
+                      <span className="w-3 h-3 rounded-full bg-[#27c93f] border border-[#1aab29] block shrink-0" />
+                    </div>
                     {/* Language Selector */}
                     <Select value={language} onValueChange={(value) => setLanguage(value as SupportedExecutionLanguage)}>
                       <SelectTrigger className={`w-32 font-bold text-xs h-8 focus:ring-0 focus:outline-none ${isLightMode ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-slate-950 border-slate-800 text-slate-200'}`}>
@@ -627,9 +633,10 @@ export default function CodingProblemPage() {
                       variant="ghost" 
                       size="sm"
                       onClick={() => setIsFullscreen(!isFullscreen)}
-                      className={`text-xs font-bold px-3 h-8 border rounded-lg cursor-pointer ${isLightMode ? 'text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border-slate-300' : 'text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 border-slate-800/60'}`}
+                      className={`text-xs font-bold px-3 h-8 border rounded-lg cursor-pointer flex items-center gap-1.5 ${isLightMode ? 'text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border-slate-300' : 'text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 border-slate-800/60'}`}
                     >
-                      {isFullscreen ? 'Exit Fullscreen' : '💻 Fullscreen'}
+                      <Laptop className="w-3.5 h-3.5" />
+                      <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
                     </Button>
                   </div>
                 </div>
@@ -661,13 +668,14 @@ export default function CodingProblemPage() {
                   {/* If fullscreen, render the output drawer directly inside the split editor pane */}
                   {isFullscreen && (
                     <div className={`w-[35%] border-l flex flex-col h-full shrink-0 ${isLightMode ? 'border-slate-300 bg-white' : 'border-slate-800 bg-slate-950'}`}>
-                      <div className={`px-4 py-2.5 border-b flex items-center justify-between shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300' : 'bg-slate-900 border-slate-800'}`}>
-                        <span className={`text-[10px] font-black uppercase tracking-widest ${isLightMode ? 'text-slate-500' : 'text-slate-400'}`}>Execution Output</span>
-                        <div className="flex gap-1.5">
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                      <div className={`px-4 py-2.5 border-b flex items-center gap-3 shrink-0 ${isLightMode ? 'bg-slate-100 border-slate-300' : 'bg-slate-900 border-slate-800'}`}>
+                        {/* macOS Window Controls */}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56] border border-[#e0443e] block shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] border border-[#dfa123] block shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f] border border-[#1aab29] block shrink-0" />
                         </div>
+                        <span className={`text-[10px] font-black uppercase tracking-widest ${isLightMode ? 'text-slate-500' : 'text-slate-400'}`}>Execution Output</span>
                       </div>
                       <pre className={`p-4 text-xs font-mono whitespace-pre-wrap break-words overflow-y-auto flex-1 leading-relaxed ${isLightMode ? 'bg-white text-slate-800' : 'bg-slate-950 text-slate-100'}`}>
                         {output.split('\n').map((line, i) => {
@@ -739,11 +747,14 @@ export default function CodingProblemPage() {
             {!isFullscreen && (
               <Card className="rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden shadow-md">
                 <div className="bg-slate-900 dark:bg-slate-950 px-5 py-3 border-b border-slate-150 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">Execution Output</span>
-                  <div className="flex gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                  <div className="flex items-center gap-3">
+                    {/* macOS Window Controls */}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56] border border-[#e0443e] block shrink-0" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] border border-[#dfa123] block shrink-0" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f] border border-[#1aab29] block shrink-0" />
+                    </div>
+                    <span className="text-xs font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">Execution Output</span>
                   </div>
                 </div>
                 <CardContent className="p-0 bg-slate-950">
