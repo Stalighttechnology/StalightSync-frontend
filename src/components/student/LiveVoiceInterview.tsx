@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Loader2, Mic, MicOff, Send, PlayCircle, StopCircle, User, Bot, AlertCircle, Check } from "lucide-react";
 import { authenticatedFetch } from "@/lib/api";
+import { useProctoringContext } from "@/components/proctoring";
 
 // Microphone Status Enum
 type MicStatus = "listening" | "processing" | "speaking" | "blocked" | "idle";
@@ -21,10 +22,10 @@ interface LiveVoiceInterviewProps {
 export default function LiveVoiceInterview({ isMock = false }: LiveVoiceInterviewProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const proctoring = useProctoringContext();
 
   const [isStarted, setIsStarted] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
-  const [isCompleted, setIsCompleted] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [micStatus, setMicStatus] = useState<MicStatus>("idle");
   const [currentQuestion, setCurrentQuestion] = useState<string>("Waiting to start...");
@@ -279,8 +280,8 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     }
   };
 
-  const handleEndInterview = async () => {
-    if (!window.confirm("Are you sure you want to end the interview?")) return;
+  const handleEndInterview = async (autoSubmit?: boolean) => {
+    if (!autoSubmit && !window.confirm("Are you sure you want to end the interview?")) return;
 
     try {
       setIsEnding(true);
@@ -305,7 +306,8 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to end interview");
 
-      setIsCompleted(true);
+      proctoring.completeSession();
+      navigate(`/interview-history`);
     } catch (err: any) {
       setError(err.message);
       setIsEnding(false);
@@ -345,28 +347,22 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     }
   };
 
+  useEffect(() => {
+    proctoring.registerAutoSubmitHandler?.(async (autoSubmit?: boolean) => {
+      if (sessionId) {
+        await handleEndInterview(true);
+      } else {
+        proctoring.completeSession();
+        navigate(`/interview-history`);
+      }
+    });
+    return () => proctoring.registerAutoSubmitHandler?.(null);
+  }, [proctoring, sessionId]); // handleEndInterview uses state, but it's simpler to just inline.
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 md:p-8 flex flex-col items-center">
       <div className="w-full max-w-4xl space-y-6">
         
-        {isCompleted ? (
-          <Card className="border-0 shadow-lg text-center py-12">
-            <CardContent className="space-y-6 flex flex-col items-center">
-              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
-                <Check className="w-8 h-8" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Interview Completed!</h2>
-                <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                  Your interview has been successfully submitted. The AI evaluation is currently processing. You may safely leave this page.
-                </p>
-              </div>
-              <Button onClick={() => navigate('/interview-history')} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white mt-4">
-                View Interview History
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
           <>
             {/* Header */}
             <div className="flex items-center justify-between">
@@ -505,10 +501,8 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                   </p>
                 </div>
               </CardContent>
-              </Card>
-            </div>
-          )}
-          </>
+            </Card>
+          </div>
         )}
       </div>
     </div>
