@@ -465,3 +465,8 @@ html {
   pointer-events: auto !important;
   overflow: auto !important;
 }
+
+body[data-scroll-locked] {
+  margin-right: 0px !important;
+  padding-right: 0px !important;
+}
