@@ -487,7 +487,8 @@ const CompleteProfile = () => {
                         name="roll_number"
                         value={formData.roll_number}
                         onChange={handleChange}
-                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                        disabled
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed] disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="e.g. 1AM22CI062"
                       />
                     </div>
@@ -498,7 +499,8 @@ const CompleteProfile = () => {
                         name="branch"
                         value={formData.branch}
                         onChange={handleChange}
-                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                        disabled
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed] disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="e.g. Computer Science"
                       />
                     </div>
@@ -510,7 +512,8 @@ const CompleteProfile = () => {
                           name="semester"
                           value={formData.semester}
                           onChange={e => setFormData({ ...formData, semester: e.target.value })}
-                          className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-[#7c3aed] dark:text-white"
+                          disabled
+                          className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-[#7c3aed] dark:text-white disabled:opacity-70 disabled:cursor-not-allowed"
                         >
                           <option value="">Select</option>
                           {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
@@ -525,7 +528,8 @@ const CompleteProfile = () => {
                           name="section"
                           value={formData.section}
                           onChange={handleChange}
-                          className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                          disabled
+                          className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed] disabled:opacity-70 disabled:cursor-not-allowed"
                           placeholder="e.g. A"
                         />
                       </div>
@@ -537,7 +541,7 @@ const CompleteProfile = () => {
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed] disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="10-digit number"
                       />
                     </div>

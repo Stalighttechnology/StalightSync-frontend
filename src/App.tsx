@@ -41,7 +41,7 @@ import CompanyAssessmentResults from '@/components/company/CompanyAssessmentResu
 import BatchAdminCreateInterview from '@/components/batch-admin/CreateInterview'
 import BatchAdminManageInterviews from '@/components/batch-admin/ManageInterviews'
 import BatchAdminManageStudents from '@/components/batch-admin/ManageStudents'
-import BatchAdminProfile from '@/components/batch-admin/Profile'
+import BatchAdminProfile from '@/components/admin/Profile'
 import CompanyRequest from "@/components/common/CompanyRequest";
 import CompanyDashboard from "@/components/company/Profile";
 import CompanyCandidates from "@/components/company/Candidates";

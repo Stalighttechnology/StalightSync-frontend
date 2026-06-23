@@ -955,7 +955,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           const totalChallenges = interviewData?.challenges?.length || 0;
           const normalizedScores = Array.from({ length: totalChallenges }, (_, index) => finalScores[index] ?? 0);
           const overallScore = calculateOverallScore(normalizedScores);
-          await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore }, true, 'user_exited', true);
+          await handleInterviewComplete({ scores: normalizedScores, averageScore: overallScore, passed: overallScore >= 70, totalScore: overallScore });
         }} 
       />
     </div>

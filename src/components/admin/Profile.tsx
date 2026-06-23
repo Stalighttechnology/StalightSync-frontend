@@ -321,6 +321,7 @@ const AdminProfileTab = () => {
             setUserData(freshData)
             if (typeof window !== 'undefined') {
               localStorage.setItem('user_data', JSON.stringify(freshData))
+              window.dispatchEvent(new Event('user_data_updated'))
             }
           }
         } catch (fetchError) {
@@ -372,6 +373,7 @@ const AdminProfileTab = () => {
             parsed.image = profileDetails.photoUrl
             localStorage.setItem('user_data', JSON.stringify(parsed))
             window.dispatchEvent(new Event('user_data:updated'))
+            window.dispatchEvent(new Event('user_data_updated'))
           } catch (e) {
             console.error(e)
           }
@@ -522,8 +524,7 @@ const AdminProfileTab = () => {
 
   const tabItems = [
     'Details',
-    'Other',
-    'Login Activity'
+    ...(userData?.role === 'admin' ? ['Other', 'Login Activity'] : [])
   ]
 
   return (
@@ -751,7 +752,7 @@ const AdminProfileTab = () => {
                 </div>
 
                 {/* Organization Information */}
-                {userData?.org && (
+                {userData?.org && userData?.role === 'admin' && (
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                     <SectionHeading icon={ShieldCheck} title="Organization Information" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
