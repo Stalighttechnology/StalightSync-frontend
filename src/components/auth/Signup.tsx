@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { persistAuth, getDefaultRedirectPath } from '@/context/AuthContext'
-import AuthIllustration from './AuthIllustration'
+const AuthIllustration = lazy(() => import('./AuthIllustration'))
 
 declare global {
   interface Window {
@@ -271,7 +272,9 @@ const Signup = () => {
 
           <div className="relative z-10 w-full max-w-[85%] h-full flex items-center justify-center p-6">
             <div className="w-full max-h-full flex items-center justify-center">
-              <AuthIllustration />
+              <Suspense fallback={<div className="w-[400px] h-[400px] bg-white/5 animate-pulse rounded-full" />}>
+                <AuthIllustration />
+              </Suspense>
             </div>
           </div>
         </section>
@@ -286,8 +289,10 @@ const Signup = () => {
 
             {/* Mobile Illustration */}
             <div className="mb-4 flex justify-center lg:hidden">
-              <div className="w-[160px]">
-                <AuthIllustration />
+              <div className="w-[160px] h-[160px]">
+                <Suspense fallback={<div className="w-[160px] h-[160px] bg-slate-100 animate-pulse rounded-full" />}>
+                  <AuthIllustration />
+                </Suspense>
               </div>
             </div>
 

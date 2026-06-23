@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { useAuth, getDefaultRedirectPath } from '@/context/AuthContext'
-import AuthIllustration from './AuthIllustration'
+
+const AuthIllustration = lazy(() => import('./AuthIllustration'))
 
 const API_BASE =
   (import.meta as any)?.env?.VITE_API_URL ||
@@ -96,10 +98,10 @@ const Login = () => {
           <div className="absolute bottom-[-150px] left-[-100px] h-[400px] w-[400px] rounded-full bg-white/5"></div>
 
           {/* Illustration Container */}
-          <div className="relative z-10 w-full max-w-[85%] h-full flex items-center justify-center p-6">
-            <div className="w-full max-h-full flex items-center justify-center">
+          <div className="relative z-10 w-full max-w-md p-8">
+            <Suspense fallback={<div className="w-[400px] h-[400px] bg-white/5 animate-pulse rounded-full" />}>
               <AuthIllustration />
-            </div>
+            </Suspense>
           </div>
         </section>
 
@@ -113,8 +115,10 @@ const Login = () => {
 
             {/* Mobile Image */}
             <div className="mb-4 flex justify-center lg:hidden">
-              <div className="w-[160px]">
-                <AuthIllustration />
+              <div className="w-[160px] h-[160px]">
+                <Suspense fallback={<div className="w-[160px] h-[160px] bg-slate-100 animate-pulse rounded-full" />}>
+                  <AuthIllustration />
+                </Suspense>
               </div>
             </div>
 
