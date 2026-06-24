@@ -320,7 +320,6 @@ export default function MockInterviewPage() {
                       <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                         <tr>
                           <th className="px-6 py-4">Interview</th>
-                          <th className="px-6 py-4">Role</th>
                           <th className="px-6 py-4">Date</th>
                           <th className="px-6 py-4 text-center">Score</th>
                           <th className="px-6 py-4 text-center">Status</th>
@@ -334,7 +333,6 @@ export default function MockInterviewPage() {
                               <div className="font-semibold text-slate-900">{item.name}</div>
                               <div className="text-xs text-slate-500 mt-1">{item.questions_count} Questions</div>
                             </td>
-                            <td className="px-6 py-4 text-slate-600 font-medium">{item.role}</td>
                             <td className="px-6 py-4 text-slate-500">
                               {new Date(item.created_at).toLocaleDateString()}
                             </td>

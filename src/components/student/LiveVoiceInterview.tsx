@@ -33,6 +33,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   const [currentQuestion, setCurrentQuestion] = useState<string>("Waiting to start...");
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const [inputText, setInputText] = useState("");
+  const [interimText, setInterimText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const [totalQuestions, setTotalQuestions] = useState<number>(0);
@@ -47,6 +48,11 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const micStatusRef = useRef<MicStatus>("idle");
+
+  useEffect(() => {
+    micStatusRef.current = micStatus;
+  }, [micStatus]);
 
   useEffect(() => {
     // Scroll to bottom of transcript
@@ -68,20 +74,35 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         
         recognitionRef.current.onresult = (event: any) => {
           let finalTranscript = '';
+          let currentInterim = '';
           for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) {
               finalTranscript += event.results[i][0].transcript;
+            } else {
+              currentInterim += event.results[i][0].transcript;
             }
           }
           if (finalTranscript) {
              setInputText(prev => (prev ? prev + " " : "") + finalTranscript.trim());
           }
+          setInterimText(currentInterim);
         };
 
         recognitionRef.current.onerror = (event: any) => {
           console.error("Speech recognition error", event.error);
           if (event.error === 'not-allowed') {
             setMicStatus('blocked');
+          }
+        };
+
+        // Automatically restart if it stops unexpectedly
+        recognitionRef.current.onend = () => {
+          if (micStatusRef.current === "listening") {
+            try {
+              recognitionRef.current.start();
+            } catch (e) {
+              console.error("Failed to auto-restart recognition", e);
+            }
           }
         };
       }
@@ -279,14 +300,16 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   };
 
   const handleSendMessage = async () => {
-    if (!inputText.trim()) return;
+    const fullText = (inputText + " " + interimText).trim();
+    if (!fullText) return;
 
     if (recognitionRef.current) {
       try { recognitionRef.current.stop(); } catch(e) {}
     }
 
-    const userMessage = inputText.trim();
+    const userMessage = fullText;
     setInputText("");
+    setInterimText("");
     
     // Add User message to transcript optimistically
     setTranscript((prev) => [
@@ -353,15 +376,6 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       // Upload audio first (this also stops the microphone)
       await stopRecordingAndUpload();
 
-      // Exit fullscreen if active
-      if (document.fullscreenElement) {
-        try {
-          await document.exitFullscreen();
-        } catch (err) {
-          console.error("Failed to exit fullscreen", err);
-        }
-      }
-
       const res = await authenticatedFetch(`/interviews/live/end/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -371,7 +385,18 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to end interview");
 
+      // Complete session BEFORE exiting fullscreen to avoid false violations
       proctoring.completeSession();
+
+      // Exit fullscreen if active
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch (err) {
+          console.error("Failed to exit fullscreen", err);
+        }
+      }
+
       toast.success("Interview completed! Your report is being generated.");
       navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
     } catch (err: any) {
@@ -402,6 +427,9 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         try { recognitionRef.current.stop(); } catch(e) {}
       }
       setMicStatus("idle");
+      if ((inputText + " " + interimText).trim()) {
+        handleSendMessage();
+      }
     } else if (micStatus === "idle" || micStatus === "speaking") {
       if (synthesisRef.current) {
         synthesisRef.current.cancel(); // stop AI speaking
@@ -413,6 +441,17 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     }
   };
 
+  // Auto-submit after 1.5 seconds of silence
+  useEffect(() => {
+    const combinedLength = (inputText + " " + interimText).trim().length;
+    if (micStatus === "listening" && combinedLength > 0) {
+      const timeoutId = setTimeout(() => {
+        handleSendMessage();
+      }, 1500);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [inputText, interimText, micStatus]);
+
   useEffect(() => {
     proctoring.registerAutoSubmitHandler?.(async (autoSubmit?: boolean) => {
       if (sessionId) {
@@ -423,6 +462,15 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         
         await stopRecordingAndUpload();
 
+        await authenticatedFetch(`/interviews/live/end/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId }),
+        }).catch(console.error);
+        
+        // Complete session BEFORE exiting fullscreen
+        proctoring.completeSession();
+
         if (document.fullscreenElement) {
           try {
             await document.exitFullscreen();
@@ -430,13 +478,6 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
             console.error("Failed to exit fullscreen", err);
           }
         }
-        await authenticatedFetch(`/interviews/live/end/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: sessionId }),
-        }).catch(console.error);
-        
-        proctoring.completeSession();
         toast.success("Interview completed! Your report is being generated.");
         navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
       } else {
@@ -527,41 +568,32 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                 <div className="flex w-full flex-col space-y-3">
                   {!allCompleted ? (
                     <>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 justify-center w-full">
                         <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className={`shrink-0 rounded-full w-10 h-10 ${micStatus === 'listening' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100 hover:text-red-600' : 'bg-slate-100 text-slate-500 border-transparent hover:bg-slate-200 hover:text-slate-700'}`}
-                      onClick={handleMicToggle}
-                      title={micStatus === 'listening' ? "Mute Microphone" : "Unmute Microphone"}
-                      disabled={allCompleted}
-                    >
-                      {micStatus === 'listening' ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-                    </Button>
-                    <input
-                      type="text"
-                      value={inputText}
-                      onChange={(e) => setInputText(e.target.value)}
-                      onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                      placeholder={allCompleted ? "Interview completed. Please submit." : "Type your answer or speak into the microphone..."}
-                      className="flex-1 bg-slate-100 dark:bg-slate-900 border-0 focus:ring-2 focus:ring-[#9333ea] rounded-xl px-4 py-2.5 text-sm"
-                      disabled={micStatus === "processing" || allCompleted}
-                    />
-                    <Button 
-                      onClick={handleSendMessage} 
-                      disabled={!inputText.trim() || micStatus === "processing" || allCompleted}
-                      className="bg-[#9333ea] hover:bg-[#7e22ce] text-white rounded-xl px-4 py-2.5 h-auto shrink-0"
-                    >
-                      {micStatus === "processing" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-                      Send
-                    </Button>
-                  </div>
-                      {micStatus === 'listening' && (
-                        <p className="text-[10px] font-medium text-emerald-600 animate-pulse px-12">
-                          Listening to your answer... Click Send when you are done.
-                        </p>
-                      )}
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className={`shrink-0 rounded-full w-14 h-14 shadow-md transition-all duration-300 ${micStatus === 'listening' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100 hover:text-red-600 scale-110' : 'bg-slate-100 text-slate-500 border-transparent hover:bg-slate-200 hover:text-slate-700'}`}
+                          onClick={handleMicToggle}
+                          title={micStatus === 'listening' ? "Stop Speaking & Submit" : "Start Speaking"}
+                          disabled={allCompleted || micStatus === "processing"}
+                        >
+                          {micStatus === 'listening' ? <Mic className="w-6 h-6 animate-pulse" /> : <MicOff className="w-6 h-6" />}
+                        </Button>
+                      </div>
+                      
+                      <div className="text-center min-h-[20px]">
+                        {micStatus === 'listening' && (inputText + " " + interimText).trim().length > 0 && (
+                           <p className="text-xs font-medium text-slate-500 italic">
+                             Heard: "{(inputText + " " + interimText).trim().length > 80 ? (inputText + " " + interimText).trim().substring(0, 80) + '...' : (inputText + " " + interimText).trim()}"
+                           </p>
+                        )}
+                        {micStatus === 'listening' && (inputText + " " + interimText).trim().length === 0 && (
+                          <p className="text-xs font-medium text-emerald-600 animate-pulse">
+                            Listening to your answer... Stop speaking to auto-submit.
+                          </p>
+                        )}
+                      </div>
                     </>
                   ) : (
                     <div className="flex flex-col items-center justify-center p-4">
