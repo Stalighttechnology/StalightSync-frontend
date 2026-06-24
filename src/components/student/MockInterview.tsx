@@ -427,29 +427,63 @@ export default function MockInterviewPage() {
 
                 {selectedReport.report ? (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
-                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Communication</div>
-                        <div className="text-2xl font-bold text-slate-800">{selectedReport.communication_score}%</div>
-                      </div>
-                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
-                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Technical</div>
-                        <div className="text-2xl font-bold text-slate-800">{selectedReport.technical_score}%</div>
-                      </div>
-                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
-                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Behavioral</div>
-                        <div className="text-2xl font-bold text-slate-800">{selectedReport.behavioral_score}%</div>
-                      </div>
-                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
-                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">HR</div>
-                        <div className="text-2xl font-bold text-slate-800">{selectedReport.hr_score}%</div>
-                      </div>
-                    </div>
+                    {/* Score Cards */}
+                    {(() => {
+                      const overall = selectedReport.overall_score ?? (() => {
+                        const vals = [selectedReport.communication_score, selectedReport.technical_score, selectedReport.behavioral_score, selectedReport.hr_score].filter((v): v is number => v !== null && v !== undefined);
+                        return vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+                      })();
+
+                      const scoreValueColor = (s: number | null | undefined): string => {
+                        if (s === null || s === undefined) return 'text-slate-400';
+                        if (s >= 80) return 'text-emerald-600';
+                        if (s >= 60) return 'text-blue-600';
+                        if (s >= 40) return 'text-orange-500';
+                        return 'text-rose-600';
+                      };
+
+                      const overallValueColor = scoreValueColor(overall);
+
+                      const categories = [
+                        { label: 'Communication', value: selectedReport.communication_score },
+                        { label: 'Technical', value: selectedReport.technical_score },
+                        { label: 'Behavioral', value: selectedReport.behavioral_score },
+                        { label: 'HR', value: selectedReport.hr_score },
+                      ];
+
+                      return (
+                        <div className="space-y-3">
+                          {/* Overall Score card */}
+                          <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+                            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Overall Score</div>
+                            <div className={`text-4xl font-black mb-2 ${overallValueColor}`}>
+                              {overall !== null && overall !== undefined ? `${overall}%` : '--'}
+                            </div>
+                            {selectedReport.ai_recommendation && (
+                              <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-[#1d243c] border border-slate-200">
+                                {selectedReport.ai_recommendation}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Category score cards */}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            {categories.map(({ label, value }) => (
+                              <div key={label} className="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm min-w-0">
+                                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1 truncate">{label}</div>
+                                <div className={`text-xl font-bold ${scoreValueColor(value)}`}>
+                                  {value !== null && value !== undefined ? `${value}%` : '--'}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                      <div className="bg-slate-50 px-5 py-3 border-b border-slate-100 font-semibold text-slate-800 flex justify-between items-center">
+                      <div className="bg-slate-50 px-5 py-3 border-b border-slate-100 font-semibold text-slate-800">
                         Analysis Summary
-                        <Badge variant="outline" className="bg-white">{selectedReport.ai_recommendation}</Badge>
                       </div>
                       <div className="p-5">
                         <p className="text-sm text-slate-600 leading-relaxed mb-6">

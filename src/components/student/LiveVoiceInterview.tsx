@@ -59,7 +59,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   useEffect(() => {
     if (typeof window !== "undefined") {
       synthesisRef.current = window.speechSynthesis;
-      const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       
       if (SpeechRecognition) {
         recognitionRef.current = new SpeechRecognition();
@@ -101,6 +101,16 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      // Pre-load voices on component mount
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
+
   const speakText = (text: string) => {
     if (!synthesisRef.current) return;
     
@@ -108,7 +118,21 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     synthesisRef.current.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    
+    const voices = window.speechSynthesis.getVoices();
+
+    const selectedVoice =
+      voices.find(v => v.name.includes('George')) ||
+      voices[0];
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    utterance.lang = selectedVoice?.lang || 'en-GB';
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
     utterance.onstart = () => {
       setMicStatus("speaking");
       if (recognitionRef.current) {

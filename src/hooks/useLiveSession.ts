@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { ConnectionState } from '../lib/types';
 import { apiFetch } from '../lib/api';
 
@@ -14,11 +14,33 @@ export const useLiveSession = (onMessage?: (message: string, isUser: boolean) =>
   const sessionIdRef = useRef<string | null>(null);
   const connectingRef = useRef<boolean>(false);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
+
   const speak = async (text: string) => {
     try {
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
+        const voices = window.speechSynthesis.getVoices();
+
+        const selectedVoice =
+          voices.find(v => v.name.includes('George')) ||
+          voices[0];
+
+        if (selectedVoice) {
+          utter.voice = selectedVoice;
+        }
+
+        utter.lang = selectedVoice?.lang || 'en-GB';
+        utter.rate = 0.9;
+        utter.pitch = 1;
+        utter.volume = 1;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utter);
       }

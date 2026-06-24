@@ -423,9 +423,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
       if (levelPercent > NOISE_THRESHOLD && now - noiseCooldownRef.current > NOISE_COOLDOWN_MS) {
         noiseCooldownRef.current = now;
-        if (type !== 'voice') {
-          proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
-        }
+        proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
       }
 
       animationFrameRef.current = requestAnimationFrame(sampleNoise);
@@ -523,9 +521,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         const lastViolation = multipleFaceTriggeredRef.current || multipleFaceStartRef.current;
         if (now - lastViolation >= 5000) {
           multipleFaceTriggeredRef.current = now;
-          if (type !== 'voice') {
-            proctor.recordViolation(ViolationType.MULTIPLE_FACES);
-          }
+          proctor.recordViolation(ViolationType.MULTIPLE_FACES);
         }
       } else {
         multipleFaceStartRef.current = null;
@@ -540,9 +536,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         const lastViolation = noFaceTriggeredRef.current || noFaceStartRef.current;
         if (now - lastViolation >= 5000) {
           noFaceTriggeredRef.current = now;
-          if (type !== 'voice') {
-            proctor.recordViolation(ViolationType.NO_FACE);
-          }
+          proctor.recordViolation(ViolationType.NO_FACE);
         }
       } else {
         noFaceStartRef.current = null;

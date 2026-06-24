@@ -11,12 +11,14 @@ import {
   ArrowUpDown, Trash2, Search, Calendar, Award, ShieldAlert,
   Eye, Shield, AlertTriangle, ShieldCheck, Info, FileText, CheckCircle, X,
   RefreshCw, LogOut, MonitorOff, Clipboard, Volume2, Users, EyeOff, HelpCircle, ListTodo,
-  Building2
+  Building2, XCircle
 } from "lucide-react";
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
+import { VoiceInterviewResultModal } from "@/components/common/VoiceInterviewResultModal";
 import Loader from "@/components/ui/loader";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export type InterviewHistoryType = {
   id: string
@@ -45,22 +47,26 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
   const [localData, setLocalData] = useState<InterviewHistoryType[]>([])
   const [selectedInterview, setSelectedInterview] = useState<InterviewHistoryType | null>(null)
   const [isDetailOpen, setIsDetailOpen] = useState(false)
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false)
+  const [fetchError, setFetchError] = useState(false)
 
   const handleView = async (interview: InterviewHistoryType) => {
+    setSelectedInterview(interview);
+    setFetchError(false);
+    setIsDetailOpen(true);
+    setIsLoadingDetails(true);
     try {
-      const toastId = toast.loading("Loading details...");
       const res = await apiFetch(`/interview/get/${interview.id}/`);
-      toast.dismiss(toastId);
       if (res.ok) {
         const fullInterview = await res.json();
         setSelectedInterview(fullInterview);
-        setIsDetailOpen(true);
       } else {
-        toast.error("Failed to load interview details");
+        setFetchError(true);
       }
     } catch (error) {
-      toast.dismiss();
-      toast.error("An error occurred while loading details");
+      setFetchError(true);
+    } finally {
+      setIsLoadingDetails(false);
     }
   }
 
@@ -69,7 +75,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
   }, [query.data])
 
   useEffect(() => {
-    getCurrentUser().then((user) => {
+    getCurrentUser().then((user: any) => {
       if (user?.id != null) setCurrentUserId(String(user.id))
     })
   }, [])
@@ -145,15 +151,6 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       },
     },
     {
-      accessorKey: "role",
-      header: () => <span className="text-slate-700 dark:text-slate-300 font-bold">Role</span>,
-      cell: ({ row }) => (
-        <span className="px-2.5 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800 rounded-full">
-          {row.getValue("role")}
-        </span>
-      )
-    },
-    {
       accessorKey: "interviewType",
       header: () => <span className="text-slate-700 dark:text-slate-300 font-bold">Type</span>,
       cell: ({ row }) => (
@@ -169,10 +166,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         const type = row.getValue("difficultyLevel")
         return (
           <span className={`px-2.5 py-1 text-xs font-bold rounded-full border inline-flex items-center justify-center ${type === "Easy"
-              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30"
-              : type === "Medium"
-                ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30"
-                : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100/50 dark:border-rose-900/30"
+            ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30"
+            : type === "Medium"
+              ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30"
+              : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100/50 dark:border-rose-900/30"
             }`}>
             {String(type)}
           </span>
@@ -193,7 +190,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
             isNotAttended = fbStr === "Not Attended";
           }
         }
-        
+
         if (isNotAttended) {
           return <span className="text-slate-400 dark:text-slate-500 font-bold uppercase text-[10px] tracking-widest whitespace-nowrap">Not Attended</span>;
         }
@@ -204,10 +201,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         }
         return (
           <span className={`font-extrabold text-sm flex items-center gap-1 ${score >= 80
-              ? "text-emerald-600 dark:text-emerald-400"
-              : score >= 50
-                ? "text-amber-600 dark:text-amber-400"
-                : "text-rose-600 dark:text-rose-400"
+            ? "text-emerald-600 dark:text-emerald-400"
+            : score >= 50
+              ? "text-amber-600 dark:text-amber-400"
+              : "text-rose-600 dark:text-rose-400"
             }`}>
             <Award className="w-4 h-4 opacity-80" />
             {Math.round(score)}%
@@ -221,13 +218,11 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       cell: ({ row }) => (
         <div className="flex items-center gap-1.5 justify-end">
           <Button
-            variant="ghost"
             size="sm"
             onClick={() => handleView(row.original)}
-            className="text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50/50 dark:hover:bg-purple-950/20 rounded-lg transition-colors p-1.5 h-auto w-auto"
-            title="View Details"
+            className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
           >
-            <Eye className="w-4 h-4" />
+            View Result
           </Button>
         </div>
       ),
@@ -322,376 +317,435 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         </>
       )}
 
-      {/* Interview Detail Modal */}
-      <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 dark:text-white">
-          {selectedInterview && (
-            <>
-              <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-5">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                  {/* Left: Company Logo and Name Details */}
-                  <div className="flex items-center gap-4">
-                    {/* Logo container */}
-                    <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 border-2 border-indigo-50 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-md transition-all duration-300 hover:scale-105">
-                      {selectedInterview.companyLogo ? (
-                        <img 
-                          src={selectedInterview.companyLogo} 
-                          alt={selectedInterview.companyName || "Company"} 
-                          className="w-full h-full object-contain p-2"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-tr from-[#6366f1] via-[#8b5cf6] to-[#ec4899] text-white flex flex-col items-center justify-center p-1">
-                          <Building2 className="w-6 h-6 text-white/90 drop-shadow-sm" />
-                          <span className="text-[9px] font-extrabold tracking-wider uppercase opacity-90 mt-0.5">
-                            {(selectedInterview.companyName || "CO").substring(0, 3).toUpperCase()}
-                          </span>
+      {/* ── Voice Interview Modal — matches AssessmentResultModal exactly ── */}
+      {(() => {
+        const isVoiceSelected =
+          (selectedInterview as any)?.interviewType?.toLowerCase().includes('voice') ||
+          (selectedInterview as any)?.interview_type?.toLowerCase().includes('voice') ||
+          (selectedInterview as any)?.interviewType?.toLowerCase().includes('ai');
+        if (!isVoiceSelected || !selectedInterview) return null;
+
+        const vs = (selectedInterview as any)?.voice_scores || null;
+
+        return (
+          <VoiceInterviewResultModal
+            isOpen={isDetailOpen}
+            onOpenChange={setIsDetailOpen}
+            isLoading={isLoadingDetails}
+            fetchError={fetchError}
+            interviewName={selectedInterview.name || 'Voice Interview'}
+            companyName={selectedInterview.companyName || undefined}
+            role={selectedInterview.role || undefined}
+            assignedByName={selectedInterview.assignedByName || undefined}
+            voiceScores={vs}
+          />
+        );
+      })()}
+
+      {/* ── Non-voice Interview Detail Modal (existing design) ── */}
+      {(() => {
+        const isVoiceSelected =
+          (selectedInterview as any)?.interviewType?.toLowerCase().includes('voice') ||
+          (selectedInterview as any)?.interview_type?.toLowerCase().includes('voice') ||
+          (selectedInterview as any)?.interviewType?.toLowerCase().includes('ai');
+        if (isVoiceSelected) return null;
+        return (
+          <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+            <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 dark:text-white">
+              {selectedInterview && (
+                <>
+                  <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-5">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                      {/* Left: Company Logo and Name Details */}
+                      <div className="flex items-center gap-4">
+                        {/* Logo container */}
+                        <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 border-2 border-indigo-50 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-md transition-all duration-300 hover:scale-105">
+                          {selectedInterview.companyLogo ? (
+                            <img
+                              src={selectedInterview.companyLogo}
+                              alt={selectedInterview.companyName || "Company"}
+                              className="w-full h-full object-contain p-2"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-tr from-[#6366f1] via-[#8b5cf6] to-[#ec4899] text-white flex flex-col items-center justify-center p-1">
+                              <Building2 className="w-6 h-6 text-white/90 drop-shadow-sm" />
+                              <span className="text-[9px] font-extrabold tracking-wider uppercase opacity-90 mt-0.5">
+                                {(selectedInterview.companyName || "CO").substring(0, 3).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    
-                    {/* Company and Assignment details */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                          {selectedInterview.companyName || "Self-Initiated Practice"}
-                        </h2>
-                        {selectedInterview.role && (
-                          <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30 rounded-md">
-                            {selectedInterview.role}
-                          </span>
-                        )}
-                      </div>
-                      
-                      <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        {/* Title of the test/interview */}
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
-                          {selectedInterview.name}
-                        </span>
-                        
-                        <span className="opacity-40">•</span>
-                        
-                        {/* HR Recruiter Info (muted, not highlighted as much) */}
-                        {selectedInterview.assignedByName && (
-                          <>
-                            <span className="text-slate-400 dark:text-slate-500">
-                              Assigned by {selectedInterview.assignedByName} (HR Recruiter)
+
+                        {/* Company and Assignment details */}
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                              {selectedInterview.companyName || "Self-Initiated Practice"}
+                            </h2>
+                            {selectedInterview.role && (
+                              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30 rounded-md">
+                                {selectedInterview.role}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {/* Title of the test/interview */}
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
+                              {selectedInterview.name}
                             </span>
+
                             <span className="opacity-40">•</span>
-                          </>
-                        )}
-                        
-                        {/* Completed Date */}
-                        <span className="text-slate-400 dark:text-slate-505">
-                          Completed on {new Date(selectedInterview.createdAt).toLocaleDateString("en-US", {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
+
+                            {/* HR Recruiter Info (muted, not highlighted as much) */}
+                            {selectedInterview.assignedByName && (
+                              <>
+                                <span className="text-slate-400 dark:text-slate-500">
+                                  Assigned by {selectedInterview.assignedByName} (HR Recruiter)
+                                </span>
+                                <span className="opacity-40">•</span>
+                              </>
+                            )}
+
+                            {/* Completed Date */}
+                            <span className="text-slate-400 dark:text-slate-505">
+                              Completed on {new Date(selectedInterview.createdAt).toLocaleDateString("en-US", {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: Difficulty & Type badges */}
+                      <div className="flex items-center gap-2.5 self-start md:self-center">
+                        <span className="px-3 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-150 dark:border-slate-800 rounded-xl">
+                          {selectedInterview.interviewType}
+                        </span>
+                        <span className={`px-3 py-1.5 text-xs font-bold rounded-xl border inline-flex items-center justify-center ${selectedInterview.difficultyLevel === "Easy"
+                            ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450 border-emerald-100 dark:border-emerald-900/30"
+                            : selectedInterview.difficultyLevel === "Medium"
+                              ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30"
+                              : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455 border-rose-100 dark:border-rose-900/30"
+                          }`}>
+                          {selectedInterview.difficultyLevel}
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </DialogHeader>
 
-                  {/* Right: Difficulty & Type badges */}
-                  <div className="flex items-center gap-2.5 self-start md:self-center">
-                    <span className="px-3 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-150 dark:border-slate-800 rounded-xl">
-                      {selectedInterview.interviewType}
-                    </span>
-                    <span className={`px-3 py-1.5 text-xs font-bold rounded-xl border inline-flex items-center justify-center ${
-                      selectedInterview.difficultyLevel === "Easy"
-                        ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450 border-emerald-100 dark:border-emerald-900/30"
-                        : selectedInterview.difficultyLevel === "Medium"
-                          ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30"
-                          : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455 border-rose-100 dark:border-rose-900/30"
-                    }`}>
-                      {selectedInterview.difficultyLevel}
-                    </span>
-                  </div>
-                </div>
-              </DialogHeader>
-
-              <div className="space-y-6 pt-4">
-                {/* Score & Overview Block */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Score */}
-                  <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Score</span>
-                    {(() => {
-                      const fbStr = selectedInterview.feedBack;
-                      let isNotAttended = false;
-                      if (fbStr) {
-                        try {
-                          const fbObj = JSON.parse(fbStr);
-                          isNotAttended = fbObj.termination_reason === "Not Attended" || fbObj.feedback === "Not Attended";
-                        } catch (e) {
-                          isNotAttended = fbStr === "Not Attended";
-                        }
-                      }
-                      if (isNotAttended) {
-                        return <span className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-2 text-center leading-snug">Not<br/>Attended</span>;
-                      }
-                      return selectedInterview.totalScore != null ? (
-                        <>
-                          <span className={`text-3xl font-extrabold flex items-center gap-0.5 ${
-                            selectedInterview.totalScore >= 80
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : selectedInterview.totalScore >= 50
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-rose-600 dark:text-rose-400"
-                          }`}>
-                            {Math.round(selectedInterview.totalScore)}%
-                          </span>
-                          <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none">
-                            {selectedInterview.totalScore >= 70 ? "Passed" : "Below Criteria"}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-lg font-bold text-slate-400">---</span>
-                      );
-                    })()}
-                  </div>
-
-                  {/* Target Role */}
-                  <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Target Job Role</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200 capitalize truncate">
-                      {selectedInterview.role}
-                    </span>
-                    <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
-                      Career Path
-                    </span>
-                  </div>
-
-                  {/* Duration Card */}
-                  <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-widest mb-1">Duration</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
-                      {selectedInterview.durationMinutes ? `${selectedInterview.durationMinutes} mins` : "No limit"}
-                    </span>
-                    <span className="text-[9px] text-slate-400 dark:text-slate-550 mt-0.5">
-                      Session limit
-                    </span>
-                  </div>
-                </div>
-
-                {/* Integrity & Proctoring report section */}
-                {(() => {
-                  const v = selectedInterview.feedbackDetail?.violations;
-                  if (!v) return null;
-
-                  const totalV = v?.totalViolations ?? 0;
-                  
-                  return (
-                    <div className="border border-slate-100 dark:border-slate-800 rounded-2xl p-5">
-                      <h3 className="text-sm font-bold text-slate-850 dark:text-slate-250 mb-3 flex items-center gap-2">
-                        <Shield className="w-4.5 h-4.5 text-purple-500" />
-                        Proctoring Integrity Report
-                      </h3>
-
-                      {totalV === 0 ? (
-                        <div className="flex items-center gap-3 p-4 bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-100/50 dark:border-emerald-900/20 rounded-2xl">
-                          <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-450 shrink-0">
-                            <ShieldCheck className="w-5.5 h-5.5" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold text-emerald-800 dark:text-emerald-450">100% Secure Session Maintained</p>
-                            <p className="text-xs text-emerald-700/80 dark:text-emerald-500/80 mt-0.5">All integrity guidelines were followed correctly during this assessment round.</p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-3 p-4 bg-rose-50/40 dark:bg-rose-950/10 border border-rose-100/50 dark:border-rose-900/20 rounded-2xl">
-                            <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-455 shrink-0">
-                              <AlertTriangle className="w-5.5 h-5.5" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-rose-800 dark:text-rose-455">Integrity Warnings Logged</p>
-                              <p className="text-xs text-rose-700/80 dark:text-rose-550 mt-0.5">
-                                The system logged {totalV} warning violation{totalV > 1 ? 's' : ''} during the security monitoring.
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {[
-                              { label: "Tab Switches", count: v.tabSwitches, icon: RefreshCw },
-                              { label: "Fullscreen Exits", count: v.fullscreenExits, icon: LogOut },
-                              { label: "Window Blurs", count: v.windowBlurs, icon: MonitorOff },
-                              { label: "Copy Attempts", count: v.copyAttempts, icon: Clipboard },
-                              { label: "Paste Attempts", count: v.pasteAttempts, icon: FileText },
-                              { label: "Right Clicks", count: v.rightClicks, icon: Info },
-                              { label: "Dev Tools Attempts", count: v.developerToolsAttempts, icon: AlertTriangle },
-                              { label: "Noise Alerts", count: v.noiseAlerts, icon: Volume2 },
-                              { label: "Multiple People", count: v.multipleFaceAlerts, icon: Users },
-                              { label: "No Face Detected", count: v.noFaceAlerts, icon: EyeOff },
-                            ].filter(c => typeof c.count === 'number' && c.count > 0).map((c, idx) => {
-                              const Icon = c.icon;
-                              return (
-                                <div key={idx} className="border border-slate-150 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/20 p-3 rounded-xl flex items-center gap-2.5">
-                                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-                                    <Icon className="w-4 h-4" />
-                                  </div>
-                                  <div className="min-w-0">
-                                    <p className="text-[10px] text-slate-450 dark:text-slate-500 font-bold uppercase tracking-wider truncate">{c.label}</p>
-                                    <p className="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">{c.count}</p>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {/* Questions Details list */}
-                <div className="space-y-3">
-                  <h3 className="text-sm font-bold text-slate-850 dark:text-slate-250 flex items-center gap-2">
-                    <ListTodo className="w-4.5 h-4.5 text-purple-500" />
-                    Interview Questions & Details
-                  </h3>
-
-                  {(() => {
-                    const qs = selectedInterview.questions;
-                    const subs = selectedInterview.submissions || {};
-                    if (!qs || !Array.isArray(qs) || qs.length === 0) {
-                      return (
-                        <div className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-900/30 rounded-xl border border-slate-100 dark:border-slate-855">
-                          <HelpCircle className="w-4.5 h-4.5 text-slate-455" />
-                          No detailed questions list available for this interview type.
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
-                        {qs.map((q: any, index: number) => {
-                          const title = q.title || q.question || `Question ${index + 1}`;
-                          const description = q.description || q.question || "";
-                          const difficulty = q.difficulty || selectedInterview.difficultyLevel || "Medium";
-                          const type = q.type || selectedInterview.interviewType || "technical";
-
-                          // Determine the question key to lookup in submissions
-                          const questionKey = q.id || q.questionId || q.question_id || `question-${index}`;
-                          const submission = subs[questionKey];
-
-                          const isCoding = selectedInterview.interviewType?.toLowerCase().includes("coding") || type === "coding";
-                          const isAptitude = selectedInterview.interviewType?.toLowerCase().includes("aptitude") || type === "aptitude";
+                  <div className="space-y-6 pt-4">
+                    {isLoadingDetails ? (
+                      <div className="flex flex-col items-center justify-center py-20 text-slate-500">
+                        <div className="w-8 h-8 border-4 border-slate-200 border-t-purple-600 rounded-full animate-spin mb-4" />
+                        <p className="text-sm">Loading Interview Report...</p>
+                      </div>
+                    ) : fetchError ? (
+                      <div className="flex flex-col items-center justify-center py-20 text-slate-500 text-center">
+                        <AlertTriangle className="w-8 h-8 text-rose-500 mb-4" />
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Unable to load interview report.</p>
+                        <p className="text-xs mt-1">Please try again later.</p>
+                      </div>
+                    ) : (
+                      <>
+                        {(() => {
+                          const vs = (selectedInterview as any).voice_scores as {
+                            communication_score: number | null;
+                            technical_score: number | null;
+                            behavioral_score: number | null;
+                            hr_score: number | null;
+                            overall_score: number | null;
+                            ai_recommendation: string | null;
+                            summary: string | null;
+                          } | null;
 
                           return (
-                            <div key={index} className="border border-slate-150/60 dark:border-slate-850 bg-white dark:bg-slate-900/30 p-5 rounded-2xl hover:border-slate-250 dark:hover:border-slate-750 transition-all space-y-3">
-                              {/* Header */}
-                              <div className="flex items-start justify-between gap-3 flex-wrap">
-                                <h4 className="text-sm font-bold text-slate-850 dark:text-slate-200 capitalize max-w-[80%] leading-snug">
-                                  {index + 1}. {title}
-                                </h4>
-                                <div className="flex gap-1.5 shrink-0">
-                                  <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full">
-                                    {type}
-                                  </span>
-                                  <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                                    difficulty === "Easy"
-                                      ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450"
-                                      : difficulty === "Medium"
-                                        ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-450"
-                                        : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455"
-                                  }`}>
-                                    {difficulty}
-                                  </span>
-                                </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              {/* Score */}
+                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Score</span>
+                                {(() => {
+                                  const fbStr = selectedInterview.feedBack;
+                                  let isNotAttended = false;
+                                  if (fbStr) {
+                                    try {
+                                      const fbObj = JSON.parse(fbStr);
+                                      isNotAttended = fbObj.termination_reason === "Not Attended" || fbObj.feedback === "Not Attended";
+                                    } catch (e) {
+                                      isNotAttended = fbStr === "Not Attended";
+                                    }
+                                  }
+                                  if (isNotAttended) {
+                                    return <span className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-2 text-center leading-snug">Not<br />Attended</span>;
+                                  }
+                                  return selectedInterview.totalScore != null ? (
+                                    <>
+                                      <span className={`text-3xl font-extrabold flex items-center gap-0.5 ${selectedInterview.totalScore >= 80
+                                          ? "text-emerald-600 dark:text-emerald-400"
+                                          : selectedInterview.totalScore >= 50
+                                            ? "text-amber-600 dark:text-amber-400"
+                                            : "text-rose-600 dark:text-rose-400"
+                                        }`}>
+                                        {Math.round(selectedInterview.totalScore)}%
+                                      </span>
+                                      <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none">
+                                        {selectedInterview.totalScore >= 70 ? "Passed" : "Below Criteria"}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <span className="text-lg font-bold text-slate-400">---</span>
+                                  );
+                                })()}
                               </div>
 
-                              {/* Description if different from title */}
-                              {description && description !== title && (
-                                <p className="text-xs text-slate-505 dark:text-slate-400 leading-relaxed">
-                                  {description}
-                                </p>
-                              )}
+                              {/* Target Role */}
+                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Target Job Role</span>
+                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 capitalize truncate">
+                                  {selectedInterview.role}
+                                </span>
+                                <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
+                                  Career Path
+                                </span>
+                              </div>
 
-                              {/* MCQ (Aptitude) Layout */}
-                              {isAptitude && q.options && (
-                                <div className="grid grid-cols-1 gap-2 pt-1">
-                                  {(() => {
-                                    let opts: { key: string; originalLetter?: string; text: string }[] = [];
-                                    if (typeof q.options === 'object' && !Array.isArray(q.options)) {
-                                      opts = Object.entries(q.options).map(([k, v]) => ({ key: String(k), text: String(v) }));
-                                    } else if (Array.isArray(q.options)) {
-                                      opts = q.options.map((v: any, i: number) => {
-                                        if (typeof v === 'object' && v !== null && 'id' in v) {
-                                          return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + v.id), text: String(v.text) };
-                                        }
-                                        return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + i), text: String(v) };
-                                      });
-                                    }
+                              {/* Duration Card */}
+                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
+                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-widest mb-1">Duration</span>
+                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
+                                  {selectedInterview.durationMinutes ? `${selectedInterview.durationMinutes} mins` : "No limit"}
+                                </span>
+                                <span className="text-[9px] text-slate-400 dark:text-slate-550 mt-0.5">
+                                  Session limit
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })()}
 
-                                    const userSelectedKey = submission?.code || "";
-                                    const correctKey = String(q.correctAnswer || "").trim().toUpperCase();
+                        {/* Integrity & Proctoring report section */}
+                        {(() => {
+                          const v = selectedInterview.feedbackDetail?.violations;
+                          if (!v) return null;
 
-                                    return opts.map((optObj, idx) => {
-                                      const isSelected = userSelectedKey.trim().toUpperCase() === optObj.key.trim().toUpperCase() ||
-                                                        userSelectedKey.trim().toLowerCase() === optObj.text.trim().toLowerCase();
-                                      const isCorrect = correctKey === (optObj.originalLetter || optObj.key).trim().toUpperCase() ||
-                                                        correctKey === optObj.text.trim().toUpperCase();
+                          const totalV = v?.totalViolations ?? 0;
 
-                                      let borderClass = "border-slate-100 dark:border-slate-850 bg-slate-50/30 dark:bg-slate-900/10 text-slate-700 dark:text-slate-300";
-                                      let badge = null;
+                          return (
+                            <div className="border border-slate-100 dark:border-slate-800 rounded-2xl p-5">
+                              <h3 className="text-sm font-bold text-slate-850 dark:text-slate-250 mb-3 flex items-center gap-2">
+                                <Shield className="w-4.5 h-4.5 text-purple-500" />
+                                Proctoring Integrity Report
+                              </h3>
 
-                                      if (isSelected) {
-                                        if (isCorrect || !q.correctAnswer) {
-                                          borderClass = "border-emerald-200 dark:border-emerald-900 bg-emerald-50/20 dark:bg-emerald-950/10 text-emerald-900 dark:text-emerald-300 font-bold";
-                                          badge = <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-450 ml-auto shrink-0 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Correct Choice</span>;
-                                        } else {
-                                          borderClass = "border-rose-200 dark:border-rose-900 bg-rose-50/20 dark:bg-rose-950/10 text-rose-900 dark:text-rose-300 font-bold";
-                                          badge = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-450 ml-auto shrink-0 flex items-center gap-1">❌ Your Selection</span>;
-                                        }
-                                      } else if (isCorrect && q.correctAnswer) {
-                                        borderClass = "border-emerald-150 dark:border-emerald-950 bg-emerald-50/10 dark:bg-emerald-950/5 text-emerald-850 dark:text-emerald-400 font-semibold";
-                                        badge = <span className="text-[10px] font-bold text-emerald-550 dark:text-emerald-450 ml-auto shrink-0 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Correct Answer</span>;
-                                      }
+                              {totalV === 0 ? (
+                                <div className="flex items-center gap-3 p-4 bg-emerald-50/40 dark:bg-emerald-950/10 border border-emerald-100/50 dark:border-emerald-900/20 rounded-2xl">
+                                  <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-450 shrink-0">
+                                    <ShieldCheck className="w-5.5 h-5.5" />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-bold text-emerald-800 dark:text-emerald-450">100% Secure Session Maintained</p>
+                                    <p className="text-xs text-emerald-700/80 dark:text-emerald-500/80 mt-0.5">All integrity guidelines were followed correctly during this assessment round.</p>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="space-y-4">
+                                  <div className="flex items-center gap-3 p-4 bg-rose-50/40 dark:bg-rose-950/10 border border-rose-100/50 dark:border-rose-900/20 rounded-2xl">
+                                    <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-455 shrink-0">
+                                      <AlertTriangle className="w-5.5 h-5.5" />
+                                    </div>
+                                    <div>
+                                      <p className="text-sm font-bold text-rose-800 dark:text-rose-455">Integrity Warnings Logged</p>
+                                      <p className="text-xs text-rose-700/80 dark:text-rose-550 mt-0.5">
+                                        The system logged {totalV} warning violation{totalV > 1 ? 's' : ''} during the security monitoring.
+                                      </p>
+                                    </div>
+                                  </div>
 
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                    {[
+                                      { label: "Tab Switches", count: v.tabSwitches, icon: RefreshCw },
+                                      { label: "Fullscreen Exits", count: v.fullscreenExits, icon: LogOut },
+                                      { label: "Window Blurs", count: v.windowBlurs, icon: MonitorOff },
+                                      { label: "Copy Attempts", count: v.copyAttempts, icon: Clipboard },
+                                      { label: "Paste Attempts", count: v.pasteAttempts, icon: FileText },
+                                      { label: "Right Clicks", count: v.rightClicks, icon: Info },
+                                      { label: "Dev Tools Attempts", count: v.developerToolsAttempts, icon: AlertTriangle },
+                                      { label: "Noise Alerts", count: v.noiseAlerts, icon: Volume2 },
+                                      { label: "Multiple People", count: v.multipleFaceAlerts, icon: Users },
+                                      { label: "No Face Detected", count: v.noFaceAlerts, icon: EyeOff },
+                                    ].filter(c => typeof c.count === 'number' && c.count > 0).map((c, idx) => {
+                                      const Icon = c.icon;
                                       return (
-                                        <div key={idx} className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs transition-colors ${borderClass}`}>
-                                          <span className="font-bold">{optObj.key}.</span>
-                                          <span className="break-words">{optObj.text}</span>
-                                          {badge}
+                                        <div key={idx} className="border border-slate-150 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/20 p-3 rounded-xl flex items-center gap-2.5">
+                                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
+                                            <Icon className="w-4 h-4" />
+                                          </div>
+                                          <div className="min-w-0">
+                                            <p className="text-[10px] text-slate-450 dark:text-slate-500 font-bold uppercase tracking-wider truncate">{c.label}</p>
+                                            <p className="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">{c.count}</p>
+                                          </div>
                                         </div>
                                       );
-                                    });
-                                  })()}
-                                </div>
-                              )}
-
-                              {/* Coding solution layout */}
-                              {isCoding && submission && (
-                                <div className="pt-1">
-                                  <details className="group border border-slate-150 dark:border-slate-850 rounded-xl overflow-hidden transition-all duration-300">
-                                    <summary className="flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-50/50 dark:bg-slate-900/40 cursor-pointer select-none hover:bg-slate-50 dark:hover:bg-slate-900/60">
-                                      <span>My Solution Code ({submission.language || 'code'})</span>
-                                      <span className="transition-transform group-open:rotate-180 text-slate-400">
-                                        ▼
-                                      </span>
-                                    </summary>
-                                    <div className="p-4 bg-slate-950 border-t border-slate-150 dark:border-slate-850 text-slate-200 font-mono text-xs overflow-x-auto whitespace-pre leading-relaxed rounded-b-xl max-h-[300px]">
-                                      <code>{submission.code || "// No code was submitted."}</code>
-                                    </div>
-                                  </details>
+                                    })}
+                                  </div>
                                 </div>
                               )}
                             </div>
                           );
-                        })}
-                      </div>
-                    );
-                  })()}
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+                        })()}
+
+                        {/* Questions Details list */}
+                        <div className="space-y-3">
+                          <h3 className="text-sm font-bold text-slate-850 dark:text-slate-250 flex items-center gap-2">
+                            <ListTodo className="w-4.5 h-4.5 text-purple-500" />
+                            Interview Questions & Details
+                          </h3>
+
+                          {(() => {
+                            const qs = selectedInterview.questions;
+                            const subs = selectedInterview.submissions || {};
+                            if (!qs || !Array.isArray(qs) || qs.length === 0) {
+                              return (
+                                <div className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-900/30 rounded-xl border border-slate-100 dark:border-slate-855">
+                                  <HelpCircle className="w-4.5 h-4.5 text-slate-455" />
+                                  No detailed questions list available for this interview type.
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
+                                {qs.map((q: any, index: number) => {
+                                  const title = q.title || q.question || `Question ${index + 1}`;
+                                  const description = q.description || q.question || "";
+                                  const difficulty = q.difficulty || selectedInterview.difficultyLevel || "Medium";
+                                  const type = q.type || selectedInterview.interviewType || "technical";
+
+                                  // Determine the question key to lookup in submissions
+                                  const questionKey = q.id || q.questionId || q.question_id || `question-${index}`;
+                                  const submission = subs[questionKey];
+
+                                  const isCoding = selectedInterview.interviewType?.toLowerCase().includes("coding") || type === "coding";
+                                  const isAptitude = selectedInterview.interviewType?.toLowerCase().includes("aptitude") || type === "aptitude";
+
+                                  return (
+                                    <div key={index} className="border border-slate-150/60 dark:border-slate-850 bg-white dark:bg-slate-900/30 p-5 rounded-2xl hover:border-slate-250 dark:hover:border-slate-750 transition-all space-y-3">
+                                      {/* Header */}
+                                      <div className="flex items-start justify-between gap-3 flex-wrap">
+                                        <h4 className="text-sm font-bold text-slate-850 dark:text-slate-200 capitalize max-w-[80%] leading-snug">
+                                          {index + 1}. {title}
+                                        </h4>
+                                        <div className="flex gap-1.5 shrink-0">
+                                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full">
+                                            {type}
+                                          </span>
+                                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${difficulty === "Easy"
+                                              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450"
+                                              : difficulty === "Medium"
+                                                ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-450"
+                                                : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455"
+                                            }`}>
+                                            {difficulty}
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      {/* Description if different from title */}
+                                      {description && description !== title && (
+                                        <p className="text-xs text-slate-505 dark:text-slate-400 leading-relaxed">
+                                          {description}
+                                        </p>
+                                      )}
+
+                                      {/* MCQ (Aptitude) Layout */}
+                                      {isAptitude && q.options && (
+                                        <div className="grid grid-cols-1 gap-2 pt-1">
+                                          {(() => {
+                                            let opts: { key: string; originalLetter?: string; text: string }[] = [];
+                                            if (typeof q.options === 'object' && !Array.isArray(q.options)) {
+                                              opts = Object.entries(q.options).map(([k, v]) => ({ key: String(k), text: String(v) }));
+                                            } else if (Array.isArray(q.options)) {
+                                              opts = q.options.map((v: any, i: number) => {
+                                                if (typeof v === 'object' && v !== null && 'id' in v) {
+                                                  return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + v.id), text: String(v.text) };
+                                                }
+                                                return { key: String.fromCharCode(65 + i), originalLetter: String.fromCharCode(65 + i), text: String(v) };
+                                              });
+                                            }
+
+                                            const userSelectedKey = submission?.code || "";
+                                            const correctKey = String(q.correctAnswer || "").trim().toUpperCase();
+
+                                            return opts.map((optObj, idx) => {
+                                              const isSelected = userSelectedKey.trim().toUpperCase() === optObj.key.trim().toUpperCase() ||
+                                                userSelectedKey.trim().toLowerCase() === optObj.text.trim().toLowerCase();
+                                              const isCorrect = correctKey === (optObj.originalLetter || optObj.key).trim().toUpperCase() ||
+                                                correctKey === optObj.text.trim().toUpperCase();
+
+                                              let borderClass = "border-slate-100 dark:border-slate-850 bg-slate-50/30 dark:bg-slate-900/10 text-slate-700 dark:text-slate-300";
+                                              let badge = null;
+
+                                              if (isSelected) {
+                                                if (isCorrect || !q.correctAnswer) {
+                                                  borderClass = "border-emerald-200 dark:border-emerald-900 bg-emerald-50/20 dark:bg-emerald-950/10 text-emerald-900 dark:text-emerald-300 font-bold";
+                                                  badge = <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-450 ml-auto shrink-0 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Correct Choice</span>;
+                                                } else {
+                                                  borderClass = "border-rose-200 dark:border-rose-900 bg-rose-50/20 dark:bg-rose-950/10 text-rose-900 dark:text-rose-300 font-bold";
+                                                  badge = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-450 ml-auto shrink-0 flex items-center gap-1">❌ Your Selection</span>;
+                                                }
+                                              } else if (isCorrect && q.correctAnswer) {
+                                                borderClass = "border-emerald-150 dark:border-emerald-950 bg-emerald-50/10 dark:bg-emerald-950/5 text-emerald-850 dark:text-emerald-400 font-semibold";
+                                                badge = <span className="text-[10px] font-bold text-emerald-550 dark:text-emerald-450 ml-auto shrink-0 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Correct Answer</span>;
+                                              }
+
+                                              return (
+                                                <div key={idx} className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-xs transition-colors ${borderClass}`}>
+                                                  <span className="font-bold">{optObj.key}.</span>
+                                                  <span className="break-words">{optObj.text}</span>
+                                                  {badge}
+                                                </div>
+                                              );
+                                            });
+                                          })()}
+                                        </div>
+                                      )}
+
+                                      {/* Coding solution layout */}
+                                      {isCoding && submission && (
+                                        <div className="pt-1">
+                                          <details className="group border border-slate-150 dark:border-slate-850 rounded-xl overflow-hidden transition-all duration-300">
+                                            <summary className="flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-50/50 dark:bg-slate-900/40 cursor-pointer select-none hover:bg-slate-50 dark:hover:bg-slate-900/60">
+                                              <span>My Solution Code ({submission.language || 'code'})</span>
+                                              <span className="transition-transform group-open:rotate-180 text-slate-400">
+                                                ▼
+                                              </span>
+                                            </summary>
+                                            <div className="p-4 bg-slate-950 border-t border-slate-150 dark:border-slate-850 text-slate-200 font-mono text-xs overflow-x-auto whitespace-pre leading-relaxed rounded-b-xl max-h-[300px]">
+                                              <code>{submission.code || "// No code was submitted."}</code>
+                                            </div>
+                                          </details>
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+        );
+      })()}
     </div>
   )
 }

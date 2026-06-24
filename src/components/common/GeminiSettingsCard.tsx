@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Bot, TestTube, Check, Clock, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
-import { SectionHeading } from "@/components/admin/Profile"; // Note: Might need to extract SectionHeading/InfoRow/ProfileField if they aren't globally available.
+// Removed SectionHeading import
 
 export default function GeminiSettingsCard() {
   const [geminiKey, setGeminiKey] = useState('');
