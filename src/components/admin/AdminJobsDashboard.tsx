@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Briefcase, Search, Building2, Users, CheckCircle2,
   Star, XCircle, Send, MapPin, DollarSign, Calendar,
@@ -767,25 +768,43 @@ export default function AdminJobsDashboard() {
               </button>
             )}
           </div>
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-2 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="paused">Paused</option>
-            <option value="applications_closed">Applications Closed</option>
-            <option value="completed">Completed</option>
-            <option value="archived">Archived</option>
-          </select>
-          <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
-            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
-            <option value="all">All Companies</option>
-            {companies.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
-          </select>
-          <select value={batchFilter} onChange={e => setBatchFilter(e.target.value)}
-            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
-            <option value="all">All Batches</option>
-            {batches.map(b => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
-          </select>
+          <div className="w-full col-span-12 sm:col-span-4 lg:col-span-2 xl:col-span-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="paused">Paused</SelectItem>
+                <SelectItem value="applications_closed">Applications Closed</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2">
+            <Select value={companyFilter} onValueChange={setCompanyFilter}>
+              <SelectTrigger className="h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+                <SelectValue placeholder="All Companies" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Companies</SelectItem>
+                {companies.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2">
+            <Select value={batchFilter} onValueChange={setBatchFilter}>
+              <SelectTrigger className="h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+                <SelectValue placeholder="All Batches" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Batches</SelectItem>
+                {batches.map(b => <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* Jobs List */}

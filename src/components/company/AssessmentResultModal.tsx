@@ -17,6 +17,10 @@ interface Question {
   candidate_answer: string
   correct_answer: string
   result: 'correct' | 'wrong' | 'unanswered'
+  selected_option_label?: string
+  selected_option_text?: string
+  correct_option_label?: string
+  correct_option_text?: string
 }
 
 interface CodingQuestion {
@@ -75,6 +79,21 @@ function optionMatches(opt: string, answer: string, idx: number): boolean {
   return false
 }
 
+// ─── Extract text from options array/object given answer key/text ──────────────
+function getOptionText(options: any, answer: string): string {
+  if (!answer) return '—'
+  if (options && typeof options === 'object' && !Array.isArray(options)) {
+    return options[answer] || answer
+  }
+  if (Array.isArray(options) && /^[A-Z]$/i.test(answer.trim())) {
+    const idx = answer.trim().toUpperCase().charCodeAt(0) - 65
+    if (idx >= 0 && idx < options.length) {
+      return String(options[idx])
+    }
+  }
+  return answer
+}
+
 // ─── Build a self-contained HTML string from data (no Tailwind needed) ────────
 // A4 usable width at 96dpi scale=2 → keep content at 650px with 32px side padding
 function buildPdfHtml(
@@ -95,8 +114,8 @@ function buildPdfHtml(
       q.result === 'correct' ? '#dcfce7' : q.result === 'wrong' ? '#fee2e2' : '#f3f4f6'
 
     const optionItems = (q.options || []).map((opt, idx) => {
-      const isSelected = optionMatches(opt, q.candidate_answer, idx)
-      const isCorrect  = optionMatches(opt, q.correct_answer, idx)
+      const isSelected = q.selected_option_label ? (q.selected_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.candidate_answer, idx)
+      const isCorrect  = q.correct_option_label ? (q.correct_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.correct_answer, idx)
 
       const dotBg      = isSelected ? '#7c3aed' : '#fff'
       const dotBorder  = isSelected ? '#7c3aed' : '#d1d5db'
@@ -120,7 +139,7 @@ function buildPdfHtml(
           </span>
         </td>
         <td style="padding:5px 0;font-size:13px;color:${labelColor};font-weight:${labelWeight};vertical-align:middle;">
-          ${String.fromCharCode(65 + idx)}. ${opt}${badge}
+          ${opt}${badge}
         </td>
       </tr>`
     }).join('')
@@ -142,10 +161,16 @@ function buildPdfHtml(
           <div style="background:#f9fafb;border:1px solid #f0f0f0;border-radius:8px;padding:10px 14px;margin-bottom:10px;">
             <table style="width:100%;border-collapse:collapse;">${optionItems}</table>
           </div>` : ''}
-        <p style="font-size:12px;color:#6b7280;margin:0;">
-          <span style="font-weight:700;">Correct Answer:</span>
-          <span style="color:#111827;font-weight:600;margin-left:6px;">${q.correct_answer || '—'}</span>
-        </p>
+        <div style="margin-top: 12px; font-size:13px;">
+          <p style="margin: 0 0 6px;">
+            <span style="font-weight:700;color:#6b7280;">Selected Answer:</span><br/>
+            <span style="color:#111827;font-weight:600;">${q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}</span>
+          </p>
+          <p style="margin: 0;">
+            <span style="font-weight:700;color:#6b7280;">Correct Answer:</span><br/>
+            <span style="color:#111827;font-weight:600;">${q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}</span>
+          </p>
+        </div>
       </div>`
   }).join('')
 
@@ -471,7 +496,11 @@ export function AssessmentResultModal({
                       options: sub.options || [],
                       candidate_answer: candidateAnswer,
                       correct_answer: sub.correct_answer || '',
-                      result: resultStatus
+                      result: resultStatus,
+                      selected_option_label: sub.selected_option_label,
+                      selected_option_text: sub.selected_option_text,
+                      correct_option_label: sub.correct_option_label,
+                      correct_option_text: sub.correct_option_text
                     }
                   })
                 : qs
@@ -507,7 +536,11 @@ export function AssessmentResultModal({
                         options: q.options || q.choices || [],
                         candidate_answer: candidateAnswer,
                         correct_answer: correctAnswer,
-                        result: resultStatus
+                        result: resultStatus,
+                        selected_option_label: sub.selected_option_label,
+                        selected_option_text: sub.selected_option_text,
+                        correct_option_label: sub.correct_option_label,
+                        correct_option_text: sub.correct_option_text
                       }
                     })
 
@@ -557,8 +590,9 @@ export function AssessmentResultModal({
             <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Options</h4>
             <ul className="space-y-1">
               {q.options.map((opt, idx) => {
-                const isSelected = q.candidate_answer === opt
-                const isCorrect = q.correct_answer === opt
+                const label = String.fromCharCode(65 + idx)
+                const isSelected = q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt))
+                const isCorrect = q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt))
                 return (
                   <li key={idx} className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 py-1.5">
                     {isSelected ? (
@@ -569,7 +603,7 @@ export function AssessmentResultModal({
                       <div className="w-4 h-4 rounded-full border border-gray-400 shrink-0" />
                     )}
                     <span className={isCorrect ? 'font-semibold text-emerald-600 dark:text-emerald-400' : ''}>
-                      {String.fromCharCode(65 + idx)}. {opt}
+                      {opt}
                     </span>
                   </li>
                 )
@@ -582,12 +616,14 @@ export function AssessmentResultModal({
           <div className="flex gap-2">
             <span className="font-semibold text-gray-600 dark:text-gray-400">Selected Answer:</span>
             <span className={`font-medium ${q.result === 'correct' ? 'text-emerald-600 dark:text-emerald-400' : q.result === 'wrong' ? 'text-red-600 dark:text-red-400' : 'text-gray-500'}`}>
-              {q.candidate_answer || '—'}
+              {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
             </span>
           </div>
           <div className="flex gap-2">
             <span className="font-semibold text-gray-600 dark:text-gray-400">Correct Answer:</span>
-            <span className="font-medium text-gray-900 dark:text-gray-100">{q.correct_answer || '—'}</span>
+            <span className="font-medium text-gray-900 dark:text-gray-100">
+              {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
+            </span>
           </div>
           <div className="mt-1">
             {q.result === 'correct' && <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100"><CheckCircle2 className="w-3 h-3 mr-1" /> Correct</Badge>}

@@ -106,7 +106,7 @@ body,
 }
 
 html {
-  overflow-y: auto;
+  overflow-y: scroll !important;
   scrollbar-gutter: stable;
 }
 
@@ -463,7 +463,7 @@ body[data-scroll-locked],
 body,
 html {
   pointer-events: auto !important;
-  overflow: auto !important;
+  overflow-y: scroll !important;
 }
 
 body[data-scroll-locked] {
