@@ -25,6 +25,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   const proctoring = useProctoringContext();
 
   const [isStarted, setIsStarted] = useState(false);
+  const [allCompleted, setAllCompleted] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [micStatus, setMicStatus] = useState<MicStatus>("idle");
@@ -262,7 +263,12 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       if (!res.ok) throw new Error(data.error || "Failed to send message");
 
       // Update current question and add AI response to transcript
-      if (data.next_question) {
+      if (data.all_completed) {
+        setAllCompleted(true);
+        setCurrentQuestion("You have completed all questions.");
+        setMicStatus("idle");
+        speakText("You have completed all questions. You may now submit your interview.");
+      } else if (data.next_question) {
         setCurrentQuestion(data.next_question);
         setTranscript((prev) => [
           ...prev,
@@ -294,8 +300,17 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         try { recognitionRef.current.stop(); } catch(e) {}
       }
 
-      // Upload audio first
+      // Upload audio first (this also stops the microphone)
       await stopRecordingAndUpload();
+
+      // Exit fullscreen if active
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch (err) {
+          console.error("Failed to exit fullscreen", err);
+        }
+      }
 
       const res = await authenticatedFetch(`/interviews/live/end/`, {
         method: "POST",
@@ -354,7 +369,16 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         setMicStatus("processing");
         if (synthesisRef.current) synthesisRef.current.cancel();
         if (recognitionRef.current) { try { recognitionRef.current.stop(); } catch(e) {} }
+        
         await stopRecordingAndUpload();
+
+        if (document.fullscreenElement) {
+          try {
+            await document.exitFullscreen();
+          } catch (err) {
+            console.error("Failed to exit fullscreen", err);
+          }
+        }
         await authenticatedFetch(`/interviews/live/end/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -457,6 +481,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                       className={`shrink-0 rounded-full w-10 h-10 ${micStatus === 'listening' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100 hover:text-red-600' : 'bg-slate-100 text-slate-500 border-transparent hover:bg-slate-200 hover:text-slate-700'}`}
                       onClick={handleMicToggle}
                       title={micStatus === 'listening' ? "Mute Microphone" : "Unmute Microphone"}
+                      disabled={allCompleted}
                     >
                       {micStatus === 'listening' ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
                     </Button>
@@ -465,13 +490,13 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                      placeholder="Type your answer or speak into the microphone..."
+                      placeholder={allCompleted ? "Interview completed. Please submit." : "Type your answer or speak into the microphone..."}
                       className="flex-1 bg-slate-100 dark:bg-slate-900 border-0 focus:ring-2 focus:ring-[#9333ea] rounded-xl px-4 py-2.5 text-sm"
-                      disabled={micStatus === "processing"}
+                      disabled={micStatus === "processing" || allCompleted}
                     />
                     <Button 
                       onClick={handleSendMessage} 
-                      disabled={!inputText.trim() || micStatus === "processing"}
+                      disabled={!inputText.trim() || micStatus === "processing" || allCompleted}
                       className="bg-[#9333ea] hover:bg-[#7e22ce] text-white rounded-xl px-4 py-2.5 h-auto shrink-0"
                     >
                       {micStatus === "processing" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}

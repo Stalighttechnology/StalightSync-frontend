@@ -6,6 +6,7 @@ import Interview from '@/components/student/interview/interview'
 import { authenticatedFetch } from '@/lib/api'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
 
 const topics = ['Java', 'Python', 'SQL', 'System Design', 'Softskills', 'PowerBI']
 const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
@@ -96,10 +97,11 @@ export default function MockInterviewPage() {
 
       if (res.ok) {
         const data = await res.json();
-        navigate(`/interview/${data.id}/live-voice`);
+        navigate(`/interview/${data.id}`, { state: { prechecked: true } });
       } else {
         const err = await res.json();
         console.error("Failed to create mock interview:", err);
+        toast.error(`Failed to create interview: ${err.error || err.message || 'Unknown error'}`);
       }
       setIsStarting(false)
     } catch (error) {

@@ -35,6 +35,7 @@ interface ProctoringWrapperProps {
   onViolation?: (count: number) => void;
   onPermissionBlocked?: (missing: string[]) => void;
   autoStart?: boolean;
+  isMock?: boolean;
 }
 
 interface ProctoringContextProps {
@@ -69,6 +70,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   onViolation,
   onPermissionBlocked,
   autoStart = false,
+  isMock = false,
 }) => {
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [blockedPermissions, setBlockedPermissions] = useState<string[]>([]);
@@ -78,6 +80,19 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [violationToast, setViolationToast] = useState<{ title: string; description?: string; key: string } | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const toastTimeoutRef = useRef<number | null>(null);
+  
+  // Dummy context for mock interviews
+  const dummyContext: ProctoringContextProps = useMemo(() => ({
+    violations: {
+      totalViolations: 0, violations: [], tabSwitches: 0, windowBlurs: 0, fullscreenExits: 0,
+      permissionDenials: 0, copyAttempts: 0, pasteAttempts: 0, rightClicks: 0,
+      developerToolsAttempts: 0, pageRefreshAttempts: 0, routeLeaveAttempts: 0,
+      noiseAlerts: 0, multipleFaceAlerts: 0, noFaceAlerts: 0
+    },
+    isMonitoring: false,
+    completeSession: () => {},
+    registerAutoSubmitHandler: () => {}
+  }), []);
 
   const getViolationToastContent = useCallback((typeVal: ViolationType) => {
     if (type === 'aptitude') {
@@ -239,25 +254,25 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       interviewType: type,
       interviewId,
       sessionId,
-      enableTabMonitoring,
+      enableTabMonitoring: !isMock && enableTabMonitoring,
       tabSwitchWarningAt: 1,
-      enableFullscreen,
-      autoRequestFullscreen,
-      enablePermissionCheck,
-      requireCamera: type !== 'voice',
-      requireMicrophone: type !== 'voice',
-      enableInputBlocking: true,
-      blockCopyPaste,
-      blockRightClick,
-      blockDeveloperTools,
-      enableRouteBlocking: true,
-      enableBeforeUnloadProtection: true,
-      enablePersistence: true,
+      enableFullscreen: !isMock && enableFullscreen,
+      autoRequestFullscreen: !isMock && autoRequestFullscreen,
+      enablePermissionCheck: !isMock && enablePermissionCheck,
+      requireCamera: !isMock && type !== 'voice',
+      requireMicrophone: !isMock && type !== 'voice',
+      enableInputBlocking: !isMock,
+      blockCopyPaste: !isMock && blockCopyPaste,
+      blockRightClick: !isMock && blockRightClick,
+      blockDeveloperTools: !isMock && blockDeveloperTools,
+      enableRouteBlocking: !isMock,
+      enableBeforeUnloadProtection: !isMock,
+      enablePersistence: !isMock,
       allowNavigationAfterTermination: false,
       globalViolationThreshold: 10,
       onGlobalViolationThresholdReached: handleGlobalViolationThresholdReached,
       routeLeaveMessage: 'Leaving this page may terminate your interview.',
-      showWarnings: true,
+      showWarnings: !isMock,
       violationWarningThreshold: 2,
       onViolation: handleProctorViolation,
       onPermissionDenied: handlePermissionDenied,
@@ -278,6 +293,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       handlePermissionDenied,
       handleSessionTerminated,
       handleGlobalViolationThresholdReached,
+      isMock,
     ]
   );
 
@@ -362,7 +378,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       videoElement.srcObject = proctor.mediaStream;
     }
 
-    if (audioContextRef.current) {
+    if (audioContextRef.current || type === 'voice' || isMock) {
       return;
     }
 
@@ -423,7 +439,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   }, [proctor.isMonitoring, proctor.mediaStream, proctor.recordViolation, cleanupAudioMeter, videoElement]);
 
   useEffect(() => {
-    if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined') {
+    if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined' || type === 'voice' || isMock) {
       if (faceCheckTimerRef.current) {
         window.clearInterval(faceCheckTimerRef.current);
         faceCheckTimerRef.current = null;
@@ -653,59 +669,61 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         }}
       >
         {/* Camera Preview */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <Video className="h-3.5 w-3.5 text-slate-500" />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Camera</span>
+        {type !== 'voice' && (
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Video className="h-3.5 w-3.5 text-slate-500" />
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Camera</span>
+              </div>
+              {proctor.permissions.camera === PermissionStatus.GRANTED && (
+                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              )}
             </div>
-            {proctor.permissions.camera === PermissionStatus.GRANTED && (
-              <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            )}
-          </div>
-          <div className="relative aspect-video overflow-hidden bg-slate-950">
-            <video
-              ref={setVideoElement}
-              autoPlay
-              muted
-              playsInline
-              className="h-full w-full object-cover"
-            />
-            {proctor.mediaStream && (
-              <div className="pointer-events-none absolute inset-0">
-                <div
-                  className={`absolute rounded-xl border-2 transition-all duration-200 ${
-                    faceStatus === 'valid' ? 'border-emerald-400' : 'border-rose-500'
-                  }`}
-                  style={faceBoxStyle}
-                />
-                <div className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${faceStatusClass}`}>
-                  {faceStatusLabel}
+            <div className="relative aspect-video overflow-hidden bg-slate-950">
+              <video
+                ref={setVideoElement}
+                autoPlay
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+              {proctor.mediaStream && (
+                <div className="pointer-events-none absolute inset-0">
+                  <div
+                    className={`absolute rounded-xl border-2 transition-all duration-200 ${
+                      faceStatus === 'valid' ? 'border-emerald-400' : 'border-rose-500'
+                    }`}
+                    style={faceBoxStyle}
+                  />
+                  <div className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${faceStatusClass}`}>
+                    {faceStatusLabel}
+                  </div>
+                  {/* Real-time pulsing alert overlays for face issues */}
+                  {faceStatus === 'multiple' && (
+                    <div className="absolute inset-0 bg-red-600/20 border-4 border-rose-500 rounded-xl flex items-center justify-center animate-pulse">
+                      <span className="bg-rose-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow-lg">
+                        ⚠️ Multiple Faces Detected!
+                      </span>
+                    </div>
+                  )}
+                  {faceStatus === 'none' && (
+                    <div className="absolute inset-0 bg-rose-600/10 border-2 border-rose-500 rounded-xl flex items-center justify-center">
+                      <span className="bg-rose-600/90 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md">
+                        ⚠️ Face Not Detected
+                      </span>
+                    </div>
+                  )}
                 </div>
-                {/* Real-time pulsing alert overlays for face issues */}
-                {faceStatus === 'multiple' && (
-                  <div className="absolute inset-0 bg-red-600/20 border-4 border-rose-500 rounded-xl flex items-center justify-center animate-pulse">
-                    <span className="bg-rose-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow-lg">
-                      ⚠️ Multiple Faces Detected!
-                    </span>
-                  </div>
-                )}
-                {faceStatus === 'none' && (
-                  <div className="absolute inset-0 bg-rose-600/10 border-2 border-rose-500 rounded-xl flex items-center justify-center">
-                    <span className="bg-rose-600/90 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md">
-                      ⚠️ Face Not Detected
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-            {!proctor.mediaStream && (
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90">
-                <p className="text-xs text-slate-400">Waiting for stream...</p>
-              </div>
-            )}
+              )}
+              {!proctor.mediaStream && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90">
+                  <p className="text-xs text-slate-400">Waiting for stream...</p>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Mic Activity */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
@@ -785,7 +803,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   );
 
   const hasRequiredPermissions =
-    proctor.permissions.camera === PermissionStatus.GRANTED &&
+    (type === 'voice' || proctor.permissions.camera === PermissionStatus.GRANTED) &&
     proctor.permissions.microphone === PermissionStatus.GRANTED;
 
   const renderPreCheckScreen = () => {
@@ -892,13 +910,15 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
               {/* Permission cards */}
               <div className="space-y-3">
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Permissions</p>
-                <PermissionCard
-                  icon={Video}
-                  label="Camera"
-                  granted={camGranted}
-                  denied={camDenied}
-                  checking={proctor.isChecking}
-                />
+                {type !== 'voice' && (
+                  <PermissionCard
+                    icon={Video}
+                    label="Camera"
+                    granted={camGranted}
+                    denied={camDenied}
+                    checking={proctor.isChecking}
+                  />
+                )}
                 <PermissionCard
                   icon={Mic}
                   label="Microphone"
@@ -932,10 +952,10 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
               )}
 
               {/* Denied helper */}
-              {(camDenied || micDenied) && !proctor.isChecking && (
+              {((type !== 'voice' && camDenied) || micDenied) && !proctor.isChecking && (
                 <div className="rounded-2xl border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-950/20 p-4">
                   <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
-                    ⚠ {camDenied && micDenied ? 'Camera and microphone permissions were' : camDenied ? 'Camera permission was' : 'Microphone permission was'} denied.
+                    ⚠ {type !== 'voice' && camDenied && micDenied ? 'Camera and microphone permissions were' : type !== 'voice' && camDenied ? 'Camera permission was' : 'Microphone permission was'} denied.
                     Open your browser's site settings and <strong>allow</strong> access, then click <strong>Allow Permissions</strong> again.
                   </p>
                 </div>
@@ -1130,6 +1150,14 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const registerAutoSubmitHandler = useCallback((handler: ((autoSubmit?: boolean, reason?: string) => Promise<void>) | null) => {
     autoSubmitHandlerRef.current = handler;
   }, []);
+
+  if (isMock) {
+    return (
+      <ProctoringContext.Provider value={dummyContext}>
+        {children}
+      </ProctoringContext.Provider>
+    );
+  }
 
   return (
     <ProctoringContext.Provider

@@ -69,6 +69,8 @@ const InterviewPage = () => {
   const rawType = (data?.interview_type || data?.interviewType || data?.type || '').toString();
   const normalizedType = rawType.toLowerCase();
 
+  const isMock = id === 'mock-session' || data?.source === 'practice' || !data?.assignedToCurrentUser;
+
   // Check if deadline has passed
   const endDateStr = data?.end_date || data?.endDate;
   if (endDateStr) {
@@ -108,8 +110,8 @@ const InterviewPage = () => {
 
   if (normalizedType.includes('voice') || normalizedType === 'live voice interview') {
     return (
-      <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked}>
-        <LiveVoiceInterview />
+      <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked} isMock={isMock}>
+        <LiveVoiceInterview isMock={isMock} />
       </ProctoringWrapper>
     );
   }

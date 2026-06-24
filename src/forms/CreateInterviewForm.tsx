@@ -161,6 +161,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
   const [techPercent,      setTechPercent]      = useState('60')
   const [behavPercent,     setBehavPercent]     = useState('20')
   const [hrPercent,        setHrPercent]        = useState('20')
+  const [generationMode,   setGenerationMode]   = useState('standard')
 
   /* ── Scheduling ── */
   const [startDate,        setStartDate]        = useState('')
@@ -244,6 +245,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
           behavioral: parseInt(behavPercent, 10) || 0,
           hr: parseInt(hrPercent, 10) || 0
         } : undefined,
+        generationMode:     interviewType === 'Live Voice Interview' ? generationMode : undefined,
         userId:             currentUser?.id ? String(currentUser.id) : undefined,
         startDate:          startDate ? new Date(startDate).toISOString() : null,
         endDate:            endDate   ? new Date(endDate).toISOString()   : null,
@@ -476,6 +478,26 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
                   min="0" max="100"
                 />
               </Field>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <label className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block mb-2">Question Generation Mode</label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                className={`p-4 border rounded-xl cursor-pointer transition-all ${generationMode === 'standard' ? 'border-[#9333ea] bg-[#9333ea]/5' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                onClick={() => setGenerationMode('standard')}
+              >
+                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">Standard Mode <span className="text-[10px] bg-[#9333ea] text-white px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Recommended</span></h4>
+                <p className="text-xs text-slate-500 mt-1">Generate all questions once during interview creation. Scalable and fast.</p>
+              </div>
+              <div
+                className={`p-4 border rounded-xl cursor-pointer transition-all ${generationMode === 'dynamic' ? 'border-[#9333ea] bg-[#9333ea]/5' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                onClick={() => setGenerationMode('dynamic')}
+              >
+                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Dynamic AI Mode</h4>
+                <p className="text-xs text-slate-500 mt-1">Generate follow-up questions dynamically during the interview. High AI token usage.</p>
+              </div>
             </div>
           </div>
 
