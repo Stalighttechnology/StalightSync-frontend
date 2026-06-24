@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { apiFetch } from '@/lib/api'
-import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search } from 'lucide-react'
+import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search, ChevronDown } from 'lucide-react'
 
 interface Interview {
   id: number;
@@ -49,6 +49,23 @@ const CompanyAssignInterview = () => {
   const [selectedJobRole, setSelectedJobRole] = useState<string>('')
   const [applicantType, setApplicantType] = useState<string>('all')
 
+  const [isInterviewDropdownOpen, setIsInterviewDropdownOpen] = useState(false)
+  const [interviewSearchQuery, setInterviewSearchQuery] = useState('')
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsInterviewDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
   const [loading, setLoading] = useState(true)
   const [loadingJobRoles, setLoadingJobRoles] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -65,6 +82,12 @@ const CompanyAssignInterview = () => {
       (req.status || 'pending').toLowerCase().includes(query)
     );
   });
+
+  const selectedInterviewObj = interviews.find(iv => iv.id.toString() === selectedInterview)
+
+  const filteredInterviews = interviews.filter(iv =>
+    iv.title.toLowerCase().includes(interviewSearchQuery.toLowerCase())
+  )
 
   const fetchData = async () => {
     try {
@@ -234,22 +257,68 @@ const CompanyAssignInterview = () => {
                 {/* Target Interview */}
                 <div className="space-y-1.5">
                   <Label htmlFor="interview" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Interview</Label>
-                  <Select value={selectedInterview} onValueChange={setSelectedInterview}>
-                    <SelectTrigger id="interview" className="w-full h-10 border border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
-                      <SelectValue placeholder="Select an interview" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-lg border-slate-200 shadow-lg">
-                      {interviews.length === 0 ? (
-                        <SelectItem value="none" disabled>No interviews available</SelectItem>
-                      ) : (
-                        interviews.map((iv) => (
-                          <SelectItem key={iv.id} value={iv.id.toString()} className="cursor-pointer rounded-md my-0.5">
-                            <span className="font-medium text-slate-700">{iv.title}</span>
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <div className="relative" ref={dropdownRef}>
+                    <button
+                      id="interview"
+                      type="button"
+                      onClick={() => setIsInterviewDropdownOpen(!isInterviewDropdownOpen)}
+                      className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left"
+                    >
+                      <span className={selectedInterviewObj ? "font-medium text-slate-700" : "text-slate-400"}>
+                        {selectedInterviewObj ? selectedInterviewObj.title : "Select an interview"}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                    </button>
+
+                    {isInterviewDropdownOpen && (
+                      <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden flex flex-col max-h-72">
+                        {/* Search Input */}
+                        <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+                          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                          <input
+                            type="text"
+                            value={interviewSearchQuery}
+                            onChange={(e) => setInterviewSearchQuery(e.target.value)}
+                            placeholder="Search interviews..."
+                            className="w-full bg-transparent border-0 p-0 text-sm text-slate-850 focus:ring-0 focus:outline-none placeholder-slate-400"
+                            autoFocus
+                          />
+                        </div>
+
+                        {/* List */}
+                        <div className="overflow-y-auto p-1 max-h-56">
+                          {filteredInterviews.length === 0 ? (
+                            <div className="py-4 px-3 text-center text-xs text-slate-400">
+                              No interviews found
+                            </div>
+                          ) : (
+                            filteredInterviews.map((iv) => {
+                              const isSelected = selectedInterview === iv.id.toString()
+                              return (
+                                <button
+                                  key={iv.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedInterview(iv.id.toString())
+                                    setIsInterviewDropdownOpen(false)
+                                    setInterviewSearchQuery('')
+                                  }}
+                                  className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-md my-0.5 transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-purple-50 text-purple-700 font-semibold"
+                                      : "text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <span>{iv.title}</span>
+                                  {isSelected && <CheckCircle2 className="w-4 h-4 text-purple-600" />}
+                                </button>
+                              )
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Target Organization */}

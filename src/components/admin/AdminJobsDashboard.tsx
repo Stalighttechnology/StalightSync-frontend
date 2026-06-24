@@ -709,7 +709,6 @@ export default function AdminJobsDashboard() {
       </div>
     );
   }
-
   return (
     <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
       <div className="w-full space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
@@ -729,7 +728,7 @@ export default function AdminJobsDashboard() {
         </div>
 
         {/* Global Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           {[
             { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"  },
             { label: "Applications",   value: computedStats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },
@@ -740,8 +739,8 @@ export default function AdminJobsDashboard() {
               <CardContent className="p-4 sm:p-5 flex flex-row items-center gap-3.5">
                 <div className={`p-3 ${bg} ${border} border rounded-xl`}><Icon className={`w-5 h-5 ${color}`} /></div>
                 <div>
-                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-widest leading-none">{label}</p>
-                  <p className="text-2xl sm:text-3xl font-black text-zinc-850 dark:text-zinc-100 mt-1.5 leading-none">{value}</p>
+                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-555 uppercase tracking-widest leading-none">{label}</p>
+                  <p className="text-2xl sm:text-3xl font-black text-zinc-855 dark:text-zinc-100 mt-1.5 leading-none">{value}</p>
                 </div>
               </CardContent>
             </Card>
@@ -749,14 +748,14 @@ export default function AdminJobsDashboard() {
         </div>
 
         {/* Filters Panel */}
-        <div className="bg-white dark:bg-zinc-900 p-2.5 px-4 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-2.5">
-          <div className="relative flex-1 lg:min-w-[300px]">
+        <div className="bg-white dark:bg-zinc-900 p-3.5 px-4 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 grid grid-cols-12 gap-3 items-center">
+          <div className="relative col-span-12 lg:col-span-4 xl:col-span-6">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
             <Input 
               value={search} 
               onChange={e => setSearch(e.target.value)} 
               placeholder="Search by job title, company or location..." 
-              className="pl-10 pr-10 h-10 bg-zinc-50/50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-zinc-800 dark:text-zinc-100 text-sm font-medium shadow-2xs" 
+              className="pl-10 pr-10 h-10 bg-zinc-50/50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-zinc-800 dark:text-zinc-100 text-sm font-medium shadow-2xs w-full" 
             />
             {search && (
               <button
@@ -769,7 +768,7 @@ export default function AdminJobsDashboard() {
             )}
           </div>
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-            className="h-10 w-full lg:w-auto min-w-[130px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-2 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="paused">Paused</option>
@@ -778,12 +777,12 @@ export default function AdminJobsDashboard() {
             <option value="archived">Archived</option>
           </select>
           <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
-            className="h-10 w-full lg:w-auto min-w-[150px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Companies</option>
             {companies.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
           </select>
           <select value={batchFilter} onChange={e => setBatchFilter(e.target.value)}
-            className="h-10 w-full lg:w-auto min-w-[150px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
+            className="h-10 w-full col-span-12 sm:col-span-4 lg:col-span-3 xl:col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-zinc-750 dark:text-zinc-300 hover:border-purple-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/25 transition-all outline-none cursor-pointer">
             <option value="all">All Batches</option>
             {batches.map(b => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
           </select>
@@ -834,14 +833,14 @@ export default function AdminJobsDashboard() {
                   const metadataStr = metaParts.join(' • ');
 
                   return (
-                    <div key={job.id} className="flex flex-col lg:flex-row lg:items-center justify-between p-5 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl gap-5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300 group">
+                    <div key={job.id} className="flex flex-col xl:flex-row xl:items-center justify-between p-5 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl gap-5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300 group">
                       {/* Job & Company */}
                       <div className="flex items-start gap-4 min-w-0 flex-1">
                         <div className="w-14 h-14 border border-zinc-200 dark:border-zinc-800 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white dark:bg-zinc-950 overflow-hidden shadow-2xs">
                           {job.company_logo_url ? (
                             <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-purple-500/10 to-indigo-500/10 text-purple-650 dark:text-purple-400 font-extrabold text-xl flex items-center justify-center">
+                            <div className="w-full h-full bg-gradient-to-br from-purple-500/10 to-indigo-500/10 text-purple-655 dark:text-purple-400 font-extrabold text-xl flex items-center justify-center">
                               {job.company_name ? job.company_name.charAt(0).toUpperCase() : <Building2 className="w-6 h-6" />}
                             </div>
                           )}
@@ -858,7 +857,7 @@ export default function AdminJobsDashboard() {
                       </div>
 
                       {/* Status & Applicants & Actions */}
-                      <div className="flex items-center justify-between lg:justify-end gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 border-zinc-100 dark:border-zinc-800 w-full lg:w-auto">
+                      <div className="flex items-center justify-between xl:justify-end gap-8 pt-4 xl:pt-0 border-t xl:border-t-0 border-zinc-100 dark:border-zinc-800 w-full xl:w-auto">
                         <div className="flex items-center gap-6">
                           {/* Applicants */}
                           <div className="flex flex-col items-center min-w-[70px]">

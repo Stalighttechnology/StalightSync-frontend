@@ -549,6 +549,8 @@ const ManageInterviewsTab = () => {
     const [selectedReqId, setSelectedReqId] = useState<number | null>(null)
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
     const [reqPage, setReqPage] = useState(1)
+    const [statusFilter, setStatusFilter] = useState<string>('all')
+    const [requestSearchQuery, setRequestSearchQuery] = useState<string>('')
     const reqPageSize = 10
 
     const fetchReqs = async () => {
@@ -633,17 +635,82 @@ const ManageInterviewsTab = () => {
       return <div className="text-center py-8">Loading requests...</div>
     }
 
-    const reqTotalPages = Math.ceil(reqs.length / reqPageSize) || 1
-    const paginatedReqs = reqs.slice((reqPage - 1) * reqPageSize, reqPage * reqPageSize)
+    const filteredReqs = reqs.filter(req => {
+      const matchesStatus = statusFilter === 'all' || req.status?.toLowerCase() === statusFilter.toLowerCase();
+      if (!requestSearchQuery.trim()) return matchesStatus;
+      
+      const query = requestSearchQuery.toLowerCase();
+      const matchesSearch =
+        (req.interview_name || '').toLowerCase().includes(query) ||
+        (req.company_name || '').toLowerCase().includes(query) ||
+        (req.job_role_title || '').toLowerCase().includes(query);
+      
+      return matchesStatus && matchesSearch;
+    })
+
+    const reqTotalPages = Math.ceil(filteredReqs.length / reqPageSize) || 1
+    const paginatedReqs = filteredReqs.slice((reqPage - 1) * reqPageSize, reqPage * reqPageSize)
 
     return (
       <div className="space-y-4">
-        {reqs.length === 0 ? (
-          <p className="text-muted-foreground py-4 text-center">No interview requests found.</p>
+        {/* Filter & Search Header Row */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+          <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+            {[
+              { id: 'all', label: 'All Requests', count: reqs.length },
+              { id: 'pending', label: 'Pending', count: reqs.filter(r => r.status?.toLowerCase() === 'pending').length },
+              { id: 'approved', label: 'Approved', count: reqs.filter(r => r.status?.toLowerCase() === 'approved').length },
+              { id: 'rejected', label: 'Rejected', count: reqs.filter(r => r.status?.toLowerCase() === 'rejected').length }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(tab.id)
+                  setReqPage(1)
+                }}
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-white dark:bg-slate-900 text-slate-850 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                  statusFilter === tab.id
+                    ? 'bg-purple-100 text-[#9333ea] dark:bg-purple-950/45 dark:text-purple-300'
+                    : 'bg-slate-200/60 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Search bar for requests */}
+          <div className="relative w-full md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
+            <Input
+              type="text"
+              value={requestSearchQuery}
+              onChange={(e) => {
+                setRequestSearchQuery(e.target.value)
+                setReqPage(1)
+              }}
+              placeholder="Search by interview, company, role..."
+              className="pl-9 h-10 w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-850 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all"
+            />
+          </div>
+        </div>
+
+        {filteredReqs.length === 0 ? (
+          <p className="text-muted-foreground py-8 text-center bg-slate-50/50 dark:bg-slate-900/10 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+            No {statusFilter !== 'all' ? statusFilter : ''} interview requests found.
+          </p>
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
                     <th className="py-3 px-4">Interview</th>
@@ -698,7 +765,7 @@ const ManageInterviewsTab = () => {
             {reqTotalPages > 1 && (
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
-                  Showing {(reqPage - 1) * reqPageSize + 1} to {Math.min(reqPage * reqPageSize, reqs.length)} of {reqs.length} total • Page <span className="font-semibold text-slate-900 dark:text-white">{reqPage}</span> of <span className="font-semibold text-slate-900 dark:text-white">{reqTotalPages}</span>
+                  Showing {(reqPage - 1) * reqPageSize + 1} to {Math.min(reqPage * reqPageSize, filteredReqs.length)} of {filteredReqs.length} total • Page <span className="font-semibold text-slate-900 dark:text-white">{reqPage}</span> of <span className="font-semibold text-slate-900 dark:text-white">{reqTotalPages}</span>
                 </div>
                 <div className="flex gap-2">
                   <Button
