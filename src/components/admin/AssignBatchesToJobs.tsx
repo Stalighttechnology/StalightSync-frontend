@@ -80,7 +80,7 @@ export default function AssignBatchesToJobs() {
     const activeSearch = searchArg !== undefined ? searchArg : jobSearch;
     setLoading(true);
     
-    let url = `/admin/jobs/?page=${page}&page_size=${jobsPerPage}`;
+    let url = `/admin/jobs/?page=${page}&page_size=${jobsPerPage}&minimal=true`;
     if (activeSearch) {
       url += `&search=${encodeURIComponent(activeSearch)}`;
     }

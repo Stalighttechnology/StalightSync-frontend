@@ -223,10 +223,12 @@ const OnboardingRequests: React.FC = () => {
                           <User className="w-4 h-4" />
                           {request.contact_person_name}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          {new Date(request.created_at).toLocaleDateString()}
-                        </div>
+                        {request.source !== 'company_organization' && request.created_at && (
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4" />
+                            {new Date(request.created_at).toLocaleDateString()}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -515,90 +517,96 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
               >
                 {request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display}
               </Badge>
-              <span className="text-sm text-muted-foreground">
-                Submitted: {new Date(request.created_at).toLocaleDateString()}
-              </span>
+              {request.source !== 'company_organization' && request.created_at && (
+                <span className="text-sm text-muted-foreground">
+                  Submitted: {new Date(request.created_at).toLocaleDateString()}
+                </span>
+              )}
             </div>
 
             {/* ✅ LOGO PREVIEW SECTION */}
-            <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <ImageIcon className="h-4 w-4" />
-                Company Logo
-              </h3>
-              {logoUrl ? (
-                <div className="space-y-3">
-                  {/* Logo Preview */}
-                  <div className="flex items-center gap-4">
-                    <div className="w-32 h-32 border-2 border-dashed rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center">
-                      <img
-                        src={logoUrl}
-                        alt={`${request.company_name} logo`}
-                        className="max-w-full max-h-full object-contain"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
+            {request.source !== 'company_organization' && (
+              <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
+                <h3 className="font-semibold mb-3 flex items-center gap-2">
+                  <ImageIcon className="h-4 w-4" />
+                  Company Logo
+                </h3>
+                {logoUrl ? (
+                  <div className="space-y-3">
+                    {/* Logo Preview */}
+                    <div className="flex items-center gap-4">
+                      <div className="w-32 h-32 border-2 border-dashed rounded-lg overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center">
+                        <img
+                          src={logoUrl}
+                          alt={`${request.company_name} logo`}
+                          className="max-w-full max-h-full object-contain"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Logo uploaded successfully
+                        </p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleViewLogo}
+                          className="gap-2"
+                        >
+                          <Eye className="h-4 w-4" />
+                          View Full Size
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-muted-foreground mb-2">
-                        Logo uploaded successfully
-                      </p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No logo uploaded</p>
+                )}
+              </div>
+            )}
+
+            {/* ✅ MOU SECTION */}
+            {request.source !== 'company_organization' && (
+              <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
+                <h3 className="font-semibold mb-3 flex items-center gap-2">
+                  <FileText className="h-4 w-4" />
+                  Memorandum of Understanding (MOU)
+                </h3>
+                {mouUrl ? (
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      MOU document uploaded
+                    </p>
+                    <div className="flex gap-2">
+                      {/* View Button */}
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={handleViewLogo}
+                        onClick={handleViewMOU}
                         className="gap-2"
                       >
                         <Eye className="h-4 w-4" />
-                        View Full Size
+                        View MOU
+                      </Button>
+                      {/* Download Button */}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleDownloadMOU}
+                        className="gap-2"
+                      >
+                        <Download className="h-4 w-4" />
+                        Download MOU
                       </Button>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">No logo uploaded</p>
-              )}
-            </div>
-
-            {/* ✅ MOU SECTION */}
-            <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-900">
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                Memorandum of Understanding (MOU)
-              </h3>
-              {mouUrl ? (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    MOU document uploaded
-                  </p>
-                  <div className="flex gap-2">
-                    {/* View Button */}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleViewMOU}
-                      className="gap-2"
-                    >
-                      <Eye className="h-4 w-4" />
-                      View MOU
-                    </Button>
-                    {/* Download Button */}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleDownloadMOU}
-                      className="gap-2"
-                    >
-                      <Download className="h-4 w-4" />
-                      Download MOU
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">No MOU uploaded</p>
-              )}
-            </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No MOU uploaded</p>
+                )}
+              </div>
+            )}
 
             {/* Company Details */}
             <div className="grid md:grid-cols-2 gap-4">
