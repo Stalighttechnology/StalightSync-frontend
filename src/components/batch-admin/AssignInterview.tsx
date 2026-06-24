@@ -186,16 +186,54 @@ const AssignInterviewTab = () => {
     })
   }
 
+  const [fetchingInterviews, setFetchingInterviews] = useState(false)
+  const [interviewsLoaded, setInterviewsLoaded] = useState(false)
+  const [batchesLoaded, setBatchesLoaded] = useState(false)
+
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchCurrentUser = async () => {
       try {
         setLoading(true)
         const currentUserData = await getCurrentUser()
         if (!currentUserData?.id) throw new Error('Current user not found')
+        setCurrentUser(currentUserData)
+      } catch (error) {
+        console.error('Error fetching current user:', error)
+        toast.error('Failed to load current user')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCurrentUser()
+  }, [])
 
-        const interviewsRes = await apiFetch('/admin/interviews/')
-        if (!interviewsRes.ok) throw new Error('Failed to fetch interviews')
+  const handleFetchInterviews = async () => {
+    if (interviewsLoaded || fetchingInterviews || !currentUser) return
+    try {
+      setFetchingInterviews(true)
+      const interviewsRes = await apiFetch('/admin/interviews/')
+      if (!interviewsRes.ok) throw new Error('Failed to fetch interviews')
+      const interviewsJson = await interviewsRes.json()
+      const interviewsData = Array.isArray(interviewsJson) ? interviewsJson : interviewsJson.interviews || []
+      setInterviews(normalizeVisibleInterviews(interviewsData, currentUser))
+      setInterviewsLoaded(true)
+    } catch (error) {
+      console.error('Error fetching interviews:', error)
+      toast.error('Failed to load interviews')
+    } finally {
+      setFetchingInterviews(false)
+    }
+  }
 
+  useEffect(() => {
+    const fetchBatches = async () => {
+      if (!selectedInterview) {
+        setAvailableBatches([])
+        setBatchesLoaded(false)
+        return
+      }
+      if (batchesLoaded) return
+      try {
         const batchesRes = await apiFetch('/batches/')
         let batches: { id: string; name: string }[] = []
         if (batchesRes.ok) {
@@ -204,21 +242,13 @@ const AssignInterviewTab = () => {
           batches = batchesData.map((b: any) => ({ id: String(b.id), name: b.name }))
         }
         setAvailableBatches(batches)
-
-        const interviewsJson = await interviewsRes.json()
-        const interviewsData = Array.isArray(interviewsJson) ? interviewsJson : interviewsJson.interviews || []
-
-        setCurrentUser(currentUserData)
-        setInterviews(normalizeVisibleInterviews(interviewsData, currentUserData))
+        setBatchesLoaded(true)
       } catch (error) {
-        console.error('Error fetching data:', error)
-        toast.error('Failed to load data')
-      } finally {
-        setLoading(false)
+        console.error('Error fetching batches:', error)
       }
     }
-    fetchData()
-  }, [])
+    fetchBatches()
+  }, [selectedInterview, batchesLoaded])
 
   useEffect(() => {
     const fetchAssignments = async () => {
@@ -362,7 +392,12 @@ const AssignInterviewTab = () => {
 
   useEffect(() => {
     const fetchFilteredUsers = async () => {
-      if (!currentUser) return
+      if (!currentUser || !selectedInterview) {
+        setUsers([])
+        setTotalUsers(0)
+        setUsersTotalPages(0)
+        return
+      }
       try {
         setLoadingUsers(true)
         const excludeParam = selectedInterview ? `&exclude_interview_id=${selectedInterview}` : ''
@@ -419,7 +454,13 @@ const AssignInterviewTab = () => {
               <button
                 id="interview-select"
                 type="button"
-                onClick={() => setIsInterviewDropdownOpen(!isInterviewDropdownOpen)}
+                onClick={() => {
+                  const nextOpen = !isInterviewDropdownOpen;
+                  setIsInterviewDropdownOpen(nextOpen);
+                  if (nextOpen) {
+                    handleFetchInterviews();
+                  }
+                }}
                 className="flex items-center justify-between w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-sm hover:border-[#9333ea]/45 focus:outline-none focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all text-left"
               >
                 <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-400 dark:text-slate-500"}>
@@ -469,11 +510,10 @@ const AssignInterviewTab = () => {
                               setIsInterviewDropdownOpen(false)
                               setInterviewSearchQuery('')
                             }}
-                            className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-xl my-0.5 transition-colors cursor-pointer ${
-                              isSelected
+                            className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-xl my-0.5 transition-colors cursor-pointer ${isSelected
                                 ? "bg-purple-50 dark:bg-purple-950/30 text-[#9333ea] dark:text-purple-300 font-bold"
                                 : "text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-2 flex-1 min-w-0 mr-2">
                               <span className="truncate">{interview.name}</span>

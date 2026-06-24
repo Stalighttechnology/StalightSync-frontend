@@ -899,7 +899,7 @@ export default function AdminJobsDashboard() {
         </Card>
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {totalPages >= 1 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-3.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm">
             <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Page <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{page}</span> of <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{totalPages}</span></p>
             <div className="flex gap-2 w-full sm:w-auto">
