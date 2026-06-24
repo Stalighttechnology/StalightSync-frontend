@@ -194,10 +194,7 @@ const CompanyAssessmentResults = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgFilter, jobFilter, thresholdFilter, interviewFilter, debouncedSearch])
 
-  useEffect(() => {
-    if (page > 1) fetchResults(page)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page])
+
 
   /* ---------------------------------------------------------------- */
   /* Fetch                                                             */
@@ -225,11 +222,11 @@ const CompanyAssessmentResults = () => {
       setOrganizations(Array.isArray(data?.organizations) ? data.organizations : [])
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
       setInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
-      setPage(data?.page ?? pageNumber)
+      setPage(1)
       
       // Compute total items and pages for client-side pagination (since backend might return all results)
       const tItems = data?.total ?? data?.total_results ?? data?.stats?.totalInterviews ?? normalized.length
-      const tPages = Math.max(data?.total_pages || 1, Math.ceil(normalized.length / 10))
+      const tPages = Math.ceil(normalized.length / 10)
       
       setTotalPages(tPages)
       setTotalItems(tItems)

@@ -104,16 +104,15 @@ const InterviewPage = () => {
     );
   }
 
-  if (normalizedType.includes('gemini') || normalizedType.includes('chat') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {
-    return <ChatInterview interviewId={id} />;
-  }
-
-  if (normalizedType.includes('voice') || normalizedType === 'live voice interview') {
+  if (normalizedType.includes('voice') || normalizedType === 'ai' || normalizedType.includes('live')) {
     return (
       <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked} isMock={isMock}>
         <LiveVoiceInterview isMock={isMock} />
       </ProctoringWrapper>
     );
+  }
+  if (normalizedType.includes('gemini') || normalizedType.includes('chat') || (Array.isArray(data?.questions) && data.questions[0]?.options)) {
+    return <ChatInterview interviewId={id} />;
   }
 
   // Default to the old legacy Interview component for backward compatibility

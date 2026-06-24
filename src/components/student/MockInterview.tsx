@@ -1,40 +1,73 @@
 "use client"
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import Interview from '@/components/student/interview/interview'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { authenticatedFetch } from '@/lib/api'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, Loader2, Key, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 
-const topics = ['Java', 'Python', 'SQL', 'System Design', 'Softskills', 'PowerBI']
 const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
-const durations = [15, 30, 45, 60]
+const questionCounts = [3, 5, 10, 15]
 
 export default function MockInterviewPage() {
   const navigate = useNavigate()
-  const [selectedTopics, setSelectedTopics] = useState<string[]>(['Java'])
+  
+  // Setup Form State
+  const [role, setRole] = useState('')
+  const [skills, setSkills] = useState('')
   const [difficulty, setDifficulty] = useState('Medium')
-  const [duration, setDuration] = useState(30)
-  const [isRunning, setIsRunning] = useState(false)
+  const [noOfQuestions, setNoOfQuestions] = useState<number | ''>('')
+  const [generationMode, setGenerationMode] = useState('standard')
   const [isStarting, setIsStarting] = useState(false)
+  
+  // Key Modal State
   const [apiKeyMasked, setApiKeyMasked] = useState<string | null>(null)
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
   const [keyInput, setKeyInput] = useState('')
-  const [interviewData, setInterviewData] = useState<any>(null)
 
-  const toggleTopic = (topic: string) => {
-    setSelectedTopics((prev) => (prev.includes(topic) ? prev.filter((x) => x !== topic) : [...prev, topic]))
+  // History State
+  const [history, setHistory] = useState<any[]>([])
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true)
+  const [historyPage, setHistoryPage] = useState(1)
+  const historyPerPage = 10
+  const totalHistoryPages = Math.ceil(history.length / historyPerPage)
+  
+  // Detail Modal State
+  const [selectedReport, setSelectedReport] = useState<any>(null)
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false)
+  const [isLoadingReport, setIsLoadingReport] = useState(false)
+
+  useEffect(() => {
+    fetchHistory()
+  }, [])
+
+  const fetchHistory = async () => {
+    setIsLoadingHistory(true)
+    try {
+      const res = await authenticatedFetch('/mock-interviews/')
+      if (res.ok) {
+        const data = await res.json()
+        setHistory(data)
+      }
+    } catch (error) {
+      console.error("Failed to fetch mock history", error)
+    } finally {
+      setIsLoadingHistory(false)
+    }
   }
 
   const fetchKeyStatus = async () => {
-    const res = await authenticatedFetch('profile/gemini-key/')
-    if (res.ok) {
-      const data = await res.json()
-      setApiKeyMasked(data.masked || null)
-      return data.has_key
-    }
+    try {
+      const res = await authenticatedFetch('/profile/gemini-key/')
+      if (res.ok) {
+        const data = await res.json()
+        setApiKeyMasked(data.masked || null)
+        return data.has_key
+      }
+    } catch (e) {}
     return false
   }
 
@@ -45,167 +78,468 @@ export default function MockInterviewPage() {
 
   const saveKey = async () => {
     try {
-      const res = await authenticatedFetch('profile/gemini-key/set/', {
+      const res = await authenticatedFetch('/profile/gemini-key/set/', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gemini_key: keyInput }),
       })
       if (res.ok) {
         await fetchKeyStatus()
         setApiKeyModalOpen(false)
+        setKeyInput('')
+        toast.success("API Key saved securely.")
+      } else {
+        toast.error("Failed to save API Key.")
       }
     } catch (error) {
       console.error('saveKey error', error)
+      toast.error("An error occurred while saving the key.")
     }
   }
 
   const deleteKey = async () => {
-    const res = await authenticatedFetch('profile/gemini-key/delete/', { method: 'DELETE' })
+    const res = await authenticatedFetch('/profile/gemini-key/delete/', { method: 'DELETE' })
     if (res.ok) {
       setApiKeyMasked(null)
       setApiKeyModalOpen(false)
+      toast.success("API Key deleted.")
     }
   }
 
   const handleStart = async () => {
+    if (!role.trim()) {
+      toast.error("Please enter a role.")
+      return
+    }
+    if (!skills.trim()) {
+      toast.error("Please enter required skills.")
+      return
+    }
+    if (!noOfQuestions) {
+      toast.error("Please select the number of questions.")
+      return
+    }
+
     setIsStarting(true)
     try {
       const has = await fetchKeyStatus()
       if (!has) {
         setApiKeyModalOpen(true)
         setIsStarting(false)
+        toast.error("You need to configure your Gemini API Key first.")
         return
       }
 
       const payload = {
-        name: `Mock Interview - ${selectedTopics.join(', ') || 'General'}`,
+        name: `Mock Interview - ${role}`,
         type: 'General',
         interviewType: 'Live Voice Interview',
         difficultyLevel: difficulty,
-        duration: duration,
-        techStack: selectedTopics.join(', '),
-        jobRole: 'Candidate',
-        skills: selectedTopics.join(', '),
+        noOfQuestions: noOfQuestions,
+        techStack: skills,
+        jobRole: role,
+        skills: skills.split(',').map(s => s.trim()).filter(s => s),
         recordingEnabled: false,
         transcriptEnabled: true,
-        questionDistribution: { technical: 80, behavioral: 10, hr: 10 }
-      };
+        generationMode: generationMode,
+        questionDistribution: { technical: 70, behavioral: 20, hr: 10 },
+        source: 'practice'
+      }
 
-      const res = await authenticatedFetch('interview/gemini/', {
+      const res = await authenticatedFetch('/interview/gemini/', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      });
+      })
 
       if (res.ok) {
-        const data = await res.json();
-        navigate(`/interview/${data.id}`, { state: { prechecked: true } });
+        const data = await res.json()
+        navigate(`/interview/${data.id}`, { state: { prechecked: true } })
       } else {
-        const err = await res.json();
-        console.error("Failed to create mock interview:", err);
-        toast.error(`Failed to create interview: ${err.error || err.message || 'Unknown error'}`);
+        const err = await res.json()
+        console.error("Failed to create mock interview:", err)
+        toast.error(`Failed to create interview: ${err.error || err.message || 'Unknown error'}`)
       }
-      setIsStarting(false)
     } catch (error) {
       console.error('handleStart error', error)
+      toast.error("Network error occurred.")
+    } finally {
       setIsStarting(false)
     }
   }
 
-  if (isRunning && interviewData) {
-    return (
-      <div className="p-6">
-        <Interview interviewData={interviewData} />
-      </div>
-    )
+  const handleViewReport = async (sessionId: number) => {
+    setIsReportModalOpen(true)
+    setIsLoadingReport(true)
+    setSelectedReport(null)
+    try {
+      const res = await authenticatedFetch(`/mock-interviews/${sessionId}/`)
+      if (res.ok) {
+        const data = await res.json()
+        setSelectedReport(data)
+      } else {
+        toast.error("Failed to load report.")
+        setIsReportModalOpen(false)
+      }
+    } catch (error) {
+      console.error(error)
+      toast.error("Error loading report.")
+      setIsReportModalOpen(false)
+    } finally {
+      setIsLoadingReport(false)
+    }
+  }
+
+  const renderStatusBadge = (status: string) => {
+    if (status === 'completed') return <Badge className="bg-emerald-500 hover:bg-emerald-600">Completed</Badge>
+    if (status === 'processing') return <Badge className="bg-blue-500 hover:bg-blue-600">Processing...</Badge>
+    if (status === 'failed') return <Badge variant="destructive">Failed</Badge>
+    return <Badge variant="outline" className="capitalize">{status}</Badge>
   }
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
-      <div className="flex items-center gap-4 mb-6">
-        <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </Button>
-        <h1 className="text-2xl font-bold">Mock Interview Setup</h1>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Topics</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {topics.map((topic) => (
-                <button
-                  key={topic}
-                  onClick={() => toggleTopic(topic)}
-                  className={`px-3 py-1 rounded ${selectedTopics.includes(topic) ? 'bg-blue-500 text-white' : 'bg-gray-100'}`}
-                >
-                  {topic}
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Settings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-4">
-              <label className="block mb-2">Difficulty</label>
-              <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className="w-full p-2 border rounded">
-                {difficulties.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mb-4">
-              <label className="block mb-2">Duration (minutes)</label>
-              <select value={duration} onChange={(e) => setDuration(parseInt(e.target.value))} className="w-full p-2 border rounded">
-                {durations.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex gap-2">
-              <Button onClick={handleStart} className="!bg-[#1d243c] hover:!bg-black !text-white" disabled={isStarting}>
-                {isStarting ? 'Starting...' : 'Start Mock Interview'}
-              </Button>
-              <Button onClick={openKeyModal} variant="outline" className="!bg-white hover:!bg-[#e7e9fb] !text-[#1d243c] !border-gray-300">
-                Manage Gemini Key
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {apiKeyModalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded shadow-lg w-full max-w-md">
-            <h2 className="text-xl font-semibold mb-2">Gemini API Key</h2>
-            {apiKeyMasked && <p className="mb-2">Current Key: {apiKeyMasked}</p>}
-            <input value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="Paste your Gemini API key" className="w-full p-2 border rounded mb-2" />
-            <div className="flex gap-2">
-              <Button onClick={saveKey} className="!bg-[#1d243c] hover:!bg-black !text-white">
-                Save Key
-              </Button>
-              <Button onClick={deleteKey} variant="destructive" className="!text-white">
-                Delete Key
-              </Button>
-              <Button onClick={() => setApiKeyModalOpen(false)} variant="ghost" className="!text-[#1d243c] hover:!bg-[#e7e9fb]">
-                Close
-              </Button>
+    <div className="w-full space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full bg-slate-100 hover:bg-slate-200">
+              <ArrowLeft className="w-5 h-5 text-slate-700" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">Mock Interview</h1>
+              <p className="text-slate-500 mt-1">Practice and improve your interviewing skills with AI.</p>
             </div>
           </div>
+          <Button onClick={openKeyModal} variant="outline" className="gap-2 rounded-xl">
+            <Key className="w-4 h-4 text-amber-500" /> Manage API Key
+          </Button>
         </div>
-      )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Setup Form */}
+          <Card className="lg:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
+            <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Settings className="w-5 h-5 text-[#9333ea]" /> Interview Setup
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700">Role Applied For</label>
+                <input 
+                  type="text" 
+                  value={role} 
+                  onChange={(e) => setRole(e.target.value)} 
+                  placeholder="e.g. Frontend Developer" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm transition-all" 
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700">Skills / Topics (comma separated)</label>
+                <input 
+                  type="text" 
+                  value={skills} 
+                  onChange={(e) => setSkills(e.target.value)} 
+                  placeholder="e.g. React, Python, System Design" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm transition-all" 
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-700">Difficulty</label>
+                  <select 
+                    value={difficulty} 
+                    onChange={(e) => setDifficulty(e.target.value)} 
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
+                  >
+                    {difficulties.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-slate-700">Questions</label>
+                  <select 
+                    value={noOfQuestions} 
+                    onChange={(e) => setNoOfQuestions(e.target.value === '' ? '' : parseInt(e.target.value))} 
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
+                  >
+                    <option value="" disabled>Select number of questions</option>
+                    {questionCounts.map(c => <option key={c} value={c}>{c} Questions</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700">Generation Mode</label>
+                <select 
+                  value={generationMode} 
+                  onChange={(e) => setGenerationMode(e.target.value)} 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
+                >
+                  <option value="standard">Standard (Pre-generated)</option>
+                  <option value="dynamic">Dynamic AI (Adapts to answers)</option>
+                </select>
+                <p className="text-xs text-slate-500">Dynamic AI requires evaluating your answer before generating the next question.</p>
+              </div>
+
+              <Button 
+                onClick={handleStart} 
+                className="w-full bg-[#9333ea] hover:bg-[#7e22ce] text-white rounded-xl py-6 mt-4 shadow-md shadow-purple-200 transition-all text-base font-semibold" 
+                disabled={isStarting}
+              >
+                {isStarting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
+                {isStarting ? 'Preparing Interview...' : 'Start Mock Interview'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* History Table */}
+          <div className="lg:col-span-2">
+            <Card className="shadow-md border-slate-200/60 rounded-2xl h-full">
+              <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-blue-500" /> Past Mock Interviews
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                {isLoadingHistory ? (
+                  <div className="p-12 flex justify-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                  </div>
+                ) : history.length === 0 ? (
+                  <div className="p-12 text-center text-slate-500">
+                    <FileText className="w-12 h-12 mx-auto text-slate-300 mb-4" />
+                    <p>No mock interviews yet. Start one to see your history!</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                      <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                        <tr>
+                          <th className="px-6 py-4">Interview</th>
+                          <th className="px-6 py-4">Role</th>
+                          <th className="px-6 py-4">Date</th>
+                          <th className="px-6 py-4 text-center">Score</th>
+                          <th className="px-6 py-4 text-center">Status</th>
+                          <th className="px-6 py-4 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        {history.slice((historyPage - 1) * historyPerPage, historyPage * historyPerPage).map((item) => (
+                          <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                            <td className="px-6 py-4">
+                              <div className="font-semibold text-slate-900">{item.name}</div>
+                              <div className="text-xs text-slate-500 mt-1">{item.questions_count} Questions</div>
+                            </td>
+                            <td className="px-6 py-4 text-slate-600 font-medium">{item.role}</td>
+                            <td className="px-6 py-4 text-slate-500">
+                              {new Date(item.created_at).toLocaleDateString()}
+                            </td>
+                            <td className="px-6 py-4 text-center">
+                              {item.score !== null ? (
+                                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                                  {Number(item.score).toFixed(1).replace(/\.0$/, '')}%
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">--</span>
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-center">
+                              {renderStatusBadge(item.evaluation_status)}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                onClick={() => handleViewReport(item.id)}
+                              >
+                                View Report
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {totalHistoryPages > 1 && (
+                    <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setHistoryPage(p => Math.max(1, p - 1))}
+                        disabled={historyPage === 1}
+                      >
+                        Previous
+                      </Button>
+                      <span className="text-sm text-slate-500 font-medium">
+                        Page {historyPage} of {totalHistoryPages}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setHistoryPage(p => Math.min(totalHistoryPages, p + 1))}
+                        disabled={historyPage === totalHistoryPages}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Detail Modal */}
+        <Dialog open={isReportModalOpen} onOpenChange={setIsReportModalOpen}>
+          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto" aria-describedby={undefined}>
+            <DialogHeader>
+              <DialogTitle>Mock Interview Report</DialogTitle>
+            </DialogHeader>
+            
+            {isLoadingReport ? (
+              <div className="p-12 flex justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+              </div>
+            ) : selectedReport ? (
+              <div className="space-y-6 mt-4">
+                {selectedReport.evaluation_status === 'processing' && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center text-blue-800">
+                    <Loader2 className="w-5 h-5 mr-3 animate-spin" />
+                    <p className="text-sm font-medium">Evaluation is still being generated. Please check back in a few moments.</p>
+                  </div>
+                )}
+                
+                {selectedReport.evaluation_status === 'failed' && (
+                  <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-800">
+                    <div className="flex items-center mb-2">
+                      <XCircle className="w-5 h-5 mr-2 text-red-500" />
+                      <h3 className="font-semibold">Evaluation Failed</h3>
+                    </div>
+                    <p className="text-sm opacity-90">{selectedReport.evaluation_error || "An error occurred while generating the AI report."}</p>
+                  </div>
+                )}
+
+                {selectedReport.report ? (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Communication</div>
+                        <div className="text-2xl font-bold text-slate-800">{selectedReport.communication_score}%</div>
+                      </div>
+                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Technical</div>
+                        <div className="text-2xl font-bold text-slate-800">{selectedReport.technical_score}%</div>
+                      </div>
+                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">Behavioral</div>
+                        <div className="text-2xl font-bold text-slate-800">{selectedReport.behavioral_score}%</div>
+                      </div>
+                      <div className="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                        <div className="text-xs text-slate-500 font-medium mb-1 uppercase tracking-wider">HR</div>
+                        <div className="text-2xl font-bold text-slate-800">{selectedReport.hr_score}%</div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                      <div className="bg-slate-50 px-5 py-3 border-b border-slate-100 font-semibold text-slate-800 flex justify-between items-center">
+                        Analysis Summary
+                        <Badge variant="outline" className="bg-white">{selectedReport.ai_recommendation}</Badge>
+                      </div>
+                      <div className="p-5">
+                        <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                          {selectedReport.report.detailed_analysis?.summary || selectedReport.feedback}
+                        </p>
+                        
+                        <div className="grid sm:grid-cols-2 gap-6">
+                          {selectedReport.report.detailed_analysis?.strengths && (
+                            <div>
+                              <h4 className="text-sm font-semibold text-emerald-700 mb-3 flex items-center">
+                                <CheckCircle className="w-4 h-4 mr-2" /> Key Strengths
+                              </h4>
+                              <ul className="space-y-2">
+                                {selectedReport.report.detailed_analysis.strengths.map((s: string, i: number) => (
+                                  <li key={i} className="text-sm text-slate-600 flex items-start">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 mt-1.5 shrink-0" />
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {selectedReport.report.detailed_analysis?.weaknesses && (
+                            <div>
+                              <h4 className="text-sm font-semibold text-rose-700 mb-3 flex items-center">
+                                <AlertCircle className="w-4 h-4 mr-2" /> Areas for Improvement
+                              </h4>
+                              <ul className="space-y-2">
+                                {selectedReport.report.detailed_analysis.weaknesses.map((s: string, i: number) => (
+                                  <li key={i} className="text-sm text-slate-600 flex items-start">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mr-2 mt-1.5 shrink-0" />
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-8 text-center text-slate-500">
+                    <p>No detailed report data available yet.</p>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </DialogContent>
+        </Dialog>
+
+        {/* API Key Modal */}
+        <Dialog open={apiKeyModalOpen} onOpenChange={setApiKeyModalOpen}>
+          <DialogContent className="sm:max-w-md rounded-2xl">
+            <DialogHeader>
+              <DialogTitle>Configure Gemini API Key</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Mock interviews require a personal Google Gemini API Key. Your key is stored securely on your account and never shared.
+              </p>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-medium">New API Key</label>
+                <input 
+                  type="password" 
+                  value={keyInput} 
+                  onChange={(e) => setKeyInput(e.target.value)} 
+                  placeholder="Paste your Gemini API key" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm" 
+                />
+                {apiKeyMasked && (
+                  <p className="text-xs text-emerald-600 mt-2 font-medium flex items-center">
+                    <CheckCircle className="w-3 h-3 mr-1" /> Key already configured: {apiKeyMasked}
+                  </p>
+                )}
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                {apiKeyMasked && (
+                  <Button variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={deleteKey}>
+                    Delete Key
+                  </Button>
+                )}
+                <Button onClick={saveKey} disabled={!keyInput} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
+                  Save Key
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
     </div>
   )
 }
-

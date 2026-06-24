@@ -200,10 +200,7 @@ const BatchAdminAssessmentResults = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [batchFilter, thresholdFilter, interviewNameFilter, interviewTypeFilter, debouncedSearch])
 
-  useEffect(() => {
-    if (page > 1) fetchResults(page)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page])
+
 
   const fetchResults = async (pageNumber: number = 1) => {
     try {
@@ -226,8 +223,8 @@ const BatchAdminAssessmentResults = () => {
       setResults(normalized)
       setBatches(Array.isArray(data?.batches) ? data.batches : [])
       setAvailableInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
-      setPage(data?.page ?? pageNumber)
-      setTotalPages(data?.total_pages ?? 1)
+      setPage(1)
+      setTotalPages(Math.ceil(normalized.length / 10))
       setStats({
         totalStudents:   Number(data?.stats?.totalStudents  ?? 0),
         totalInterviews: Number(data?.stats?.totalInterviews ?? normalized.length),
@@ -369,7 +366,7 @@ const BatchAdminAssessmentResults = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {results.map(r => (
+                {results.slice((page - 1) * 10, page * 10).map(r => (
                   <tr key={r.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors">
                     <Td><StudentCell name={r.student_name} /></Td>
                     <Td className="font-medium">{r.interview_name || '—'}</Td>

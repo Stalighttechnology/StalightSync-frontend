@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Loader2, Mic, MicOff, Send, PlayCircle, StopCircle, User, Bot, AlertCircle, Check } from "lucide-react";
 import { authenticatedFetch } from "@/lib/api";
 import { useProctoringContext } from "@/components/proctoring";
+import { toast } from "sonner";
 
 // Microphone Status Enum
 type MicStatus = "listening" | "processing" | "speaking" | "blocked" | "idle";
@@ -33,6 +34,10 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const [totalQuestions, setTotalQuestions] = useState<number>(0);
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [generationMode, setGenerationMode] = useState<string>("standard");
 
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
@@ -179,6 +184,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   };
 
   const handleStartInterview = async () => {
+    // ... existing initialTranscript logic ...
     try {
       setMicStatus("processing");
       setError(null);
@@ -197,33 +203,49 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
 
       setIsStarted(true);
       setSessionId(data.session_id);
+      setTotalQuestions(data.questions_count || 0);
+      setCurrentIndex(data.current_index || 0);
+      setGenerationMode(data.generation_mode || "standard");
 
       if (data.timeline && data.timeline.length > 0) {
         // Session Recovery: Load existing timeline
         const recoveredTranscript = data.timeline.map((msg: any) => ({
-          speaker: msg.role === 'model' ? 'AI' : 'User',
-          message: msg.content,
+          speaker: msg.role === 'model' || msg.speaker === 'AI' ? 'AI' : 'User',
+          type: msg.type || (msg.role === 'model' || msg.speaker === 'AI' ? 'question' : 'answer'),
+          message: msg.content || msg.message,
           timestamp: msg.timestamp || new Date().toISOString()
         }));
         setTranscript(recoveredTranscript);
         setCurrentQuestion(data.question || "Welcome back to your interview.");
-        // We only speak the question if the user hasn't already answered it, but the last message is from the AI.
         if (recoveredTranscript[recoveredTranscript.length - 1].speaker === 'AI') {
           speakText(recoveredTranscript[recoveredTranscript.length - 1].message);
         }
       } else {
         // New session
-        setCurrentQuestion(data.question || "Welcome to the AI Voice Interview.");
-        setTranscript([
-          {
+        const firstQuestionText = data.first_question || data.question || "Welcome to the AI Voice Interview.";
+        setCurrentQuestion(firstQuestionText);
+        
+        const initialTranscript: any[] = [];
+        if (data.greeting) {
+          initialTranscript.push({
             speaker: "AI",
-            message: data.question || "Welcome to the AI Voice Interview.",
+            type: "welcome",
+            message: data.greeting,
             timestamp: new Date().toISOString(),
-          },
-        ]);
+          });
+        }
+        initialTranscript.push({
+          speaker: "AI",
+          type: "question",
+          message: firstQuestionText,
+          timestamp: new Date().toISOString(),
+        });
+        
+        setTranscript(initialTranscript);
         
         // Speak the first question
-        speakText(data.question || "Welcome to the AI Voice Interview.");
+        speakText(firstQuestionText);
+
       }
       
     } catch (err: any) {
@@ -245,7 +267,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     // Add User message to transcript optimistically
     setTranscript((prev) => [
       ...prev,
-      { speaker: "User", message: userMessage, timestamp: new Date().toISOString() },
+      { speaker: "User", type: "answer", message: userMessage, timestamp: new Date().toISOString() },
     ]);
 
     try {
@@ -263,6 +285,10 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       if (!res.ok) throw new Error(data.error || "Failed to send message");
 
       // Update current question and add AI response to transcript
+      if (data.current_index !== undefined) {
+        setCurrentIndex(data.current_index);
+      }
+      
       if (data.all_completed) {
         setAllCompleted(true);
         setCurrentQuestion("You have completed all questions.");
@@ -272,7 +298,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         setCurrentQuestion(data.next_question);
         setTranscript((prev) => [
           ...prev,
-          { speaker: "AI", message: data.next_question, timestamp: new Date().toISOString() },
+          { speaker: "AI", type: "question", message: data.next_question, timestamp: new Date().toISOString() },
         ]);
         
         // Speak the next question
@@ -322,7 +348,8 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       if (!res.ok) throw new Error(data.error || "Failed to end interview");
 
       proctoring.completeSession();
-      navigate('/interview-history');
+      toast.success("Interview completed! Your report is being generated.");
+      navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
     } catch (err: any) {
       setError(err.message);
       setIsEnding(false);
@@ -386,10 +413,11 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         }).catch(console.error);
         
         proctoring.completeSession();
-        navigate('/interview-history');
+        toast.success("Interview completed! Your report is being generated.");
+        navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
       } else {
         proctoring.completeSession();
-        navigate('/interview-history');
+        navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
       }
     });
     return () => proctoring.registerAutoSubmitHandler?.(null);
@@ -473,8 +501,10 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
               </CardContent>
               <CardFooter className="bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 p-4">
                 <div className="flex w-full flex-col space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Button
+                  {!allCompleted ? (
+                    <>
+                      <div className="flex items-center space-x-2">
+                        <Button
                       type="button"
                       variant="outline"
                       size="icon"
@@ -503,10 +533,21 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                       Send
                     </Button>
                   </div>
-                  {micStatus === 'listening' && (
-                    <p className="text-[10px] font-medium text-emerald-600 animate-pulse px-12">
-                      Listening to your answer... Click Send when you are done.
-                    </p>
+                      {micStatus === 'listening' && (
+                        <p className="text-[10px] font-medium text-emerald-600 animate-pulse px-12">
+                          Listening to your answer... Click Send when you are done.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center p-4">
+                      <div className="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full mb-4 font-medium flex items-center">
+                        <Check className="w-5 h-5 mr-2" /> All Questions Completed
+                      </div>
+                      <Button onClick={() => handleEndInterview(true)} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white px-8 py-2.5 rounded-xl">
+                        Submit Interview
+                      </Button>
+                    </div>
                   )}
                 </div>
               </CardFooter>
@@ -514,10 +555,15 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
             
             {/* AI Question Area */}
             <Card className="flex flex-col border-0 shadow-lg h-full overflow-hidden bg-gradient-to-br from-[#9333ea]/5 to-blue-500/5 dark:from-[#9333ea]/10 dark:to-blue-500/10">
-              <CardHeader className="border-b border-slate-200/50 dark:border-slate-700/50 py-4">
+              <CardHeader className="border-b border-slate-200/50 dark:border-slate-700/50 py-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center">
                   <Bot className="w-5 h-5 mr-2 text-[#9333ea]" /> Current Question
                 </CardTitle>
+                {totalQuestions > 0 && (
+                  <div className="px-3 py-1 bg-white/50 dark:bg-slate-800/50 rounded-full text-xs font-semibold text-[#9333ea]">
+                    Question {Math.max(1, Math.min(transcript.filter((t: any) => t.type === 'question').length, totalQuestions))} of {totalQuestions}
+                  </div>
+                )}
               </CardHeader>
               <CardContent className="flex-1 flex items-center justify-center p-6 text-center">
                 <div className="space-y-4">
