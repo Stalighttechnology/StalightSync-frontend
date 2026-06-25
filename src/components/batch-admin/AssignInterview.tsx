@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -89,7 +89,15 @@ const AssignInterviewTab = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [selectedInterview, setSelectedInterview] = useState<string>('')
   const [selectedUsers, setSelectedUsers] = useState<Record<string, boolean>>({})
-  const [assignments, setAssignments] = useState<Assignment[]>([])
+  const [rawAssignments, setRawAssignments] = useState<Assignment[]>([])
+  const assignments = useMemo(() => {
+    return rawAssignments.map((a: any) => ({
+      ...a,
+      user: users.find(u => String(u.id) === String(a.userId)) ||
+        (typeof a.user === 'object' && a.user !== null ? a.user : undefined) ||
+        (a.user_name ? { id: a.userId, name: a.user_name, email: a.user_email } : undefined)
+    }))
+  }, [rawAssignments, users])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [userPageIndex, setUserPageIndex] = useState(0)
@@ -260,13 +268,7 @@ const AssignInterviewTab = () => {
           const json = await res.json()
           const assignmentsData: Assignment[] = (json.assignments || []).map(normalizeAssignmentRecord)
 
-          const assignmentsWithUsers = assignmentsData.map((a: any) => ({
-            ...a,
-            user: users.find(u => String(u.id) === String(a.userId)) ||
-              (typeof a.user === 'object' && a.user !== null ? a.user : undefined) ||
-              (a.user_name ? { id: a.userId, name: a.user_name, email: a.user_email } : undefined)
-          }))
-          setAssignments(assignmentsWithUsers)
+          setRawAssignments(assignmentsData)
           setTotalAssignments(json.total_assignments || 0)
           setAssignmentsTotalPages(json.total_pages || 0)
 
@@ -284,14 +286,14 @@ const AssignInterviewTab = () => {
           setLoadingAssignments(false)
         }
       } else {
-        setAssignments([])
+        setRawAssignments([])
         setSelectedUsers({})
         setTotalAssignments(0)
         setAssignmentsTotalPages(0)
       }
     }
     fetchAssignments()
-  }, [selectedInterview, assignmentPageIndex, users])
+  }, [selectedInterview, assignmentPageIndex])
 
   const filteredUsers: User[] = users
 
@@ -344,11 +346,8 @@ const AssignInterviewTab = () => {
       const res = await apiFetch(`/admin/assignments/?interviewId=${selectedInterview}&page=1&page_size=10`)
       if (res.ok) {
         const json = await res.json()
-        const updatedAssignments = (json.assignments || []).map((rawAssignment: Assignment) => {
-          const a = normalizeAssignmentRecord(rawAssignment)
-          return { ...a, user: users.find(u => String(u.id) === String(a.userId)) || null }
-        })
-        setAssignments(updatedAssignments)
+        const updatedAssignments = (json.assignments || []).map(normalizeAssignmentRecord)
+        setRawAssignments(updatedAssignments)
         setTotalAssignments(json.total_assignments || 0)
         setAssignmentsTotalPages(json.total_pages || 0)
       }

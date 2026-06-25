@@ -47,7 +47,13 @@ const AssignInterviewTab = () => {
 
   const [selectedInterview, setSelectedInterview] = useState<string>('')
   const [selectedUsers, setSelectedUsers] = useState<Record<string, boolean>>({})
-  const [assignments, setAssignments] = useState<Assignment[]>([])
+  const [rawAssignments, setRawAssignments] = useState<Assignment[]>([])
+  const assignments = useMemo(() => {
+    return rawAssignments.map(a => ({
+      ...a,
+      user: users.find(u => String(u.id) === String(a.userId)) || undefined
+    }))
+  }, [rawAssignments, users])
   const [searchQuery, setSearchQuery] = useState('')
 
   const [loading, setLoading] = useState(true)
@@ -120,7 +126,7 @@ const AssignInterviewTab = () => {
   useEffect(() => {
     const fetchAssignments = async () => {
       if (!selectedInterview) {
-        setAssignments([])
+        setRawAssignments([])
         setSelectedUsers({})
         return
       }
@@ -132,11 +138,7 @@ const AssignInterviewTab = () => {
         const json = await res.json()
         const assignmentsData: Assignment[] = json.assignments || []
 
-        const assignmentsWithUsers = assignmentsData.map(a => ({
-          ...a,
-          user: users.find(u => String(u.id) === String(a.userId)) || undefined
-        }))
-        setAssignments(assignmentsWithUsers)
+        setRawAssignments(assignmentsData)
 
         // Pre-select assigned users
         const assignedUserIds = assignmentsData.map(a => a.userId)
@@ -152,7 +154,7 @@ const AssignInterviewTab = () => {
     }
 
     fetchAssignments()
-  }, [selectedInterview, users])
+  }, [selectedInterview])
 
   // --- Filtered Users based on Search ---
   const filteredUsers = useMemo(() => {
@@ -216,11 +218,8 @@ const AssignInterviewTab = () => {
       // Refresh to get updated assignment IDs/dates
       const res = await apiFetch(`/admin/assignments/?interviewId=${selectedInterview}`)
       const json = await res.json()
-      const updatedAssignments = (json.assignments || []).map((a: Assignment) => ({
-        ...a,
-        user: users.find(u => u.id === a.userId) || null
-      }))
-      setAssignments(updatedAssignments)
+      const updatedAssignments = json.assignments || []
+      setRawAssignments(updatedAssignments)
     } catch (error) {
       console.error('Error saving assignments:', error)
       toast.error('Failed to save assignments')
