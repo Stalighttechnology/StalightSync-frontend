@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useNavigate } from "react-router-dom";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
@@ -449,14 +451,29 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
+  const dropdownId = useRef(Math.random().toString());
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
+        setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== dropdownId.current) {
+        setOpen(prev => {
+          if (prev) setSearch("");
+          return false;
+        });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside, true);
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+    };
   }, []);
 
   const filteredOrgs = organizations.filter(org => org.name.toLowerCase().includes(search.toLowerCase()));
@@ -465,7 +482,13 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const newOpen = !open;
+          setOpen(newOpen);
+          if (newOpen) {
+            window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
+          }
+        }}
         className="h-11 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] transition-all text-left font-medium shadow-sm"
       >
         <span className="truncate mr-2">
@@ -487,7 +510,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
               className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-[#6C3EF4] transition-colors ${value === "all" ? "bg-violet-50 text-[#6C3EF4] font-semibold" : "text-[#1F2937] font-medium"}`}
@@ -530,6 +553,7 @@ export default function CompanyJobs() {
   });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [orgFilter, setOrgFilter] = useState("all");
@@ -727,7 +751,7 @@ export default function CompanyJobs() {
     if (showArchive && !isArchivedStatus) return false;
     if (!showArchive && isArchivedStatus) return false;
 
-    const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.required_skills.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !debouncedSearch || j.title.toLowerCase().includes(debouncedSearch.toLowerCase()) || j.required_skills.toLowerCase().includes(debouncedSearch.toLowerCase());
     
     let matchStatus = statusFilter === "all";
     if (!matchStatus) {
@@ -898,7 +922,7 @@ export default function CompanyJobs() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
             <Input
               value={search}
-              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by job title or skill..."
               className="pl-10 h-11 w-full bg-white border-[#E5E7EB] rounded-lg text-sm text-[#1F2937] placeholder:text-[#9CA3AF] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm"
             />
@@ -908,26 +932,32 @@ export default function CompanyJobs() {
             value={orgFilter}
             onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
           />
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-            className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm md:min-w-[160px] font-medium"
-          >
-            <option value="all">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="paused">Paused</option>
-          </select>
-          <select
-            value={typeFilter}
-            onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }}
-            className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm md:min-w-[160px] font-medium"
-          >
-            <option value="all">All Types</option>
-            {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
-              <option key={v} value={v}>{l}</option>
-            ))}
-          </select>
-          {(search || statusFilter !== "all" || typeFilter !== "all" || orgFilter !== "all") && (
+          <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
+            <SelectTrigger className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm md:min-w-[160px] font-medium">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="paused">Paused</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={(val) => { setTypeFilter(val); setCurrentPage(1); }}>
+            <SelectTrigger className="h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm md:min-w-[160px] font-medium">
+              <SelectValue placeholder="All Types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All Types</SelectItem>
+                {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
+                  <SelectItem key={v} value={v}>{l}</SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          {(debouncedSearch || statusFilter !== "all" || typeFilter !== "all" || orgFilter !== "all") && (
             <Button
               variant="outline"
               className="h-11 gap-2 rounded-lg border-[#E5E7EB] text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm px-5 font-semibold"
@@ -1196,11 +1226,18 @@ export default function CompanyJobs() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Job Type *</Label>
-                  <select disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.job_type} onChange={(e) => updateJobForm("job_type", e.target.value)} className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm transition-all font-medium disabled:bg-gray-50 disabled:text-gray-500">
-                    {Object.entries(JOB_TYPE_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
+                  <Select disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.job_type} onValueChange={(val) => updateJobForm("job_type", val)}>
+                    <SelectTrigger className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm transition-all font-medium disabled:opacity-50">
+                      <SelectValue placeholder="Select Job Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {Object.entries(JOB_TYPE_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Location *</Label>

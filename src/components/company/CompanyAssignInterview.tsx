@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useRef } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -51,18 +52,37 @@ const CompanyAssignInterview = () => {
 
   const [isInterviewDropdownOpen, setIsInterviewDropdownOpen] = useState(false)
   const [interviewSearchQuery, setInterviewSearchQuery] = useState('')
+  const debouncedInterviewSearchQuery = useDebounce(interviewSearchQuery, 300)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Close dropdown when clicking outside
+  const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false)
+  const [roleSearchQuery, setRoleSearchQuery] = useState('')
+  const debouncedRoleSearchQuery = useDebounce(roleSearchQuery, 300)
+  const roleDropdownRef = useRef<HTMLDivElement>(null)
+
+  const interviewDropdownId = useRef(Math.random().toString())
+  const roleDropdownId = useRef(Math.random().toString())
+
+  // Close dropdown when clicking outside and handle global exclusivity
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsInterviewDropdownOpen(false)
       }
+      if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target as Node)) {
+        setIsRoleDropdownOpen(false)
+      }
     }
-    document.addEventListener('mousedown', handleClickOutside)
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== interviewDropdownId.current) setIsInterviewDropdownOpen(false)
+      if (e.detail?.id !== roleDropdownId.current) setIsRoleDropdownOpen(false)
+    }
+
+    document.addEventListener('mousedown', handleClickOutside, true)
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('mousedown', handleClickOutside, true)
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers)
     }
   }, [])
 
@@ -71,11 +91,12 @@ const CompanyAssignInterview = () => {
   const [submitting, setSubmitting] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 300)
   const itemsPerPage = 10
 
   const filteredRequests = requests.filter(req => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
+    if (!debouncedSearchQuery) return true;
+    const query = debouncedSearchQuery.toLowerCase();
     return (
       req.interview_name.toLowerCase().includes(query) ||
       req.job_role_title.toLowerCase().includes(query) ||
@@ -86,8 +107,14 @@ const CompanyAssignInterview = () => {
   const selectedInterviewObj = interviews.find(iv => iv.id.toString() === selectedInterview)
 
   const filteredInterviews = interviews.filter(iv =>
-    iv.title.toLowerCase().includes(interviewSearchQuery.toLowerCase())
+    iv.title.toLowerCase().includes(debouncedInterviewSearchQuery.toLowerCase())
   )
+
+  const filteredRoles = jobRoles.filter(role =>
+    role.title.toLowerCase().includes(debouncedRoleSearchQuery.toLowerCase())
+  )
+
+  const selectedJobRoleObj = jobRoles.find(role => role.id.toString() === selectedJobRole)
 
   const fetchData = async () => {
     try {
@@ -128,7 +155,7 @@ const CompanyAssignInterview = () => {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [searchQuery])
+  }, [debouncedSearchQuery])
 
   useEffect(() => {
     setJobRoles([])
@@ -261,7 +288,11 @@ const CompanyAssignInterview = () => {
                     <button
                       id="interview"
                       type="button"
-                      onClick={() => setIsInterviewDropdownOpen(!isInterviewDropdownOpen)}
+                      onClick={() => {
+                        const newOpen = !isInterviewDropdownOpen;
+                        setIsInterviewDropdownOpen(newOpen);
+                        if (newOpen) window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: interviewDropdownId.current } }));
+                      }}
                       className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left"
                     >
                       <span className={selectedInterviewObj ? "font-medium text-slate-700" : "text-slate-400"}>
@@ -286,7 +317,7 @@ const CompanyAssignInterview = () => {
                         </div>
 
                         {/* List */}
-                        <div className="overflow-y-auto p-1 max-h-56">
+                        <div className="overflow-y-auto p-1 max-h-[200px]">
                           {filteredInterviews.length === 0 ? (
                             <div className="py-4 px-3 text-center text-xs text-slate-400">
                               No interviews found
@@ -345,29 +376,89 @@ const CompanyAssignInterview = () => {
                 {/* Job Role Filter */}
                 <div className="space-y-1.5">
                   <Label htmlFor="job-role" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Role</Label>
-                  <Select value={selectedJobRole} onValueChange={setSelectedJobRole} disabled={!selectedInterview || !selectedOrg || loadingJobRoles}>
-                    <SelectTrigger id="job-role" className="w-full h-10 border border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal disabled:opacity-50 disabled:bg-slate-50 disabled:cursor-not-allowed">
-                      <SelectValue placeholder={loadingJobRoles ? "Loading roles..." : (!selectedInterview || !selectedOrg) ? "Awaiting dependencies" : "Select job role"} />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-lg border-slate-200 shadow-lg">
-                      {jobRoles.length === 0 && !loadingJobRoles ? (
-                        <SelectItem value="none" disabled>No roles found</SelectItem>
-                      ) : (
-                        jobRoles.map((role) => (
-                          <SelectItem key={role.id} value={role.id.toString()} className="cursor-pointer rounded-md my-0.5">
-                            <div className="flex items-center justify-between w-full gap-4">
-                              <span className="font-medium text-slate-700">{role.title}</span>
-                              {role.applicant_count !== undefined && (
-                                <span className="text-[11px] bg-slate-100 text-slate-600 py-0.5 px-2 rounded-full font-medium">
-                                  {role.applicant_count} apps
-                                </span>
-                              )}
+                  <div className="relative" ref={roleDropdownRef}>
+                    <button
+                      id="job-role"
+                      type="button"
+                      disabled={!selectedInterview || !selectedOrg || loadingJobRoles}
+                      onClick={() => {
+                        const newOpen = !isRoleDropdownOpen;
+                        setIsRoleDropdownOpen(newOpen);
+                        if (newOpen) window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: roleDropdownId.current } }));
+                      }}
+                      className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left disabled:opacity-50 disabled:bg-slate-50 disabled:cursor-not-allowed"
+                    >
+                      <span className={selectedJobRoleObj ? "font-medium text-slate-700" : "text-slate-400"}>
+                        {loadingJobRoles 
+                          ? "Loading roles..." 
+                          : (!selectedInterview || !selectedOrg) 
+                            ? "Awaiting dependencies" 
+                            : selectedJobRoleObj 
+                              ? selectedJobRoleObj.title 
+                              : "Select job role"}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                    </button>
+
+                    {isRoleDropdownOpen && (
+                      <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden flex flex-col max-h-72">
+                        {/* Search Input */}
+                        <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+                          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                          <input
+                            type="text"
+                            value={roleSearchQuery}
+                            onChange={(e) => setRoleSearchQuery(e.target.value)}
+                            placeholder="Search job roles..."
+                            className="w-full bg-transparent border-0 p-0 text-sm text-slate-850 focus:ring-0 focus:outline-none placeholder-slate-400"
+                            autoFocus
+                          />
+                        </div>
+
+                        {/* List */}
+                        <div className="overflow-y-auto p-1 max-h-[200px]">
+                          {jobRoles.length === 0 && !loadingJobRoles ? (
+                            <div className="py-4 px-3 text-center text-xs text-slate-400">
+                              No roles found
                             </div>
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
+                          ) : filteredRoles.length === 0 ? (
+                            <div className="py-4 px-3 text-center text-xs text-slate-400">
+                              No matching roles
+                            </div>
+                          ) : (
+                            filteredRoles.map((role) => {
+                              const isSelected = selectedJobRole === role.id.toString()
+                              return (
+                                <button
+                                  key={role.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedJobRole(role.id.toString())
+                                    setIsRoleDropdownOpen(false)
+                                    setRoleSearchQuery('')
+                                  }}
+                                  className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-md my-0.5 transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-purple-50 text-purple-700 font-semibold"
+                                      : "text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between w-full gap-4">
+                                    <span className="truncate">{role.title}</span>
+                                    {role.applicant_count !== undefined && (
+                                      <span className={`text-[11px] py-0.5 px-2 rounded-full font-medium shrink-0 ${isSelected ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600'}`}>
+                                        {role.applicant_count} apps
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                              )
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Applicant Filter */}

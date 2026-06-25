@@ -1,7 +1,8 @@
 // src/pages/company/Interviews.tsx
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import {API} from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -64,14 +65,29 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
+  const dropdownId = useRef(Math.random().toString());
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
+        setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== dropdownId.current) {
+        setOpen(prev => {
+          if (prev) setSearch("");
+          return false;
+        });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside, true);
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+    };
   }, []);
 
   const filteredItems = items.filter(item => item.toLowerCase().includes(search.toLowerCase()));
@@ -79,7 +95,13 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const newOpen = !open;
+          setOpen(newOpen);
+          if (newOpen) {
+            window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
+          }
+        }}
         className="h-10 w-full sm:w-auto min-w-[180px] max-w-[240px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <span className="truncate mr-2 font-medium">
@@ -101,7 +123,7 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
               className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors ${value === "all" ? "bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-semibold" : "text-gray-700 dark:text-slate-300 font-medium"}`}
@@ -136,6 +158,7 @@ export default function CompanyInterviews() {
   const [form, setForm] = useState<InterviewForm>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [jobFilter, setJobFilter] = useState("all");
   const [orgFilter, setOrgFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -209,7 +232,7 @@ export default function CompanyInterviews() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, jobFilter, orgFilter, statusFilter]);
+  }, [debouncedSearchQuery, jobFilter, orgFilter, statusFilter]);
 
   const uniqueOrgs = Array.from(new Set(applications.map((app: any) => app.student?.organization_name).filter(Boolean)));
   const uniqueJobs = Array.from(new Set(applications.map((app: any) => app.job_title).filter(Boolean)));
@@ -220,13 +243,13 @@ export default function CompanyInterviews() {
     const orgName = app.student?.organization_name || "";
     const jobTitle = app.job_title || "";
 
-    const matchesSearch = !searchQuery || 
-      studentName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      studentEmail.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = !debouncedSearchQuery || 
+      studentName.toLowerCase().includes(debouncedSearchQuery.toLowerCase()) || 
+      studentEmail.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
       
     const matchesJob = jobFilter === "all" || jobTitle === jobFilter;
     const matchesOrg = orgFilter === "all" || orgName === orgFilter;
-    const matchesStatus = statusFilter === "all" || app.status === statusFilter;
+    const matchesStatus = statusFilter === "all" || (statusFilter === "offer" ? app.status.startsWith("offer_") : app.status === statusFilter);
     
     return matchesSearch && matchesJob && matchesOrg && matchesStatus;
   });
@@ -291,9 +314,7 @@ export default function CompanyInterviews() {
                 <SelectItem value="shortlisted">Shortlisted</SelectItem>
                 <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
                 <SelectItem value="selected">Selected</SelectItem>
-                <SelectItem value="offer_released">Offer Released</SelectItem>
-                <SelectItem value="offer_accepted">Offer Accepted</SelectItem>
-                <SelectItem value="offer_declined">Offer Declined</SelectItem>
+                <SelectItem value="offer">Offer Status</SelectItem>
                 <SelectItem value="rejected">Rejected</SelectItem>
                 <SelectItem value="auto_closed">Auto Closed</SelectItem>
               </SelectContent>

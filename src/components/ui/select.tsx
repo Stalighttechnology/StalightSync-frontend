@@ -7,9 +7,45 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 function Select({
+  open: controlledOpen,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen || false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+  
+  const id = React.useRef(Math.random().toString());
+
+  React.useEffect(() => {
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== id.current) {
+        if (!isControlled) setInternalOpen(false);
+        onOpenChange?.(false);
+      }
+    };
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+  }, [isControlled, onOpenChange]);
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen) {
+      // Broadcast close event first so other dropdowns unmount and release their scroll lock
+      window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: id.current } }));
+      
+      // Delay opening this dropdown slightly to allow previous locks to clear
+      setTimeout(() => {
+        if (!isControlled) setInternalOpen(true);
+        onOpenChange?.(true);
+      }, 0);
+    } else {
+      if (!isControlled) setInternalOpen(false);
+      onOpenChange?.(false);
+    }
+  };
+
+  return <SelectPrimitive.Root data-slot="select" open={open} onOpenChange={handleOpenChange} {...props} />
 }
 
 function SelectGroup({

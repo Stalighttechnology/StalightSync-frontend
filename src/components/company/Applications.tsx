@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import {API} from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -132,6 +133,7 @@ export default function CompanyApplicationsPage() {
   const [updating, setUpdating] = useState<number | null>(null);
   const [profileApp, setProfileApp] = useState<Application | null>(null);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [statusFilter, setStatusFilter] = useState("all");
 
   const fetchApplications = () => {
@@ -175,9 +177,9 @@ export default function CompanyApplicationsPage() {
 
   const filtered = applications.filter(
     (a) =>
-      a.student_name.toLowerCase().includes(search.toLowerCase()) ||
-      a.student_email.toLowerCase().includes(search.toLowerCase()) ||
-      (a.student_skills || "").toLowerCase().includes(search.toLowerCase())
+      a.student_name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      a.student_email.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      (a.student_skills || "").toLowerCase().includes(debouncedSearch.toLowerCase())
   );
 
   return (

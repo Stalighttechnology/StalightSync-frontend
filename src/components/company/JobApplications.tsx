@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Users, Search, Star, XCircle, CheckCircle2,
   Mail, Calendar, Send, Eye, Briefcase, Building2,
@@ -211,14 +213,29 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
+  const dropdownId = useRef(Math.random().toString());
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
+        setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== dropdownId.current) {
+        setOpen(prev => {
+          if (prev) setSearch("");
+          return false;
+        });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside, true);
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+    };
   }, []);
 
   const filteredJobs = jobs.filter(j => j.title.toLowerCase().includes(search.toLowerCase()));
@@ -227,7 +244,13 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const newOpen = !open;
+          setOpen(newOpen);
+          if (newOpen) {
+            window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
+          }
+        }}
         className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
         <span className="truncate mr-2 font-medium">
@@ -249,7 +272,7 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
               className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors ${value === "all" ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
@@ -282,14 +305,29 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
+  const dropdownId = useRef(Math.random().toString());
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
+        setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== dropdownId.current) {
+        setOpen(prev => {
+          if (prev) setSearch("");
+          return false;
+        });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside, true);
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+    };
   }, []);
 
   const filteredOrgs = organizations.filter(org => org.toLowerCase().includes(search.toLowerCase()));
@@ -297,7 +335,13 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const newOpen = !open;
+          setOpen(newOpen);
+          if (newOpen) {
+            window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
+          }
+        }}
         className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
         <span className="truncate mr-2 font-medium">
@@ -319,7 +363,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
               className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-700 transition-colors ${value === "all" ? "bg-violet-50 text-violet-700 font-semibold" : "text-gray-700 font-medium"}`}
@@ -352,6 +396,7 @@ export default function CompanyJobApplications() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
@@ -395,6 +440,10 @@ export default function CompanyJobApplications() {
   };
 
   useEffect(() => { fetchData(); }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, statusFilter, jobFilter, orgFilter, sortBy]);
 
   const handleViewProfile = (app: Application) => {
     setProfileApp(app);
@@ -538,6 +587,8 @@ export default function CompanyJobApplications() {
     let matchStatus = false;
     if (statusFilter === "all") {
       matchStatus = true;
+    } else if (statusFilter === "offer") {
+      matchStatus = a.status.startsWith("offer_");
     } else {
       matchStatus = a.status === statusFilter;
     }
@@ -646,23 +697,23 @@ export default function CompanyJobApplications() {
             className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-          className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium"
-        >
-          <option value="all">All Statuses</option>
-          <option value="applied">Applied</option>
-          <option value="shortlisted">Shortlisted</option>
-          <option value="interview_scheduled">Interview Scheduled</option>
-          <option value="selected">Selected</option>
-          <option value="rejected">Rejected</option>
-          <option value="offer_released">Offers Released</option>
-          <option value="offer_accepted">Offers Accepted</option>
-          <option value="offer_declined">Offers Declined</option>
-          <option value="offer_expired">Offers Expired</option>
-          <option value="auto_closed">Auto Closed</option>
-        </select>
+        <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
+          <SelectTrigger className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium md:min-w-[160px]">
+            <SelectValue placeholder="All Statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="applied">Applied</SelectItem>
+              <SelectItem value="shortlisted">Shortlisted</SelectItem>
+              <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
+              <SelectItem value="selected">Selected</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="offer">Offers</SelectItem>
+              <SelectItem value="auto_closed">Auto Closed</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
         
         <JobFilterDropdown 
           jobs={jobs} 
@@ -676,14 +727,17 @@ export default function CompanyJobApplications() {
           onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
         />
 
-        <select
-          value={sortBy}
-          onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
-          className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium"
-        >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-        </select>
+        <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
+          <SelectTrigger className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium md:min-w-[140px]">
+            <SelectValue placeholder="Sort By" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="newest">Newest First</SelectItem>
+              <SelectItem value="oldest">Oldest First</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
         {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
           <Button
             variant="outline"

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -29,28 +30,15 @@ interface OrgOption { id: number; name: string }
 interface JobOption { id: number; title: string; org_id?: number }
 interface InterviewOption { id: number; name: string; job_id?: number; org_id?: number }
 
-/* ------------------------------------------------------------------ */
-/* Debounce hook                                                        */
-/* ------------------------------------------------------------------ */
 
-function useDebouncedValue<T>(value: T, delay = 500): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = window.setTimeout(() => setDebounced(value), delay)
-    return () => window.clearTimeout(t)
-  }, [value, delay])
-  return debounced
-}
-
-/* ------------------------------------------------------------------ */
 /* Score pill                                                           */
 /* ------------------------------------------------------------------ */
 
 const scorePill = (score: number | null | undefined) => {
   if (score == null) return 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'
-  if (score >= 75)   return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
-  if (score >= 50)   return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800'
-  return               'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800'
+  if (score >= 75) return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
+  if (score >= 50) return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800'
+  return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800'
 }
 
 /* ------------------------------------------------------------------ */
@@ -163,35 +151,35 @@ const FilterSelect = ({
 /* ------------------------------------------------------------------ */
 
 const CompanyAssessmentResults = () => {
-  const [results, setResults]           = useState<AssessmentResult[]>([])
-  const [stats, setStats]               = useState<AssessmentStats>(emptyStats)
+  const [results, setResults] = useState<AssessmentResult[]>([])
+  const [stats, setStats] = useState<AssessmentStats>(emptyStats)
   const [organizations, setOrganizations] = useState<OrgOption[]>([])
-  const [jobs, setJobs]                 = useState<JobOption[]>([])
-  const [interviews, setInterviews]     = useState<InterviewOption[]>([])
+  const [jobs, setJobs] = useState<JobOption[]>([])
+  const [interviews, setInterviews] = useState<InterviewOption[]>([])
 
-  const [orgFilter, setOrgFilter]                     = useState('all')
-  const [jobFilter, setJobFilter]                     = useState('all')
-  const [interviewFilter, setInterviewFilter]         = useState('all')
-  const [thresholdFilter, setThresholdFilter]         = useState('all')
-  const [searchInput, setSearchInput]                 = useState('')
+  const [orgFilter, setOrgFilter] = useState('all')
+  const [jobFilter, setJobFilter] = useState('all')
+  const [interviewFilter, setInterviewFilter] = useState('all')
+  const [thresholdFilter, setThresholdFilter] = useState('all')
+  const [searchInput, setSearchInput] = useState('')
 
-  const [loading, setLoading]           = useState(true)
-  const [page, setPage]                 = useState(1)
-  const [totalPages, setTotalPages]     = useState(1)
-  const [totalItems, setTotalItems]     = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalItems, setTotalItems] = useState(0)
 
-  const [selectedIds, setSelectedIds]   = useState<Set<string>>(new Set())
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [shortlistingId, setShortlistingId] = useState<string | null>(null)
   const [isBulkShortlisting, setIsBulkShortlisting] = useState(false)
   const [viewResultId, setViewResultId] = useState<string | null>(null)
 
-  const debouncedSearch = useDebouncedValue(searchInput.trim().toLowerCase())
+  const debouncedSearch = useDebounce(searchInput.trim().toLowerCase(), 300)
 
   /* Refetch on filter change */
   useEffect(() => {
     setPage(1)
     fetchResults(1)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgFilter, jobFilter, thresholdFilter, interviewFilter, debouncedSearch])
 
 
@@ -204,11 +192,11 @@ const CompanyAssessmentResults = () => {
     try {
       setLoading(true)
       const params = new URLSearchParams()
-      if (orgFilter !== 'all')       params.set('org_id',         orgFilter)
-      if (jobFilter !== 'all')       params.set('job_id',         jobFilter)
-      if (thresholdFilter !== 'all') params.set('threshold',      thresholdFilter)
-      if (interviewFilter !== 'all') params.set('interview_id',   interviewFilter)
-      if (debouncedSearch)           params.set('search',         debouncedSearch)
+      if (orgFilter !== 'all') params.set('org_id', orgFilter)
+      if (jobFilter !== 'all') params.set('job_id', jobFilter)
+      if (thresholdFilter !== 'all') params.set('threshold', thresholdFilter)
+      if (interviewFilter !== 'all') params.set('interview_id', interviewFilter)
+      if (debouncedSearch) params.set('search', debouncedSearch)
       params.set('page', String(pageNumber))
 
       const query = params.toString()
@@ -223,21 +211,21 @@ const CompanyAssessmentResults = () => {
       setJobs(Array.isArray(data?.jobs) ? data.jobs : [])
       setInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
       setPage(1)
-      
+
       // Compute total items and pages for client-side pagination (since backend might return all results)
       const tItems = data?.total ?? data?.total_results ?? data?.stats?.totalInterviews ?? normalized.length
       const tPages = Math.ceil(normalized.length / 10)
-      
+
       setTotalPages(tPages)
       setTotalItems(tItems)
       setSelectedIds(new Set()) // clear selection on page change
       setStats({
-        totalStudents:   Number(data?.stats?.totalStudents  ?? 0),
+        totalStudents: Number(data?.stats?.totalStudents ?? 0),
         totalInterviews: Number(data?.stats?.totalInterviews ?? normalized.length),
-        totalBatches:    Number(data?.stats?.totalBatches   ?? 0),
-        averageScore:    Number(data?.stats?.averageScore   ?? 0),
-        completionRate:  Number(data?.stats?.completionRate ?? 0),
-        topPerformers:   Number(data?.stats?.topPerformers  ?? 0),
+        totalBatches: Number(data?.stats?.totalBatches ?? 0),
+        averageScore: Number(data?.stats?.averageScore ?? 0),
+        completionRate: Number(data?.stats?.completionRate ?? 0),
+        topPerformers: Number(data?.stats?.topPerformers ?? 0),
       })
     } catch (err) {
       console.error('Error fetching assessment results:', err)
@@ -288,7 +276,7 @@ const CompanyAssessmentResults = () => {
       toast.error('Missing student or job information.')
       return
     }
-    
+
     setShortlistingId(id)
     try {
       const res = await apiFetch('/company/assessment-shortlist/', {
@@ -307,12 +295,12 @@ const CompanyAssessmentResults = () => {
 
   const shortlistBulk = async () => {
     if (selectedIds.size === 0) return
-    
+
     const items = Array.from(selectedIds)
       .map(id => results.find(r => r.id === id))
       .filter(r => r && r.student_id && r.job_id)
       .map(r => ({ student_id: r!.student_id, job_id: r!.job_id }))
-      
+
     if (items.length === 0) {
       toast.error('No valid candidates selected.')
       return
@@ -364,10 +352,10 @@ const CompanyAssessmentResults = () => {
       {/* Stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Candidates', value: stats.totalStudents,           icon: Users,        bg: 'bg-violet-100 dark:bg-violet-900/30',  color: 'text-violet-600 dark:text-violet-400' },
-          { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,       bg: 'bg-blue-100 dark:bg-blue-900/30',      color: 'text-blue-600 dark:text-blue-400' },
-          { label: 'Avg. Score',       value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp,   bg: 'bg-emerald-100 dark:bg-emerald-900/30',color: 'text-emerald-600 dark:text-emerald-400' },
-          { label: 'Top Performers',   value: stats.topPerformers,           icon: Trophy,       bg: 'bg-amber-100 dark:bg-amber-900/30',    color: 'text-amber-600 dark:text-amber-400' },
+          { label: 'Total Candidates', value: stats.totalStudents, icon: Users, bg: 'bg-violet-100 dark:bg-violet-900/30', color: 'text-violet-600 dark:text-violet-400' },
+          { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, bg: 'bg-blue-100 dark:bg-blue-900/30', color: 'text-blue-600 dark:text-blue-400' },
+          { label: 'Avg. Score', value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/30', color: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Top Performers', value: stats.topPerformers, icon: Trophy, bg: 'bg-amber-100 dark:bg-amber-900/30', color: 'text-amber-600 dark:text-amber-400' },
         ].map(({ label, value, icon: Icon, bg, color }) => (
           <div
             key={label}
@@ -455,12 +443,12 @@ const CompanyAssessmentResults = () => {
                   Shortlist ({selectedIds.size})
                 </Button>
               )}
-                <Button
-                  onClick={() => exportAssessmentPDF(results, 'company')}
-                  variant="outline"
-                  className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
-                >
-                  <Download className="w-4 h-4" /> Export PDF
+              <Button
+                onClick={() => exportAssessmentPDF(results, 'company')}
+                variant="outline"
+                className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
+              >
+                <Download className="w-4 h-4" /> Export PDF
               </Button>
             </div>
           </div>
@@ -480,73 +468,73 @@ const CompanyAssessmentResults = () => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
-                <tr>
-                  <Th className="w-[40px] px-4">
-                    <Checkbox
-                      checked={allSelected}
-                      ref={el => {
-                        if (el) (el as any).indeterminate = someSelected
-                      }}
-                      onCheckedChange={toggleAll}
-                      className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600"
-                    />
-                  </Th>
-                  <Th>Candidate Name</Th>
-                  <Th>Organization</Th>
-                  <Th>Job Role</Th>
-                  <Th>Interview Name</Th>
-                  <Th className="text-right">Score</Th>
-                  <Th>Date</Th>
-                  <Th className="text-right">Actions</Th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {paginatedResults.map(result => (
-                  <tr key={result.id} className={`transition-colors ${selectedIds.has(result.id) ? 'bg-violet-50/50 dark:bg-violet-900/10' : 'hover:bg-gray-50/70 dark:hover:bg-gray-800/30'}`}>
-                    <Td className="w-[40px] px-4">
+                <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+                  <tr>
+                    <Th className="w-[40px] px-4">
                       <Checkbox
-                        checked={selectedIds.has(result.id)}
-                        onCheckedChange={() => toggleSelection(result.id)}
+                        checked={allSelected}
+                        ref={el => {
+                          if (el) (el as any).indeterminate = someSelected
+                        }}
+                        onCheckedChange={toggleAll}
                         className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600"
                       />
-                    </Td>
-                    <Td><StudentCell name={result.student_name} /></Td>
-                    <Td className="text-gray-600 dark:text-gray-400">{result.organization_name || '—'}</Td>
-                    <Td className="text-gray-600 dark:text-gray-400">{result.job_name || '—'}</Td>
-                    <Td className="font-medium">{result.interview_name || result.type || '—'}</Td>
-                    <Td className="text-right"><ScoreCell score={result.score} /></Td>
-                    <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(result.date)}</Td>
-                    <Td className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {result.shortlisted ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Shortlisted
-                          </span>
-                        ) : (
-                          <Button
-                            size="sm"
-                            onClick={() => shortlistOne(result.id)}
-                            disabled={shortlistingId === result.id}
-                            className="h-8 gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-xs whitespace-nowrap shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
-                          >
-                            {shortlistingId === result.id
-                              ? <Loader2 className="w-3 h-3 animate-spin" />
-                              : <CheckSquare className="w-3 h-3" />
-                            }
-                            Shortlist
-                          </Button>
-                        )}
-                        <Button size="sm" onClick={() => setViewResultId(result.id)} className="h-8 bg-violet-600 hover:bg-violet-700 text-white text-xs shadow-sm transition-colors">
-                          View Result
-                        </Button>
-                      </div>
-                    </Td>
+                    </Th>
+                    <Th>Candidate Name</Th>
+                    <Th>Organization</Th>
+                    <Th>Job Role</Th>
+                    <Th>Interview Name</Th>
+                    <Th className="text-right">Score</Th>
+                    <Th>Date</Th>
+                    <Th className="text-right">Actions</Th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {paginatedResults.map(result => (
+                    <tr key={result.id} className={`transition-colors ${selectedIds.has(result.id) ? 'bg-violet-50/50 dark:bg-violet-900/10' : 'hover:bg-gray-50/70 dark:hover:bg-gray-800/30'}`}>
+                      <Td className="w-[40px] px-4">
+                        <Checkbox
+                          checked={selectedIds.has(result.id)}
+                          onCheckedChange={() => toggleSelection(result.id)}
+                          className="data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600"
+                        />
+                      </Td>
+                      <Td><StudentCell name={result.student_name} /></Td>
+                      <Td className="text-gray-600 dark:text-gray-400">{result.organization_name || '—'}</Td>
+                      <Td className="text-gray-600 dark:text-gray-400">{result.job_name || '—'}</Td>
+                      <Td className="font-medium">{result.interview_name || result.type || '—'}</Td>
+                      <Td className="text-right"><ScoreCell score={result.score} /></Td>
+                      <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(result.date)}</Td>
+                      <Td className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {result.shortlisted ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Shortlisted
+                            </span>
+                          ) : (
+                            <Button
+                              size="sm"
+                              onClick={() => shortlistOne(result.id)}
+                              disabled={shortlistingId === result.id}
+                              className="h-8 gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-xs whitespace-nowrap shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
+                            >
+                              {shortlistingId === result.id
+                                ? <Loader2 className="w-3 h-3 animate-spin" />
+                                : <CheckSquare className="w-3 h-3" />
+                              }
+                              Shortlist
+                            </Button>
+                          )}
+                          <Button size="sm" onClick={() => setViewResultId(result.id)} className="h-8 bg-violet-600 hover:bg-violet-700 text-white text-xs shadow-sm transition-colors">
+                            View Result
+                          </Button>
+                        </div>
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
 
           {/* Pagination */}
@@ -566,7 +554,7 @@ const CompanyAssessmentResults = () => {
                 >
                   Previous
                 </Button>
-                
+
                 {/* Page Numbers */}
                 <div className="hidden sm:flex items-center gap-1 mx-2">
                   {Array.from({ length: totalPages }).map((_, idx) => {
@@ -605,7 +593,7 @@ const CompanyAssessmentResults = () => {
         </div>
       </Card>
 
-      <AssessmentResultModal 
+      <AssessmentResultModal
         result={results.find(r => r.id === viewResultId) || null}
         open={!!viewResultId}
         onOpenChange={(open) => !open && setViewResultId(null)}

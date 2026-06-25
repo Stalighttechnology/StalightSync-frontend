@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -93,19 +94,34 @@ interface ApiResponse {
   };
 }
 
-function StringFilterDropdown({ options, value, onChange, placeholder }: { options: string[], value: string, onChange: (val: string) => void, placeholder: string }) {
+function StringFilterDropdown({ options, value, onChange, placeholder, alignRight }: { options: string[], value: string, onChange: (val: string) => void, placeholder: string, alignRight?: boolean }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+
+  const dropdownId = useRef(Math.random().toString());
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(false);
+        setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleCloseOthers = (e: any) => {
+      if (e.detail?.id !== dropdownId.current) {
+        setOpen(prev => {
+          if (prev) setSearch("");
+          return false;
+        });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside, true);
+    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+      window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
+    };
   }, []);
 
   const filteredOpts = options.filter(opt => opt.toLowerCase().includes(search.toLowerCase()));
@@ -113,7 +129,13 @@ function StringFilterDropdown({ options, value, onChange, placeholder }: { optio
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const newOpen = !open;
+          setOpen(newOpen);
+          if (newOpen) {
+            window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
+          }
+        }}
         className="h-10 w-full sm:w-auto min-w-[180px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-left font-medium shadow-sm"
       >
         <span className="truncate mr-2">
@@ -123,7 +145,7 @@ function StringFilterDropdown({ options, value, onChange, placeholder }: { optio
       </button>
       
       {open && (
-        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+        <div className={`absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="p-2 border-b border-gray-100 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -135,7 +157,7 @@ function StringFilterDropdown({ options, value, onChange, placeholder }: { optio
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1.5 custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
               className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-600 transition-colors ${value === "all" ? "bg-violet-50 text-violet-600 font-semibold" : "text-gray-800 font-medium"}`}
@@ -328,6 +350,7 @@ export default function CompanyCandidates() {
   const [loading, setLoading] = useState(true);
   
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>("all");
   const [orgFilter, setOrgFilter] = useState("all");
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -338,7 +361,7 @@ export default function CompanyCandidates() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedJobTitle, orgFilter]);
+  }, [debouncedSearch, selectedJobTitle, orgFilter]);
 
   useEffect(() => {
     API.get("/company/candidates/")
@@ -369,11 +392,11 @@ export default function CompanyCandidates() {
   const STATUSES = ["applied", "shortlisted", "interview_scheduled", "selected", "rejected", "offer_released", "offer_accepted", "offer_declined", "not_applied"];
 
   const filtered = candidates.filter((c) => {
-    const searchLower = search.toLowerCase();
+    const s = debouncedSearch.toLowerCase();
     const matchesSearch =
-      c.student_name.toLowerCase().includes(searchLower) ||
-      c.student_email.toLowerCase().includes(searchLower) ||
-      (c.roll_number || "").toLowerCase().includes(searchLower);
+      c.student_name.toLowerCase().includes(s) ||
+      c.student_email.toLowerCase().includes(s) ||
+      (c.roll_number || "").toLowerCase().includes(s);
     if (!matchesSearch) return false;
 
     if (orgFilter !== "all" && c.organization_name !== orgFilter) {
@@ -436,6 +459,7 @@ export default function CompanyCandidates() {
           value={orgFilter}
           onChange={(val) => setOrgFilter(val)}
           placeholder="All Organizations"
+          alignRight={true}
         />
         
         {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
