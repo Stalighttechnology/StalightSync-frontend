@@ -183,6 +183,23 @@ export default function CompanyProfile() {
       const profileData = updatedData.profile || updatedData;
       setData(profileData);
       setFormData(profileData);
+      
+      // Fast sync local storage for name
+      const cachedUser = localStorage.getItem('user_data');
+      if (cachedUser) {
+        try {
+          const parsed = JSON.parse(cachedUser);
+          if (profileData.company_name) {
+            parsed.name = profileData.company_name;
+            parsed.first_name = profileData.company_name;
+            localStorage.setItem('user_data', JSON.stringify(parsed));
+            window.dispatchEvent(new Event('user_data_updated'));
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
       setIsEditing(false);
       toast.success("Profile updated successfully");
     } catch (error) {

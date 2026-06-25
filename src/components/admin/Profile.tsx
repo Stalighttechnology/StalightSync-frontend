@@ -365,28 +365,23 @@ const AdminProfileTab = () => {
           })
         })
 
+        const data = await response.json()
         if (!response.ok) {
-          const errData = await response.json().catch(() => ({}))
-          throw new Error(errData.error || 'Failed to save profile details to database')
+          throw new Error(data.error || 'Failed to save profile details to database')
         }
 
         localStorage.setItem(`admin_profile_details_${userData.id}`, JSON.stringify(profileDetails))
 
-        const cachedUser = localStorage.getItem('user_data')
-        if (cachedUser) {
-          try {
-            const parsed = JSON.parse(cachedUser)
-            parsed.first_name = profileDetails.fullName
-            parsed.name = profileDetails.fullName
-            parsed.phone = profileDetails.mobileNumber
-            parsed.summary = profileDetails.professionalBio
-            parsed.image = profileDetails.photoUrl
-            localStorage.setItem('user_data', JSON.stringify(parsed))
-            window.dispatchEvent(new Event('user_data:updated'))
-            window.dispatchEvent(new Event('user_data_updated'))
-          } catch (e) {
-            console.error(e)
-          }
+        if (data.user) {
+          localStorage.setItem('user_data', JSON.stringify(data.user))
+          
+          // Fallbacks for specific name fields if needed, but data.user has first_name
+          const parsed = data.user
+          parsed.name = `${parsed.first_name || ''} ${parsed.last_name || ''}`.trim() || parsed.username
+          localStorage.setItem('user_data', JSON.stringify(parsed))
+          
+          window.dispatchEvent(new Event('user_data:updated'))
+          window.dispatchEvent(new Event('user_data_updated'))
         }
 
         toast.success('Profile details updated successfully')

@@ -16,6 +16,7 @@ import { apiFetch, getCurrentUser } from "@/lib/api";
 import { toast } from "sonner";
 
 interface ProfileData {
+  fullName?: string;
   summary?: string;
   workExperience?: string;
   projects?: string;
@@ -84,8 +85,10 @@ const CompleteProfile = () => {
       if (response.ok) {
         const data = await response.json();
         if (data.profile) {
+          const currentUser = await getCurrentUser();
           const normalizedProfile = {
             summary: data.profile.summary || "",
+            fullName: `${data.profile.first_name || currentUser?.first_name || ''} ${data.profile.last_name || currentUser?.last_name || ''}`.trim() || currentUser?.name || currentUser?.username || "",
             workExperience: data.profile.work_experience || data.profile.workExperience || "",
             projects: data.profile.projects || "",
             skills: data.profile.skills || "",
@@ -99,7 +102,6 @@ const CompleteProfile = () => {
             phone: data.profile.phone || ""
           };
           setFormData(normalizedProfile);
-          const currentUser = await getCurrentUser();
 
           if (data.interviewStats) setInterviewStats(data.interviewStats);
           setUserData({ ...currentUser, ...data.profile });
@@ -309,14 +311,14 @@ const CompleteProfile = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
+      const responseData = await response.json();
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || "Failed to update profile");
+        throw new Error(responseData.error || "Failed to update profile");
       }
-      return true;
+      return responseData.user;
     } catch (error: any) {
       toast.error(error.message || "Error saving profile");
-      return false;
+      return null;
     }
   };
 
@@ -365,10 +367,19 @@ const CompleteProfile = () => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    if (await saveProfile(formData)) {
+    const updatedUser = await saveProfile(formData);
+    if (updatedUser) {
       toast.success("Profile saved!");
-      await syncLocalUserData();
+      
+      // Fast sync local storage
+      localStorage.setItem("user_data", JSON.stringify(updatedUser));
+      const parsed = updatedUser;
+      parsed.name = `${parsed.first_name || ''} ${parsed.last_name || ''}`.trim() || parsed.username;
+      localStorage.setItem("user_data", JSON.stringify(parsed));
+      window.dispatchEvent(new Event("user_data_updated"));
+      
       setIsEditing(false);
+      await loadProfile();
     }
   };
 
@@ -486,6 +497,17 @@ const CompleteProfile = () => {
                 {isEditing ? (
                   /* Editable Academic Inputs */
                   <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="fullName" className="text-xs font-bold text-slate-500 dark:text-slate-400">Full Name</Label>
+                      <Input
+                        id="fullName"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                        className="h-10 rounded-xl text-sm border-slate-200 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
+                        placeholder="e.g. John Doe"
+                      />
+                    </div>
                     <div className="space-y-1">
                       <Label htmlFor="roll_number" className="text-xs font-bold text-slate-500 dark:text-slate-400">USN / Roll Number</Label>
                       <Input
