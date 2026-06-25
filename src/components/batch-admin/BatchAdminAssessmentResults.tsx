@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -24,19 +25,6 @@ import { AssessmentResultModal } from '@/components/company/AssessmentResultModa
 /* ------------------------------------------------------------------ */
 
 interface BatchOption { id: number; name: string }
-
-/* ------------------------------------------------------------------ */
-/* Debounce hook                                                        */
-/* ------------------------------------------------------------------ */
-
-function useDebouncedValue<T>(value: T, delay = 500): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = window.setTimeout(() => setDebounced(value), delay)
-    return () => window.clearTimeout(t)
-  }, [value, delay])
-  return debounced
-}
 
 /* ------------------------------------------------------------------ */
 /* Score styling                                                        */
@@ -192,7 +180,7 @@ const BatchAdminAssessmentResults = () => {
   const [page, setPage]             = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
-  const debouncedSearch = useDebouncedValue(searchInput.trim().toLowerCase())
+  const debouncedSearch = useDebounce(searchInput.trim().toLowerCase(), 400)
 
   useEffect(() => {
     setPage(1)

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -44,7 +45,9 @@ const BatchManagementTab = () => {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 400)
   const [adminSearchQuery, setAdminSearchQuery] = useState('')
+  const debouncedAdminSearchQuery = useDebounce(adminSearchQuery, 400)
   const [adminPage, setAdminPage] = useState(1)
   const [adminTotalPages, setAdminTotalPages] = useState(1)
   const [totalStudentsServer, setTotalStudentsServer] = useState<number | null>(null)
@@ -68,19 +71,16 @@ const BatchManagementTab = () => {
   const [adminName, setAdminName] = useState('')
   const [adminRole, setAdminRole] = useState('batch_admin')
 
-  // Auto-search batches with debounce
+  // Fetch batches when debounced search query changes
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchBatches(1)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [searchQuery])
+    fetchBatches(1)
+  }, [debouncedSearchQuery])
 
   // Filter admins when search query changes
   useEffect(() => {
     let filtered = admins
-    if (adminSearchQuery.trim()) {
-      const query = adminSearchQuery.toLowerCase()
+    if (debouncedAdminSearchQuery.trim()) {
+      const query = debouncedAdminSearchQuery.toLowerCase()
       filtered = admins.filter(
         (admin) =>
           admin.name.toLowerCase().includes(query) ||
@@ -91,7 +91,7 @@ const BatchManagementTab = () => {
     setAdminTotalPages(totalPages || 1)
     setAdminPage(1)
     setFilteredAdmins(filtered)
-  }, [adminSearchQuery, admins])
+  }, [debouncedAdminSearchQuery, admins])
 
 /**
  * Normalise a raw batch object from the API into the shape the UI expects.
@@ -127,8 +127,8 @@ const fetchBatches = async (pageNumber: number = 1) => {
     setLoading(true)
     const params = new URLSearchParams()
     params.append('page', pageNumber.toString())
-    if (searchQuery.trim()) {
-      params.append('search', searchQuery)
+    if (debouncedSearchQuery.trim()) {
+      params.append('search', debouncedSearchQuery)
     }
     const res = await apiFetch(`/batches/list_with_admins/?${params}`)
 

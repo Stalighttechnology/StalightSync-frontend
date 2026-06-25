@@ -5,6 +5,7 @@
 // =============================================================================
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
 import {
   Card,
   CardContent,
@@ -122,6 +123,7 @@ const BatchAdminRecruitment: React.FC = () => {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 400);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
@@ -175,7 +177,7 @@ const BatchAdminRecruitment: React.FC = () => {
   useEffect(() => {
     setJobsPage(1);
     setApplicationsPage(1);
-  }, [searchQuery, selectedJobId, statusFilter, selectedBatchId]);
+  }, [debouncedSearchQuery, selectedJobId, statusFilter, selectedBatchId]);
 
   // Determine if viewing all batches or single batch
   const isViewingAllBatches = !selectedBatchId;
@@ -185,8 +187,8 @@ const BatchAdminRecruitment: React.FC = () => {
 
   // Filter jobs
   const filteredJobs = displayedJobs.filter(job => {
-    const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.company_name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = job.title.toLowerCase().includes(debouncedSearchQuery.toLowerCase()) ||
+      job.company_name.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
     return matchesSearch;
   });
 
@@ -194,8 +196,8 @@ const BatchAdminRecruitment: React.FC = () => {
   const filteredApplications = displayedApplications.filter(app => {
     const matchesJob = selectedJobId ? app.job === selectedJobId : true;
     const matchesStatus = statusFilter === 'all' ? true : app.status === statusFilter;
-    const matchesSearch = app.student.student_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      app.student.roll_number.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = app.student.student_name.toLowerCase().includes(debouncedSearchQuery.toLowerCase()) ||
+      app.student.roll_number.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
     return matchesJob && matchesStatus && matchesSearch;
   });
 

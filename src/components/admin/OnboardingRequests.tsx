@@ -5,6 +5,7 @@
 // =============================================================================
 
 import React, { useState, useEffect } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
 import {
   Dialog,
   DialogContent,
@@ -48,6 +49,7 @@ const OnboardingRequests: React.FC = () => {
   const [selectedRequest, setSelectedRequest] = useState<OnboardingRequest | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
@@ -56,7 +58,7 @@ const OnboardingRequests: React.FC = () => {
 
   useEffect(() => {
     fetchRequests();
-  }, [page, statusFilter, search]);
+  }, [page, statusFilter, debouncedSearch]);
 
   const fetchRequests = async () => {
     try {
@@ -65,7 +67,7 @@ const OnboardingRequests: React.FC = () => {
         page: page.toString(),
         page_size: pageSize.toString(),
         ...(statusFilter !== 'all' && { status: statusFilter }),
-        ...(search && { search }),
+        ...(debouncedSearch && { search: debouncedSearch }),
       });
 
       const response = await API.get(`/admin/onboarding-requests/?${params}`);

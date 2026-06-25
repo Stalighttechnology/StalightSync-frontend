@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ export default function AdminApplications() {
   const [stats, setStats] = useState({ total: 0, applied: 0, shortlisted: 0, selected: 0, rejected: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -42,7 +44,7 @@ export default function AdminApplications() {
   const fetchData = () => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), page_size: "20" });
-    if (search) params.append("search", search);
+    if (debouncedSearch) params.append("search", debouncedSearch);
     if (statusFilter !== "all") params.append("status", statusFilter);
     if (companyFilter !== "all") params.append("job_id", companyFilter);
 
@@ -56,7 +58,7 @@ export default function AdminApplications() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchData(); }, [search, statusFilter, companyFilter, page]);
+  useEffect(() => { fetchData(); }, [debouncedSearch, statusFilter, companyFilter, page]);
 
   return (
     <div className="w-full space-y-6">

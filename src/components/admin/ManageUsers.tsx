@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Trash2, User, Mail, Calendar, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
@@ -107,7 +108,7 @@ const ManageUsersTab = () => {
   const [totalUsers, setTotalUsers] = useState<number | null>(null)
   const [selectedRole, setSelectedRole] = useState('all')
   const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const debouncedSearch = useDebounce(search, 400)
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean
     userId: string | null
@@ -145,14 +146,6 @@ const ManageUsersTab = () => {
   useEffect(() => {
     fetchUsers(1, selectedRole, '', true)
   }, [])
-
-  // Debounce search input - wait 300ms after user stops typing
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [search])
 
   // Watch for debounced search and role changes, refetch from page 1
   useEffect(() => {

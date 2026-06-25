@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -30,19 +31,6 @@ interface BatchOption   { id: number; name: string }
 interface InterviewOption { id: number; name: string; type?: string }
 
 type TabId = 'assessment' | 'interview'
-
-/* ------------------------------------------------------------------ */
-/* Debounce hook                                                        */
-/* ------------------------------------------------------------------ */
-
-function useDebouncedValue<T>(value: T, delay = 500): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = window.setTimeout(() => setDebounced(value), delay)
-    return () => window.clearTimeout(t)
-  }, [value, delay])
-  return debounced
-}
 
 /* ------------------------------------------------------------------ */
 /* Score pill                                                           */
@@ -279,7 +267,7 @@ const AdminAssessmentResults = () => {
   const [page, setPage]             = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
-  const debouncedSearch = useDebouncedValue(searchInput.trim().toLowerCase())
+  const debouncedSearch = useDebounce(searchInput.trim().toLowerCase(), 400)
 
   /* -------------------------------------------------------------- */
   /* Tab switch resets everything                                    */
@@ -379,13 +367,13 @@ const AdminAssessmentResults = () => {
 
   // Tab 2: jobs narrowed to selected organization
   const availableJobs = useMemo(
-    () => (orgFilter === 'all' ? jobs : jobs.filter(j => String(j.company_id) === orgFilter)),
+    () => (orgFilter === 'all' ? jobs : jobs.filter((j: any) => String(j.company_id) === orgFilter)),
     [jobs, orgFilter]
   )
 
   // Tab 2: interview names from server's unfiltered interviews list
   const availableInterviews = useMemo(
-    () => Array.from(new Set(interviews.map(i => i.name).filter(Boolean))) as string[],
+    () => Array.from(new Set(interviews.map((i: any) => i.name).filter(Boolean))) as string[],
     [interviews]
   )
 
@@ -440,7 +428,7 @@ const AdminAssessmentResults = () => {
                     width="w-[140px]"
                   >
                     <SelectItem value="all">All Assessments</SelectItem>
-                    {assessmentNames.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
+                    {Array.from(new Set(interviews.map((i: any) => i.name))).map((name: any, i: number) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
                   </FilterSelect>
 
                   {/* Assessment Type */}

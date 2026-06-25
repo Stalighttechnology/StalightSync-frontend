@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useMemo, useRef } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -55,12 +56,14 @@ const AssignInterviewTab = () => {
     }))
   }, [rawAssignments, users])
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 400)
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
   const [isInterviewDropdownOpen, setIsInterviewDropdownOpen] = useState(false)
   const [interviewSearchQuery, setInterviewSearchQuery] = useState('')
+  const debouncedInterviewSearchQuery = useDebounce(interviewSearchQuery, 400)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -77,7 +80,7 @@ const AssignInterviewTab = () => {
 
   const selectedInterviewObj = interviews.find(iv => String(iv.id) === String(selectedInterview))
   const filteredInterviews = interviews.filter(iv =>
-    iv.name.toLowerCase().includes(interviewSearchQuery.toLowerCase())
+    iv.name.toLowerCase().includes(debouncedInterviewSearchQuery.toLowerCase())
   )
 
   // --- Initial Data Fetch ---
@@ -158,14 +161,14 @@ const AssignInterviewTab = () => {
 
   // --- Filtered Users based on Search ---
   const filteredUsers = useMemo(() => {
-    if (!searchQuery.trim()) return users;
-    const query = searchQuery.toLowerCase();
+    if (!debouncedSearchQuery.trim()) return users;
+    const query = debouncedSearchQuery.toLowerCase();
     return users.filter(
       user =>
         user.name.toLowerCase().includes(query) ||
         user.email.toLowerCase().includes(query)
     );
-  }, [users, searchQuery]);
+  }, [users, debouncedSearchQuery]);
 
   // --- Handlers ---
   const handleUserSelection = (userId: string, checked: boolean) => {

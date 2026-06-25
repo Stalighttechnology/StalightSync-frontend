@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,7 @@ export default function AdminPipeline() {
   
   // Filter states
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [jobStatus, setJobStatus] = useState("all");
 
   const fetchPipeline = (pageNum: number, searchVal: string = "", status: string = "all") => {
@@ -60,8 +62,8 @@ export default function AdminPipeline() {
   };
 
   useEffect(() => {
-    fetchPipeline(1, "", "all");
-  }, []);
+    fetchPipeline(1, debouncedSearch, jobStatus);
+  }, [debouncedSearch, jobStatus]);
 
   // Smart pagination indexing (show up to 5 page numbers)
   const getPageNumbers = () => {

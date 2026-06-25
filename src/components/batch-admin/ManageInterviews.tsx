@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Trash2, FileText, Calendar, User, Eye, Pencil, Plus, X, Activity, ChevronUp, ChevronDown, Search } from 'lucide-react'
@@ -44,6 +45,7 @@ const ManageInterviewsTab = () => {
   const [totalPages, setTotalPages] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearchQuery = useDebounce(searchQuery, 400)
   const pageSize = 10
 
   const filteredInterviews = interviews;
@@ -94,11 +96,11 @@ const ManageInterviewsTab = () => {
 
   useEffect(() => {
     setPage(1)
-  }, [searchQuery])
+  }, [debouncedSearchQuery])
 
   useEffect(() => {
-    fetchInterviews(page, searchQuery)
-  }, [page, searchQuery])
+    fetchInterviews(page, debouncedSearchQuery)
+  }, [page, debouncedSearchQuery])
 
   const fetchInterviews = async (pageNumber: number = 1, search: string = '') => {
     try {
@@ -545,6 +547,7 @@ const ManageInterviewsTab = () => {
     const [reqPage, setReqPage] = useState(1)
     const [statusFilter, setStatusFilter] = useState<string>('all')
     const [requestSearchQuery, setRequestSearchQuery] = useState<string>('')
+    const debouncedRequestSearchQuery = useDebounce(requestSearchQuery, 400)
     const reqPageSize = 10
 
     const fetchReqs = async () => {
@@ -631,9 +634,9 @@ const ManageInterviewsTab = () => {
 
     const filteredReqs = reqs.filter(req => {
       const matchesStatus = statusFilter === 'all' || req.status?.toLowerCase() === statusFilter.toLowerCase();
-      if (!requestSearchQuery.trim()) return matchesStatus;
+      if (!debouncedRequestSearchQuery.trim()) return matchesStatus;
       
-      const query = requestSearchQuery.toLowerCase();
+      const query = debouncedRequestSearchQuery.toLowerCase();
       const matchesSearch =
         (req.interview_name || '').toLowerCase().includes(query) ||
         (req.company_name || '').toLowerCase().includes(query) ||

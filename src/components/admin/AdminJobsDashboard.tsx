@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -297,7 +298,7 @@ export default function AdminJobsDashboard() {
   const [total, setTotal]         = useState(0);
 
   const [search, setSearch]       = useState("");
-  const [debSearch, setDebSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [batchFilter, setBatchFilter]   = useState("all");
@@ -317,15 +318,9 @@ export default function AdminJobsDashboard() {
   // Pipeline view
   const [showPipeline, setShowPipeline] = useState(false);
 
-  // Debounce
-  useEffect(() => {
-    const t = setTimeout(() => setDebSearch(search.trim()), 400);
-    return () => clearTimeout(t);
-  }, [search]);
-
   // Local instant filtering of jobs while typing (case-insensitive, trimmed)
   const filteredJobs = useMemo(() => {
-    const s = search.trim().toLowerCase();
+    const s = debouncedSearch.trim().toLowerCase();
 
     return jobs.filter((j) => {
       // 1) status filter
@@ -347,9 +342,10 @@ export default function AdminJobsDashboard() {
       const inTitle = (j.title || "").toLowerCase().includes(s);
       const inCompany = (j.company_name || "").toLowerCase().includes(s);
       const inLocation = (j.location || "").toLowerCase().includes(s);
-      return inTitle || inCompany || inLocation;
+      const inSkills = (j.required_skills || "").toLowerCase().includes(s);
+      return inTitle || inCompany || inLocation || inSkills;
     });
-  }, [jobs, search, statusFilter]);
+  }, [jobs, debouncedSearch, statusFilter]);
 
   const computedStats = useMemo(() => {
     const totalJobs = jobs.length;
@@ -366,7 +362,7 @@ export default function AdminJobsDashboard() {
   const fetchJobs = (p = 1) => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(p), page_size: "10" });
-    const trimmedDeb = (debSearch || "").trim();
+    const trimmedDeb = (debouncedSearch || "").trim();
     if (trimmedDeb)                    params.append("search",   trimmedDeb);
     if (statusFilter  !== "all")       params.append("status",   statusFilter);
     if (companyFilter !== "all")       params.append("company",  companyFilter);
@@ -386,7 +382,7 @@ export default function AdminJobsDashboard() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { setPage(1); fetchJobs(1); }, [debSearch, statusFilter, companyFilter, batchFilter]);
+  useEffect(() => { setPage(1); fetchJobs(1); }, [debouncedSearch, statusFilter, companyFilter, batchFilter]);
 
   const openJob = (job: Job) => {
     setSelectedJob(job);

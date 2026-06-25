@@ -5,6 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Search, UserPlus, Mail, Calendar, Loader2, Eye, Trash2, Briefcase, GraduationCap, Award, User } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import {
@@ -59,7 +60,7 @@ const ManageStudentsTab = () => {
   const [students, setStudents] = useState<Student[]>([])
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([])
   const [searchTerm, setSearchTerm] = useState('')
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
+  const debouncedSearchTerm = useDebounce(searchTerm, 400)
   const [loading, setLoading] = useState(true)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isAssignExistingModalOpen, setIsAssignExistingModalOpen] = useState(false)
@@ -131,15 +132,6 @@ const ManageStudentsTab = () => {
       batch: normalizedBatch,
     }
   }
-
-  // Debounce search term
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchTerm(searchTerm)
-    }, 300) // 300ms delay
-
-    return () => clearTimeout(timer)
-  }, [searchTerm])
 
   // Reset to page 1 when debounced search term changes
   useEffect(() => {

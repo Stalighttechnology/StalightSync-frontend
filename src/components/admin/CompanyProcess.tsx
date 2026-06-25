@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -191,6 +192,7 @@ export default function CompanyProcess() {
   const [totalApplications, setTotalApplications] = useState<number | null>(null);
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
 
@@ -207,7 +209,7 @@ export default function CompanyProcess() {
       // Apply filters
       if (statusFilter !== "all")  params.append("status", statusFilter);
       if (companyFilter !== "all") params.append("company", companyFilter);
-      if (search.trim())           params.append("search", search.trim());
+      if (debouncedSearch.trim())  params.append("search", debouncedSearch.trim());
 
       API.get(`/job-applications/?${params.toString()}`)
         .then((res) => {
@@ -255,14 +257,14 @@ export default function CompanyProcess() {
         .catch(() => toast.error("Failed to load pipeline data"))
         .finally(() => setLoading(false));
     },
-    [statusFilter, companyFilter, search],
+    [statusFilter, companyFilter, debouncedSearch],
   );
 
   // Fetch on component mount and when filters change
   useEffect(() => {
     setPage(1);
     fetchApplications(1);
-  }, [statusFilter, companyFilter, search, fetchApplications]);
+  }, [statusFilter, companyFilter, debouncedSearch, fetchApplications]);
 
   const handleRefresh = () => { fetchApplications(page); };
   const handlePageChange = (next: number) => { setPage(next); fetchApplications(next); };
