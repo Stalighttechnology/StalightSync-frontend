@@ -4,7 +4,7 @@
 // Shows all jobs available for the batch and student applications
 // =============================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -131,16 +131,44 @@ const BatchAdminRecruitment: React.FC = () => {
   const JOBS_PER_PAGE = 4; // Adjusted to make pages more manageable visually
   const APPLICATIONS_PER_PAGE = 5;
 
-  // Fetch batches and all data for batch admin on load
-  useEffect(() => {
-    fetchAllBatchesData();
-  }, []);
+  const lastFetchedBatchIdRef = useRef<string | number | null>('initial');
 
-  // Fetch data when batch is selected (for focused view)
-  useEffect(() => {
-    if (selectedBatchId) {
-      fetchSingleBatchData();
+  const fetchRecruitmentData = async (batchId: number | null) => {
+    setLoading(true);
+    try {
+      const bId = batchId === null ? 'all' : batchId;
+      const response = await API.get(`/batch-admin/recruitment/?batch_id=${bId}`);
+      
+      if (response.data.batches) {
+        setBatches(response.data.batches);
+      }
+      setBatch(response.data.batch);
+      setJobs(response.data.jobs);
+      setAllJobs(response.data.jobs);
+      setApplications(response.data.applications);
+      setAllApplications(response.data.applications);
+      setStats(response.data.stats);
+
+      // Avoid double fetch if there is only 1 batch on initial load
+      if (batchId === null && response.data.batches && response.data.batches.length === 1) {
+        const onlyBatchId = response.data.batches[0].id;
+        lastFetchedBatchIdRef.current = onlyBatchId;
+        setSelectedBatchId(onlyBatchId);
+      }
+    } catch (error) {
+      toast.error('Failed to load recruitment data');
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    const currentId = selectedBatchId === null ? 'all' : selectedBatchId;
+    if (lastFetchedBatchIdRef.current === currentId) {
+      return;
+    }
+    lastFetchedBatchIdRef.current = currentId;
+    fetchRecruitmentData(selectedBatchId);
   }, [selectedBatchId]);
 
   // Reset pagination when filters change
@@ -148,69 +176,6 @@ const BatchAdminRecruitment: React.FC = () => {
     setJobsPage(1);
     setApplicationsPage(1);
   }, [searchQuery, selectedJobId, statusFilter, selectedBatchId]);
-
-  const fetchAllBatchesData = async () => {
-    setLoading(true);
-    try {
-      // Fetch only active batches for assignment workflows
-      const batchesResponse = await API.get('/batches/?is_active=true');
-      setBatches(batchesResponse.data);
-
-      // If only one batch, auto-select it
-      if (batchesResponse.data.length === 1) {
-        setSelectedBatchId(batchesResponse.data[0].id);
-      }
-
-      // Fetch all jobs and applications across all batches
-      let allJobsData: Job[] = [];
-      let allAppsData: Application[] = [];
-      let aggregatedStats = { total_jobs: 0, total_applications: 0, total_students: 0 };
-
-      for (const b of batchesResponse.data) {
-        try {
-          const batchDataResponse = await API.get(`/batches/${b.id}/jobs/`);
-          if (batchDataResponse.data.jobs) {
-            allJobsData = [...allJobsData, ...batchDataResponse.data.jobs];
-          }
-          if (batchDataResponse.data.applications) {
-            allAppsData = [...allAppsData, ...batchDataResponse.data.applications];
-          }
-          if (batchDataResponse.data.stats) {
-            aggregatedStats.total_jobs += batchDataResponse.data.stats.total_jobs || 0;
-            aggregatedStats.total_applications += batchDataResponse.data.stats.total_applications || 0;
-            aggregatedStats.total_students += batchDataResponse.data.stats.total_students || 0;
-          }
-        } catch (error) {
-          console.error(`Failed to load data for batch ${b.id}:`, error);
-        }
-      }
-
-      setAllJobs(allJobsData);
-      setJobs(allJobsData);
-      setAllApplications(allAppsData);
-      setApplications(allAppsData);
-      setStats(aggregatedStats);
-    } catch (error) {
-      toast.error('Failed to load batch data');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchSingleBatchData = async () => {
-    setLoading(true);
-    try {
-      const response = await API.get(`/batches/${selectedBatchId}/jobs/`);
-      setBatch(response.data.batch);
-      setJobs(response.data.jobs);
-      setApplications(response.data.applications);
-      setStats(response.data.stats);
-    } catch (error) {
-      toast.error('Failed to load batch data');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Determine if viewing all batches or single batch
   const isViewingAllBatches = !selectedBatchId;

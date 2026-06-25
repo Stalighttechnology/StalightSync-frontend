@@ -46,16 +46,7 @@ const ManageInterviewsTab = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const pageSize = 10
 
-  const filteredInterviews = interviews.filter(interview => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      (interview.name || interview.title || '').toLowerCase().includes(query) ||
-      (interview.role || '').toLowerCase().includes(query) ||
-      (interview.interview_type || '').toLowerCase().includes(query) ||
-      (interview.difficulty || interview.difficulty_level || '').toLowerCase().includes(query)
-    );
-  });
+  const filteredInterviews = interviews;
   const [deleting, setDeleting] = useState<string | null>(null)
   const [saving, setSaving] = useState<string | null>(null)
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -106,15 +97,18 @@ const ManageInterviewsTab = () => {
   }, [searchQuery])
 
   useEffect(() => {
-    fetchInterviews(page)
-  }, [page])
+    fetchInterviews(page, searchQuery)
+  }, [page, searchQuery])
 
-  const fetchInterviews = async (pageNumber: number = 1) => {
+  const fetchInterviews = async (pageNumber: number = 1, search: string = '') => {
     try {
       setLoading(true)
       const params = new URLSearchParams()
       params.set('page', String(pageNumber))
       params.set('page_size', String(pageSize))
+      if (search.trim()) {
+        params.set('search', search.trim())
+      }
 
       const res = await apiFetch(`/admin/interviews/?${params.toString()}`)
       if (!res.ok) throw new Error('Failed to fetch interviews')
@@ -1025,7 +1019,7 @@ const ManageInterviewsTab = () => {
                 )}
 
                 {/* Pagination Controls */}
-                {totalPages > 1 && !searchQuery && (
+                {totalPages > 1 && (
                   <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
                     <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
                       Page <span className="font-semibold text-slate-900 dark:text-white">{page}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalPages}</span>
@@ -1240,7 +1234,7 @@ const ManageInterviewsTab = () => {
             )}
 
             {/* Pagination Controls */}
-            {totalPages > 1 && !searchQuery && (
+            {totalPages > 1 && (
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <div className="text-sm font-semibold text-slate-400 dark:text-slate-500">
                   Page <span className="font-semibold text-slate-900 dark:text-white">{page}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalPages}</span>

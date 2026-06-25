@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -89,6 +89,7 @@ const ManageStudentsTab = () => {
     isOpen: false,
     student: null,
   })
+  const lastFetchedRef = useRef<{ page: number; batchId: string; search: string } | null>(null)
 
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean
@@ -159,26 +160,36 @@ const ManageStudentsTab = () => {
     }
   }, [managedBatches, selectedBatchId])
 
+  // Reset to page 1 when debounced search term or batch changes
   useEffect(() => {
-    if (selectedBatchId) {
-      setPage(1)
-      fetchStudents(1, selectedBatchId)
-    }
-  }, [selectedBatchId])
+    setPage(1)
+  }, [debouncedSearchTerm, selectedBatchId])
 
   useEffect(() => {
     fetchStudents(page, selectedBatchId)
-  }, [page, debouncedSearchTerm])
+  }, [page, selectedBatchId, debouncedSearchTerm])
 
   const fetchStudents = async (pageNumber: number = 1, batchIdOverride?: string) => {
     try {
+      const effectiveBatchId = batchIdOverride || selectedBatchId
+      const search = debouncedSearchTerm.trim()
+
+      if (
+        lastFetchedRef.current &&
+        lastFetchedRef.current.page === pageNumber &&
+        lastFetchedRef.current.batchId === effectiveBatchId &&
+        lastFetchedRef.current.search === search
+      ) {
+        return
+      }
+
+      lastFetchedRef.current = { page: pageNumber, batchId: effectiveBatchId, search }
       setLoading(true)
 
       const params = new URLSearchParams()
-      if (debouncedSearchTerm.trim()) params.set('search', debouncedSearchTerm.trim())
+      if (search) params.set('search', search)
       params.set('page', String(pageNumber))
       params.set('page_size', String(pageSize))
-      const effectiveBatchId = batchIdOverride || selectedBatchId
       if (effectiveBatchId) params.set('batch_id', effectiveBatchId)
 
       const response = await apiFetch(`/batch-admin/students/?${params.toString()}`)
@@ -191,6 +202,9 @@ const ManageStudentsTab = () => {
         setManagedBatches(data.batches || [])
         if (data.selected_batch_id) {
           const normalizedBatchId = String(data.selected_batch_id)
+          if (lastFetchedRef.current) {
+            lastFetchedRef.current.batchId = normalizedBatchId
+          }
           setSelectedBatchId((prev) => prev || normalizedBatchId)
           setNewStudent((prev) => ({
             ...prev,
