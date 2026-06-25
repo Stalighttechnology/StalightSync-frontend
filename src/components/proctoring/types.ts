@@ -25,6 +25,10 @@ export const ViolationType = {
   HIGH_BACKGROUND_NOISE: 'HIGH_BACKGROUND_NOISE',
   MULTIPLE_FACES: 'MULTIPLE_FACES',
   NO_FACE: 'NO_FACE',
+  PARTIAL_FACE: 'PARTIAL_FACE',
+  LOOKING_AWAY: 'LOOKING_AWAY',
+  MOBILE_PHONE: 'MOBILE_PHONE',
+  ADDITIONAL_PERSON: 'ADDITIONAL_PERSON',
 } as const;
 
 export type ViolationType = typeof ViolationType[keyof typeof ViolationType];
@@ -63,6 +67,10 @@ export interface ViolationState {
   noiseAlerts: number;
   multipleFaceAlerts: number;
   noFaceAlerts: number;
+  partialFaceAlerts: number;
+  lookingAwayAlerts: number;
+  mobilePhoneAlerts: number;
+  additionalPersonAlerts: number;
   totalViolations: number;
   violations: Violation[];
 }

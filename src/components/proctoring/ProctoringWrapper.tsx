@@ -13,7 +13,7 @@ import {
 import { useProctoring } from './useProctoring';
 import PermissionBlockUI from './PermissionBlockUI';
 import WarningModal from './WarningModal';
-import { FaceDetection, Results } from '@mediapipe/face_detection';
+import { aiServices, FaceStatus } from './aiServices';
 import SessionBlockedUI from './SessionBlockedUI';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -87,7 +87,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       totalViolations: 0, violations: [], tabSwitches: 0, windowBlurs: 0, fullscreenExits: 0,
       permissionDenials: 0, copyAttempts: 0, pasteAttempts: 0, rightClicks: 0,
       developerToolsAttempts: 0, pageRefreshAttempts: 0, routeLeaveAttempts: 0,
-      noiseAlerts: 0, multipleFaceAlerts: 0, noFaceAlerts: 0
+      noiseAlerts: 0, multipleFaceAlerts: 0, noFaceAlerts: 0,
+      partialFaceAlerts: 0, lookingAwayAlerts: 0, mobilePhoneAlerts: 0, additionalPersonAlerts: 0
     },
     isMonitoring: false,
     completeSession: () => {},
@@ -209,18 +210,24 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const completeSessionRef = useRef<(() => void) | null>(null);
   const autoSubmitHandlerRef = useRef<((autoSubmit?: boolean, reason?: string) => Promise<void>) | null>(null);
   const globalAutoSubmitTriggeredRef = useRef(false);
-  const faceDetectionRef = useRef<FaceDetection | null>(null);
-  const faceCheckTimerRef = useRef<number | null>(null);
-  const faceProcessingRef = useRef(false);
+  const aiPollingTimerRef = useRef<number | null>(null);
+  
+  // Track continuous violation start times
   const noFaceStartRef = useRef<number | null>(null);
   const multipleFaceStartRef = useRef<number | null>(null);
-  const noFaceTriggeredRef = useRef<number | null>(null);
-  const multipleFaceTriggeredRef = useRef<number | null>(null);
+  const partialFaceStartRef = useRef<number | null>(null);
+  const lookingAwayStartRef = useRef<number | null>(null);
+  const mobilePhoneStartRef = useRef<number | null>(null);
+  const personStartRef = useRef<number | null>(null);
+
+  // Track last triggered violation times (for 10s cooldown)
+  const lastTriggeredRef = useRef<{ [key in ViolationType]?: number }>({});
   const monitorDragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
   const monitorRef = useRef<HTMLDivElement | null>(null);
   const [monitorOffset, setMonitorOffset] = useState({ x: 0, y: 0 });
-  const [faceStatus, setFaceStatus] = useState<'pending' | 'valid' | 'multiple' | 'none'>('pending');
+  const [faceStatus, setFaceStatus] = useState<FaceStatus>('pending');
   const [faceBox, setFaceBox] = useState({ left: 0, top: 0, width: 100, height: 100 });
+  const [detectedObjects, setDetectedObjects] = useState<string[]>([]);
 
   const handleGlobalViolationThresholdReached = useCallback(
     async (totalViolations: number) => {
@@ -438,139 +445,80 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
   useEffect(() => {
     if (!proctor.isMonitoring || !proctor.mediaStream || typeof window === 'undefined' || type === 'voice' || isMock) {
-      if (faceCheckTimerRef.current) {
-        window.clearInterval(faceCheckTimerRef.current);
-        faceCheckTimerRef.current = null;
+      if (aiPollingTimerRef.current) {
+        window.clearInterval(aiPollingTimerRef.current);
+        aiPollingTimerRef.current = null;
       }
-      faceDetectionRef.current?.close?.();
-      faceDetectionRef.current = null;
+      aiServices.stop();
       setFaceStatus('pending');
       setFaceBox({ left: 0, top: 0, width: 100, height: 100 });
+      setDetectedObjects([]);
       noFaceStartRef.current = null;
       multipleFaceStartRef.current = null;
-      noFaceTriggeredRef.current = null;
-      multipleFaceTriggeredRef.current = null;
-      faceProcessingRef.current = false;
+      partialFaceStartRef.current = null;
+      lookingAwayStartRef.current = null;
+      mobilePhoneStartRef.current = null;
+      personStartRef.current = null;
       return;
     }
 
     const videoEl = videoElement;
     if (!videoEl) return undefined;
 
-    const faceDetection = new FaceDetection({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`,
+    // Start AI services
+    aiServices.initialize().then(() => {
+      aiServices.start(videoEl);
     });
 
-    faceDetection.setOptions({
-      model: 'short',
-      minDetectionConfidence: 0.7,
-    });
-
-    faceDetection.onResults((results: Results) => {
-      const detections = Array.isArray(results.detections) ? results.detections : [];
-      const validDetections = detections.filter((d) => {
-        const box = d.boundingBox;
-        if (!box) return false;
-        const widthPx = videoEl.videoWidth * box.width;
-        return widthPx > 80;
-      });
-
+    const checkViolation = (
+      startRef: React.MutableRefObject<number | null>,
+      violationType: ViolationType,
+      isActive: boolean,
+      durationMs: number = 3000,
+      cooldownMs: number = 10000
+    ) => {
       const now = Date.now();
-      let nextStatus: 'pending' | 'valid' | 'multiple' | 'none' = 'pending';
-      let nextBox = { left: 0, top: 0, width: 100, height: 100 };
-
-      if (validDetections.length === 1) {
-        nextStatus = 'valid';
-        const box = validDetections[0].boundingBox;
-        if (box) {
-          const xMin = box.xCenter - box.width / 2;
-          const yMin = box.yCenter - box.height / 2;
-          nextBox = {
-            left: xMin * 100,
-            top: yMin * 100,
-            width: box.width * 100,
-            height: box.height * 100,
-          };
-        }
-      } else if (validDetections.length > 1) {
-        nextStatus = 'multiple';
-        const box = validDetections[0].boundingBox;
-        if (box) {
-          const xMin = box.xCenter - box.width / 2;
-          const yMin = box.yCenter - box.height / 2;
-          nextBox = {
-            left: xMin * 100,
-            top: yMin * 100,
-            width: box.width * 100,
-            height: box.height * 100,
-          };
+      if (isActive) {
+        if (!startRef.current) startRef.current = now;
+        if (now - startRef.current >= durationMs) {
+          const lastTriggered = lastTriggeredRef.current[violationType] || 0;
+          if (now - lastTriggered >= cooldownMs) {
+            proctor.recordViolation(violationType);
+            lastTriggeredRef.current[violationType] = now;
+          }
         }
       } else {
-        nextStatus = 'none';
-        nextBox = { left: 0, top: 0, width: 100, height: 100 };
-      }
-
-      setFaceStatus(nextStatus);
-      setFaceBox(nextBox);
-
-      if (nextStatus === 'multiple') {
-        if (!multipleFaceStartRef.current) {
-          multipleFaceStartRef.current = now;
-        }
-        
-        const lastViolation = multipleFaceTriggeredRef.current || multipleFaceStartRef.current;
-        if (now - lastViolation >= 5000) {
-          multipleFaceTriggeredRef.current = now;
-          proctor.recordViolation(ViolationType.MULTIPLE_FACES);
-        }
-      } else {
-        multipleFaceStartRef.current = null;
-        multipleFaceTriggeredRef.current = null;
-      }
-
-      if (nextStatus === 'none') {
-        if (!noFaceStartRef.current) {
-          noFaceStartRef.current = now;
-        }
-
-        const lastViolation = noFaceTriggeredRef.current || noFaceStartRef.current;
-        if (now - lastViolation >= 5000) {
-          noFaceTriggeredRef.current = now;
-          proctor.recordViolation(ViolationType.NO_FACE);
-        }
-      } else {
-        noFaceStartRef.current = null;
-        noFaceTriggeredRef.current = null;
-      }
-    });
-
-    faceDetectionRef.current = faceDetection;
-
-    const processFrame = async () => {
-      if (faceProcessingRef.current) return;
-      if (!videoEl || videoEl.readyState < 2) return;
-      faceProcessingRef.current = true;
-      try {
-        await faceDetection.send({ image: videoEl });
-      } catch (err) {
-        console.warn('Face detection error:', err);
-      } finally {
-        faceProcessingRef.current = false;
+        startRef.current = null;
       }
     };
 
-    faceCheckTimerRef.current = window.setInterval(processFrame, 500);
+    const pollAI = () => {
+      const faceState = aiServices.getFaceState();
+      const objects = aiServices.getDetectedObjects();
+
+      setFaceStatus(faceState.status);
+      setFaceBox(faceState.box);
+      setDetectedObjects(objects);
+
+      checkViolation(noFaceStartRef, ViolationType.NO_FACE, faceState.status === 'none', 3000);
+      checkViolation(multipleFaceStartRef, ViolationType.MULTIPLE_FACES, faceState.status === 'multiple', 3000);
+      checkViolation(partialFaceStartRef, ViolationType.PARTIAL_FACE, faceState.status === 'partial', 3000);
+      checkViolation(lookingAwayStartRef, ViolationType.LOOKING_AWAY, faceState.status === 'looking_away', 2000);
+      
+      checkViolation(mobilePhoneStartRef, ViolationType.MOBILE_PHONE, objects.includes('cell phone'), 0, 3000);
+      checkViolation(personStartRef, ViolationType.ADDITIONAL_PERSON, objects.includes('person'), 0, 3000);
+    };
+
+    aiPollingTimerRef.current = window.setInterval(pollAI, 200);
 
     return () => {
-      if (faceCheckTimerRef.current) {
-        window.clearInterval(faceCheckTimerRef.current);
-        faceCheckTimerRef.current = null;
+      if (aiPollingTimerRef.current) {
+        window.clearInterval(aiPollingTimerRef.current);
+        aiPollingTimerRef.current = null;
       }
-      faceDetectionRef.current?.close?.();
-      faceDetectionRef.current = null;
-      faceProcessingRef.current = false;
+      aiServices.stop();
     };
-  }, [proctor.isMonitoring, proctor.mediaStream, videoElement]);
+  }, [proctor.isMonitoring, proctor.mediaStream, videoElement, proctor.recordViolation]);
 
   // Fullscreen change handling: show a confirmation modal when the user
   // unexpectedly exits fullscreen during an active session. We avoid
@@ -639,15 +587,24 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       width: `${faceBox.width}%`,
       height: `${faceBox.height}%`,
     };
-    const faceStatusLabel =
-      faceStatus === 'valid'
-        ? 'Face detected'
-        : faceStatus === 'multiple'
-        ? 'Multiple faces detected'
-        : faceStatus === 'none'
-        ? 'Face not detected'
-        : 'Detecting face...';
-    const faceStatusClass = faceStatus === 'valid' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
+
+    const getFacePill = () => {
+      switch (faceStatus) {
+        case 'valid':
+          return { label: 'Face detected', bg: 'bg-emerald-600', icon: '🟢' };
+        case 'multiple':
+          return { label: 'Multiple faces', bg: 'bg-rose-600', icon: '🔴' };
+        case 'none':
+          return { label: 'No face', bg: 'bg-rose-600', icon: '🔴' };
+        case 'partial':
+          return { label: 'Partial face', bg: 'bg-amber-600', icon: '🟡' };
+        case 'looking_away':
+          return { label: 'Looking away', bg: 'bg-amber-600', icon: '🟡' };
+        default:
+          return { label: 'Detecting...', bg: 'bg-slate-600', icon: '⚪' };
+      }
+    };
+    const facePill = getFacePill();
 
     return (
       <div
@@ -684,30 +641,36 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
               />
               {proctor.mediaStream && (
                 <div className="pointer-events-none absolute inset-0">
-                  <div
-                    className={`absolute rounded-xl border-2 transition-all duration-200 ${
-                      faceStatus === 'valid' ? 'border-emerald-400' : 'border-rose-500'
-                    }`}
-                    style={faceBoxStyle}
-                  />
-                  <div className={`absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-semibold ${faceStatusClass}`}>
-                    {faceStatusLabel}
+                  {/* Subtle Bounding Box */}
+                  {faceStatus !== 'none' && faceStatus !== 'pending' && (
+                    <div
+                      className={`absolute rounded-xl border-2 transition-all duration-200 ${
+                        faceStatus === 'valid' ? 'border-emerald-400/50' : 'border-amber-400/50'
+                      }`}
+                      style={faceBoxStyle}
+                    />
+                  )}
+                  
+                  {/* Status Pills */}
+                  <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+                    <div className={`flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold text-white shadow-sm ${facePill.bg}`}>
+                      <span>{facePill.icon}</span>
+                      {facePill.label}
+                    </div>
+
+                    {detectedObjects.includes('cell phone') && (
+                      <div className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold text-white shadow-sm bg-rose-600 animate-pulse">
+                        <span>🔴</span>
+                        Mobile Phone Detected
+                      </div>
+                    )}
+                    {detectedObjects.includes('person') && (
+                      <div className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold text-white shadow-sm bg-rose-600 animate-pulse">
+                        <span>🔴</span>
+                        Additional Person
+                      </div>
+                    )}
                   </div>
-                  {/* Real-time pulsing alert overlays for face issues */}
-                  {faceStatus === 'multiple' && (
-                    <div className="absolute inset-0 bg-red-600/20 border-4 border-rose-500 rounded-xl flex items-center justify-center animate-pulse">
-                      <span className="bg-rose-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow-lg">
-                        ⚠️ Multiple Faces Detected!
-                      </span>
-                    </div>
-                  )}
-                  {faceStatus === 'none' && (
-                    <div className="absolute inset-0 bg-rose-600/10 border-2 border-rose-500 rounded-xl flex items-center justify-center">
-                      <span className="bg-rose-600/90 text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md">
-                        ⚠️ Face Not Detected
-                      </span>
-                    </div>
-                  )}
                 </div>
               )}
               {!proctor.mediaStream && (

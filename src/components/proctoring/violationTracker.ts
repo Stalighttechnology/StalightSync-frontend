@@ -75,6 +75,10 @@ const getViolationSeverityLabel = (type: ViolationType): ViolationSeverity => {
     case ViolationType.HIGH_BACKGROUND_NOISE:
     case ViolationType.MULTIPLE_FACES:
     case ViolationType.NO_FACE:
+    case ViolationType.PARTIAL_FACE:
+    case ViolationType.LOOKING_AWAY:
+    case ViolationType.MOBILE_PHONE:
+    case ViolationType.ADDITIONAL_PERSON:
       return 'medium';
     case ViolationType.TAB_SWITCH:
     case ViolationType.WINDOW_BLUR:
@@ -104,6 +108,10 @@ export const createInitialViolationState = (): ViolationState => ({
   noiseAlerts: 0,
   multipleFaceAlerts: 0,
   noFaceAlerts: 0,
+  partialFaceAlerts: 0,
+  lookingAwayAlerts: 0,
+  mobilePhoneAlerts: 0,
+  additionalPersonAlerts: 0,
   totalViolations: 0,
   violations: [],
 });
@@ -165,6 +173,18 @@ export const recordViolation = (
     case ViolationType.NO_FACE:
       updatedState.noFaceAlerts += 1;
       break;
+    case ViolationType.PARTIAL_FACE:
+      updatedState.partialFaceAlerts += 1;
+      break;
+    case ViolationType.LOOKING_AWAY:
+      updatedState.lookingAwayAlerts += 1;
+      break;
+    case ViolationType.MOBILE_PHONE:
+      updatedState.mobilePhoneAlerts += 1;
+      break;
+    case ViolationType.ADDITIONAL_PERSON:
+      updatedState.additionalPersonAlerts += 1;
+      break;
     default:
       return currentState;
   }
@@ -193,6 +213,10 @@ export const getViolationSummary = (state: ViolationState): string => {
   if (state.noiseAlerts > 0) items.push(`${state.noiseAlerts} noise alert${state.noiseAlerts > 1 ? 's' : ''}`);
   if (state.multipleFaceAlerts > 0) items.push(`${state.multipleFaceAlerts} multiple face${state.multipleFaceAlerts > 1 ? ' detections' : ' detection'}`);
   if (state.noFaceAlerts > 0) items.push(`${state.noFaceAlerts} no-face${state.noFaceAlerts > 1 ? ' alerts' : ' alert'}`);
+  if (state.partialFaceAlerts > 0) items.push(`${state.partialFaceAlerts} partial face${state.partialFaceAlerts > 1 ? ' alerts' : ' alert'}`);
+  if (state.lookingAwayAlerts > 0) items.push(`${state.lookingAwayAlerts} looking away${state.lookingAwayAlerts > 1 ? ' alerts' : ' alert'}`);
+  if (state.mobilePhoneAlerts > 0) items.push(`${state.mobilePhoneAlerts} mobile phone${state.mobilePhoneAlerts > 1 ? ' detections' : ' detection'}`);
+  if (state.additionalPersonAlerts > 0) items.push(`${state.additionalPersonAlerts} additional person${state.additionalPersonAlerts > 1 ? ' detections' : ' detection'}`);
 
   if (items.length === 0) return 'No violations recorded';
   if (items.length === 1) return items[0];
@@ -218,6 +242,10 @@ export const getViolationSeverity = (state: ViolationState): number => {
   severity += state.noiseAlerts * 2;
   severity += state.multipleFaceAlerts * 4;
   severity += state.noFaceAlerts * 3;
+  severity += state.partialFaceAlerts * 2;
+  severity += state.lookingAwayAlerts * 2;
+  severity += state.mobilePhoneAlerts * 5;
+  severity += state.additionalPersonAlerts * 5;
 
   // Cap at 10
   return Math.min(severity, 10);
@@ -255,6 +283,12 @@ export const exportViolationData = (state: ViolationState, interviewId: string):
     routeLeaveAttempts: state.routeLeaveAttempts,
     permissionDenials: state.permissionDenials,
     noiseAlerts: state.noiseAlerts,
+    multipleFaceAlerts: state.multipleFaceAlerts,
+    noFaceAlerts: state.noFaceAlerts,
+    partialFaceAlerts: state.partialFaceAlerts,
+    lookingAwayAlerts: state.lookingAwayAlerts,
+    mobilePhoneAlerts: state.mobilePhoneAlerts,
+    additionalPersonAlerts: state.additionalPersonAlerts,
     severity: getViolationSeverity(state),
     level: getViolationLevel(state),
   },

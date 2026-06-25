@@ -82,6 +82,10 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
         [ViolationType.MULTIPLE_FACES]: { title: 'Multiple faces detected.' },
         [ViolationType.NO_FACE]: { title: 'Face not detected.' },
         [ViolationType.RIGHT_CLICK]: { title: 'Right-click detected.' },
+        [ViolationType.PARTIAL_FACE]: { title: 'Partial face detected.' },
+        [ViolationType.LOOKING_AWAY]: { title: 'Looking away detected.' },
+        [ViolationType.MOBILE_PHONE]: { title: 'Mobile phone detected.' },
+        [ViolationType.ADDITIONAL_PERSON]: { title: 'Additional person detected.' },
       };
       const message = messages[type];
       if (message) {
@@ -100,10 +104,14 @@ export const useProctoring = (config: ProctoringConfig): UseProctoringReturn => 
       [ViolationType.PERMISSION_DENIED]: { title: '⚠ Permission denied', description: 'Camera or microphone permission was denied. Please allow access to continue.' },
       [ViolationType.PAGE_REFRESH]: { title: '⚠ Page refresh detected', description: 'Refreshing the page is restricted during the secure interview.' },
       [ViolationType.ROUTE_LEAVE]: { title: '⚠ Navigation attempt detected', description: 'Leaving the interview page is restricted during the secure session.' },
-      [ViolationType.HIGH_BACKGROUND_NOISE]: { title: '⚠ High background noise detected', description: 'Please minimize ambient sound.' },
-      [ViolationType.MULTIPLE_FACES]: { title: '⚠ Multiple people detected', description: 'Only you should be visible in the interview camera.' },
-      [ViolationType.NO_FACE]: { title: '⚠ Face not detected', description: 'Please keep your face visible to the camera.' },
-      [ViolationType.RIGHT_CLICK]: { title: '⚠ Right-click detected', description: 'Right-clicking is restricted during the secure interview.' },
+      [ViolationType.HIGH_BACKGROUND_NOISE]: { title: '⚠ High background noise', description: 'Please move to a quiet environment.' },
+      [ViolationType.MULTIPLE_FACES]: { title: '⚠ Multiple faces detected', description: 'Ensure you are alone in the room.' },
+      [ViolationType.NO_FACE]: { title: '⚠ Face not detected', description: 'Please keep your face clearly visible.' },
+      [ViolationType.RIGHT_CLICK]: { title: '⚠ Right-click detected', description: 'Context menu is disabled.' },
+      [ViolationType.PARTIAL_FACE]: { title: '⚠ Partial face detected', description: 'Ensure your entire face is visible.' },
+      [ViolationType.LOOKING_AWAY]: { title: '⚠ Looking away', description: 'Please look directly at the screen.' },
+      [ViolationType.MOBILE_PHONE]: { title: '⚠ Mobile phone detected', description: 'Use of mobile phones is strictly prohibited.' },
+      [ViolationType.ADDITIONAL_PERSON]: { title: '⚠ Additional person detected', description: 'Ensure you are alone in the room.' },
     };
 
     const message = messages[type];

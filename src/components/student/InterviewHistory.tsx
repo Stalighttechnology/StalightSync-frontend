@@ -11,7 +11,7 @@ import {
   ArrowUpDown, Trash2, Search, Calendar, Award, ShieldAlert,
   Eye, Shield, AlertTriangle, ShieldCheck, Info, FileText, CheckCircle, X,
   RefreshCw, LogOut, MonitorOff, Clipboard, Volume2, Users, EyeOff, HelpCircle, ListTodo,
-  Building2, XCircle
+  Building2, XCircle, Smartphone, UserPlus, UserMinus, NavigationOff
 } from "lucide-react";
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
@@ -577,6 +577,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                       { label: "Noise Alerts", count: v.noiseAlerts, icon: Volume2 },
                                       { label: "Multiple People", count: v.multipleFaceAlerts, icon: Users },
                                       { label: "No Face Detected", count: v.noFaceAlerts, icon: EyeOff },
+                                      { label: "Partial Face", count: v.partialFaceAlerts, icon: UserMinus },
+                                      { label: "Looking Away", count: v.lookingAwayAlerts, icon: NavigationOff },
+                                      { label: "Mobile Phone", count: v.mobilePhoneAlerts, icon: Smartphone },
+                                      { label: "Additional Person", count: v.additionalPersonAlerts, icon: UserPlus },
                                     ].filter(c => typeof c.count === 'number' && c.count > 0).map((c, idx) => {
                                       const Icon = c.icon;
                                       return (

@@ -381,6 +381,10 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
         noiseAlerts: proctoring.violations.noiseAlerts ?? 0,
         multipleFaceAlerts: proctoring.violations.multipleFaceAlerts ?? 0,
         noFaceAlerts: proctoring.violations.noFaceAlerts ?? 0,
+        partialFaceAlerts: proctoring.violations.partialFaceAlerts ?? 0,
+        lookingAwayAlerts: proctoring.violations.lookingAwayAlerts ?? 0,
+        mobilePhoneAlerts: proctoring.violations.mobilePhoneAlerts ?? 0,
+        additionalPersonAlerts: proctoring.violations.additionalPersonAlerts ?? 0,
       } : null;
 
       const payload: Record<string, any> = {
