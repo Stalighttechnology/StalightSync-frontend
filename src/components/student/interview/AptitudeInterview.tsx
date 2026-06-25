@@ -279,8 +279,13 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
               : question.options || [],
             student_answer: selectedText || answers[key] || "",
             correct_answer: question.correctAnswer || "",
+            correct_answer_text: question.correct_answer_text || question.correctAnswer || "",
             is_correct: isCorrect,
-            marks_awarded: isCorrect ? perQuestionWeight : 0
+            marks_awarded: isCorrect ? perQuestionWeight : 0,
+            selected_option_label: userKey || "",
+            selected_option_text: selectedText || answers[key] || "",
+            correct_option_label: question.correctAnswer || "",
+            correct_option_text: question.correct_answer_text || question.correctAnswer || ""
           };
         });
 

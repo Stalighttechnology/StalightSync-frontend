@@ -223,7 +223,8 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
               selectedText = question.options[userKey] || '';
             } else if (Array.isArray(question.options)) {
                const idx = (userKey || '').charCodeAt(0) - 65;
-               selectedText = question.options[idx] || '';
+               const selectedOpt = question.options[idx];
+               selectedText = selectedOpt && typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
             } else {
                selectedText = userKey;
             }
@@ -240,7 +241,9 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
             language: "text",
             status: userKey ? (isCorrect ? "correct" : "wrong") : "unanswered",
             question_text: question.question || `Question ${index + 1}`,
-            options: question.options || [],
+            options: Array.isArray(question.options) 
+              ? question.options.map((opt: any) => typeof opt === 'object' && opt !== null ? opt.text : opt)
+              : question.options || [],
             student_answer: selectedText || answers[key] || "",
             correct_answer: question.correctAnswer || "",
             is_correct: isCorrect,

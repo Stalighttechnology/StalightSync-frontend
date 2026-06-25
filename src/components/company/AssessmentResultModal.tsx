@@ -114,8 +114,8 @@ function buildPdfHtml(
       q.result === 'correct' ? '#dcfce7' : q.result === 'wrong' ? '#fee2e2' : '#f3f4f6'
 
     const optionItems = (q.options || []).map((opt, idx) => {
-      const isSelected = q.selected_option_label ? (q.selected_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.candidate_answer, idx)
-      const isCorrect  = q.correct_option_label ? (q.correct_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.correct_answer, idx)
+      const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.candidate_answer, idx))
+      const isCorrect  = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.correct_answer, idx))
 
       const dotBg      = isSelected ? '#7c3aed' : '#fff'
       const dotBorder  = isSelected ? '#7c3aed' : '#d1d5db'
@@ -591,8 +591,8 @@ export function AssessmentResultModal({
             <ul className="space-y-1">
               {q.options.map((opt, idx) => {
                 const label = String.fromCharCode(65 + idx)
-                const isSelected = q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt))
-                const isCorrect = q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt))
+                const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt)))
+                const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt)))
                 return (
                   <li key={idx} className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 py-1.5">
                     {isSelected ? (
