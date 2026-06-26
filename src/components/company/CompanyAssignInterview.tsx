@@ -60,8 +60,20 @@ const CompanyAssignInterview = () => {
   const debouncedRoleSearchQuery = useDebounce(roleSearchQuery, 300)
   const roleDropdownRef = useRef<HTMLDivElement>(null)
 
+  const [isOrgDropdownOpen, setIsOrgDropdownOpen] = useState(false)
+  const [orgSearchQuery, setOrgSearchQuery] = useState('')
+  const debouncedOrgSearchQuery = useDebounce(orgSearchQuery, 300)
+  const orgDropdownRef = useRef<HTMLDivElement>(null)
+
+  const [isApplicantDropdownOpen, setIsApplicantDropdownOpen] = useState(false)
+  const [applicantSearchQuery, setApplicantSearchQuery] = useState('')
+  const debouncedApplicantSearchQuery = useDebounce(applicantSearchQuery, 300)
+  const applicantDropdownRef = useRef<HTMLDivElement>(null)
+
   const interviewDropdownId = useRef(Math.random().toString())
   const roleDropdownId = useRef(Math.random().toString())
+  const orgDropdownId = useRef(Math.random().toString())
+  const applicantDropdownId = useRef(Math.random().toString())
 
   // Close dropdown when clicking outside and handle global exclusivity
   useEffect(() => {
@@ -72,10 +84,18 @@ const CompanyAssignInterview = () => {
       if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target as Node)) {
         setIsRoleDropdownOpen(false)
       }
+      if (orgDropdownRef.current && !orgDropdownRef.current.contains(event.target as Node)) {
+        setIsOrgDropdownOpen(false)
+      }
+      if (applicantDropdownRef.current && !applicantDropdownRef.current.contains(event.target as Node)) {
+        setIsApplicantDropdownOpen(false)
+      }
     }
     const handleCloseOthers = (e: any) => {
       if (e.detail?.id !== interviewDropdownId.current) setIsInterviewDropdownOpen(false)
       if (e.detail?.id !== roleDropdownId.current) setIsRoleDropdownOpen(false)
+      if (e.detail?.id !== orgDropdownId.current) setIsOrgDropdownOpen(false)
+      if (e.detail?.id !== applicantDropdownId.current) setIsApplicantDropdownOpen(false)
     }
 
     document.addEventListener('mousedown', handleClickOutside, true)
@@ -115,6 +135,20 @@ const CompanyAssignInterview = () => {
   )
 
   const selectedJobRoleObj = jobRoles.find(role => role.id.toString() === selectedJobRole)
+
+  const filteredOrgs = organizations.filter(org =>
+    org.name.toLowerCase().includes(debouncedOrgSearchQuery.toLowerCase())
+  )
+  const selectedOrgObj = organizations.find(org => org.id.toString() === selectedOrg)
+
+  const applicantOptions = [
+    { value: 'all', label: 'All Applicants', icon: Users, color: 'text-blue-500' },
+    { value: 'shortlisted', label: 'Shortlisted Only', icon: UserCheck, color: 'text-emerald-500' }
+  ]
+  const filteredApplicants = applicantOptions.filter(opt =>
+    opt.label.toLowerCase().includes(debouncedApplicantSearchQuery.toLowerCase())
+  )
+  const selectedApplicantObj = applicantOptions.find(opt => opt.value === applicantType)
 
   const fetchData = async () => {
     try {
@@ -295,7 +329,7 @@ const CompanyAssignInterview = () => {
                       }}
                       className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left"
                     >
-                      <span className={selectedInterviewObj ? "font-medium text-slate-700" : "text-slate-400"}>
+                      <span className={selectedInterviewObj ? "font-medium text-slate-700 flex-1 min-w-0 truncate text-left" : "text-slate-400 flex-1 min-w-0 truncate text-left"}>
                         {selectedInterviewObj ? selectedInterviewObj.title : "Select an interview"}
                       </span>
                       <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
@@ -355,22 +389,72 @@ const CompanyAssignInterview = () => {
                 {/* Target Organization */}
                 <div className="space-y-1.5">
                   <Label htmlFor="organization" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Organization</Label>
-                  <Select value={selectedOrg} onValueChange={setSelectedOrg}>
-                    <SelectTrigger id="organization" className="w-full h-10 border border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
-                      <SelectValue placeholder="Select organization" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-lg border-slate-200 shadow-lg">
-                      {organizations.length === 0 ? (
-                        <SelectItem value="none" disabled>No organizations found</SelectItem>
-                      ) : (
-                        organizations.map((org) => (
-                          <SelectItem key={org.id} value={org.id.toString()} className="cursor-pointer rounded-md my-0.5">
-                            {org.name}
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <div className="relative" ref={orgDropdownRef}>
+                    <button
+                      id="organization"
+                      type="button"
+                      onClick={() => {
+                        const newOpen = !isOrgDropdownOpen;
+                        setIsOrgDropdownOpen(newOpen);
+                        if (newOpen) window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: orgDropdownId.current } }));
+                      }}
+                      className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left"
+                    >
+                      <span className={selectedOrgObj ? "font-medium text-slate-700 flex-1 min-w-0 truncate text-left" : "text-slate-400 flex-1 min-w-0 truncate text-left"}>
+                        {selectedOrgObj ? selectedOrgObj.name : "Select organization"}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                    </button>
+
+                    {isOrgDropdownOpen && (
+                      <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden flex flex-col max-h-72">
+                        {/* Search Input */}
+                        <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+                          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                          <input
+                            type="text"
+                            value={orgSearchQuery}
+                            onChange={(e) => setOrgSearchQuery(e.target.value)}
+                            placeholder="Search organizations..."
+                            className="w-full bg-transparent border-0 p-0 text-sm text-slate-850 focus:ring-0 focus:outline-none placeholder-slate-400"
+                            autoFocus
+                          />
+                        </div>
+
+                        {/* List */}
+                        <div className="overflow-y-auto p-1 max-h-[200px]">
+                          {filteredOrgs.length === 0 ? (
+                            <div className="py-4 px-3 text-center text-xs text-slate-400">
+                              No organizations found
+                            </div>
+                          ) : (
+                            filteredOrgs.map((org) => {
+                              const isSelected = selectedOrg === org.id.toString()
+                              return (
+                                <button
+                                  key={org.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedOrg(org.id.toString())
+                                    setIsOrgDropdownOpen(false)
+                                    setOrgSearchQuery('')
+                                  }}
+                                  className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-md my-0.5 transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-purple-50 text-purple-700 font-semibold"
+                                      : "text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <span>{org.name}</span>
+                                  {isSelected && <CheckCircle2 className="w-4 h-4 text-purple-600" />}
+                                </button>
+                              )
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Job Role Filter */}
@@ -388,7 +472,7 @@ const CompanyAssignInterview = () => {
                       }}
                       className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left disabled:opacity-50 disabled:bg-slate-50 disabled:cursor-not-allowed"
                     >
-                      <span className={selectedJobRoleObj ? "font-medium text-slate-700" : "text-slate-400"}>
+                      <span className={selectedJobRoleObj ? "font-medium text-slate-700 flex-1 min-w-0 truncate text-left" : "text-slate-400 flex-1 min-w-0 truncate text-left"}>
                         {loadingJobRoles 
                           ? "Loading roles..." 
                           : (!selectedInterview || !selectedOrg) 
@@ -464,23 +548,80 @@ const CompanyAssignInterview = () => {
                 {/* Applicant Filter */}
                 <div className="space-y-1.5">
                   <Label htmlFor="applicant-type" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Candidate Pool</Label>
-                  <Select value={applicantType} onValueChange={setApplicantType}>
-                    <SelectTrigger id="applicant-type" className="w-full h-10 border border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-lg border-slate-200 shadow-lg">
-                      <SelectItem value="all" className="cursor-pointer rounded-md my-0.5">
-                        <div className="flex items-center gap-2 font-medium text-slate-700">
-                          <Users className="w-4 h-4 text-blue-500" /> All Applicants
+                  <div className="relative" ref={applicantDropdownRef}>
+                    <button
+                      id="applicant-type"
+                      type="button"
+                      onClick={() => {
+                        const newOpen = !isApplicantDropdownOpen;
+                        setIsApplicantDropdownOpen(newOpen);
+                        if (newOpen) window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: applicantDropdownId.current } }));
+                      }}
+                      className="flex items-center justify-between w-full h-10 border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal text-left"
+                    >
+                      <span className={selectedApplicantObj ? "font-medium text-slate-700 flex items-center gap-2 flex-1 min-w-0 truncate text-left" : "text-slate-400 flex-1 min-w-0 truncate text-left"}>
+                        {selectedApplicantObj ? (
+                          <>
+                            <selectedApplicantObj.icon className={`w-4 h-4 shrink-0 ${selectedApplicantObj.color}`} />
+                            <span className="truncate">{selectedApplicantObj.label}</span>
+                          </>
+                        ) : "Select applicant type"}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                    </button>
+
+                    {isApplicantDropdownOpen && (
+                      <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden flex flex-col max-h-72">
+                        {/* Search Input */}
+                        <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
+                          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                          <input
+                            type="text"
+                            value={applicantSearchQuery}
+                            onChange={(e) => setApplicantSearchQuery(e.target.value)}
+                            placeholder="Search candidate pools..."
+                            className="w-full bg-transparent border-0 p-0 text-sm text-slate-850 focus:ring-0 focus:outline-none placeholder-slate-400"
+                            autoFocus
+                          />
                         </div>
-                      </SelectItem>
-                      <SelectItem value="shortlisted" className="cursor-pointer rounded-md my-0.5">
-                        <div className="flex items-center gap-2 font-medium text-slate-700">
-                          <UserCheck className="w-4 h-4 text-emerald-500" /> Shortlisted Only
+
+                        {/* List */}
+                        <div className="overflow-y-auto p-1 max-h-[200px]">
+                          {filteredApplicants.length === 0 ? (
+                            <div className="py-4 px-3 text-center text-xs text-slate-400">
+                              No options found
+                            </div>
+                          ) : (
+                            filteredApplicants.map((opt) => {
+                              const isSelected = applicantType === opt.value
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => {
+                                    setApplicantType(opt.value)
+                                    setIsApplicantDropdownOpen(false)
+                                    setApplicantSearchQuery('')
+                                  }}
+                                  className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-md my-0.5 transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-purple-50 text-purple-700 font-semibold"
+                                      : "text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <opt.icon className={`w-4 h-4 ${opt.color}`} />
+                                    <span>{opt.label}</span>
+                                  </div>
+                                  {isSelected && <CheckCircle2 className="w-4 h-4 text-purple-600" />}
+                                </button>
+                              )
+                            })
+                          )}
                         </div>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Submit Button */}
@@ -568,16 +709,16 @@ const CompanyAssignInterview = () => {
                                 <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
                                   <CheckCircle2 className="w-4 h-4" />
                                 </div>
-                                <div>
-                                  <p className="text-sm font-semibold text-slate-800">{req.interview_name}</p>
-                                  <p className="text-[11px] text-slate-400 mt-0.5">Request #{req.id}</p>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-semibold text-slate-800 truncate max-w-[180px] md:max-w-[250px]" title={req.interview_name}>{req.interview_name}</p>
+                                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">Request #{req.id}</p>
                                 </div>
                               </div>
                             </td>
                             <td className="py-4 px-6 align-middle">
-                              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
+                              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium min-w-0">
                                 <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                {req.job_role_title}
+                                <span className="truncate max-w-[150px] md:max-w-[200px]" title={req.job_role_title}>{req.job_role_title}</span>
                               </div>
                             </td>
                             <td className="py-4 px-6 align-middle">
@@ -587,7 +728,7 @@ const CompanyAssignInterview = () => {
                                 ) : (
                                   <UserCheck className="w-3.5 h-3.5 text-slate-400" />
                                 )}
-                                <span className="capitalize">{req.applicant_type}</span>
+                                <span className="capitalize truncate max-w-[120px]" title={req.applicant_type}>{req.applicant_type}</span>
                               </div>
                             </td>
                             <td className="py-4 px-6 text-right align-middle">

@@ -511,11 +511,11 @@ export default function StudentJobs() {
                       <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
                     )}
                   </div>
-                  <div className="text-left min-w-0">
+                  <div className="text-left min-w-0 pr-4">
                     <span className="block text-lg font-bold text-[#1F2937] leading-tight truncate">
                       Apply to {selectedJob.company_name}
                     </span>
-                    <span className="block text-xs font-semibold text-[#6B7280] mt-1 truncate">
+                    <span className="block text-xs font-semibold text-[#6B7280] mt-1.5 line-clamp-2 sm:line-clamp-3 leading-relaxed break-words">
                       {selectedJob.title} • {selectedJob.location}
                     </span>
                   </div>
