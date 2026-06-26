@@ -61,6 +61,7 @@ interface ProctoringWrapperProps {
   onPermissionBlocked?: (missing: string[]) => void;
   autoStart?: boolean;
   isMock?: boolean;
+  previewData?: any;
 }
 
 interface ProctoringContextProps {
@@ -98,6 +99,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   onPermissionBlocked,
   autoStart = false,
   isMock = false,
+  previewData,
 }) => {
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [blockedPermissions, setBlockedPermissions] = useState<string[]>([]);
@@ -1168,12 +1170,24 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
                       <p className="text-slate-500 dark:text-slate-400 text-xs">Assessment Type</p>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200 capitalize">{type} Interview</p>
+                      <p className="font-semibold text-slate-800 dark:text-slate-200">{previewData?.interview_type || `${type.charAt(0).toUpperCase() + type.slice(1)} Interview`}</p>
                     </div>
                     <div>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">Candidate ID</p>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200">{sessionId || 'Student'}</p>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs">Company</p>
+                      <p className="font-semibold text-slate-800 dark:text-slate-200">{previewData?.company_name || 'N/A'}</p>
                     </div>
+                    {previewData?.duration_minutes && previewData.duration_minutes > 0 && (
+                      <div>
+                        <p className="text-slate-500 dark:text-slate-400 text-xs">Duration</p>
+                        <p className="font-semibold text-slate-800 dark:text-slate-200">{previewData.duration_minutes} minutes</p>
+                      </div>
+                    )}
+                    {previewData?.questions_count && previewData.questions_count > 0 && (
+                      <div>
+                        <p className="text-slate-500 dark:text-slate-400 text-xs">Questions</p>
+                        <p className="font-semibold text-slate-800 dark:text-slate-200">{previewData.questions_count}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1429,12 +1443,12 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
             data-proctoring-enabled
             data-proctoring-type={type}
             className={
-              (proctor.terminated || (!proctor.isMonitoring && !sessionEnded && !(type === 'voice' && precheckPassed)) || permissionBlocked)
+              (proctor.terminated || permissionBlocked)
                 ? 'pointer-events-none select-none opacity-0 absolute inset-0 invisible'
                 : 'w-full h-full'
             }
           >
-            {children}
+            {(!proctor.isMonitoring && !sessionEnded && !(type === 'voice' && precheckPassed)) ? null : children}
           </div>
         </div>
 

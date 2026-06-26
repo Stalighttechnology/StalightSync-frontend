@@ -42,6 +42,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   const [isStarted, setIsStarted] = useState(false);
   const [allCompleted, setAllCompleted] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [micStatus, setMicStatus] = useState<MicStatus>("idle");
   const [currentQuestion, setCurrentQuestion] = useState<string>("Waiting to start...");
@@ -394,8 +395,15 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   };
 
   const handleEndInterview = async (autoSubmit?: boolean) => {
-    if (!autoSubmit && !window.confirm("Are you sure you want to end the interview?")) return;
+    if (!autoSubmit) {
+      setShowEndConfirm(true);
+      return;
+    }
+    await confirmEndInterview(true);
+  };
 
+  const confirmEndInterview = async (autoSubmit?: boolean) => {
+    setShowEndConfirm(false);
     try {
       setIsEnding(true);
       setMicStatus("processing");
@@ -663,6 +671,33 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
           </div>
         )}
       </div>
+
+      {/* Custom End Confirmation Modal */}
+      {showEndConfirm && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">End Interview?</h2>
+            <p className="text-slate-500 dark:text-slate-400 mb-6">
+              Are you sure you want to end the interview? You won't be able to return to it once it has ended.
+            </p>
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowEndConfirm(false)}
+                className="border-slate-300 dark:border-slate-700"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => confirmEndInterview(true)}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                Yes, End Interview
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

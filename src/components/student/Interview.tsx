@@ -31,7 +31,7 @@ const InterviewPage = () => {
           return;
         }
 
-        const response = await authenticatedFetch(`interview/get/${id}/`);
+        const response = await authenticatedFetch(`interview/preview/${id}/`);
         const responseData = await response.json();
 
         if (!response.ok) {
@@ -90,7 +90,7 @@ const InterviewPage = () => {
   // Wrapped with ProctoringWrapper for monitoring and security
   if (normalizedType.includes('coding') || data?.questions?.challenges) {
     return (
-      <ProctoringWrapper type="coding" interviewId={id} autoStart={prechecked}>
+      <ProctoringWrapper type="coding" interviewId={id} autoStart={prechecked} previewData={data}>
         <CodingInterview interviewId={id} />
       </ProctoringWrapper>
     );
@@ -98,7 +98,7 @@ const InterviewPage = () => {
 
   if (normalizedType.includes('aptitude')) {
     return (
-      <ProctoringWrapper type="aptitude" interviewId={id} autoStart={prechecked}>
+      <ProctoringWrapper type="aptitude" interviewId={id} autoStart={prechecked} previewData={data}>
         <AptitudeInterview interviewId={id} />
       </ProctoringWrapper>
     );
@@ -106,7 +106,7 @@ const InterviewPage = () => {
 
   if (normalizedType.includes('voice') || normalizedType === 'ai' || normalizedType.includes('live')) {
     return (
-      <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked} isMock={isMock}>
+      <ProctoringWrapper type="voice" interviewId={id} autoStart={prechecked} isMock={isMock} previewData={data}>
         <LiveVoiceInterview isMock={isMock} />
       </ProctoringWrapper>
     );

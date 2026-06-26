@@ -157,6 +157,30 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
   }, [timeLeft, submitted]);
 
   const submit = async (autoSubmit?: boolean, reason?: string) => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    
+    const id = (interviewData?.id) || providedInterviewId || params.id || null;
+    if (id) {
+        try {
+            const ansRes = await authenticatedFetch(`interview/answers/${id}/`);
+            if (ansRes.ok) {
+                const ansData = await ansRes.json();
+                if (ansData && ansData.answers) {
+                    questions.forEach((q, i) => {
+                        const qid = String(q.id ?? i);
+                        if (ansData.answers[qid]) {
+                            q.correctAnswer = ansData.answers[qid].correctAnswer;
+                            q.correct_answer_text = ansData.answers[qid].correct_answer_text;
+                        }
+                    });
+                }
+            }
+        } catch(e) {
+            console.error("Failed to fetch answers before submit", e);
+        }
+    }
+
     const scorableQuestions = questions
       .map((question, index) => ({ question, index }))
       .filter(({ question }) => question?.options && question?.correctAnswer !== undefined);
@@ -208,11 +232,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
     const percent = Math.round(Math.max(0, Math.min(100, earnedScore)));
 
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-
     try {
-      const id = (interviewData?.id) || providedInterviewId || params.id || null;
       if (id) {
         const violationsPayload = proctoring?.violations ? {
           totalViolations: proctoring.violations.totalViolations ?? 0,

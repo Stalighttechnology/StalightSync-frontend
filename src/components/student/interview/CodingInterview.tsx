@@ -608,6 +608,27 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     editorRef.current = editor
   }
 
+  const fetchHiddenTestCases = async (challengeId: string) => {
+    if (currentChallenge.hiddenTestCases && currentChallenge.hiddenTestCases.length > 0) {
+      return currentChallenge.hiddenTestCases;
+    }
+    if (providedInterviewId) {
+      try {
+        const res = await authenticatedFetch(`/interview/answers/${providedInterviewId}/`);
+        if (res.ok) {
+          const data = await res.json();
+          const qid = String(challengeId);
+          if (data.answers && data.answers[qid] && data.answers[qid].hiddenTestCases) {
+            return data.answers[qid].hiddenTestCases;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to fetch test cases", e);
+      }
+    }
+    return [];
+  };
+
   const handleCodeChange = (val: string | undefined) => {
     if (val !== undefined) {
       setCode(val)
@@ -636,7 +657,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
     setTestResults(null)
 
     const challenge = currentChallenge
-    const allTests = challenge.hiddenTestCases || []
+    const allTests = await fetchHiddenTestCases(challenge.id)
     if (!allTests.length) {
       setOutput('No testcases available')
       setIsRunning(false)
@@ -689,7 +710,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
   const submitCode = async () => {
     try {
       const challenge = currentChallenge
-      const allTests = challenge.hiddenTestCases || []
+      const allTests = await fetchHiddenTestCases(challenge.id)
       const subs = [{ problemId: challenge.id || '1', code, language, status: allPassed ? 'passed' : 'partial' }]
       const passedCount = testResults?.passed || 0;
       const totalCount = allTests.length || 0;
