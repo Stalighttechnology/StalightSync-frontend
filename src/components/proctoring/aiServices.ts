@@ -13,8 +13,8 @@ const PROHIBITED_OBJECTS = ['cell phone', 'person'];
 // YOLOv8 class indices
 // 0: person, 67: cell phone
 const TARGET_CLASSES: Record<number, { name: string; threshold: number }> = {
-  0: { name: 'person', threshold: 0.75 },
-  67: { name: 'cell phone', threshold: 0.60 },
+  0: { name: 'person', threshold: 0.50 },
+  67: { name: 'cell phone', threshold: 0.35 },
 };
 
 function checkWebGPUSupport(): boolean {
@@ -49,8 +49,8 @@ class AIService {
     this.objectCanvas.height = 640;
     this.objectCtx = this.objectCanvas.getContext('2d', { willReadFrequently: true });
     
-    // Set ONNX WASM paths if needed (optional depending on bundler, Vite usually handles it or needs public dir)
-    ort.env.wasm.wasmPaths = '/';
+    // Set ONNX WASM paths to reliable CDN matching installed version to avoid 404 errors
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.27.0/dist/';
   }
 
   // Browser Compatibility Check
@@ -84,7 +84,7 @@ class AIService {
       this.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
         baseOptions: {
           modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-          delegate: 'GPU',
+          delegate: 'CPU',
         },
         runningMode: 'VIDEO',
         numFaces: 2,
@@ -95,21 +95,41 @@ class AIService {
 
       // 2. Load YOLOv8n via ONNX Runtime Web as a singleton
       if (!this.objectDetector) {
-        const useWebGPU = checkWebGPUSupport();
-        const executionProviders = useWebGPU ? ['webgpu', 'wasm'] : ['wasm'];
+        let success = false;
+        if (checkWebGPUSupport()) {
+          try {
+            console.log(`Loading YOLOv8n with provider: webgpu`);
+            this.objectDetector = await ort.InferenceSession.create('/models/yolov8n.onnx', {
+              executionProviders: ['webgpu'],
+            });
+            success = true;
+          } catch (err) {
+            console.warn("YOLO webgpu inference failed, falling back to wasm:", err);
+          }
+        }
         
-        console.log(`Loading YOLOv8n with providers: ${executionProviders.join(', ')}`);
-        this.objectDetector = await ort.InferenceSession.create('/models/yolov8n.onnx', {
-          executionProviders,
-        });
+        if (!success) {
+          try {
+            console.log(`Loading YOLOv8n with provider: wasm`);
+            this.objectDetector = await ort.InferenceSession.create('/models/yolov8n.onnx', {
+              executionProviders: ['wasm'],
+            });
+            success = true;
+          } catch (err) {
+            console.error("YOLO wasm inference failed. Disabling object detection:", err);
+            this.objectDetector = null; // Ensure it's null on total failure
+          }
+        }
 
         // 3. Model Warm-up (Dummy Inference)
-        try {
-          const dummyInput = new Float32Array(1 * 3 * 640 * 640);
-          const tensor = new ort.Tensor('float32', dummyInput, [1, 3, 640, 640]);
-          await this.objectDetector.run({ images: tensor });
-        } catch (err) {
-          console.warn("YOLO dummy inference failed, might affect initial latency:", err);
+        if (success && this.objectDetector) {
+          try {
+            const dummyInput = new Float32Array(1 * 3 * 640 * 640);
+            const tensor = new ort.Tensor('float32', dummyInput, [1, 3, 640, 640]);
+            await this.objectDetector.run({ images: tensor });
+          } catch (err) {
+            console.warn("YOLO dummy inference failed, might affect initial latency:", err);
+          }
         }
       }
 
@@ -230,24 +250,7 @@ class AIService {
       currentFrameNames.add('person');
     }
 
-    // Temporal Smoothing (3 consecutive frames)
-    this.objectHistory.push(Array.from(currentFrameNames));
-    if (this.objectHistory.length > 3) {
-      this.objectHistory.shift();
-    }
-
-    if (this.objectHistory.length < 3) {
-      return [];
-    }
-
-    const smoothedObjects = new Set<string>();
-    for (const obj of this.objectHistory[0]) {
-      if (this.objectHistory[1].includes(obj) && this.objectHistory[2].includes(obj)) {
-        smoothedObjects.add(obj);
-      }
-    }
-
-    return Array.from(smoothedObjects);
+    return Array.from(currentFrameNames);
   }
 
   public start(video: HTMLVideoElement) {
@@ -260,7 +263,7 @@ class AIService {
       if (!this.isRunning || !this.videoElement || this.videoElement.readyState < 2) return;
       if (!this.faceLandmarker) return;
 
-      const nowInMs = Date.now();
+      const nowInMs = performance.now();
       try {
         const results = this.faceLandmarker.detectForVideo(this.videoElement, nowInMs);
         if (!results.faceLandmarks || results.faceLandmarks.length === 0) {
@@ -311,22 +314,25 @@ class AIService {
     }, 150);
 
     // YOLOv8 Object detection loop (~1 FPS)
-    this.objectTimer = window.setInterval(async () => {
-      if (!this.isRunning || !this.videoElement || this.videoElement.readyState < 2) return;
-      if (!this.objectDetector) return;
+    if (this.objectDetector) {
+      this.objectTimer = window.setInterval(async () => {
+        if (!this.isRunning || !this.videoElement || this.videoElement.readyState < 2) return;
+        if (!this.objectDetector) return;
 
-      try {
-        const inputTensor = this.preprocessImage(this.videoElement);
-        if (!inputTensor) return;
+        try {
+          const inputTensor = this.preprocessImage(this.videoElement);
+          if (!inputTensor) return;
 
-        const results = await this.objectDetector.run({ images: inputTensor });
-        const outputTensor = results[this.objectDetector.outputNames[0]]; // usually 'output0'
+          const results = await this.objectDetector.run({ images: inputTensor });
+          const outputTensor = results[this.objectDetector.outputNames[0]]; // usually 'output0'
 
-        this.currentDetectedObjects = this.postprocessYolov8(outputTensor);
-      } catch (e) {
-        console.warn('YOLOv8 Object detection error', e);
-      }
-    }, 1000); // 1 FPS
+          this.currentDetectedObjects = this.postprocessYolov8(outputTensor);
+          console.log(`[YOLOv8] Detected objects:`, this.currentDetectedObjects);
+        } catch (e) {
+          console.warn('YOLOv8 Object detection error', e);
+        }
+      }, 1000); // 1 FPS
+    }
   }
 
   public stop() {

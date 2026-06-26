@@ -124,6 +124,12 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           return { title: 'Face not detected.' };
         case ViolationType.RIGHT_CLICK:
           return { title: 'Right-click detected.' };
+        case ViolationType.PARTIAL_FACE:
+          return { title: 'Partial face detected.' };
+        case ViolationType.LOOKING_AWAY:
+          return { title: 'Looking away detected.' };
+        case ViolationType.MOBILE_PHONE:
+          return { title: 'Mobile phone detected.' };
         default:
           return { title: 'Policy violation detected.' };
       }
@@ -218,7 +224,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const partialFaceStartRef = useRef<number | null>(null);
   const lookingAwayStartRef = useRef<number | null>(null);
   const mobilePhoneStartRef = useRef<number | null>(null);
-  const personStartRef = useRef<number | null>(null);
 
   // Track last triggered violation times (for 10s cooldown)
   const lastTriggeredRef = useRef<{ [key in ViolationType]?: number }>({});
@@ -458,7 +463,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       partialFaceStartRef.current = null;
       lookingAwayStartRef.current = null;
       mobilePhoneStartRef.current = null;
-      personStartRef.current = null;
       return;
     }
 
@@ -500,13 +504,12 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       setFaceBox(faceState.box);
       setDetectedObjects(objects);
 
-      checkViolation(noFaceStartRef, ViolationType.NO_FACE, faceState.status === 'none', 3000);
-      checkViolation(multipleFaceStartRef, ViolationType.MULTIPLE_FACES, faceState.status === 'multiple', 3000);
-      checkViolation(partialFaceStartRef, ViolationType.PARTIAL_FACE, faceState.status === 'partial', 3000);
-      checkViolation(lookingAwayStartRef, ViolationType.LOOKING_AWAY, faceState.status === 'looking_away', 2000);
+      checkViolation(noFaceStartRef, ViolationType.NO_FACE, faceState.status === 'none', 1000, 10000);
+      checkViolation(multipleFaceStartRef, ViolationType.MULTIPLE_FACES, faceState.status === 'multiple', 1000, 10000);
+      checkViolation(partialFaceStartRef, ViolationType.PARTIAL_FACE, faceState.status === 'partial', 1500, 10000);
+      checkViolation(lookingAwayStartRef, ViolationType.LOOKING_AWAY, faceState.status === 'looking_away', 1500, 10000);
       
-      checkViolation(mobilePhoneStartRef, ViolationType.MOBILE_PHONE, objects.includes('cell phone'), 0, 3000);
-      checkViolation(personStartRef, ViolationType.ADDITIONAL_PERSON, objects.includes('person'), 0, 3000);
+      checkViolation(mobilePhoneStartRef, ViolationType.MOBILE_PHONE, objects.includes('cell phone'), 500, 10000);
     };
 
     aiPollingTimerRef.current = window.setInterval(pollAI, 200);
@@ -637,7 +640,9 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                 autoPlay
                 muted
                 playsInline
-                className="h-full w-full object-cover"
+                disablePictureInPicture
+                onContextMenu={(e) => e.preventDefault()}
+                className="h-full w-full object-cover pointer-events-none"
               />
               {proctor.mediaStream && (
                 <div className="pointer-events-none absolute inset-0">
@@ -662,12 +667,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                       <div className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold text-white shadow-sm bg-rose-600 animate-pulse">
                         <span>🔴</span>
                         Mobile Phone Detected
-                      </div>
-                    )}
-                    {detectedObjects.includes('person') && (
-                      <div className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold text-white shadow-sm bg-rose-600 animate-pulse">
-                        <span>🔴</span>
-                        Additional Person
                       </div>
                     )}
                   </div>
@@ -742,11 +741,32 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
   const handleStartSecureInterview = useCallback(async () => {
     setStartError(null);
+    
+    // Request fullscreen immediately on user gesture before any async gaps
+    if (!isMock && enableFullscreen) {
+      try {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+          await elem.requestFullscreen();
+        } else if ((elem as any).webkitRequestFullscreen) {
+          await (elem as any).webkitRequestFullscreen();
+        } else if ((elem as any).msRequestFullscreen) {
+          await (elem as any).msRequestFullscreen();
+        }
+      } catch (err) {
+        console.warn('Initial fullscreen request failed:', err);
+        setStartError('Fullscreen mode is required. Please click "Start Interview" again to allow fullscreen.');
+        return; // Stop initialization if fullscreen fails
+      }
+    }
+
     const started = await proctor.startMonitoring();
     if (!started) {
+      // If already fullscreen but monitoring failed, we might want to exit fullscreen, 
+      // but the user will see the error and can retry.
       setStartError('Unable to start secure interview. Please check permissions and try again.');
     }
-  }, [proctor]);
+  }, [proctor, isMock, enableFullscreen]);
 
   const isBrowserSupported =
     typeof navigator.mediaDevices?.getUserMedia === 'function' &&
@@ -952,7 +972,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                       Start Interview
                     </>
                   ) : (
-                    'Start Interview'
+                    'Waiting for permissions…'
                   )}
                 </button>
               </div>
