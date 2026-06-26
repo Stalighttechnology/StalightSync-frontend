@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { authenticatedFetch } from '@/lib/api'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, Loader2, Key, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, Loader2, Key, AlertCircle, ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
@@ -558,6 +558,37 @@ export default function MockInterviewPage() {
                     <CheckCircle className="w-3 h-3 mr-1" /> Key already configured: {apiKeyMasked}
                   </p>
                 )}
+              </div>
+              
+              <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 rounded-lg p-4 space-y-3">
+                <div className="flex items-start gap-2">
+                  <Key className="w-4 h-4 text-[#9333ea] mt-0.5" />
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Don't have a Gemini API Key?</h4>
+                    <ol className="text-xs text-slate-600 dark:text-slate-400 mt-2 list-decimal list-inside space-y-1">
+                      <li>Visit <strong>Google AI Studio</strong>.</li>
+                      <li>Sign in with your Google account.</li>
+                      <li>Click <strong>Get API Key</strong>.</li>
+                      <li>Create a new API key.</li>
+                      <li>Copy the generated key.</li>
+                      <li>Paste it above and click <strong>Save Key</strong>.</li>
+                    </ol>
+                  </div>
+                </div>
+                
+                <Button 
+                  variant="link" 
+                  className="p-0 h-auto text-[#9333ea] hover:text-[#7e22ce] text-xs font-semibold flex items-center gap-1"
+                  onClick={() => window.open('https://aistudio.google.com/app/apikey', '_blank')}
+                >
+                  Get Gemini API Key <ExternalLink className="w-3 h-3" />
+                </Button>
+                
+                <div className="text-[10px] text-slate-500 dark:text-slate-500 leading-tight space-y-1 pt-1 border-t border-purple-100 dark:border-purple-800/50">
+                  <p>• Your API key is encrypted and stored securely.</p>
+                  <p>• It is used only for your mock interviews.</p>
+                  <p>• Your key is never shared with other users or organizations.</p>
+                </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 {apiKeyMasked && (

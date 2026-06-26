@@ -7,8 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Trash2, User, Mail, Calendar, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search } from 'lucide-react'
+import { Trash2, User, Mail, Calendar, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
+import { useAuth } from '@/context/AuthContext'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
 import { apiFetch } from '@/lib/api'
 import {
@@ -125,6 +126,24 @@ const ManageUsersTab = () => {
     isOpen: false,
     user: null,
   })
+  
+  const [editDialog, setEditDialog] = useState<{
+    isOpen: boolean;
+    user: User | null;
+  }>({
+    isOpen: false,
+    user: null,
+  });
+
+  const [editForm, setEditForm] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+  });
+  const [isEditing, setIsEditing] = useState(false);
+
+  const { user: currentUser, refreshAuth } = useAuth();
+  
   const [isSyncing, setIsSyncing] = useState(false)
 
   const getRoleDisplay = (role: string) => {
@@ -310,6 +329,56 @@ const ManageUsersTab = () => {
     fetchUsers(newPage, selectedRole, debouncedSearch, false)
   }
 
+  const handleEditUser = (user: User) => {
+    setEditDialog({ isOpen: true, user });
+    setEditForm({
+      first_name: user.first_name || '',
+      last_name: user.last_name || '',
+      email: user.email || '',
+    });
+  };
+
+  const submitEditUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editDialog.user) return;
+    
+    if (!editForm.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
+    setIsEditing(true);
+    try {
+      const res = await apiFetch(`/users/${editDialog.user.id}/`, {
+        method: 'PATCH',
+        body: JSON.stringify(editForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.email) {
+          throw new Error(data.email[0] || 'Invalid email');
+        }
+        throw new Error(data.detail || data.error || 'Failed to update user');
+      }
+      
+      toast.success('User updated successfully');
+      setEditDialog({ isOpen: false, user: null });
+      
+      // If the user edited their own account, refresh the auth context
+      if (currentUser?.id === editDialog.user.id) {
+        refreshAuth();
+      }
+      
+      // Refresh the list
+      fetchUsers(page, selectedRole, debouncedSearch, false);
+    } catch (error) {
+      console.error('Error updating user:', error);
+      toast.error(error instanceof Error ? error.message : 'Error updating user');
+    } finally {
+      setIsEditing(false);
+    }
+  };
+
   /* ── Render ──────────────────────────────────────────────────────── */
 
   if (loading) {
@@ -450,6 +519,10 @@ const ManageUsersTab = () => {
                         <Button variant="outline" size="sm" onClick={() => handleViewUser(user)}>
                           <Eye className="h-4 w-4 mr-1" />
                           View Profile
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => handleEditUser(user)}>
+                          <Pencil className="h-4 w-4 mr-1" />
+                          Edit
                         </Button>
                         {user.role !== 'admin' && user.role !== 'principal' && user.role !== 'org_admin' && (
                           <Button
@@ -875,6 +948,68 @@ const ManageUsersTab = () => {
               Close
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Edit User Dialog ─────────────────────────────────────── */}
+      <Dialog
+        open={editDialog.isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditDialog({ isOpen: false, user: null });
+            setEditForm({ first_name: '', last_name: '', email: '' });
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={submitEditUser}>
+            <DialogHeader>
+              <DialogTitle>Edit User</DialogTitle>
+              <DialogDescription>
+                Update the user's basic information. Their email will also be used to log in.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">First Name</label>
+                <Input
+                  value={editForm.first_name}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, first_name: e.target.value }))}
+                  placeholder="First Name"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Last Name</label>
+                <Input
+                  value={editForm.last_name}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, last_name: e.target.value }))}
+                  placeholder="Last Name"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Email Address</label>
+                <Input
+                  type="email"
+                  required
+                  value={editForm.email}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, email: e.target.value }))}
+                  placeholder="Email Address"
+                />
+                <p className="text-xs text-muted-foreground">
+                  This will immediately become their new login username.
+                </p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditDialog({ isOpen: false, user: null })} disabled={isEditing}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isEditing} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
+                {isEditing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                Save Changes
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

@@ -27,7 +27,6 @@ interface Job {
   status: string; applicant_count: number; company_logo_url?: string;
   required_skills: string; created_at: string; deadline: string | null;
   allowed_batches: BatchMin[];
-  organizations?: { id: number; name: string }[];
 }
 interface Application {
   id: number; student_name: string; student_email: string;
@@ -564,8 +563,6 @@ export default function AdminJobsDashboard() {
                   <p className="text-zinc-500 dark:text-zinc-400 font-medium mt-1 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                     <span className="flex items-center gap-1.5 font-bold text-purple-600 dark:text-purple-400">{selectedJob.company_name}</span>
                     <span className="text-zinc-350 dark:text-zinc-700 hidden sm:inline">•</span> 
-                    <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5 text-zinc-400" /> {selectedJob.organizations?.length || 1} Organizations</span>
-                    <span className="text-zinc-350 dark:text-zinc-700 hidden sm:inline">•</span> 
                     <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-zinc-400" /> {selectedJob.location}</span>
                   </p>
                 </div>
@@ -621,20 +618,6 @@ export default function AdminJobsDashboard() {
                 {selectedJob.allowed_batches.map(b => (
                   <Badge key={b.id} className="bg-purple-50/50 dark:bg-purple-950/20 text-purple-650 dark:text-purple-300 hover:bg-purple-100 border border-purple-100 dark:border-purple-900/30 text-[10.5px] flex items-center gap-1.5 px-3 py-0.5 shadow-2xs transition-colors rounded-xl font-bold">
                     <GraduationCap className="w-3.5 h-3.5" />{b.name}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Linked Organizations */}
-          {(selectedJob.organizations?.length || 0) > 0 && (
-            <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md p-3 px-4.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm flex flex-col sm:flex-row gap-3.5 sm:items-center">
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-550 font-bold uppercase tracking-widest flex-shrink-0">Linked Organizations:</span>
-              <div className="flex flex-wrap gap-2">
-                {selectedJob.organizations!.map(org => (
-                  <Badge key={org.id} className="bg-blue-50/50 dark:bg-blue-950/20 text-blue-650 dark:text-blue-300 hover:bg-blue-100 border border-blue-100 dark:border-blue-900/30 text-[10.5px] flex items-center gap-1.5 px-3 py-0.5 shadow-2xs transition-colors rounded-xl font-bold">
-                    <Building2 className="w-3.5 h-3.5" />{org.name}
                   </Badge>
                 ))}
               </div>

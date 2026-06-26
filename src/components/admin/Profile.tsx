@@ -6,12 +6,12 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 // import { getDeviceDetails } from '@/lib/utils'
-import GeminiSettingsCard from '@/components/common/GeminiSettingsCard'
 import {
   User, Mail, Shield, Lock, CalendarDays,
   Camera, Eye, EyeOff, KeyRound,
   ShieldCheck, Phone, Globe, GraduationCap,
-  Clock, Activity, FileText, Check, Edit2, X, Laptop, Bot, TestTube
+  Clock, Activity, FileText, Check, Edit2, X, Laptop, Bot, TestTube,
+  CheckCircle, ExternalLink, Key
 } from 'lucide-react'
 
 const Linkedin = ({ className, ...props }: { className?: string } & React.SVGProps<SVGSVGElement>) => (
@@ -250,11 +250,12 @@ const AdminProfileTab = () => {
   const [changingPassword, setChangingPassword] = useState(false)
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
 
-  // Gemini Settings State (Moved to GeminiSettingsCard, but keeping basic state for any dependencies if needed, or remove them)
+  // Gemini Settings State
   const [geminiKey, setGeminiKey] = useState('')
   const [isValidatingKey, setIsValidatingKey] = useState(false)
   const [keyLastValidatedAt, setKeyLastValidatedAt] = useState<string | null>(null)
   const [recordingRetentionDays, setRecordingRetentionDays] = useState('30')
+  const [hasExistingKey, setHasExistingKey] = useState(false)
 
   const [isEditing, setIsEditing] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -282,7 +283,49 @@ const AdminProfileTab = () => {
   useEffect(() => {
     loadUserData()
     setDeviceDetails(getDeviceDetails())
+
+    const fetchGeminiStatus = async () => {
+      try {
+        const res = await apiFetch('/profile/gemini-key/?context=organization');
+        const data = await res.json();
+        if (res.ok && data.has_key) {
+          setHasExistingKey(true);
+          setKeyLastValidatedAt(new Date(data.last_validated_at).toLocaleString());
+        }
+      } catch (err) {
+        console.error('Failed to load gemini key status:', err);
+      }
+    };
+    fetchGeminiStatus();
   }, [])
+
+  const handleValidateGeminiKey = async () => {
+    if (!geminiKey.trim()) {
+      toast.error('Please enter a Gemini API Key to validate.');
+      return;
+    }
+    setIsValidatingKey(true);
+    try {
+      const res = await apiFetch('/gemini/validate-key/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: geminiKey, context: 'organization' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'API Key successfully validated and saved!');
+        setKeyLastValidatedAt(new Date().toLocaleString());
+        setGeminiKey('');
+        setHasExistingKey(true);
+      } else {
+        toast.error(data.message || 'Invalid API Key.');
+      }
+    } catch (err) {
+      toast.error('Error validating API key.');
+    } finally {
+      setIsValidatingKey(false);
+    }
+  };
 
   const displayName = getDisplayName(userData)
 
@@ -790,7 +833,114 @@ const AdminProfileTab = () => {
 
             {/* Organization Settings Tab */}
             {activeSubTab === 'Organization Settings' && ['admin', 'batch_admin'].includes(userData?.role) && (
-              <GeminiSettingsCard />
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-2.5 rounded-xl bg-[#9333ea]/10 text-[#9333ea] shrink-0">
+                    <Bot className="w-5 h-5" />
+                  </div>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">AI Interview Integration</h2>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 max-w-2xl">
+                  Configure your organization's Google Gemini API Key. This key will be used to power all AI Voice Interviews assigned to candidates by your organization.
+                </p>
+
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                      Gemini API Key
+                    </label>
+                    <div className="flex gap-3">
+                      <Input
+                        type="password"
+                        placeholder={hasExistingKey ? "AIzaSy... (Key is configured)" : "AIzaSy..."}
+                        value={geminiKey}
+                        onChange={(e) => setGeminiKey(e.target.value)}
+                        className="w-full max-w-md h-10 px-3.5 rounded-xl border-slate-200 dark:border-slate-700 text-sm"
+                      />
+                      <button
+                        onClick={handleValidateGeminiKey}
+                        disabled={isValidatingKey || !geminiKey.trim()}
+                        className="flex items-center justify-center gap-2 px-5 h-10 rounded-xl text-xs font-bold text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all disabled:opacity-50"
+                      >
+                        {isValidatingKey ? (
+                          <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        ) : (
+                          <TestTube className="w-3.5 h-3.5" />
+                        )}
+                        Validate & Save
+                      </button>
+                    </div>
+
+                    <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 rounded-lg p-4 space-y-3 max-w-md mt-2">
+                      <div className="flex items-start gap-2">
+                        <Key className="w-4 h-4 text-[#9333ea] mt-0.5" />
+                        <div>
+                          <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Don't have a Gemini API Key?</h4>
+                          <ol className="text-xs text-slate-600 dark:text-slate-400 mt-2 list-decimal list-inside space-y-1">
+                            <li>Visit <strong>Google AI Studio</strong>.</li>
+                            <li>Sign in with your Google account.</li>
+                            <li>Click <strong>Get API Key</strong>.</li>
+                            <li>Create a new API key.</li>
+                            <li>Copy the generated key.</li>
+                            <li>Paste it above and click <strong>Validate & Save</strong>.</li>
+                          </ol>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="p-0 h-auto text-[#9333ea] hover:text-[#7e22ce] text-xs font-semibold flex items-center gap-1"
+                        onClick={() => window.open('https://aistudio.google.com/app/apikey', '_blank')}
+                      >
+                        Get Gemini API Key <ExternalLink className="w-3 h-3" />
+                      </button>
+
+                      <div className="text-[10px] text-slate-500 dark:text-slate-500 leading-tight space-y-1 pt-1 border-t border-purple-100 dark:border-purple-800/50">
+                        <p>• Your API key is encrypted and stored securely.</p>
+                        <p>• It is used only for AI Voice Interviews.</p>
+                        <p>• Your key is never shared with other organizations.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-slate-700/60">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        Validation Status
+                      </label>
+                      <div className="flex items-center gap-2 h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 text-sm text-slate-700 dark:text-slate-300">
+                        {keyLastValidatedAt ? (
+                          <>
+                            <Check className="w-4 h-4 text-emerald-500" />
+                            <span>Valid (Last: {keyLastValidatedAt})</span>
+                          </>
+                        ) : (
+                          <span className="text-slate-400">Never Validated</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                        <Clock className="w-3.5 h-3.5" />
+                        Recording Retention (Days)
+                      </label>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="365"
+                        value={recordingRetentionDays}
+                        onChange={(e) => setRecordingRetentionDays(e.target.value)}
+                        className="w-full h-10 px-3.5 rounded-xl border-slate-200 dark:border-slate-700 text-sm"
+                      />
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        Audio recordings will be automatically deleted from cloud storage after the configured retention period.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Other Tab */}
