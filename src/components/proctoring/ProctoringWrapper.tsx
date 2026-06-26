@@ -17,8 +17,33 @@ import { aiServices, FaceStatus } from './aiServices';
 import SessionBlockedUI from './SessionBlockedUI';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Lock, Video, Mic, ShieldCheck, AlertCircle, X } from 'lucide-react';
+import { Lock, Video, Mic, ShieldCheck, AlertCircle, X, Check } from 'lucide-react';
 import { showProctoringToast } from '../../lib/proctoringToast';
+import { DetectedBoundingBox } from './aiServices';
+
+export const PROCTORING_CONFIG = {
+  debug: true,
+  showBoundingBoxes: true,
+  showLabels: true,
+  showConfidence: true,
+  showDetectionCount: true,
+};
+
+export const AI_VIOLATION_CONFIG = {
+  CONFIRMATION_MS: 2000,
+  COOLDOWN_MS: 3000,
+  NOISE_THRESHOLD_PERCENT: 20,
+};
+
+const COLOR_MAP: Record<string, string> = {
+  person: '#22c55e', // Green
+  'cell phone': '#ef4444', // Red
+  laptop: '#3b82f6', // Blue
+  book: '#f97316', // Orange
+  mouse: '#a855f7', // Purple
+  keyboard: '#06b6d4', // Cyan
+};
+const DEFAULT_COLOR = '#eab308'; // Yellow
 
 interface ProctoringWrapperProps {
   children: React.ReactNode;
@@ -43,6 +68,8 @@ interface ProctoringContextProps {
   isMonitoring: boolean;
   completeSession: () => void;
   registerAutoSubmitHandler: (handler: ((autoSubmit?: boolean) => Promise<void>) | null) => void;
+  startMonitoring: () => Promise<boolean>;
+  triggerFullscreen: () => Promise<void>;
 }
 
 const ProctoringContext = createContext<ProctoringContextProps | null>(null);
@@ -79,7 +106,11 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [sessionEnded, setSessionEnded] = useState(false);
   const [violationToast, setViolationToast] = useState<{ title: string; description?: string; key: string } | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [showConfirmationDialog, setShowConfirmationDialog] = useState(false);
+  const [hasReadInstructions, setHasReadInstructions] = useState(false);
+  const [precheckPassed, setPrecheckPassed] = useState(false);
   const toastTimeoutRef = useRef<number | null>(null);
+  const hasAutoStartedRef = useRef(false);
   
   // Dummy context for mock interviews
   const dummyContext: ProctoringContextProps = useMemo(() => ({
@@ -92,7 +123,9 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     },
     isMonitoring: false,
     completeSession: () => {},
-    registerAutoSubmitHandler: () => {}
+    registerAutoSubmitHandler: () => {},
+    startMonitoring: async () => true,
+    triggerFullscreen: async () => {},
   }), []);
 
   const getViolationToastContent = useCallback((typeVal: ViolationType) => {
@@ -233,6 +266,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const [faceStatus, setFaceStatus] = useState<FaceStatus>('pending');
   const [faceBox, setFaceBox] = useState({ left: 0, top: 0, width: 100, height: 100 });
   const [detectedObjects, setDetectedObjects] = useState<string[]>([]);
+  const [detectedBoxes, setDetectedBoxes] = useState<DetectedBoundingBox[]>([]);
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleGlobalViolationThresholdReached = useCallback(
     async (totalViolations: number) => {
@@ -322,6 +357,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   const sourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const noiseStartRef = useRef<number | null>(null);
   const noiseCooldownRef = useRef(0);
   const audioLevelRef = useRef<number>(0);
   const [showFullscreenExitModal, setShowFullscreenExitModal] = useState(false);
@@ -407,9 +443,6 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
     dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>;
 
-    const NOISE_THRESHOLD = 20; // percent
-    const NOISE_COOLDOWN_MS = 2000;
-
     const sampleNoise = () => {
       const analyserNode = analyserRef.current;
       const buffer = dataArrayRef.current as Uint8Array<ArrayBuffer>;
@@ -433,9 +466,16 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       const levelPercent = Math.round(smoothed * 100);
       const now = Date.now();
 
-      if (levelPercent > NOISE_THRESHOLD && now - noiseCooldownRef.current > NOISE_COOLDOWN_MS) {
-        noiseCooldownRef.current = now;
-        proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
+      if (levelPercent > AI_VIOLATION_CONFIG.NOISE_THRESHOLD_PERCENT) {
+        if (!noiseStartRef.current) noiseStartRef.current = now;
+        if (now - noiseStartRef.current >= AI_VIOLATION_CONFIG.CONFIRMATION_MS) {
+          if (now - noiseCooldownRef.current > AI_VIOLATION_CONFIG.COOLDOWN_MS) {
+            proctor.recordViolation(ViolationType.HIGH_BACKGROUND_NOISE);
+            noiseCooldownRef.current = now;
+          }
+        }
+      } else {
+        noiseStartRef.current = null;
       }
 
       animationFrameRef.current = requestAnimationFrame(sampleNoise);
@@ -458,6 +498,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       setFaceStatus('pending');
       setFaceBox({ left: 0, top: 0, width: 100, height: 100 });
       setDetectedObjects([]);
+      setDetectedBoxes([]);
       noFaceStartRef.current = null;
       multipleFaceStartRef.current = null;
       partialFaceStartRef.current = null;
@@ -478,8 +519,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       startRef: React.MutableRefObject<number | null>,
       violationType: ViolationType,
       isActive: boolean,
-      durationMs: number = 3000,
-      cooldownMs: number = 10000
+      durationMs: number = AI_VIOLATION_CONFIG.CONFIRMATION_MS,
+      cooldownMs: number = AI_VIOLATION_CONFIG.COOLDOWN_MS
     ) => {
       const now = Date.now();
       if (isActive) {
@@ -499,17 +540,21 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     const pollAI = () => {
       const faceState = aiServices.getFaceState();
       const objects = aiServices.getDetectedObjects();
+      const boxes = aiServices.getDetectedBoxes();
 
       setFaceStatus(faceState.status);
       setFaceBox(faceState.box);
-      setDetectedObjects(objects);
-
-      checkViolation(noFaceStartRef, ViolationType.NO_FACE, faceState.status === 'none', 1000, 10000);
-      checkViolation(multipleFaceStartRef, ViolationType.MULTIPLE_FACES, faceState.status === 'multiple', 1000, 10000);
-      checkViolation(partialFaceStartRef, ViolationType.PARTIAL_FACE, faceState.status === 'partial', 1500, 10000);
-      checkViolation(lookingAwayStartRef, ViolationType.LOOKING_AWAY, faceState.status === 'looking_away', 1500, 10000);
       
-      checkViolation(mobilePhoneStartRef, ViolationType.MOBILE_PHONE, objects.includes('cell phone'), 500, 10000);
+      // Update objects and boxes (boxes trigger canvas redraw)
+      setDetectedObjects(objects);
+      setDetectedBoxes(boxes);
+
+      checkViolation(noFaceStartRef, ViolationType.NO_FACE, faceState.status === 'none');
+      checkViolation(multipleFaceStartRef, ViolationType.MULTIPLE_FACES, faceState.status === 'multiple');
+      checkViolation(partialFaceStartRef, ViolationType.PARTIAL_FACE, faceState.status === 'partial');
+      checkViolation(lookingAwayStartRef, ViolationType.LOOKING_AWAY, faceState.status === 'looking_away');
+      
+      checkViolation(mobilePhoneStartRef, ViolationType.MOBILE_PHONE, objects.includes('cell phone'));
     };
 
     aiPollingTimerRef.current = window.setInterval(pollAI, 200);
@@ -522,6 +567,82 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
       aiServices.stop();
     };
   }, [proctor.isMonitoring, proctor.mediaStream, videoElement, proctor.recordViolation]);
+
+  // YOLO Box Rendering Logic
+  useEffect(() => {
+    const canvas = overlayCanvasRef.current;
+    if (!canvas || !videoElement || videoElement.videoWidth === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== rect.width || canvas.height !== rect.height) {
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!PROCTORING_CONFIG.debug || !PROCTORING_CONFIG.showBoundingBoxes) return;
+
+    // Calculate object-fit: cover scaling
+    const videoRatio = videoElement.videoWidth / videoElement.videoHeight;
+    const canvasRatio = canvas.width / canvas.height;
+    
+    let drawWidth = canvas.width;
+    let drawHeight = canvas.height;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (videoRatio > canvasRatio) {
+      drawHeight = canvas.height;
+      drawWidth = canvas.height * videoRatio;
+      offsetX = (canvas.width - drawWidth) / 2;
+    } else {
+      drawWidth = canvas.width;
+      drawHeight = canvas.width / videoRatio;
+      offsetY = (canvas.height - drawHeight) / 2;
+    }
+
+    detectedBoxes.forEach(box => {
+      const normX = (box.x - box.w / 2) / 640;
+      const normY = (box.y - box.h / 2) / 640;
+      const normW = box.w / 640;
+      const normH = box.h / 640;
+
+      const x = offsetX + normX * drawWidth;
+      const y = offsetY + normY * drawHeight;
+      const w = normW * drawWidth;
+      const h = normH * drawHeight;
+
+      const color = COLOR_MAP[box.className] || DEFAULT_COLOR;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      if (PROCTORING_CONFIG.showLabels) {
+        const labelText = `${box.className}${PROCTORING_CONFIG.showConfidence ? ` (${Math.round(box.score * 100)}%)` : ''}`;
+        
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textBaseline = 'top';
+        const textMetrics = ctx.measureText(labelText);
+        const textWidth = textMetrics.width + 8;
+        const textHeight = 18;
+
+        let labelY = y - textHeight;
+        if (labelY < 0) {
+          labelY = y + h;
+        }
+
+        ctx.fillStyle = color;
+        ctx.fillRect(x, labelY, textWidth, textHeight);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(labelText, x + 4, labelY + 3);
+      }
+    });
+  }, [detectedBoxes, videoElement]);
 
   // Fullscreen change handling: show a confirmation modal when the user
   // unexpectedly exits fullscreen during an active session. We avoid
@@ -644,6 +765,10 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                 onContextMenu={(e) => e.preventDefault()}
                 className="h-full w-full object-cover pointer-events-none"
               />
+              <canvas 
+                ref={overlayCanvasRef}
+                className="absolute inset-0 w-full h-full pointer-events-none" 
+              />
               {proctor.mediaStream && (
                 <div className="pointer-events-none absolute inset-0">
                   {/* Subtle Bounding Box */}
@@ -670,6 +795,25 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                       </div>
                     )}
                   </div>
+
+                  {/* Detection Count Badge */}
+                  {PROCTORING_CONFIG.debug && PROCTORING_CONFIG.showDetectionCount && detectedBoxes.length > 0 && (
+                    <div className="absolute right-3 top-3 flex flex-col gap-1.5 min-w-[110px]">
+                      <div className="rounded-lg border border-slate-700/50 bg-slate-900/80 p-2 shadow-lg backdrop-blur-sm">
+                        <p className="text-[10px] font-bold text-slate-300 border-b border-slate-700 pb-1 mb-1">
+                          Detected Objects ({detectedBoxes.length})
+                        </p>
+                        <div className="flex flex-col gap-1">
+                          {Array.from(new Set(detectedBoxes.map(b => b.className))).map(className => (
+                            <div key={className} className="flex items-center gap-1.5 text-[10px] font-medium text-slate-100">
+                              <div className="h-2 w-2 rounded-full shadow-sm" style={{ backgroundColor: COLOR_MAP[className] || DEFAULT_COLOR }} />
+                              <span className="capitalize tracking-wide">{className}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
               {!proctor.mediaStream && (
@@ -739,10 +883,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     }
   }, [proctor]);
 
-  const handleStartSecureInterview = useCallback(async () => {
-    setStartError(null);
-    
-    // Request fullscreen immediately on user gesture before any async gaps
+  const handleTriggerFullscreen = useCallback(async () => {
     if (!isMock && enableFullscreen) {
       try {
         const elem = document.documentElement;
@@ -755,18 +896,25 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         }
       } catch (err) {
         console.warn('Initial fullscreen request failed:', err);
-        setStartError('Fullscreen mode is required. Please click "Start Interview" again to allow fullscreen.');
-        return; // Stop initialization if fullscreen fails
+        throw new Error('Fullscreen mode is required. Please click the button again to allow fullscreen.');
       }
+    }
+  }, [isMock, enableFullscreen]);
+
+  const handleStartSecureInterview = useCallback(async () => {
+    setStartError(null);
+    try {
+      await handleTriggerFullscreen();
+    } catch (err: any) {
+      setStartError(err.message);
+      return;
     }
 
     const started = await proctor.startMonitoring();
     if (!started) {
-      // If already fullscreen but monitoring failed, we might want to exit fullscreen, 
-      // but the user will see the error and can retry.
       setStartError('Unable to start secure interview. Please check permissions and try again.');
     }
-  }, [proctor, isMock, enableFullscreen]);
+  }, [proctor, handleTriggerFullscreen]);
 
   const isBrowserSupported =
     typeof navigator.mediaDevices?.getUserMedia === 'function' &&
@@ -859,20 +1007,22 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         <div className="w-full max-w-xl">
 
           {/* Header badge */}
-          <div className="mb-6 flex justify-center">
-            <div className="flex items-center gap-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md px-5 py-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#9333ea] to-purple-700">
-                <ShieldCheck className="h-4 w-4 text-white" />
+          {!autoStart && (
+            <div className="mb-6 flex justify-center">
+              <div className="flex items-center gap-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md px-5 py-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#9333ea] to-purple-700">
+                  <ShieldCheck className="h-4 w-4 text-white" />
+                </div>
+                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 tracking-tight">Secure Interview Pre-Check</span>
               </div>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200 tracking-tight">Secure Interview Pre-Check</span>
             </div>
-          </div>
+          )}
 
           {/* Main card */}
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/60 dark:shadow-black/40 overflow-hidden">
-
-            {/* Purple gradient top bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
+          {!autoStart && (
+            <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-200/60 dark:shadow-black/40 overflow-hidden">
+              {/* Purple gradient top bar */}
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
 
             <div className="p-6 space-y-6">
 
@@ -961,7 +1111,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
                 <button
                   id="start-interview-btn"
-                  onClick={handleStartSecureInterview}
+                  onClick={() => setShowConfirmationDialog(true)}
                   disabled={!hasRequiredPermissions || proctor.isChecking}
                   title={!hasRequiredPermissions ? 'Grant camera & microphone permissions first' : undefined}
                   className="flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#9333ea] to-purple-700 hover:from-purple-700 hover:to-purple-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-md shadow-purple-500/20 disabled:shadow-none"
@@ -986,12 +1136,136 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
 
             </div>
           </div>
+          )}
 
           {/* Footer note */}
-          <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-600">
-            Your session is encrypted and monitored only for interview integrity.
-          </p>
+          {!autoStart && (
+            <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-600">
+              Your session is encrypted and monitored only for interview integrity.
+            </p>
+          )}
         </div>
+
+        {/* Confirmation Dialog */}
+        {showConfirmationDialog && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center">
+            <div className={`absolute inset-0 ${autoStart ? 'bg-slate-100 dark:bg-slate-950' : 'bg-slate-900/60 backdrop-blur-sm'}`} />
+            <div className="relative w-full max-w-2xl rounded-2xl bg-white p-8 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-900/40">
+                  <AlertCircle className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Ready to Start Your Interview?</h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Please review the following before continuing</p>
+                </div>
+              </div>
+
+              <div className="space-y-6 flex-1">
+                {/* Assessment Details */}
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/40">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3 tracking-wide uppercase text-xs">Assessment Details</h3>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs">Assessment Type</p>
+                      <p className="font-semibold text-slate-800 dark:text-slate-200 capitalize">{type} Interview</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs">Candidate ID</p>
+                      <p className="font-semibold text-slate-800 dark:text-slate-200">{sessionId || 'Student'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Instructions */}
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3 tracking-wide uppercase text-xs">Important Instructions</h3>
+                  <ul className="space-y-2.5">
+                    {[
+                      'This interview can only be attempted once.',
+                      'Once started, the interview cannot be restarted.',
+                      'Do not refresh or close the browser.',
+                      'Camera and microphone must remain enabled.',
+                      'Your interview is continuously monitored using AI Proctoring.',
+                      'Ensure stable internet connectivity.',
+                      'Sit in a quiet environment.',
+                      'Keep your face visible throughout the interview.'
+                    ].map((instruction, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+                        <Check className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                        {instruction}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Declaration */}
+                <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-600 dark:border-slate-600 dark:bg-slate-700"
+                      checked={hasReadInstructions}
+                      onChange={(e) => setHasReadInstructions(e.target.checked)}
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-300 font-medium group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                      I have read and understood the above instructions and I am ready to begin my interview.
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-end gap-3 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const doc = document as any;
+                    if (doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement) {
+                      try {
+                        if (doc.exitFullscreen) doc.exitFullscreen();
+                        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+                        else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+                        else if (doc.msExitFullscreen) doc.msExitFullscreen();
+                      } catch (e) {}
+                    }
+
+                    if (autoStart) {
+                      window.history.back();
+                    } else {
+                      setShowConfirmationDialog(false);
+                    }
+                  }}
+                  className="font-semibold"
+                >
+                  Cancel
+                </Button>
+                {type === 'voice' ? (
+                  <Button
+                    disabled={!hasReadInstructions}
+                    onClick={() => {
+                      setShowConfirmationDialog(false);
+                      setPrecheckPassed(true); // Precheck done, show landing page
+                    }}
+                    className="font-bold bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    Continue to Voice Interview
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={!hasReadInstructions}
+                    onClick={() => {
+                      setShowConfirmationDialog(false);
+                      handleStartSecureInterview();
+                    }}
+                    className="font-bold bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    Start Secure Interview
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   };
@@ -1008,10 +1282,11 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
   }, [completeSession]);
 
   useEffect(() => {
-    if (autoStart && !proctor.isMonitoring && !sessionEnded && !proctor.terminated) {
-      proctor.startMonitoring();
+    if (autoStart && !proctor.isMonitoring && !sessionEnded && !proctor.terminated && !showConfirmationDialog && !precheckPassed && !hasAutoStartedRef.current) {
+      hasAutoStartedRef.current = true;
+      setShowConfirmationDialog(true);
     }
-  }, [autoStart, proctor, sessionEnded]);
+  }, [autoStart, proctor.isMonitoring, sessionEnded, proctor.terminated, showConfirmationDialog, precheckPassed]);
 
   useEffect(() => {
     return () => {
@@ -1143,6 +1418,8 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
         isMonitoring: proctor.isMonitoring,
         completeSession,
         registerAutoSubmitHandler,
+        startMonitoring: () => proctor.startMonitoring(),
+        triggerFullscreen: handleTriggerFullscreen,
       }}
     >
       {renderSecureHeader()}
@@ -1152,7 +1429,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
             data-proctoring-enabled
             data-proctoring-type={type}
             className={
-              (proctor.terminated || (!proctor.isMonitoring && !sessionEnded) || permissionBlocked)
+              (proctor.terminated || (!proctor.isMonitoring && !sessionEnded && !(type === 'voice' && precheckPassed)) || permissionBlocked)
                 ? 'pointer-events-none select-none opacity-0 absolute inset-0 invisible'
                 : 'w-full h-full'
             }
@@ -1177,7 +1454,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
           </div>
         )}
 
-        {(proctor.terminated || permissionBlocked || (!proctor.isMonitoring && !sessionEnded)) && (
+        {(proctor.terminated || permissionBlocked || (!proctor.isMonitoring && !sessionEnded && !(type === 'voice' && precheckPassed))) && (
           <div className="fixed inset-0 z-[100] bg-white dark:bg-slate-950 overflow-y-auto">
             {proctor.terminated ? (
               <SessionBlockedUI reason="Your session has been terminated due to policy violations or navigation attempts." />
@@ -1261,7 +1538,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
                     setShowFullscreenExitModal(false);
                   }}
                 >
-                  Exit Secure Mode
+                  Exit and Submit
                 </Button>
               </div>
             </div>

@@ -20,6 +20,20 @@ interface LiveVoiceInterviewProps {
   isMock?: boolean;
 }
 
+const exitFullscreenSafely = async () => {
+  const doc = document as any;
+  if (doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement) {
+    try {
+      if (doc.exitFullscreen) await doc.exitFullscreen();
+      else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+      else if (doc.mozCancelFullScreen) await doc.mozCancelFullScreen();
+      else if (doc.msExitFullscreen) await doc.msExitFullscreen();
+    } catch (e) {
+      console.error("Failed to exit fullscreen", e);
+    }
+  }
+};
+
 export default function LiveVoiceInterview({ isMock = false }: LiveVoiceInterviewProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -234,6 +248,25 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       setMicStatus("processing");
       setError(null);
 
+      if (!isMock) {
+        try {
+          await proctoring.triggerFullscreen();
+        } catch (err: any) {
+          setError(err.message);
+          setMicStatus("idle");
+          exitFullscreenSafely();
+          return;
+        }
+
+        const started = await proctoring.startMonitoring();
+        if (!started) {
+          setError("Failed to start secure monitoring. Please check permissions.");
+          setMicStatus("idle");
+          exitFullscreenSafely();
+          return;
+        }
+      }
+
       // Start mic and recording first
       await startRecording();
 
@@ -296,6 +329,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
     } catch (err: any) {
       setError(err.message);
       setMicStatus("idle");
+      exitFullscreenSafely();
     }
   };
 
@@ -389,16 +423,10 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       proctoring.completeSession();
 
       // Exit fullscreen if active
-      if (document.fullscreenElement) {
-        try {
-          await document.exitFullscreen();
-        } catch (err) {
-          console.error("Failed to exit fullscreen", err);
-        }
-      }
+      exitFullscreenSafely();
 
       toast.success("Interview completed! Your report is being generated.");
-      navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
+      setTimeout(() => navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history'), 100);
     } catch (err: any) {
       setError(err.message);
       setIsEnding(false);
@@ -468,21 +496,13 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
           body: JSON.stringify({ session_id: sessionId }),
         }).catch(console.error);
         
-        // Complete session BEFORE exiting fullscreen
-        proctoring.completeSession();
+        exitFullscreenSafely();
 
-        if (document.fullscreenElement) {
-          try {
-            await document.exitFullscreen();
-          } catch (err) {
-            console.error("Failed to exit fullscreen", err);
-          }
-        }
         toast.success("Interview completed! Your report is being generated.");
-        navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
+        setTimeout(() => navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history'), 100);
       } else {
         proctoring.completeSession();
-        navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history');
+        setTimeout(() => navigate(isMock ? '/learn-practice/mock-interview' : '/interview-history'), 100);
       }
     });
     return () => proctoring.registerAutoSubmitHandler?.(null);

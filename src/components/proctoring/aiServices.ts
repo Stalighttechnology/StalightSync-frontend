@@ -8,14 +8,35 @@ export interface FaceState {
   box: { left: number; top: number; width: number; height: number };
 }
 
-const PROHIBITED_OBJECTS = ['cell phone', 'person'];
+export interface DetectedBoundingBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  classId: number;
+  className: string;
+  score: number;
+}
 
-// YOLOv8 class indices
-// 0: person, 67: cell phone
-const TARGET_CLASSES: Record<number, { name: string; threshold: number }> = {
-  0: { name: 'person', threshold: 0.50 },
-  67: { name: 'cell phone', threshold: 0.35 },
+const COCO_CLASSES = [
+  'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat',
+  'traffic light', 'fire hydrant', 'stop sign', 'parking meter', 'bench', 'bird', 'cat', 'dog',
+  'horse', 'sheep', 'cow', 'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella',
+  'handbag', 'tie', 'suitcase', 'frisbee', 'skis', 'snowboard', 'sports ball', 'kite',
+  'baseball bat', 'baseball glove', 'skateboard', 'surfboard', 'tennis racket', 'bottle',
+  'wine glass', 'cup', 'fork', 'knife', 'spoon', 'bowl', 'banana', 'apple', 'sandwich', 'orange',
+  'broccoli', 'carrot', 'hot dog', 'pizza', 'donut', 'cake', 'chair', 'couch', 'potted plant',
+  'bed', 'dining table', 'toilet', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
+  'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase', 'scissors',
+  'teddy bear', 'hair drier', 'toothbrush'
+];
+
+// Violation thresholds for specific classes
+const VIOLATION_THRESHOLDS: Record<string, number> = {
+  'person': 0.70,
+  'cell phone': 0.60,
 };
+const DEFAULT_VISUALIZATION_THRESHOLD = 0.50;
 
 function checkWebGPUSupport(): boolean {
   return 'gpu' in navigator;
@@ -37,7 +58,7 @@ class AIService {
   };
 
   private currentDetectedObjects: string[] = [];
-  private objectHistory: string[][] = [];
+  private currentDetectedBoxes: DetectedBoundingBox[] = [];
   
   // Create a reusable canvas for YOLO preprocessing
   private objectCanvas: HTMLCanvasElement;
@@ -160,18 +181,12 @@ class AIService {
     return new ort.Tensor('float32', float32Data, [1, 3, width, height]);
   }
 
-  private postprocessYolov8(outputTensor: ort.Tensor): string[] {
+  private postprocessYolov8(outputTensor: ort.Tensor): { objects: string[], boxes: DetectedBoundingBox[] } {
     const data = outputTensor.data as Float32Array;
     // Output shape is [1, 84, 8400] -> flattened to 1D
     const numBoxes = 8400;
     
-    interface Box {
-      x: number; y: number; w: number; h: number;
-      classId: number;
-      score: number;
-    }
-    
-    let boxes: Box[] = [];
+    let boxes: DetectedBoundingBox[] = [];
 
     // The tensor is structured as: [batch][attribute][box_index]
     // data[attribute * numBoxes + box_index]
@@ -179,31 +194,29 @@ class AIService {
       let maxClassScore = -1;
       let classId = -1;
 
-      // Extract class scores, we only care about TARGET_CLASSES
-      for (const [idStr, target] of Object.entries(TARGET_CLASSES)) {
-        const id = parseInt(idStr, 10);
-        // score is at index (4 + id) * numBoxes + i
-        const score = data[(4 + id) * numBoxes + i];
-        if (score > maxClassScore && score >= target.threshold) {
+      // Extract class scores for all 80 classes
+      for (let c = 0; c < 80; c++) {
+        const score = data[(4 + c) * numBoxes + i];
+        if (score > maxClassScore) {
           maxClassScore = score;
-          classId = id;
+          classId = c;
         }
       }
 
-      if (classId !== -1) {
+      if (classId !== -1 && maxClassScore >= DEFAULT_VISUALIZATION_THRESHOLD) {
         // Extract box
         const x = data[0 * numBoxes + i];
         const y = data[1 * numBoxes + i];
         const w = data[2 * numBoxes + i];
         const h = data[3 * numBoxes + i];
         
-        boxes.push({ x, y, w, h, classId, score: maxClassScore });
+        boxes.push({ x, y, w, h, classId, className: COCO_CLASSES[classId], score: maxClassScore });
       }
     }
 
     // Apply Non-Maximum Suppression (NMS)
     boxes = boxes.sort((a, b) => b.score - a.score);
-    const nmsBoxes: Box[] = [];
+    const nmsBoxes: DetectedBoundingBox[] = [];
     const iouThreshold = 0.45;
 
     for (const box of boxes) {
@@ -232,16 +245,22 @@ class AIService {
       }
     }
 
-    // Convert retained boxes to detected class names
+    // Convert retained boxes to detected class names for violation logic
     const currentFrameNames = new Set<string>();
     let personCount = 0;
 
     for (const box of nmsBoxes) {
-      if (TARGET_CLASSES[box.classId]) {
-        if (TARGET_CLASSES[box.classId].name === 'person') {
-          personCount++;
-        } else {
-          currentFrameNames.add(TARGET_CLASSES[box.classId].name);
+      const className = box.className;
+      const threshold = VIOLATION_THRESHOLDS[className];
+      
+      // If it's a tracked violation class, ensure it meets the stricter threshold
+      if (threshold !== undefined) {
+        if (box.score >= threshold) {
+          if (className === 'person') {
+            personCount++;
+          } else {
+            currentFrameNames.add(className);
+          }
         }
       }
     }
@@ -250,7 +269,7 @@ class AIService {
       currentFrameNames.add('person');
     }
 
-    return Array.from(currentFrameNames);
+    return { objects: Array.from(currentFrameNames), boxes: nmsBoxes };
   }
 
   public start(video: HTMLVideoElement) {
@@ -326,8 +345,10 @@ class AIService {
           const results = await this.objectDetector.run({ images: inputTensor });
           const outputTensor = results[this.objectDetector.outputNames[0]]; // usually 'output0'
 
-          this.currentDetectedObjects = this.postprocessYolov8(outputTensor);
-          console.log(`[YOLOv8] Detected objects:`, this.currentDetectedObjects);
+          const { objects, boxes } = this.postprocessYolov8(outputTensor);
+          this.currentDetectedObjects = objects;
+          this.currentDetectedBoxes = boxes;
+          console.log(`[YOLOv8] Detected objects:`, objects, 'Boxes:', boxes);
         } catch (e) {
           console.warn('YOLOv8 Object detection error', e);
         }
@@ -347,7 +368,7 @@ class AIService {
     }
     this.currentFaceState = { status: 'pending', box: { left: 0, top: 0, width: 100, height: 100 } };
     this.currentDetectedObjects = [];
-    this.objectHistory = [];
+    this.currentDetectedBoxes = [];
   }
 
   // Notice we don't dispose the ONNX model (singleton behavior as requested)
@@ -367,6 +388,10 @@ class AIService {
 
   public getDetectedObjects(): string[] {
     return this.currentDetectedObjects;
+  }
+
+  public getDetectedBoxes(): DetectedBoundingBox[] {
+    return this.currentDetectedBoxes;
   }
 }
 

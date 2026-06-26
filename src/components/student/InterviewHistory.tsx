@@ -351,7 +351,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         if (isVoiceSelected) return null;
         return (
           <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-            <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 dark:text-white">
+            <DialogContent className="max-w-3xl max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-0 dark:text-white overflow-hidden flex flex-col">
+              <ScrollArea className="flex-1 overflow-y-auto p-6">
               {selectedInterview && (
                 <>
                   <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-5">
@@ -464,10 +465,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                           } | null;
 
                           return (
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="flex justify-center mb-4">
                               {/* Score */}
-                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
-                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Score</span>
+                              <div className="w-full max-w-sm bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-6 rounded-3xl flex flex-col items-center justify-center text-center shadow-sm">
+                                <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Overall Score</span>
                                 {(() => {
                                   const fbStr = selectedInterview.feedBack;
                                   let isNotAttended = false;
@@ -480,11 +481,11 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                     }
                                   }
                                   if (isNotAttended) {
-                                    return <span className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-2 text-center leading-snug">Not<br />Attended</span>;
+                                    return <span className="text-base font-bold text-slate-500 uppercase tracking-widest mt-2 text-center leading-snug">Not Attended</span>;
                                   }
                                   return selectedInterview.totalScore != null ? (
                                     <>
-                                      <span className={`text-3xl font-extrabold flex items-center gap-0.5 ${selectedInterview.totalScore >= 80
+                                      <span className={`text-5xl font-extrabold flex items-center gap-1 my-1 ${selectedInterview.totalScore >= 80
                                           ? "text-emerald-600 dark:text-emerald-400"
                                           : selectedInterview.totalScore >= 50
                                             ? "text-amber-600 dark:text-amber-400"
@@ -492,36 +493,18 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                         }`}>
                                         {Math.round(selectedInterview.totalScore)}%
                                       </span>
-                                      <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 font-medium leading-none">
+                                      <span className={`text-xs font-bold uppercase tracking-wider mt-2 px-3 py-1 rounded-full ${
+                                        selectedInterview.totalScore >= 70 
+                                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" 
+                                          : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"
+                                      }`}>
                                         {selectedInterview.totalScore >= 70 ? "Passed" : "Below Criteria"}
                                       </span>
                                     </>
                                   ) : (
-                                    <span className="text-lg font-bold text-slate-400">---</span>
+                                    <span className="text-2xl font-bold text-slate-400 mt-2">---</span>
                                   );
                                 })()}
-                              </div>
-
-                              {/* Target Role */}
-                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Target Job Role</span>
-                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 capitalize truncate">
-                                  {selectedInterview.role}
-                                </span>
-                                <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
-                                  Career Path
-                                </span>
-                              </div>
-
-                              {/* Duration Card */}
-                              <div className="bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-850 p-4 rounded-2xl flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-widest mb-1">Duration</span>
-                                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
-                                  {selectedInterview.durationMinutes ? `${selectedInterview.durationMinutes} mins` : "No limit"}
-                                </span>
-                                <span className="text-[9px] text-slate-400 dark:text-slate-550 mt-0.5">
-                                  Session limit
-                                </span>
                               </div>
                             </div>
                           );
@@ -746,6 +729,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                   </div>
                 </>
               )}
+              </ScrollArea>
             </DialogContent>
           </Dialog>
         );
