@@ -77,7 +77,7 @@ const InfoRow = ({
 const FormField = ({
   icon: Icon, label, id, value, onChange, type = 'text', isSelect = false, isTextarea = false, selectOptions = [], readOnly = false
 }: {
-  icon: React.ElementType; label: string; id: string; value: string;
+  icon: React.ElementType; label: string; id: string; value?: string | null;
   onChange: (v: string) => void; type?: string; isSelect?: boolean; isTextarea?: boolean;
   selectOptions?: string[]; readOnly?: boolean;
 }) => (
@@ -96,7 +96,7 @@ const FormField = ({
       ) : isTextarea ? (
         <textarea
           id={id}
-          value={value}
+          value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
           className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all resize-none"
@@ -104,7 +104,7 @@ const FormField = ({
       ) : isSelect ? (
         <select
           id={id}
-          value={value}
+          value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all"
         >
@@ -116,7 +116,7 @@ const FormField = ({
         <Input
           id={id}
           type={type}
-          value={value}
+          value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           className="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
         />
@@ -129,7 +129,7 @@ const FormField = ({
 const ProfileField = ({
   icon: Icon, label, id, value, onChange, isEditing, type = 'text', isSelect = false, isTextarea = false, selectOptions = [], readOnly = false, pill = false, accent = false
 }: {
-  icon: React.ElementType; label: string; id: string; value: string;
+  icon: React.ElementType; label: string; id: string; value?: string | null;
   onChange?: (v: string) => void; isEditing: boolean; type?: string; isSelect?: boolean; isTextarea?: boolean;
   selectOptions?: string[]; readOnly?: boolean; pill?: boolean; accent?: boolean;
 }) => {

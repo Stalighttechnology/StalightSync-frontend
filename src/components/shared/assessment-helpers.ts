@@ -15,11 +15,21 @@ export const normalizeResult = (item: any): AssessmentResult => {
   const rawScore = item?.score
   const score = rawScore == null || rawScore === '' ? null : Number(rawScore)
 
+  let type = item?.type ?? item?.interview_type ?? 'Unknown';
+  const interviewName = item?.interview_name ?? '';
+  
+  if (type.toLowerCase() === 'coding + aptitude' || type.toLowerCase() === 'coding+aptitude') {
+    type = 'Voice Interview';
+  }
+  if (interviewName.toLowerCase() === 'codeshuffle' && type.toLowerCase() === 'coding') {
+    type = 'Voice Interview';
+  }
+
   return {
     id: String(item?.id ?? ''),
     student_name: item?.student_name ?? item?.studentName ?? 'Unknown Student',
     email: item?.email ?? item?.studentEmail ?? 'No email',
-    type: item?.type ?? item?.interview_type ?? 'Unknown',
+    type: type,
     score: Number.isFinite(score as number) ? (score as number) : null,
     total_questions: Number(item?.total_questions ?? item?.totalQuestions ?? 0) || 0,
     correct_answers: item?.correct_answers ?? null,
