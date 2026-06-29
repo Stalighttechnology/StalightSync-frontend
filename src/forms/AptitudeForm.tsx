@@ -12,6 +12,7 @@ import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
+import { AssessmentTemplateSelector, AssessmentTemplate } from '@/components/shared/AssessmentTemplateSelector'
 
 interface AptitudeQuestion {
   question: string
@@ -22,6 +23,7 @@ interface AptitudeQuestion {
     D: string
   }
   correctAnswer: string
+  explanation?: string
 }
 
 const AptitudeInterviewForm = () => {
@@ -94,11 +96,98 @@ const AptitudeInterviewForm = () => {
     return () => clearInterval(interval)
   }, [startDate, endDate])
 
+  /* ── Template Selection ── */
+  const [isTemplateSelectorOpen, setIsTemplateSelectorOpen] = useState(false)
+  const [isFetchingTemplate, setIsFetchingTemplate] = useState(false)
+
+  const handleTemplateSelect = async (templateId: number, templates: AssessmentTemplate[]) => {
+    setIsFetchingTemplate(true)
+    try {
+      const response = await authenticatedFetch(`/interview/get/${templateId}/`)
+      if (!response.ok) throw new Error('Failed to fetch assessment details')
+      
+      const data = await response.json()
+      
+      // Determine unique default name
+      let baseName = data.title || 'Untitled Assessment'
+      let newName = `${baseName} - New`
+      let counter = 2
+      while (templates.some(t => t.name === newName)) {
+        newName = `${baseName} - New ${counter}`
+        counter++
+      }
+      
+      setAssignmentName(newName)
+      
+      // Attempt to load settings from config
+      let config: any = {}
+      try { config = data.config ? JSON.parse(data.config) : {} } catch (e) {}
+      
+      setDifficultyLevel(data.difficulty || 'Medium')
+      setDuration(config.duration?.toString() || data.duration?.toString() || '30')
+      setAutoSubmit(config.auto_submit ?? true)
+      setShuffleQuestions(config.shuffle_questions ?? true)
+      setShuffleAptitudeOptions(config.shuffle_aptitude_options ?? true)
+      
+      // Load questions
+      let loadedQuestions = []
+      try {
+        if (data.questions) {
+          const qData = typeof data.questions === 'string' ? JSON.parse(data.questions) : data.questions;
+          const qArray = Array.isArray(qData) ? qData : qData.questions || []
+          loadedQuestions = qArray.map((q: any) => {
+            let parsedOptions = { A: '', B: '', C: '', D: '' };
+            if (Array.isArray(q.options)) {
+              parsedOptions = {
+                A: q.options[0] || '',
+                B: q.options[1] || '',
+                C: q.options[2] || '',
+                D: q.options[3] || ''
+              };
+            } else if (q.options) {
+              parsedOptions = {
+                A: q.options.A || '',
+                B: q.options.B || '',
+                C: q.options.C || '',
+                D: q.options.D || ''
+              };
+            }
+            return {
+              question: q.question || '',
+              options: parsedOptions,
+              correctAnswer: q.correctAnswer || 'A',
+              explanation: q.explanation || '',
+            };
+          })
+        }
+      } catch (e) {
+        console.warn('Failed to parse questions', e)
+      }
+      
+      setQuestions(loadedQuestions)
+      setNumQuestions(loadedQuestions.length > 0 ? loadedQuestions.length.toString() : '5')
+      
+      toast.success('Assessment loaded successfully. Review and edit before creating your new assessment.')
+      
+    } catch (err) {
+      toast.error('Failed to load assessment template')
+    } finally {
+      setIsFetchingTemplate(false)
+    }
+  }
 
 
   const handleSetup = () => {
-    if (!assignmentName.trim()) {
-      toast.error('Please enter an assignment name')
+    let missing = false;
+    if (!assignmentName.trim()) missing = true;
+    if (!numQuestions) missing = true;
+    if (!difficultyLevel) missing = true;
+    if (!duration) missing = true;
+    if (!startDate) missing = true;
+    if (!endDate) missing = true;
+
+    if (missing || dateError) {
+      toast.error('Please fill in all required fields.')
       return
     }
 
@@ -363,13 +452,28 @@ const AptitudeInterviewForm = () => {
       <div className="w-full space-y-5 pb-6">
 
         {/* Page header */}
-        <div className="space-y-0.5">
-          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-            Assignment Setup
-          </h2>
-          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-            Configure your aptitude assessment details, then generate or add questions.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+              Assignment Setup
+            </h2>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              Configure your aptitude assessment details, then generate or add questions.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsTemplateSelectorOpen(true);
+            }}
+            className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80"
+          >
+            <List className="w-4 h-4 mr-2 text-indigo-500" />
+            Use Existing Assessment
+          </Button>
         </div>
 
         {/* ── Panel 1: Assignment Config ── */}
@@ -647,6 +751,13 @@ const AptitudeInterviewForm = () => {
           </div>
         )}
         </div>
+
+        <AssessmentTemplateSelector
+          isOpen={isTemplateSelectorOpen}
+          onClose={() => setIsTemplateSelectorOpen(false)}
+          onSelect={handleTemplateSelect}
+          type="aptitude"
+        />
       </div>
     )
   }
@@ -844,7 +955,31 @@ const AptitudeInterviewForm = () => {
         )}
       </div>
 
+      {/* Modals & Overlays */}
+      {isSubmitting && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm">
+          <div className="w-16 h-16 border-4 border-[#9333ea] border-t-transparent rounded-full animate-spin" />
+          <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300 animate-pulse">
+            Creating Assessment...
+          </p>
+        </div>
+      )}
 
+      {isFetchingTemplate && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm">
+          <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+          <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300 animate-pulse">
+            Loading Template...
+          </p>
+        </div>
+      )}
+
+      <AssessmentTemplateSelector
+        isOpen={isTemplateSelectorOpen}
+        onClose={() => setIsTemplateSelectorOpen(false)}
+        onSelect={handleTemplateSelect}
+        type="aptitude"
+      />
     </div>
   )
 }

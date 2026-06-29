@@ -11,7 +11,7 @@ import {
   ArrowUpDown, Trash2, Search, Calendar, Award, ShieldAlert,
   Eye, Shield, AlertTriangle, ShieldCheck, Info, FileText, CheckCircle, X,
   RefreshCw, LogOut, MonitorOff, Clipboard, Volume2, Users, EyeOff, HelpCircle, ListTodo,
-  Building2, XCircle, Smartphone, UserPlus, UserMinus, NavigationOff
+  Building2, XCircle, Smartphone, UserPlus, UserMinus, NavigationOff, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
@@ -49,8 +49,10 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
   const [isDetailOpen, setIsDetailOpen] = useState(false)
   const [isLoadingDetails, setIsLoadingDetails] = useState(false)
   const [fetchError, setFetchError] = useState(false)
+  const [currentPage, setCurrentPage] = useState(0)
 
   const handleView = async (interview: InterviewHistoryType) => {
+    setCurrentPage(0);
     setSelectedInterview(interview);
     setFetchError(false);
     setIsDetailOpen(true);
@@ -604,9 +606,9 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                               );
                             }
 
-                            return (
-                              <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
-                                {qs.map((q: any, index: number) => {
+                            const isPaginatedRound = selectedInterview.interviewType?.toLowerCase().includes("coding") || selectedInterview.interviewType?.toLowerCase().includes("aptitude");
+                            
+                            const renderQuestion = (q: any, index: number) => {
                                   const title = q.title || q.question || `Question ${index + 1}`;
                                   const description = q.description || q.question || "";
                                   const difficulty = q.difficulty || selectedInterview.difficultyLevel || "Medium";
@@ -719,7 +721,40 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                       )}
                                     </div>
                                   );
-                                })}
+                            };
+
+                            return (
+                              <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
+                                {isPaginatedRound ? (
+                                  <>
+                                    {qs[currentPage] && renderQuestion(qs[currentPage], currentPage)}
+                                    <div className="px-1 py-2 flex justify-between items-center w-full mt-2 border-t border-slate-100 dark:border-slate-800">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
+                                        disabled={currentPage === 0}
+                                        className="rounded-full w-8 h-8 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                                      >
+                                        <ChevronLeft className="w-5 h-5" />
+                                      </Button>
+                                      <span className="text-sm font-medium text-slate-600 dark:text-slate-400 tracking-wide">
+                                        Question {currentPage + 1} of {qs.length}
+                                      </span>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => setCurrentPage(p => Math.min(qs.length - 1, p + 1))}
+                                        disabled={currentPage === qs.length - 1}
+                                        className="rounded-full w-8 h-8 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                                      >
+                                        <ChevronRight className="w-5 h-5" />
+                                      </Button>
+                                    </div>
+                                  </>
+                                ) : (
+                                  qs.map((q: any, index: number) => renderQuestion(q, index))
+                                )}
                               </div>
                             );
                           })()}

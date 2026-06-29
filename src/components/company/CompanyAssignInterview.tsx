@@ -9,7 +9,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { apiFetch } from '@/lib/api'
-import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search, ChevronDown } from 'lucide-react'
+import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search, ChevronDown, CheckSquare } from 'lucide-react'
+import CandidateSelectionModal from './CandidateSelectionModal'
 
 interface Interview {
   id: number;
@@ -49,6 +50,9 @@ const CompanyAssignInterview = () => {
   const [selectedOrg, setSelectedOrg] = useState<string>('')
   const [selectedJobRole, setSelectedJobRole] = useState<string>('')
   const [applicantType, setApplicantType] = useState<string>('all')
+
+  const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false)
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<number[]>([])
 
   const [isInterviewDropdownOpen, setIsInterviewDropdownOpen] = useState(false)
   const [interviewSearchQuery, setInterviewSearchQuery] = useState('')
@@ -143,7 +147,8 @@ const CompanyAssignInterview = () => {
 
   const applicantOptions = [
     { value: 'all', label: 'All Applicants', icon: Users, color: 'text-blue-500' },
-    { value: 'shortlisted', label: 'Shortlisted Only', icon: UserCheck, color: 'text-emerald-500' }
+    { value: 'shortlisted', label: 'Shortlisted Only', icon: UserCheck, color: 'text-emerald-500' },
+    { value: 'selected', label: 'Selected Candidates', icon: CheckCircle2, color: 'text-purple-500' }
   ]
   const filteredApplicants = applicantOptions.filter(opt =>
     opt.label.toLowerCase().includes(debouncedApplicantSearchQuery.toLowerCase())
@@ -230,6 +235,10 @@ const CompanyAssignInterview = () => {
         if (jobRoleObj.shortlisted_count === undefined || jobRoleObj.shortlisted_count === 0) {
           return toast.error('This job role has no shortlisted candidates. Please shortlist first.')
         }
+      } else if (applicantType === 'selected') {
+        if (selectedCandidateIds.length === 0) {
+          return toast.error('Please select at least one candidate.')
+        }
       }
     }
 
@@ -242,7 +251,8 @@ const CompanyAssignInterview = () => {
           interview_id: parseInt(selectedInterview),
           job_role_id: parseInt(selectedJobRole),
           applicant_type: applicantType,
-          org_id: parseInt(selectedOrg)
+          org_id: parseInt(selectedOrg),
+          selected_candidate_ids: applicantType === 'selected' ? selectedCandidateIds : []
         })
       })
 
@@ -260,6 +270,7 @@ const CompanyAssignInterview = () => {
         setSelectedOrg('')
         setSelectedJobRole('')
         setApplicantType('all')
+        setSelectedCandidateIds([])
 
         const requestsRes = await apiFetch('/company/interview-requests/')
         if (requestsRes.ok) {
@@ -624,6 +635,25 @@ const CompanyAssignInterview = () => {
                   </div>
                 </div>
 
+                {applicantType === 'selected' && (
+                  <div className="pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsSelectionModalOpen(true)}
+                      disabled={!selectedJobRole || !selectedOrg}
+                      className="w-full h-10 border border-slate-200 hover:border-slate-300 text-slate-700 font-medium rounded-lg text-sm transition-colors flex items-center justify-between px-3 cursor-pointer"
+                    >
+                      <span>
+                        {selectedCandidateIds.length > 0
+                          ? `${selectedCandidateIds.length} candidate(s) selected`
+                          : 'Select Candidates...'}
+                      </span>
+                      <CheckSquare className="w-4 h-4 text-slate-400" />
+                    </Button>
+                  </div>
+                )}
+
                 {/* Submit Button */}
                 <div className="pt-2">
                   <Button
@@ -804,6 +834,15 @@ const CompanyAssignInterview = () => {
 
         </div>
       </div>
+
+      <CandidateSelectionModal
+        isOpen={isSelectionModalOpen}
+        onClose={() => setIsSelectionModalOpen(false)}
+        jobId={selectedJobRole ? parseInt(selectedJobRole) : null}
+        orgId={selectedOrg ? parseInt(selectedOrg) : null}
+        selectedCandidateIds={selectedCandidateIds}
+        onSelectionChange={setSelectedCandidateIds}
+      />
     </div>
   )
 }
