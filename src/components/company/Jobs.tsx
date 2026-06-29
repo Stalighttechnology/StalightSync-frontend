@@ -1029,60 +1029,53 @@ export default function CompanyJobs() {
 
                 return (
                   <div key={job.id} className="transition-all duration-200 border-b border-[#E5E7EB] last:border-0">
-                    <div className="p-4 sm:p-5 hover:bg-[#F9FAFB] transition-all duration-300">
+                    <div className="p-3 sm:p-4 hover:bg-[#F9FAFB] transition-all duration-300">
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         {/* LEFT: Job Info */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-1.5">
-                            <h3 className="text-xl font-extrabold text-[#1F2937] tracking-tight truncate">{job.title}</h3>
+                          <div className="flex items-center gap-3 mb-1">
+                            <h3 className="text-lg font-extrabold text-[#1F2937] tracking-tight truncate">{job.title}</h3>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${statusColors[job.status] || defaultColor}`}>
                               {job.status.replace("_", " ")}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3">
-                            <div className="flex items-center gap-2 text-[#4B5563]">
-                              <Building2 className="w-4 h-4 text-[#6C3EF4]" />
-                              <span className="text-sm font-semibold">
-                                {jobOrgs.length} {jobOrgs.length === 1 ? 'Organization' : 'Organizations'}
-                              </span>
+                          {/* Pipeline Metrics Grid */}
+                          <div className="flex flex-wrap items-center gap-2 my-2.5">
+                            <div className="bg-[#f8fafc] dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-lg py-1 px-3 text-center min-w-[75px] shadow-2xs">
+                              <p className="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Apps</p>
+                              <p className="text-sm font-black text-blue-600 dark:text-blue-400 mt-0.5">{job.applicant_count || 0}</p>
                             </div>
-                            <div className="flex items-center gap-2 text-[#4B5563]">
-                              <Briefcase className="w-4 h-4 text-[#6C3EF4]" />
-                              <span className="text-sm font-semibold">
-                                {JOB_TYPE_LABELS[job.job_type] || job.job_type}
-                              </span>
+                            <div className="bg-[#f8fafc] dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-lg py-1 px-3 text-center min-w-[75px] shadow-2xs">
+                              <p className="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Shortlisted</p>
+                              <p className="text-sm font-black text-amber-600 dark:text-amber-400 mt-0.5">{job.shortlisted_count || 0}</p>
                             </div>
-                          </div>
-
-                          {/* Pipeline Metrics */}
-                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-3">
-                            <div className="flex items-center gap-2 text-[#4B5563] bg-blue-50/50 px-2 py-1 rounded-md border border-blue-100">
-                              <Users className="w-4 h-4 text-blue-600" />
-                              <span className="text-sm font-semibold">Apps: <span className="text-[#1F2937] font-extrabold">{job.applicant_count || 0}</span></span>
-                            </div>
-                            <div className="flex items-center gap-2 text-[#4B5563] bg-amber-50/50 px-2 py-1 rounded-md border border-amber-100">
-                              <Star className="w-4 h-4 text-amber-600" />
-                              <span className="text-sm font-semibold">Shortlisted: <span className="text-[#1F2937] font-extrabold">{job.shortlisted_count || 0}</span></span>
-                            </div>
-                            <div className="flex items-center gap-2 text-[#4B5563] bg-emerald-50/50 px-2 py-1 rounded-md border border-emerald-100">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                              <span className="text-sm font-semibold">Selected: <span className="text-[#1F2937] font-extrabold">{job.selected_count || 0}</span></span>
+                            <div className="bg-[#f8fafc] dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-lg py-1 px-3 text-center min-w-[75px] shadow-2xs">
+                              <p className="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Selected</p>
+                              <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{job.selected_count || 0}</p>
                             </div>
                           </div>
 
-                          {/* Footer Meta (Deadline, Updated) */}
-                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                          {/* Footer Meta Badges */}
+                          <div className="flex flex-wrap items-center gap-2 mt-3.5">
+                            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                              <Building2 className="w-3 h-3 text-purple-500" />
+                              <span>{jobOrgs.length} {jobOrgs.length === 1 ? 'Org' : 'Orgs'}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                              <Briefcase className="w-3 h-3 text-blue-500" />
+                              <span>{JOB_TYPE_LABELS[job.job_type] || job.job_type}</span>
+                            </div>
                             {job.deadline && (
-                              <div className="flex items-center gap-2 text-[#4B5563]">
-                                <Calendar className="w-4 h-4 text-rose-500" />
-                                <span className="text-sm font-semibold">Deadline: <span className="text-[#1F2937]">{job.deadline}</span></span>
+                              <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                <Calendar className="w-3 h-3 text-rose-500" />
+                                <span>Deadline: <span className="text-slate-700 dark:text-slate-350">{job.deadline}</span></span>
                               </div>
                             )}
                             {job.created_at && (
-                              <div className="flex items-center gap-2 text-[#4B5563]">
-                                <Activity className="w-4 h-4 text-emerald-500" />
-                                <span className="text-sm font-semibold">Updated: <span className="text-[#1F2937]">{new Date(job.created_at).toLocaleDateString()}</span></span>
+                              <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                <Activity className="w-3 h-3 text-emerald-500" />
+                                <span>Updated: <span className="text-slate-700 dark:text-slate-350">{new Date(job.created_at).toLocaleDateString()}</span></span>
                               </div>
                             )}
                           </div>

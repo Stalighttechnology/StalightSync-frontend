@@ -38,6 +38,54 @@ interface Interview {
   allowed_attempts?: number
 }
 
+const getDifficultyBadge = (difficulty?: string) => {
+  if (!difficulty) return null
+  const d = difficulty.toLowerCase()
+  if (d === 'easy') {
+    return (
+      <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 rounded-full border border-emerald-100 dark:border-emerald-900/30">
+        Easy
+      </span>
+    )
+  }
+  if (d === 'hard') {
+    return (
+      <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 dark:bg-rose-950/20 dark:text-rose-400 rounded-full border border-rose-100 dark:border-rose-900/30">
+        Hard
+      </span>
+    )
+  }
+  return (
+    <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 rounded-full border border-amber-100 dark:border-amber-900/30">
+      Medium
+    </span>
+  )
+}
+
+const getInterviewTypeBadge = (type?: string) => {
+  if (!type) return null
+  const t = type.toLowerCase()
+  if (t.includes('coding')) {
+    return (
+      <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
+        {type}
+      </span>
+    )
+  }
+  if (t.includes('aptitude')) {
+    return (
+      <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 rounded-full border border-emerald-100 dark:border-emerald-900/30">
+        {type}
+      </span>
+    )
+  }
+  return (
+    <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+      {type}
+    </span>
+  )
+}
+
 const ManageInterviewsTab = () => {
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [loading, setLoading] = useState(true)
@@ -877,7 +925,7 @@ const ManageInterviewsTab = () => {
           <TabsContent value="manage" className="space-y-6 mt-0">
             <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
               <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-[#9333ea]" />
@@ -923,7 +971,7 @@ const ManageInterviewsTab = () => {
                       return (
                         <div
                           key={interview.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
+                          className="flex flex-col lg:flex-row lg:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
                           rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
                         >
                           <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -948,52 +996,32 @@ const ManageInterviewsTab = () => {
                               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
                                 {interview.description || 'No description'}
                               </p>
-                              <div className="flex flex-wrap items-center gap-3 text-xs">
-                                <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
-                                  <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
+                              <div className="flex flex-wrap items-center gap-2 mt-3">
+                                <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 font-bold text-xs">
+                                  <Calendar className="h-3.5 w-3.5 text-slate-400" />
                                   <span>
                                     {interview.createdAt || (interview as any).created_at
                                       ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
                                       : 'N/A'}
                                   </span>
                                 </div>
-                                {interview.interview_type && (
-                                  <>
-                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
-                                      {interview.interview_type}
-                                    </span>
-                                  </>
-                                )}
+                                {interview.interview_type && getInterviewTypeBadge(interview.interview_type)}
                                 {interview.role && (
-                                  <>
-                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
-                                      {interview.role}
-                                    </span>
-                                  </>
+                                  <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                                    {interview.role}
+                                  </span>
                                 )}
-                                {(interview.difficulty || interview.difficulty_level) && (
-                                  <>
-                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-                                      {interview.difficulty || interview.difficulty_level}
-                                    </span>
-                                  </>
-                                )}
+                                {(interview.difficulty || interview.difficulty_level) && getDifficultyBadge(interview.difficulty || interview.difficulty_level)}
                                 {interview.questionsCount !== undefined && (
-                                  <>
-                                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                    <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
-                                      {interview.questionsCount} Questions
-                                    </span>
-                                  </>
+                                  <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
+                                    {interview.questionsCount} Questions
+                                  </span>
                                 )}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                          <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-start lg:justify-end mt-2 lg:mt-0 flex-wrap sm:flex-nowrap">
                             <Button
                               variant="outline"
                               size="sm"
@@ -1092,7 +1120,7 @@ const ManageInterviewsTab = () => {
         <div className="space-y-6">
           <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
             <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5 text-[#9333ea]" />
@@ -1138,7 +1166,7 @@ const ManageInterviewsTab = () => {
                   return (
                     <div
                       key={interview.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
+                      className="flex flex-col lg:flex-row lg:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
                       rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
                     >
                       <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -1163,52 +1191,32 @@ const ManageInterviewsTab = () => {
                           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
                             {interview.description || 'No description'}
                           </p>
-                          <div className="flex flex-wrap items-center gap-3 text-xs">
-                            <div className="flex items-center gap-1.5 font-bold text-slate-400 dark:text-slate-500">
-                              <Calendar className="h-3.5 w-3.5 text-[#9333ea]" />
+                          <div className="flex flex-wrap items-center gap-2 mt-3">
+                            <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 font-bold text-xs">
+                              <Calendar className="h-3.5 w-3.5 text-slate-400" />
                               <span>
                                 {interview.createdAt || (interview as any).created_at
                                   ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
                                   : 'N/A'}
                               </span>
                             </div>
-                            {interview.interview_type && (
-                              <>
-                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-[#9333ea]/5 text-[#9333ea] rounded-full border border-[#9333ea]/10">
-                                  {interview.interview_type}
-                                </span>
-                              </>
-                            )}
+                            {interview.interview_type && getInterviewTypeBadge(interview.interview_type)}
                             {interview.role && (
-                              <>
-                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
-                                  {interview.role}
-                                </span>
-                              </>
+                              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                                {interview.role}
+                              </span>
                             )}
-                            {(interview.difficulty || interview.difficulty_level) && (
-                              <>
-                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-                                  {interview.difficulty || interview.difficulty_level}
-                                </span>
-                              </>
-                            )}
+                            {(interview.difficulty || interview.difficulty_level) && getDifficultyBadge(interview.difficulty || interview.difficulty_level)}
                             {interview.questionsCount !== undefined && (
-                              <>
-                                <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                                <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
-                                  {interview.questionsCount} Questions
-                                </span>
-                              </>
+                              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
+                                {interview.questionsCount} Questions
+                              </span>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                      <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-start lg:justify-end mt-2 lg:mt-0 flex-wrap sm:flex-nowrap">
                         <Button
                           variant="outline"
                           size="sm"

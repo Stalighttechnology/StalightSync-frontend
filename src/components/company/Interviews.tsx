@@ -60,7 +60,7 @@ const formatInterviewDate = (value: string | null) => {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString();
 };
 
-function SearchableFilterDropdown({ items, value, onChange, placeholder, searchPlaceholder }: { items: string[], value: string, onChange: (val: string) => void, placeholder: string, searchPlaceholder: string }) {
+function SearchableFilterDropdown({ items, value, onChange, placeholder, searchPlaceholder, align = "left" }: { items: string[], value: string, onChange: (val: string) => void, placeholder: string, searchPlaceholder: string, align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -111,7 +111,7 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
       </button>
 
       {open && (
-        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+        <div className={`absolute z-50 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden dark:bg-slate-800 dark:border-slate-700 ${align === "right" ? "right-0 lg:right-auto lg:left-0" : "left-0"}`}>
           <div className="p-2 border-b border-gray-100 dark:border-slate-700 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -293,6 +293,7 @@ export default function CompanyInterviews() {
             onChange={setJobFilter}
             placeholder="All Jobs"
             searchPlaceholder="Search jobs..."
+            align="right"
           />
         )}
         {uniqueOrgs.length > 0 && (

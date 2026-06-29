@@ -316,7 +316,7 @@ const CompanyAssignInterview = () => {
 
           {/* Left Sidebar: Form Panel */}
           <div className="lg:col-span-4 w-full lg:h-full flex flex-col min-h-0">
-            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full overflow-hidden">
+            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full lg:overflow-hidden overflow-visible">
               <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4">
                 <CardTitle className="text-lg font-semibold text-slate-900">
                   New Assignment
@@ -681,7 +681,7 @@ const CompanyAssignInterview = () => {
           {/* Right Main Area: Table Panel */}
           <div className="lg:col-span-8 w-full lg:h-full flex flex-col min-h-0">
             <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full overflow-hidden">
-              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="text-lg font-semibold text-slate-900">
                     Submission History
@@ -721,47 +721,106 @@ const CompanyAssignInterview = () => {
                   </div>
                 ) : (
                   <>
-                  <div className="w-full overflow-x-auto">
+                  {/* Tablet/Mobile Card Feed (under lg breakpoint) */}
+                  <div className="lg:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredRequests.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((req) => (
+                      <div key={req.id} className="p-5 flex flex-col gap-3 hover:bg-slate-50/40 dark:hover:bg-slate-900/40 transition-colors">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+                              <CheckCircle2 className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate" title={req.interview_name}>
+                                {req.interview_name}
+                              </p>
+                              <p className="text-[11px] text-slate-400 mt-0.5">Request #{req.id}</p>
+                            </div>
+                          </div>
+                          <div className="shrink-0">
+                            {req.status === 'approved' && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30">
+                                Approved
+                              </span>
+                            )}
+                            {req.status === 'rejected' && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold text-red-700 bg-red-50 border border-red-100 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/30">
+                                Rejected
+                              </span>
+                            )}
+                            {(req.status === 'pending' || !req.status) && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-100 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30">
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-6 text-xs text-slate-650 dark:text-slate-350 pl-10.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate" title={req.job_role_title}>{req.job_role_title}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {req.applicant_type === 'all' ? (
+                              <Users className="w-3.5 h-3.5 text-slate-400" />
+                            ) : (
+                              <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                            )}
+                            <span className="capitalize">{req.applicant_type}</span>
+                          </div>
+                        </div>
+                        {req.admin_remarks && (
+                          <p className="text-[11px] text-slate-400 pl-10.5 mt-0.5">
+                            <span className="font-semibold">Remarks:</span> {req.admin_remarks}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table (lg breakpoint and wider) */}
+                  <div className="w-full overflow-x-auto hidden lg:block">
                     <table className="w-full text-left border-collapse whitespace-nowrap">
                       <thead className="sticky top-0 z-20 bg-white border-b border-slate-200">
                         <tr>
-                          <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Interview Details</th>
-                          <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Role</th>
-                          <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Candidate Pool</th>
-                          <th className="py-3 px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">Status</th>
+                          <th className="py-3 px-3 lg:px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Interview Details</th>
+                          <th className="py-3 px-3 lg:px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Role</th>
+                          <th className="py-3 px-3 lg:px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Candidate Pool</th>
+                          <th className="py-3 px-3 lg:px-6 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {filteredRequests.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((req) => (
-                          <tr key={req.id} className="hover:bg-slate-50/40 transition-colors">
-                            <td className="py-4 px-6 align-middle">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
-                                  <CheckCircle2 className="w-4 h-4" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-semibold text-slate-800 truncate max-w-[180px] md:max-w-[250px]" title={req.interview_name}>{req.interview_name}</p>
-                                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">Request #{req.id}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-4 px-6 align-middle">
-                              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium min-w-0">
-                                <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span className="truncate max-w-[150px] md:max-w-[200px]" title={req.job_role_title}>{req.job_role_title}</span>
-                              </div>
-                            </td>
-                            <td className="py-4 px-6 align-middle">
-                              <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                                {req.applicant_type === 'all' ? (
-                                  <Users className="w-3.5 h-3.5 text-slate-400" />
-                                ) : (
-                                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                                )}
-                                <span className="capitalize truncate max-w-[120px]" title={req.applicant_type}>{req.applicant_type}</span>
-                              </div>
-                            </td>
-                            <td className="py-4 px-6 text-right align-middle">
+                           <tr key={req.id} className="hover:bg-slate-50/40 transition-colors">
+                             <td className="py-4 px-3 lg:px-6 align-middle">
+                               <div className="flex items-center gap-3">
+                                 <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
+                                   <CheckCircle2 className="w-4 h-4" />
+                                 </div>
+                                 <div className="min-w-0 flex-1">
+                                   <p className="text-sm font-semibold text-slate-800 truncate max-w-[130px] lg:max-w-[250px]" title={req.interview_name}>{req.interview_name}</p>
+                                   <p className="text-[11px] text-slate-400 mt-0.5 truncate">Request #{req.id}</p>
+                                 </div>
+                               </div>
+                             </td>
+                             <td className="py-4 px-3 lg:px-6 align-middle">
+                               <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium min-w-0">
+                                 <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                 <span className="truncate max-w-[110px] lg:max-w-[200px]" title={req.job_role_title}>{req.job_role_title}</span>
+                               </div>
+                             </td>
+                             <td className="py-4 px-3 lg:px-6 align-middle">
+                               <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+                                 {req.applicant_type === 'all' ? (
+                                   <Users className="w-3.5 h-3.5 text-slate-400" />
+                                 ) : (
+                                   <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                                 )}
+                                 <span className="capitalize truncate max-w-[120px]" title={req.applicant_type}>{req.applicant_type}</span>
+                               </div>
+                             </td>
+                             <td className="py-4 px-3 lg:px-6 text-right align-middle">
                               <div className="flex flex-col items-end gap-1">
                                 {req.status === 'approved' && (
                                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100">
