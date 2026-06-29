@@ -124,7 +124,7 @@ const CreateInterviewTab = () => {
       <div className="h-px bg-slate-200/60 dark:bg-slate-800/60 w-full" />
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2 max-w-md mx-auto lg:max-w-none">
         {interviewTypes.map((type) => (
           <div
             key={type.id}

@@ -90,7 +90,7 @@ interface ApiResponse {
   stats: Stats;
   job_batch_students: JobBatchStudents;
   filters: {
-    available_jobs: Array<{job_id: number; job_title: string}>;
+    available_jobs: Array<{ job_id: number; job_title: string }>;
   };
 }
 
@@ -143,7 +143,7 @@ function StringFilterDropdown({ options, value, onChange, placeholder, alignRigh
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      
+
       {open && (
         <div className={`absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="p-2 border-b border-gray-100 relative">
@@ -230,7 +230,7 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
               </div>
             </DialogTitle>
           </DialogHeader>
-          
+
           <DialogClose className="rounded-md p-2 bg-gray-50 opacity-70 transition-all hover:bg-gray-200 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0">
             <X className="h-5 w-5 text-gray-600" />
             <span className="sr-only">Close</span>
@@ -249,17 +249,16 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
                   <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-100 bg-gray-50">
                     <span className="font-semibold text-gray-900 text-sm">{app.title}</span>
                     <span
-                      className={`text-xs px-2.5 py-1 rounded-md font-bold border ${
-                        app.application_status === 'applied'     ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                        app.application_status === 'shortlisted' ? 'bg-violet-50 text-violet-700 border-violet-200' :
-                        app.application_status === 'interview_scheduled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                        app.application_status === 'selected'    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                        app.application_status === 'rejected'    ? 'bg-red-50 text-red-600 border-red-200' :
-                        app.application_status === 'offer_released' ? 'bg-cyan-50 text-cyan-700 border-cyan-200' :
-                        app.application_status === 'offer_accepted' ? 'bg-green-50 text-green-700 border-green-200' :
-                        app.application_status === 'offer_declined' ? 'bg-orange-50 text-orange-700 border-orange-200' :
-                        'bg-gray-100 text-gray-600 border-gray-200'
-                      }`}
+                      className={`text-xs px-2.5 py-1 rounded-md font-bold border ${app.application_status === 'applied' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                          app.application_status === 'shortlisted' ? 'bg-violet-50 text-violet-700 border-violet-200' :
+                            app.application_status === 'interview_scheduled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                              app.application_status === 'selected' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                app.application_status === 'rejected' ? 'bg-red-50 text-red-600 border-red-200' :
+                                  app.application_status === 'offer_released' ? 'bg-cyan-50 text-cyan-700 border-cyan-200' :
+                                    app.application_status === 'offer_accepted' ? 'bg-green-50 text-green-700 border-green-200' :
+                                      app.application_status === 'offer_declined' ? 'bg-orange-50 text-orange-700 border-orange-200' :
+                                        'bg-gray-100 text-gray-600 border-gray-200'
+                        }`}
                     >
                       {app.application_status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                     </span>
@@ -309,7 +308,7 @@ function CandidateRow({ candidate, onView }: { candidate: Candidate; onView: () 
           <div className="flex items-center gap-2">
             <p className="font-bold text-gray-900 text-sm">{candidate.student_name}</p>
           </div>
-          
+
           <div className="flex items-center gap-3 text-xs text-gray-500 mt-1 flex-wrap">
             {candidate.organization_name && (
               <span className="flex items-center gap-1 font-medium">
@@ -346,9 +345,9 @@ export default function CompanyCandidates() {
   const [jobBatchStudents, setJobBatchStudents] = useState<JobBatchStudents>({});
   const [company, setCompany] = useState<CompanyInfo | null>(null);
   const [stats, setStats] = useState<Stats>({ total_candidates: 0, total_jobs: 0, total_batches: 0 });
-  const [availableJobs, setAvailableJobs] = useState<Array<{job_id: number; job_title: string}>>([]);
+  const [availableJobs, setAvailableJobs] = useState<Array<{ job_id: number; job_title: string }>>([]);
   const [loading, setLoading] = useState(true);
-  
+
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>("all");
@@ -356,7 +355,7 @@ export default function CompanyCandidates() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  
+
   const [viewCandidate, setViewCandidate] = useState<Candidate | null>(null);
 
   useEffect(() => {
@@ -384,7 +383,7 @@ export default function CompanyCandidates() {
   const uniqueJobTitles = availableJobs.length > 0
     ? availableJobs.map(j => j.job_title).sort()
     : Array.from(new Set(jobs.map((j) => j.title))).sort();
-    
+
   const uniqueOrganizations = Array.from(
     new Set(candidates.map(c => c.organization_name).filter(Boolean))
   ) as string[];
@@ -453,7 +452,7 @@ export default function CompanyCandidates() {
             placeholder="All Job Titles"
           />
         )}
-        
+
         <StringFilterDropdown
           options={uniqueOrganizations}
           value={orgFilter}
@@ -461,7 +460,7 @@ export default function CompanyCandidates() {
           placeholder="All Organizations"
           alignRight={true}
         />
-        
+
         {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
           <Button
             variant="outline"
@@ -628,7 +627,7 @@ export default function CompanyCandidates() {
                   <CandidateRow key={c.id} candidate={c} onView={() => setViewCandidate(c)} />
                 ))}
               </div>
-              
+
               {/* Pagination controls */}
               {Math.ceil(filtered.length / itemsPerPage) > 1 && (
                 <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100 bg-gray-50/50">

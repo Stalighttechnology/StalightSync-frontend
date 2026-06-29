@@ -656,7 +656,7 @@ export default function CompanyJobApplications() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {([
           { key: "applied", label: "Applied", iconBg: "bg-gray-100", icon: Send, color: "text-gray-600" },
           { key: "shortlisted", label: "Shortlisted", iconBg: "bg-amber-100", icon: Star, color: "text-amber-600" },
@@ -669,17 +669,17 @@ export default function CompanyJobApplications() {
         ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
           <div
             key={key}
-            className={`bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-5 hover:shadow-xl hover:-translate-y-1 ${statusFilter === key ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200"
+            className={`bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-4 sm:p-5 hover:shadow-xl hover:-translate-y-1 ${statusFilter === key ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200"
               }`}
             onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
           >
-            <div className="flex items-center gap-4">
-              <div className={`p-3 ${iconBg} rounded-xl`}>
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className={`p-3 ${iconBg} rounded-xl shrink-0`}>
                 <Icon className={`w-5 h-5 ${color}`} />
               </div>
-              <div>
-                <p className="text-sm text-gray-500 font-medium">{label}</p>
-                <p className="text-2xl font-bold text-gray-900">{counts[key]}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm text-gray-500 font-medium truncate">{label}</p>
+                <p className="text-lg sm:text-2xl font-bold text-gray-900">{counts[key]}</p>
               </div>
             </div>
           </div>
