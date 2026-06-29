@@ -258,15 +258,16 @@ const Signup = () => {
 
       {/* Background Blur Effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute left-[-120px] top-[-120px] h-[320px] w-[320px] rounded-full bg-[#7C3AED]/10 blur-3xl"></div>
-        <div className="absolute bottom-[-120px] right-[-120px] h-[320px] w-[320px] rounded-full bg-[#8B5CF6]/10 blur-3xl"></div>
+        <div className="absolute left-[-10%] top-[-10%] h-[450px] w-[450px] rounded-full bg-[#7C3AED]/12 blur-3xl"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] h-[450px] w-[450px] rounded-full bg-[#8B5CF6]/12 blur-3xl"></div>
+        <div className="absolute left-[35%] top-[25%] h-[350px] w-[350px] rounded-full bg-[#EC4899]/8 blur-3xl"></div>
       </div>
 
       {/* Main Split Card */}
-      <div className="relative z-10 flex w-full max-w-6xl flex-col lg:flex-row rounded-[24px] lg:rounded-[32px] bg-white shadow-[0_25px_80px_rgba(124,58,237,0.12)] overflow-hidden h-[calc(100dvh-32px)] sm:h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)] max-h-[720px]">
+      <div className="relative z-10 flex w-full max-w-md md:max-w-4xl lg:max-w-6xl flex-col md:flex-row rounded-[24px] lg:rounded-[32px] bg-white border border-purple-100/40 shadow-[0_25px_80px_rgba(124,58,237,0.12)] overflow-hidden h-auto md:h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)] lg:max-h-[720px]">
 
         {/* LEFT SIDE */}
-        <section className="relative hidden lg:flex lg:w-1/2 h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
+        <section className="relative hidden md:flex md:w-1/2 h-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#8B7CF7] via-[#7C3AED] to-[#6D28D9]">
           <div className="absolute right-[-150px] top-[-150px] h-[400px] w-[400px] rounded-full bg-white/10 pointer-events-none"></div>
           <div className="absolute bottom-[-150px] left-[-100px] h-[400px] w-[400px] rounded-full bg-white/5 pointer-events-none"></div>
 
@@ -280,15 +281,15 @@ const Signup = () => {
         </section>
 
         {/* RIGHT SIDE - Using m-auto avoids clipping top/bottom content */}
-        <section className="relative flex w-full lg:w-1/2 flex-col bg-[#FCFAFF] overflow-y-auto">
+        <section className="relative flex w-full md:w-1/2 flex-col bg-[#FCFAFF] overflow-y-auto">
 
           <div className="absolute right-[-80px] top-[-80px] h-[200px] w-[200px] rounded-full bg-[#7C3AED]/5 pointer-events-none"></div>
 
           {/* FIX: m-auto and shrink-0 ensures the form centers if tall, but gracefully scrolls without clipping if short */}
-          <div className="relative z-10 w-full max-w-[440px] m-auto p-6 sm:p-10 shrink-0">
+          <div className="relative z-10 w-full max-w-[440px] m-auto p-5 md:p-6 lg:p-10 shrink-0">
 
             {/* Mobile Illustration */}
-            <div className="mb-4 flex justify-center lg:hidden">
+            <div className="mb-4 hidden justify-center md:hidden">
               <div className="w-[160px] h-[160px]">
                 <Suspense fallback={<div className="w-[160px] h-[160px] bg-slate-100 animate-pulse rounded-full" />}>
                   <AuthIllustration />
@@ -297,8 +298,8 @@ const Signup = () => {
             </div>
 
             {/* Logo */}
-            <div className="flex justify-center mb-4">
-              <div className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-5 py-2 shadow-[0_8px_20px_rgba(124,58,237,0.25)]">
+            <div className="flex justify-center mb-3">
+              <div className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] px-4 py-1.5 shadow-[0_8px_20px_rgba(124,58,237,0.25)]">
                 <h1 className="text-xl sm:text-2xl font-black text-white">
                   Stalight Sync
                 </h1>
@@ -306,7 +307,7 @@ const Signup = () => {
             </div>
 
             {/* Heading */}
-            <div className="mb-5 text-center">
+            <div className="mb-3.5 text-center">
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900">
                 Create Account
               </h2>
@@ -317,12 +318,12 @@ const Signup = () => {
 
             {/* STEP 1 */}
             {step === 1 && (
-              <form onSubmit={handleStep1} className="space-y-3.5">
+              <form onSubmit={handleStep1} className="space-y-2.5">
 
                 {/* Campus Customer Toggle */}
                 <label
                   htmlFor="existingCustomer"
-                  className={`flex cursor-pointer items-start space-x-2 sm:space-x-3 rounded-xl border-2 p-3 transition-all duration-300 ${isExistingCampusCustomer
+                  className={`flex cursor-pointer items-start space-x-2 sm:space-x-3 rounded-xl border-2 p-2.5 transition-all duration-300 ${isExistingCampusCustomer
                       ? 'border-[#7C3AED] bg-[#7C3AED]/5 shadow-sm'
                       : 'border-gray-100 bg-gray-50 hover:border-[#7C3AED]/30'
                     }`}
@@ -457,7 +458,7 @@ const Signup = () => {
 
             {/* STEP 2 */}
             {step === 2 && (
-              <div className="mt-4 space-y-4">
+              <div className="mt-3 space-y-3">
                 <button
                   onClick={() => setStep(1)}
                   className="text-xs sm:text-sm font-medium text-[#7C3AED] hover:text-[#8B5CF6] transition-colors"
@@ -465,22 +466,22 @@ const Signup = () => {
                   ← Back to Details
                 </button>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {PLANS.map((plan) => (
                     <button
                       key={plan.id}
                       onClick={() => setSelectedPlan(plan.id)}
-                      className={`w-full rounded-xl border p-3.5 sm:p-4 text-left transition-all duration-300 ${selectedPlan === plan.id
+                      className={`w-full rounded-xl border p-2.5 md:p-3 text-left transition-all duration-300 ${selectedPlan === plan.id
                           ? 'border-[#7C3AED] bg-[#F7F2FF] shadow-md'
                           : 'border-gray-200 bg-white hover:border-[#7C3AED]/40'
                         }`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="text-sm sm:text-base font-bold text-gray-900">{plan.label}</h3>
-                          <p className="mt-0.5 text-xs sm:text-sm text-gray-500">{plan.description}</p>
+                          <h3 className="text-xs md:text-sm font-bold text-gray-900">{plan.label}</h3>
+                          <p className="mt-0.5 text-[10px] md:text-xs text-gray-500">{plan.description}</p>
                         </div>
-                        <span className="text-xs sm:text-sm font-bold text-[#7C3AED]">{plan.priceLabel}</span>
+                        <span className="text-xs md:text-sm font-bold text-[#7C3AED]">{plan.priceLabel}</span>
                       </div>
                     </button>
                   ))}
