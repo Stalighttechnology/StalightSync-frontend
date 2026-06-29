@@ -189,65 +189,99 @@ const OnboardingRequests: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {displayRequests.map((request) => (
-                <div
-                  key={request.id}
-                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
-                          {request.company_name}
-                        </h3>
-                        <Badge
-                          variant={
-                            request.status === 'pending' ? 'secondary' :
-                            request.status === 'approved' ? 'default' :
-                            'destructive'
-                          }
-                          className={request.status === 'paused' || (request.status === 'approved' && request.access_enabled === false) ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
-                        >
-                          {request.status === 'paused' ? "Paused" : (request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display)}
-                        </Badge>
-                      </div>
+              {displayRequests.map((request) => {
+                const requestLogoUrl = toAbsoluteAssetUrl(request.logo_url || request.logo);
+                return (
+                  <div
+                    key={request.id}
+                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-5 hover:shadow-md transition-all duration-200 bg-white dark:bg-slate-900"
+                  >
+                    <div className="flex flex-col sm:flex-row items-start gap-4 justify-between">
+                      <div className="flex flex-col sm:flex-row items-start gap-4 flex-1">
+                        {/* Company Logo / Placeholder */}
+                        <div className="w-14 h-14 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
+                          {requestLogoUrl ? (
+                            <img
+                              src={requestLogoUrl}
+                              alt={`${request.company_name} logo`}
+                              className="w-full h-full object-contain p-1"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                const parent = e.currentTarget.parentElement;
+                                if (parent) {
+                                  // Avoid duplicate fallback creation
+                                  if (!parent.querySelector('.logo-fallback')) {
+                                    const fallback = document.createElement('div');
+                                    fallback.className = "logo-fallback text-md font-bold text-gray-500 dark:text-gray-400";
+                                    fallback.innerText = (request.company_name || "CO").substring(0, 2).toUpperCase();
+                                    parent.appendChild(fallback);
+                                  }
+                                }
+                              }}
+                            />
+                          ) : (
+                            <div className="text-md font-bold text-gray-500 dark:text-gray-400">
+                              {(request.company_name || "CO").substring(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4" />
-                          {request.email}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-4 h-4" />
-                          {request.phone}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <User className="w-4 h-4" />
-                          {request.contact_person_name}
-                        </div>
-                        {request.source !== 'company_organization' && request.created_at && (
-                          <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
-                            {new Date(request.created_at).toLocaleDateString()}
+                        {/* Request Details */}
+                        <div className="flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-semibold text-lg text-gray-900 dark:text-white leading-tight">
+                              {request.company_name}
+                            </h3>
+                            <Badge
+                              variant={
+                                request.status === 'pending' ? 'secondary' :
+                                request.status === 'approved' ? 'default' :
+                                'destructive'
+                              }
+                              className={request.status === 'paused' || (request.status === 'approved' && request.access_enabled === false) ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
+                            >
+                              {request.status === 'paused' ? "Paused" : (request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display)}
+                            </Badge>
                           </div>
-                        )}
-                      </div>
-                    </div>
 
-                    <div className="flex gap-2 ml-4">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openApprovalDialog(request)}
-                        className="gap-2"
-                      >
-                        <ViewIcon className="w-4 h-4" />
-                        Review
-                      </Button>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-600 dark:text-gray-300">
+                            <div className="flex items-center gap-2">
+                              <Mail className="w-4 h-4 text-gray-400" />
+                              <span className="truncate">{request.email}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Phone className="w-4 h-4 text-gray-400" />
+                              <span>{request.phone}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <User className="w-4 h-4 text-gray-400" />
+                              <span>{request.contact_person_name}</span>
+                            </div>
+                            {request.source !== 'company_organization' && request.created_at && (
+                              <div className="flex items-center gap-2">
+                                <Calendar className="w-4 h-4 text-gray-400" />
+                                <span>{new Date(request.created_at).toLocaleDateString()}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex sm:self-center gap-2 mt-4 sm:mt-0 w-full sm:w-auto">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openApprovalDialog(request)}
+                          className="gap-2 w-full sm:w-auto justify-center hover:bg-gray-100 dark:hover:bg-slate-800"
+                        >
+                          <ViewIcon className="w-4 h-4" />
+                          Review Request
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

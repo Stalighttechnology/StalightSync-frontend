@@ -20,6 +20,13 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -260,49 +267,43 @@ export default function StudentJobs() {
               className="pl-10 h-11 rounded-lg border border-[#E5E7EB] bg-white shadow-none focus-visible:ring-1 focus-visible:ring-[#9333ea] focus-visible:border-[#9333ea] text-sm font-medium text-[#1F2937] placeholder:text-[#6B7280]"
             />
           </div>
-          <div className="relative min-w-[160px]">
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
-            >
-              <option value="all">All Job Types</option>
-              {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
-              ))}
-            </select>
-            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-              <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
-            </div>
+          <div className="min-w-[160px] flex-1 sm:flex-initial">
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
+                <SelectValue placeholder="All Job Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Job Types</SelectItem>
+                {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
+                  <SelectItem key={v} value={v}>{l}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <div className="relative min-w-[160px]">
-            <select
-              value={companyFilter}
-              onChange={(e) => setCompanyFilter(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
-            >
-              <option value="all">All Companies</option>
-              {uniqueCompanies.map((company) => (
-                <option key={company} value={company}>{company}</option>
-              ))}
-            </select>
-            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-              <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
-            </div>
+          <div className="min-w-[160px] flex-1 sm:flex-initial">
+            <Select value={companyFilter} onValueChange={setCompanyFilter}>
+              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
+                <SelectValue placeholder="All Companies" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Companies</SelectItem>
+                {uniqueCompanies.map((company) => (
+                  <SelectItem key={company} value={company}>{company}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <div className="relative min-w-[160px]">
-            <select
-              value={applicationStateFilter}
-              onChange={(e) => setApplicationStateFilter(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 pr-10 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer appearance-none truncate"
-            >
-              <option value="all">All Status</option>
-              <option value="applied">Applied</option>
-              <option value="not_applied">Not Applied</option>
-            </select>
-            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-              <ChevronRight className="w-4 h-4 text-[#6B7280] rotate-90" />
-            </div>
+          <div className="min-w-[160px] flex-1 sm:flex-initial">
+            <Select value={applicationStateFilter} onValueChange={setApplicationStateFilter}>
+              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="applied">Applied</SelectItem>
+                <SelectItem value="not_applied">Not Applied</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

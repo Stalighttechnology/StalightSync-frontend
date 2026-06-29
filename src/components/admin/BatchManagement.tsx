@@ -632,7 +632,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
                         <Users className="w-4 h-4" />
                         {batch.studentCount ?? 0} students
                       </span>
-                      {batch.batchAdminId && batch.batchAdminName ? (
+                      {batch.batchAdminName ? (
                         <span className="flex items-center gap-1">
                           <UserCheck className="w-4 h-4 text-green-500" />
                           Admin: {batch.batchAdminName}
@@ -664,7 +664,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
                         setAssignDialogOpen(true)
                       }}
                     >
-                      {batch.batchAdminId ? 'Change Admin' : 'Assign Admin'}
+                      {batch.batchAdminName ? 'Change Admin' : 'Assign Admin'}
                     </Button>
                   </div>
                 </div>
