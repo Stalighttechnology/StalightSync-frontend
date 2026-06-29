@@ -83,9 +83,13 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
     )
 }
 
-function InterviewProgressChart({ completedInterviews, inProgressInterviews }: { 
+function InterviewProgressChart({ completedInterviews, inProgressInterviews, innerRadius = 65, outerRadius = 85, className = "flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden", chartHeight = 285 }: { 
     completedInterviews: number, 
-    inProgressInterviews: number 
+    inProgressInterviews: number,
+    innerRadius?: number | string,
+    outerRadius?: number | string,
+    className?: string,
+    chartHeight?: number
 }) {
     const hasData = completedInterviews > 0 || inProgressInterviews > 0;
     const data = hasData ? [
@@ -96,22 +100,22 @@ function InterviewProgressChart({ completedInterviews, inProgressInterviews }: {
     ];
 
     return (
-        <Card className="flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
+        <Card className={className}>
             <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
                 <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">
                     Interview Progress Summary
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-6 relative">
-                <div className="w-full h-[285px]">
+                <div className="w-full" style={{ height: `${chartHeight}px` }}>
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
                                 data={data}
                                 cx="50%"
                                 cy="45%"
-                                innerRadius={65}
-                                outerRadius={85}
+                                innerRadius={innerRadius}
+                                outerRadius={outerRadius}
                                 paddingAngle={hasData ? 5 : 0}
                                 dataKey="value"
                                 stroke="none"
@@ -151,11 +155,13 @@ const MOCK_DATA = [
 function SkillsPerformanceChart({ 
   problemSubmissions = [], 
   feedBack = [], 
-  interviews = [] 
+  interviews = [],
+  className = "flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative"
 }: { 
   problemSubmissions?: any[]; 
   feedBack?: any[]; 
   interviews?: any[]; 
+  className?: string;
 }) {
   const timeSeries = useMemo(() => {
     const seriesDates = ['2026-05-28', '2026-06-01', '2026-06-05', '2026-06-10'];
@@ -261,7 +267,7 @@ function SkillsPerformanceChart({
   }, [problemSubmissions, feedBack, interviews]);
 
   return (
-    <Card className="flex flex-col flex-1 h-[390px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative">
+    <Card className={className}>
       <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-800/50">
         <CardTitle className="text-base font-bold text-gray-800 dark:text-gray-100">Skill Growth Velocity</CardTitle>
       </CardHeader>
@@ -306,7 +312,7 @@ function SkillsPerformanceChart({
   );
 }
 
-function LeaderBoard({ leaderboard, userRanking }: { leaderboard?: any[]; userRanking?: { rank: number | null; score: number } | null }) {
+function LeaderBoard({ leaderboard, userRanking, className = "lg:col-span-2 xl:col-span-1" }: { leaderboard?: any[]; userRanking?: { rank: number | null; score: number } | null; className?: string }) {
   const [visibleIndex, setVisibleIndex] = useState(-1);
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardUser[]>([]);
   const [myRanking, setMyRanking] = useState<{ rank: number | null; score: number } | null>(null);
@@ -394,23 +400,23 @@ function LeaderBoard({ leaderboard, userRanking }: { leaderboard?: any[]; userRa
   });
 
   return (
-    <Card className="flex z-10 flex-col h-[390px] rounded-3xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl lg:col-span-2 xl:col-span-1">
+    <Card className={`flex z-10 flex-col h-[390px] rounded-3xl select-none border border-white/30 dark:border-gray-700 bg-white/40 dark:bg-gray-800/40 backdrop-blur-md shadow-xl ${className}`}>
         <CardHeader className="items-center pb-0">
           <CardTitle className="text-gray-900 dark:text-white">Batch Leaderboard</CardTitle>
         </CardHeader>
-        <CardContent className="items-center flex justify-center flex-col px-4 sm:px-6 md:px-8 w-full gap-2.5 mt-2 flex-1">
-          <div className="w-full flex-1 flex flex-col justify-center gap-2.5">
+        <CardContent className="items-center flex justify-center flex-col px-4 sm:px-6 md:px-4 lg:px-8 w-full gap-2.5 md:gap-1 mt-2 md:mt-0 flex-1">
+          <div className="w-full flex-1 flex flex-col justify-center gap-2.5 md:gap-1.5">
             {items.length > 0 ? (
               items.map((item, index) => (
                 <div
                   key={`${item.id}-${index}`}
-                  className={`relative ${item.z} w-full max-w-sm mx-auto px-4 py-2.5 flex items-center justify-between rounded-2xl text-white text-sm md:text-base lg:text-lg transition-all duration-500 ease-out transform
+                  className={`relative ${item.z} w-full max-w-sm mx-auto px-4 md:px-2.5 lg:px-4 py-2.5 md:py-1.5 lg:py-2.5 flex items-center justify-between rounded-2xl text-white text-sm md:text-base lg:text-lg transition-all duration-500 ease-out transform
                     ${visibleIndex >= index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
                   `}
                   style={{ backgroundColor: item.bg }}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+                    <div className="w-8 h-8 md:w-8 md:h-8 lg:w-10 lg:h-10 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
                       {item.image ? (
                         <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
                       ) : (
@@ -418,12 +424,12 @@ function LeaderBoard({ leaderboard, userRanking }: { leaderboard?: any[]; userRa
                       )}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px] text-sm">{item.label}</span>
+                      <span className="font-semibold tracking-wide truncate max-w-[140px] sm:max-w-[180px] md:max-w-[90px] lg:max-w-[180px] text-sm">{item.label}</span>
                       <span className="text-xs text-white/80 font-medium">{item.score} Points</span>
                     </div>
                   </div>
                   <div className="flex items-center flex-shrink-0">
-                    <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-10 md:h-10 object-contain' alt="medal" />
+                    <img src={`/${item.imagepath}`} className='w-8 h-8 md:w-8 md:h-8 lg:w-10 lg:h-10 object-contain' alt="medal" />
                   </div>
                 </div>
               ))
@@ -434,7 +440,7 @@ function LeaderBoard({ leaderboard, userRanking }: { leaderboard?: any[]; userRa
 
           {/* Your Ranking Section */}
           {myRanking && (
-            <div className="w-full max-w-sm mx-auto mt-2 pt-2.5 border-t border-gray-200/50 dark:border-gray-700/50">
+            <div className="w-full max-w-sm mx-auto mt-2 md:mt-1 pt-2.5 md:pt-1.5 border-t border-gray-200/50 dark:border-gray-700/50">
               <h4 className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5 text-center">Your Ranking</h4>
               <div className="flex justify-between items-center bg-purple-600/10 dark:bg-purple-400/10 border border-purple-500/20 rounded-xl px-4 py-1.5 text-xs text-gray-800 dark:text-gray-200">
                 <div className="flex items-center gap-1.5">
@@ -886,12 +892,11 @@ const Dashboard = () => {
   const completionPercentage = parsedFeedback.length > 0 ? Math.round(parsedFeedback.reduce((sum: number, f: any) => sum + (f.score || 0), 0) / parsedFeedback.length) : 0;
   const weakestSkills = getWeakestSkills();
 
-
-
   return (
     <>
       <Suspense fallback={<Loader />}>
-        <div className='w-full flex flex-col gap-6 py-2 px-4 sm:px-6 lg:px-8'>
+        {/* Mobile & Desktop/Laptop view */}
+        <div className='md:hidden lg:block w-full flex flex-col gap-6 py-2 px-4 sm:px-6 lg:px-8'>
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 
             totalInterViews={totalInterViews} 
@@ -992,8 +997,138 @@ const Dashboard = () => {
                       </ul>
                   </Card>
               )}
+          </div>
+        </div>
 
-                {/* Placement Status removed per request */}
+        {/* Tablet View (768px–1024px) */}
+        <div className="hidden md:grid lg:hidden grid-cols-2 gap-6 w-full py-2 px-4 sm:px-6">
+          {/* Row 1 */}
+          <Card className="col-span-2 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
+            <div className="flex flex-col gap-5">
+              {/* Top Section: Progress Bar */}
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">Interview Progress</h3>
+                  <span className="text-sm font-bold text-purple-600 dark:text-purple-400">{completionPercentage}%</span>
+                </div>
+                <div className="relative w-full bg-[#E5E7EB] dark:bg-[#4a4f5a] rounded-full h-4 overflow-hidden">
+                  <div
+                    className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
+                    style={{ width: `${completionPercentage}%` }}
+                  >
+                    <div className="w-full h-full bg-gradient-to-r from-[#9333ea] to-[#9147e0] relative">
+                      <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.15)_0px,rgba(255,255,255,0.15)_6px,transparent_6px,transparent_12px)] animate-stripes"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Section: 3-column stats */}
+              <div className="grid grid-cols-3 gap-4">
+                <div className="flex flex-col items-center justify-center py-3 px-4 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/50 shadow-sm">
+                  <span className="text-2xl font-bold text-purple-700 dark:text-purple-400">{totalInterViews}</span>
+                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mt-1">Interviews</span>
+                </div>
+                <div className="flex flex-col items-center justify-center py-3 px-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 shadow-sm">
+                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{completedInterViews}</span>
+                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mt-1">Completed</span>
+                </div>
+                <div className="flex flex-col items-center justify-center py-3 px-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50 shadow-sm">
+                  <span className="text-2xl font-bold text-amber-700 dark:text-amber-550">{notAttendedInterViews}</span>
+                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mt-1">Not Attended</span>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Row 2 */}
+          <InterviewProgressChart 
+            completedInterviews={completedInterViews}
+            inProgressInterviews={inProgressInterViews}
+            innerRadius={45}
+            outerRadius={65}
+            className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden"
+            chartHeight={220}
+          />
+
+          <LeaderBoard leaderboard={Data?.leaderboard} userRanking={Data?.userRanking} className="col-span-1 h-[360px]" />
+
+          {/* Row 3 */}
+          <SkillsPerformanceChart 
+            problemSubmissions={Data?.problemSubmissions || []}
+            feedBack={Data?.feedBack || []}
+            interviews={Data?.interviews || []}
+            className="flex flex-col flex-1 h-[360px] rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm relative col-span-2"
+          />
+
+          <div className="col-span-2">
+            <Card className="relative overflow-hidden bg-gradient-to-r from-purple-50/60 via-indigo-50/30 to-white dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none min-h-[130px] h-full flex items-center group transition-all duration-500 hover:shadow-[0_12px_40px_rgba(147,51,234,0.06)] hover:border-purple-300/60 rounded-3xl border-l-4 border-l-purple-600">
+              <div className="absolute top-0 right-1/4 w-[200px] h-[200px] bg-purple-400/10 rounded-full blur-[60px] pointer-events-none z-0"></div>
+              <svg viewBox="0 0 200 120" className="absolute right-0 bottom-0 h-full w-auto opacity-35 dark:opacity-20 pointer-events-none z-0">
+                <defs>
+                  <linearGradient id="sun-glow-insp-tab" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#818cf8" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="mountain-fill-insp-tab" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
+                  </linearGradient>
+                  <linearGradient id="flag-fill-insp-tab" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#8b5cf6" />
+                    <stop offset="100%" stopColor="#d946ef" />
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="60" r="30" fill="url(#sun-glow-insp-tab)" className="animate-sun" />
+                <path d="M35 50 Q38 47 41 50 Q44 47 47 50" stroke="rgba(99, 102, 241, 0.35)" strokeWidth="0.8" fill="none" className="animate-birds" />
+                <path d="M80 120 L120 45 L160 120 Z" fill="url(#mountain-fill-insp-tab)" />
+                <line x1="120" y1="45" x2="120" y2="25" stroke="#8b5cf6" strokeWidth="1" />
+                <path d="M120 25 L132 29 L120 33 Z" fill="url(#flag-fill-insp-tab)" className="animate-flag" />
+              </svg>
+              <span className="absolute left-6 top-2 text-[100px] font-serif text-purple-200/20 dark:text-purple-800/10 pointer-events-none select-none z-0 leading-none">“</span>
+              <div className="relative flex items-center justify-between gap-6 w-full z-10 py-6 px-6 sm:px-10">
+                <div className="flex-1 min-w-0 space-y-3.5 max-w-[85%] md:max-w-[90%]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-700 dark:text-purple-400 bg-purple-100/60 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-purple-200/30 dark:border-purple-900/30 shadow-sm">
+                      Daily Inspiration
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="text-sm sm:text-base md:text-lg lg:text-xl font-serif italic text-slate-800 dark:text-slate-200 leading-relaxed tracking-wide pr-2 sm:pr-8">
+                      <Typewriter text={quoteParts.text} speed={30} />
+                    </div>
+                    {quoteParts.author && (
+                      <div className="text-right text-xs sm:text-sm font-semibold text-purple-600 dark:text-purple-400 font-sans tracking-wide mt-1.5">
+                        — {quoteParts.author}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {weakestSkills.length > 0 && (
+            <div className="col-span-2">
+              <Card className="p-6 rounded-3xl bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/30 h-full flex flex-col justify-center shadow-sm">
+                <h3 className="font-bold text-emerald-800 dark:text-emerald-400 mb-4 text-base">Personalized Tips</h3>
+                <ul className="space-y-3">
+                  {skillTips.map((tip, i) => (
+                    <li key={i} className="flex gap-3 text-sm text-emerald-900 dark:text-emerald-300">
+                      <span className="shrink-0 w-5 h-5 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center text-[10px] font-bold">
+                        {i + 1}
+                      </span>
+                      {tip}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </div>
+          )}
+
+          {/* Row 4 */}
+          <div className="col-span-2">
+            <Streak days={365} />
           </div>
         </div>
       </Suspense>

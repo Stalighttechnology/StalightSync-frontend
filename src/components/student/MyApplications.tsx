@@ -283,7 +283,7 @@ export default function StudentMyApplications() {
         </div>
 
         {/* Dashboard Grid - Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
           {/* Total Applications */}
           <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
             <CardContent className="p-4 sm:p-5 flex items-center gap-4">

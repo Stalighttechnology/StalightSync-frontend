@@ -250,7 +250,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto w-full">
+          {/* Desktop/Laptop Table view */}
+          <div className="hidden lg:block overflow-x-auto w-full">
             <Table>
               <TableHeader className="bg-slate-50/75 dark:bg-slate-900/40">
                 {table.getHeaderGroups().map((hg) => (
@@ -289,6 +290,98 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                 )}
               </TableBody>
             </Table>
+          </div>
+
+          {/* Tablet & Mobile Card list view */}
+          <div className="lg:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
+            {filteredData.length > 0 ? (
+              filteredData.map((item) => {
+                const fbStr = item.feedBack;
+                let isNotAttended = false;
+                if (fbStr) {
+                  try {
+                    const fbObj = JSON.parse(fbStr);
+                    isNotAttended = fbObj.termination_reason === "Not Attended" || fbObj.feedback === "Not Attended";
+                  } catch (e) {
+                    isNotAttended = fbStr === "Not Attended";
+                  }
+                }
+
+                return (
+                  <div key={item.id} className="p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 hover:bg-slate-50/30 dark:hover:bg-slate-800/20 transition-colors">
+                    {/* Left: Info */}
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 text-base capitalize truncate block max-w-[280px]">
+                          {item.name}
+                        </span>
+                        {item.role && (
+                          <span className="px-2 py-0.5 text-[10px] font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/20 border border-violet-100/50 dark:border-violet-900/30 rounded-full uppercase tracking-wide">
+                            {item.role}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          {new Date(item.createdAt).toLocaleDateString("en-US", {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          })}
+                        </span>
+                        <span>•</span>
+                        <span>{item.interviewType}</span>
+                        <span>•</span>
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md border inline-flex items-center justify-center ${item.difficultyLevel === "Easy"
+                          ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30"
+                          : item.difficultyLevel === "Medium"
+                            ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30"
+                            : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100/50 dark:border-rose-900/30"
+                          }`}>
+                          {item.difficultyLevel}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right: Score & View Result */}
+                    <div className="flex items-center justify-between sm:justify-end gap-5 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800/60">
+                      <div>
+                        {isNotAttended ? (
+                          <span className="text-slate-400 dark:text-slate-500 font-bold uppercase text-[9px] tracking-widest whitespace-nowrap">Not Attended</span>
+                        ) : typeof item.totalScore === "number" ? (
+                          <span className={`font-extrabold text-sm flex items-center gap-1 ${item.totalScore >= 80
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : item.totalScore >= 50
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-rose-600 dark:text-rose-400"
+                            }`}>
+                            <Award className="w-4 h-4 opacity-80" />
+                            {Math.round(item.totalScore)}%
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 dark:text-slate-600 font-medium">---</span>
+                        )}
+                      </div>
+
+                      <Button
+                        size="sm"
+                        onClick={() => handleView(item)}
+                        className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
+                      >
+                        View Result
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="py-20 text-center text-slate-400 dark:text-slate-500 flex flex-col items-center justify-center gap-2">
+                <ShieldAlert className="w-8 h-8 opacity-40" />
+                <span className="font-medium text-sm">No interview records found.</span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 px-6 py-4 border-t border-slate-200/60 dark:border-slate-800/80 bg-slate-50/30 dark:bg-slate-900/20">
@@ -783,7 +876,7 @@ const InterviewHistory = () => {
   return (
     <div className="w-full py-4 space-y-6 animate-in fade-in duration-700 px-4 sm:px-6 lg:px-8">
       {/* Title Header with Modern Design */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-6 rounded-2xl border border-gray-200/60 dark:border-slate-800/80 shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900/60 p-6 rounded-2xl border border-gray-200/60 dark:border-slate-800/80 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 shadow-sm border border-purple-100 dark:border-purple-500/20">
             <Award className="w-6 h-6" />
@@ -798,7 +891,7 @@ const InterviewHistory = () => {
           </div>
         </div>
 
-        <div className="relative w-full md:w-80 shrink-0">
+        <div className="relative w-full lg:w-80 shrink-0">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <Search className="w-4.5 h-4.5" />
           </div>
