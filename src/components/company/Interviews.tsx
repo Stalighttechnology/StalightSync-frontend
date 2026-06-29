@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
-import {API} from "@/lib/api";
+import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      
+
       {open && (
         <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden dark:bg-slate-800 dark:border-slate-700">
           <div className="p-2 border-b border-gray-100 dark:border-slate-700 relative">
@@ -178,10 +178,10 @@ export default function CompanyInterviews() {
   const openScheduleModal = (app: Application) => {
     setSelectedApp(app);
     setForm({
-      date:     normalizeDateForInput(app.interview_date),
-      time:     normalizeTimeForInput(app.interview_time),
+      date: normalizeDateForInput(app.interview_date),
+      time: normalizeTimeForInput(app.interview_time),
       location: app.interview_location || "",
-      message:  app.interview_message  || "",
+      message: app.interview_message || "",
     });
   };
 
@@ -243,14 +243,14 @@ export default function CompanyInterviews() {
     const orgName = app.student?.organization_name || "";
     const jobTitle = app.job_title || "";
 
-    const matchesSearch = !debouncedSearchQuery || 
-      studentName.toLowerCase().includes(debouncedSearchQuery.toLowerCase()) || 
+    const matchesSearch = !debouncedSearchQuery ||
+      studentName.toLowerCase().includes(debouncedSearchQuery.toLowerCase()) ||
       studentEmail.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
-      
+
     const matchesJob = jobFilter === "all" || jobTitle === jobFilter;
     const matchesOrg = orgFilter === "all" || orgName === orgFilter;
     const matchesStatus = statusFilter === "all" || (statusFilter === "offer" ? app.status.startsWith("offer_") : app.status === statusFilter);
-    
+
     return matchesSearch && matchesJob && matchesOrg && matchesStatus;
   });
 
@@ -260,404 +260,403 @@ export default function CompanyInterviews() {
   return (
     <div className="w-full space-y-6">
 
-        {/* Global Header */}
-        <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Schedule Interviews</h2>
-            <p className="text-gray-500 text-sm mt-1">
-              Send interview details to shortlisted and selected candidates
-            </p>
-          </div>
-          {applications.length > 0 && (
-            <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
-              {applications.length} eligible candidate{applications.length !== 1 ? "s" : ""}
-            </span>
-          )}
+      {/* Global Header */}
+      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Schedule Interviews</h2>
+          <p className="text-gray-500 text-sm mt-1">
+            Send interview details to shortlisted and selected candidates
+          </p>
         </div>
+        {applications.length > 0 && (
+          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+            {applications.length} eligible candidate{applications.length !== 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap gap-3 items-center bg-white p-4 rounded-xl border border-gray-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name or email..."
-              className="pl-9 h-10 rounded-lg bg-white border-gray-200 dark:bg-slate-900 dark:border-slate-700"
-            />
-          </div>
-          {uniqueJobs.length > 0 && (
-            <SearchableFilterDropdown 
-              items={uniqueJobs} 
-              value={jobFilter} 
-              onChange={setJobFilter} 
-              placeholder="All Jobs" 
-              searchPlaceholder="Search jobs..." 
-            />
-          )}
-          {uniqueOrgs.length > 0 && (
-            <SearchableFilterDropdown 
-              items={uniqueOrgs} 
-              value={orgFilter} 
-              onChange={setOrgFilter} 
-              placeholder="All Organizations" 
-              searchPlaceholder="Search organizations..." 
-            />
-          )}
-          <div className="w-full sm:w-auto min-w-[180px] max-w-[220px]">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-10 rounded-xl bg-white border-gray-200 dark:bg-slate-900 dark:border-slate-700">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="shortlisted">Shortlisted</SelectItem>
-                <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
-                <SelectItem value="selected">Selected</SelectItem>
-                <SelectItem value="offer">Offer Status</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-                <SelectItem value="auto_closed">Auto Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      {/* Filters */}
+      <div className="flex flex-wrap gap-3 items-center bg-white p-4 rounded-xl border border-gray-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name or email..."
+            className="pl-9 h-10 rounded-lg bg-white border-gray-200 dark:bg-slate-900 dark:border-slate-700"
+          />
         </div>
+        {uniqueJobs.length > 0 && (
+          <SearchableFilterDropdown
+            items={uniqueJobs}
+            value={jobFilter}
+            onChange={setJobFilter}
+            placeholder="All Jobs"
+            searchPlaceholder="Search jobs..."
+          />
+        )}
+        {uniqueOrgs.length > 0 && (
+          <SearchableFilterDropdown
+            items={uniqueOrgs}
+            value={orgFilter}
+            onChange={setOrgFilter}
+            placeholder="All Organizations"
+            searchPlaceholder="Search organizations..."
+          />
+        )}
+        <div className="w-full sm:w-auto min-w-[180px] max-w-[220px]">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="h-10 rounded-xl bg-white border-gray-200 dark:bg-slate-900 dark:border-slate-700">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="shortlisted">Shortlisted</SelectItem>
+              <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
+              <SelectItem value="selected">Selected</SelectItem>
+              <SelectItem value="offer">Offer Status</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="auto_closed">Auto Closed</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
 
-        {/* Candidate List */}
-        {loading ? (
-          <div className="flex justify-center items-center h-36">
-            <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : applications.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
-            <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-gray-500">No eligible candidates yet</p>
-            <p className="text-sm mt-1 text-gray-400">Shortlist or select candidates from the Applicants page first</p>
-          </div>
-        ) : filteredApps.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
-            <Search className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold text-gray-500">No candidates matched your search</p>
-          </div>
-        ) : (
-          <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-800 dark:border-slate-700">
-            <CardHeader className="pb-3 border-b border-gray-100 px-5 dark:border-slate-700">
-              <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2 dark:text-white">
-                <Calendar className="w-4 h-4 text-violet-500" />
-                Candidate Schedule
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y divide-gray-50 dark:divide-slate-700">
-                {paginatedApps.map((app) => {
-                  const hasInterview = !!app.interview_date;
-                  const isShortlisted = app.status === "shortlisted";
-                  const student = (app as any).student;
-                  const studentName = app.student_name || student?.student_name || "Unknown Student";
-                  const orgName = student?.organization_name;
+      {/* Candidate List */}
+      {loading ? (
+        <div className="flex justify-center items-center h-36">
+          <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : applications.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
+          <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="font-semibold text-gray-500">No eligible candidates yet</p>
+          <p className="text-sm mt-1 text-gray-400">Shortlist or select candidates from the Applicants page first</p>
+        </div>
+      ) : filteredApps.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
+          <Search className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="font-semibold text-gray-500">No candidates matched your search</p>
+        </div>
+      ) : (
+        <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+          <CardHeader className="pb-3 border-b border-gray-100 px-5 dark:border-slate-700">
+            <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2 dark:text-white">
+              <Calendar className="w-4 h-4 text-violet-500" />
+              Candidate Schedule
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-gray-50 dark:divide-slate-700">
+              {paginatedApps.map((app) => {
+                const hasInterview = !!app.interview_date;
+                const isShortlisted = app.status === "shortlisted";
+                const student = (app as any).student;
+                const studentName = app.student_name || student?.student_name || "Unknown Student";
+                const orgName = student?.organization_name;
 
-                  return (
-                    <div
-                      key={app.id}
-                      className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors duration-150"
-                    >
-                      {/* Left */}
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 text-sm dark:text-slate-100">{studentName}</p>
-                          <div className="text-xs text-gray-500 flex items-center gap-2 mt-0.5 flex-wrap">
-                            {app.job_title && (
-                              <span className="font-medium text-gray-600 dark:text-gray-400">{app.job_title}</span>
-                            )}
-                            {app.job_title && orgName && (
-                              <span className="text-gray-300 dark:text-gray-600">•</span>
-                            )}
-                            {orgName && (
-                              <span className="flex items-center gap-1">
-                                <Building2 className="w-3 h-3 text-violet-500" />
-                                <span className="truncate">{orgName}</span>
-                              </span>
-                            )}
-                          </div>
+                return (
+                  <div
+                    key={app.id}
+                    className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors duration-150"
+                  >
+                    {/* Left */}
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-gray-900 text-sm dark:text-slate-100">{studentName}</p>
+                        <div className="text-xs text-gray-500 flex items-center gap-2 mt-0.5 flex-wrap">
+                          {app.job_title && (
+                            <span className="font-medium text-gray-600 dark:text-gray-400">{app.job_title}</span>
+                          )}
+                          {app.job_title && orgName && (
+                            <span className="text-gray-300 dark:text-gray-600">•</span>
+                          )}
+                          {orgName && (
+                            <span className="flex items-center gap-1">
+                              <Building2 className="w-3 h-3 text-violet-500" />
+                              <span className="truncate">{orgName}</span>
+                            </span>
+                          )}
                         </div>
                       </div>
-
-                      {/* Right */}
-                      <div className="flex flex-wrap items-center justify-end gap-2 flex-shrink-0 ml-3">
-                        {app.status === "shortlisted" && (
-                          <>
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-violet-50 text-violet-700 border-violet-200">
-                              Shortlisted
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
-                              onClick={() => openScheduleModal(app)}
-                            >
-                              Schedule Interview
-                            </Button>
-                          </>
-                        )}
-
-                        {app.status === "interview_scheduled" && (
-                          <>
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-blue-50 text-blue-700 border-blue-200">
-                              Interview Scheduled
-                            </span>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200 flex items-center gap-1"
-                                >
-                                  Manage <ChevronDown className="w-3 h-3" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg border-gray-200 dark:border-slate-700">
-                                <DropdownMenuItem onClick={() => openScheduleModal(app)} className="cursor-pointer">
-                                  Reschedule Interview
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => updateStatus(app.id, "selected")} className="cursor-pointer text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50">
-                                  Select Candidate
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => updateStatus(app.id, "rejected")} className="cursor-pointer text-red-600 focus:text-red-700 focus:bg-red-50">
-                                  Reject Candidate
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </>
-                        )}
-
-                        {app.status === "selected" && (
-                          <>
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
-                              Selected
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
-                              onClick={() => updateStatus(app.id, "offer_released")}
-                            >
-                              Release Offer
-                            </Button>
-                          </>
-                        )}
-
-                        {app.status === "offer_released" && (
-                          <>
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-blue-50 text-blue-700 border-blue-200">
-                              Offer Released
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
-                              onClick={() => toast.info("View Offer functionality coming soon.")}
-                            >
-                              View Offer
-                            </Button>
-                          </>
-                        )}
-
-                        {app.status === "offer_accepted" && (
-                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
-                            Offer Accepted
-                          </span>
-                        )}
-
-                        {app.status === "offer_declined" && (
-                          <>
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-red-50 text-red-600 border-red-200">
-                              Offer Declined
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
-                              onClick={() => updateStatus(app.id, "offer_released")}
-                            >
-                              Release New Offer
-                            </Button>
-                          </>
-                        )}
-
-                        {app.status === "rejected" && (
-                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-red-50 text-red-600 border-red-200">
-                            Rejected
-                          </span>
-                        )}
-
-                        {app.status === "auto_closed" && (
-                          <div className="flex flex-col items-end gap-1">
-                            <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-amber-50 text-amber-700 border-amber-200">
-                              Auto Closed
-                            </span>
-                            {app.auto_closed_reason && (
-                              <span className="text-[11px] text-gray-500 max-w-[200px] truncate" title={app.auto_closed_reason}>
-                                Reason: {app.auto_closed_reason}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
-              
-              {/* Pagination Controls */}
-              {totalPages > 1 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-gray-100 bg-gray-50/50 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-sm text-gray-500 font-medium">
-                    Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, filteredApps.length)} of {filteredApps.length} candidates
-                  </p>
-                  <div className="flex items-center gap-1.5">
+
+                    {/* Right */}
+                    <div className="flex flex-wrap items-center justify-end gap-2 flex-shrink-0 ml-3">
+                      {app.status === "shortlisted" && (
+                        <>
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-violet-50 text-violet-700 border-violet-200">
+                            Shortlisted
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
+                            onClick={() => openScheduleModal(app)}
+                          >
+                            Schedule Interview
+                          </Button>
+                        </>
+                      )}
+
+                      {app.status === "interview_scheduled" && (
+                        <>
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-blue-50 text-blue-700 border-blue-200">
+                            Interview Scheduled
+                          </span>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200 flex items-center gap-1"
+                              >
+                                Manage <ChevronDown className="w-3 h-3" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg border-gray-200 dark:border-slate-700">
+                              <DropdownMenuItem onClick={() => openScheduleModal(app)} className="cursor-pointer">
+                                Reschedule Interview
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateStatus(app.id, "selected")} className="cursor-pointer text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50">
+                                Select Candidate
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateStatus(app.id, "rejected")} className="cursor-pointer text-red-600 focus:text-red-700 focus:bg-red-50">
+                                Reject Candidate
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </>
+                      )}
+
+                      {app.status === "selected" && (
+                        <>
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
+                            Selected
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
+                            onClick={() => updateStatus(app.id, "offer_released")}
+                          >
+                            Release Offer
+                          </Button>
+                        </>
+                      )}
+
+                      {app.status === "offer_released" && (
+                        <>
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-blue-50 text-blue-700 border-blue-200">
+                            Offer Released
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
+                            onClick={() => toast.info("View Offer functionality coming soon.")}
+                          >
+                            View Offer
+                          </Button>
+                        </>
+                      )}
+
+                      {app.status === "offer_accepted" && (
+                        <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
+                          Offer Accepted
+                        </span>
+                      )}
+
+                      {app.status === "offer_declined" && (
+                        <>
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-red-50 text-red-600 border-red-200">
+                            Offer Declined
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-xs px-3 rounded-lg border-gray-200 hover:bg-gray-50 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition-all duration-200"
+                            onClick={() => updateStatus(app.id, "offer_released")}
+                          >
+                            Release New Offer
+                          </Button>
+                        </>
+                      )}
+
+                      {app.status === "rejected" && (
+                        <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-red-50 text-red-600 border-red-200">
+                          Rejected
+                        </span>
+                      )}
+
+                      {app.status === "auto_closed" && (
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-amber-50 text-amber-700 border-amber-200">
+                            Auto Closed
+                          </span>
+                          {app.auto_closed_reason && (
+                            <span className="text-[11px] text-gray-500 max-w-[200px] truncate" title={app.auto_closed_reason}>
+                              Reason: {app.auto_closed_reason}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-gray-100 bg-gray-50/50 dark:border-slate-700 dark:bg-slate-800/50">
+                <p className="text-sm text-gray-500 font-medium">
+                  Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, filteredApps.length)} of {filteredApps.length} candidates
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
+                  >
+                    Previous
+                  </Button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                     <Button
-                      variant="outline"
+                      key={p}
+                      variant={p === page ? "default" : "outline"}
                       size="sm"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
-                    >
-                      Previous
-                    </Button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                      <Button
-                        key={p}
-                        variant={p === page ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setPage(p)}
-                        className={`h-8 w-8 p-0 rounded-lg ${
-                          p === page 
-                            ? "bg-violet-600 text-white hover:bg-violet-700" 
-                            : "border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
+                      onClick={() => setPage(p)}
+                      className={`h-8 w-8 p-0 rounded-lg ${p === page
+                          ? "bg-violet-600 text-white hover:bg-violet-700"
+                          : "border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
                         }`}
-                      >
-                        {p}
-                      </Button>
-                    ))}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
-                      className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
                     >
-                      Next
+                      {p}
                     </Button>
-                  </div>
+                  ))}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                    className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
+                  >
+                    Next
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Schedule Dialog */}
-        <Dialog
-          open={!!selectedApp}
-          onOpenChange={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
-        >
-          {selectedApp && (
-            <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
-              <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2 text-white">
-                    <Calendar className="w-5 h-5" />
-                    {selectedApp.interview_date ? "Reschedule Interview" : "Schedule Interview"}
-                  </DialogTitle>
-                  <DialogDescription className="text-violet-200 text-sm mt-0.5">
-                    For {selectedApp.student_name || (selectedApp as any).student?.student_name || "Unknown Student"} · {selectedApp.student_email || (selectedApp as any).student?.email || (selectedApp as any).student?.student_email || ""}
-                  </DialogDescription>
-                </DialogHeader>
               </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
-              <form onSubmit={handleSubmit} className="p-5 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                      <Calendar className="w-3 h-3" /> Date *
-                    </label>
-                    <Input
-                      type="date"
-                      value={form.date}
-                      min={new Date().toISOString().split("T")[0]}
-                      onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
-                      required
-                      className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> Time *
-                    </label>
-                    <Input
-                      type="time"
-                      value={form.time}
-                      min={
-                        form.date === new Date().toISOString().split("T")[0]
-                          ? new Date(Date.now() + 60000).toTimeString().slice(0, 5)
-                          : undefined
-                      }
-                      onChange={(e) => setForm((p) => ({ ...p, time: e.target.value }))}
-                      required
-                      className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                    />
-                  </div>
-                </div>
+      {/* Schedule Dialog */}
+      <Dialog
+        open={!!selectedApp}
+        onOpenChange={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
+      >
+        {selectedApp && (
+          <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+            <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-white">
+                  <Calendar className="w-5 h-5" />
+                  {selectedApp.interview_date ? "Reschedule Interview" : "Schedule Interview"}
+                </DialogTitle>
+                <DialogDescription className="text-violet-200 text-sm mt-0.5">
+                  For {selectedApp.student_name || (selectedApp as any).student?.student_name || "Unknown Student"} · {selectedApp.student_email || (selectedApp as any).student?.email || (selectedApp as any).student?.student_email || ""}
+                </DialogDescription>
+              </DialogHeader>
+            </div>
 
+            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                    <MapPin className="w-3 h-3" /> Location / Mode *
+                    <Calendar className="w-3 h-3" /> Date *
                   </label>
                   <Input
-                    value={form.location}
-                    onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
-                    placeholder="e.g. Google Meet / Office Floor 3"
+                    type="date"
+                    value={form.date}
+                    min={new Date().toISOString().split("T")[0]}
+                    onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
                     required
                     className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
                   />
                 </div>
-
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                    <MessageSquare className="w-3 h-3" /> Message (optional)
+                    <Clock className="w-3 h-3" /> Time *
                   </label>
-                  <Textarea
-                    value={form.message}
-                    onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                    placeholder="Additional instructions for the candidate…"
-                    rows={3}
-                    className="resize-none rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                  <Input
+                    type="time"
+                    value={form.time}
+                    min={
+                      form.date === new Date().toISOString().split("T")[0]
+                        ? new Date(Date.now() + 60000).toTimeString().slice(0, 5)
+                        : undefined
+                    }
+                    onChange={(e) => setForm((p) => ({ ...p, time: e.target.value }))}
+                    required
+                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
                   />
                 </div>
+              </div>
 
-                <div className="flex gap-3 pt-1">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1 h-10 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
-                    onClick={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={submitting}
-                    className="flex-1 h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.02] hover:shadow-md text-white rounded-xl gap-2 transition-all duration-200"
-                  >
-                    {submitting
-                      ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      : <Send className="w-4 h-4" />
-                    }
-                    Send Details
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          )}
-        </Dialog>
-      </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+                  <MapPin className="w-3 h-3" /> Location / Mode *
+                </label>
+                <Input
+                  value={form.location}
+                  onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
+                  placeholder="e.g. Google Meet / Office Floor 3"
+                  required
+                  className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+                  <MessageSquare className="w-3 h-3" /> Message (optional)
+                </label>
+                <Textarea
+                  value={form.message}
+                  onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                  placeholder="Additional instructions for the candidate…"
+                  rows={3}
+                  className="resize-none rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 h-10 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
+                  onClick={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.02] hover:shadow-md text-white rounded-xl gap-2 transition-all duration-200"
+                >
+                  {submitting
+                    ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    : <Send className="w-4 h-4" />
+                  }
+                  Send Details
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
   );
 }

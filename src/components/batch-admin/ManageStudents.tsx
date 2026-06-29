@@ -263,11 +263,9 @@ const ManageStudentsTab = () => {
 
     try {
       setDeleting(confirmDialog.studentId)
-      // Use the batch-admin endpoint first; fall back to admin endpoint
-      const res = await apiFetch('/admin/users/', {
+      const res = await apiFetch(`/admin/users/${confirmDialog.studentId}/`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: confirmDialog.studentId }),
       })
 
       if (!res.ok) {

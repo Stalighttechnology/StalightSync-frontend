@@ -991,7 +991,7 @@ const CompleteProfile = () => {
                         {uploadingResume ? (
                           <>
                             <Loader2 className="w-5 h-5 text-purple-500 animate-spin" />
-                            <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Uploading to R2...</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">Uploading ...</span>
                           </>
                         ) : (
                           <>
