@@ -59,7 +59,7 @@ const COMPANY_NAV = [
   { value: "Interviews", to: "/company/interviews", icon: Calendar },
   { value: "Assessment Results", to: "/company/assessment-results", icon: Activity },
   { value: "Organizations", to: "/company/organizations", icon: Building2 },
-  { value: "Profile", to: "/company/dashboard", icon: LayoutDashboard },
+  { value: "Profile", to: "/company/dashboard", icon: User },
 ];
 
 const STUDENT_NAV = [

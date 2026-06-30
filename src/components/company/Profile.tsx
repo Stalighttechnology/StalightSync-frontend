@@ -512,36 +512,33 @@ export default function CompanyProfile() {
     <div className="w-full space-y-6 pb-10">
       
       {/* ── Page Header Section ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Company Profile
-          </h1>
-          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-            View and update your organization information
-          </p>
+      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
+        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Company Profile</h1>
+          <p className="text-purple-100/90 text-sm font-medium">View and update your organization information and identity.</p>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2">
           {isEditing ? (
             <>
               <button
                 onClick={handleCancel}
                 disabled={saving}
-                className="px-4 h-9 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl font-bold bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] shadow-md hover:shadow-lg transition-all disabled:opacity-60"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold bg-white hover:bg-purple-50 text-[#7c3aed] shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-60 cursor-pointer"
               >
                 {saving ? (
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-[#7c3aed]/30 border-t-[#7c3aed] rounded-full animate-spin" />
                 ) : (
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-4 h-4" />
                 )}
                 Save Changes
               </button>
@@ -549,72 +546,70 @@ export default function CompanyProfile() {
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#9333ea]/30 hover:text-[#9333ea] hover:bg-[#9333ea]/5 transition-all shadow-sm"
+              className="flex items-center gap-2 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer"
             >
-              <Edit2 className="w-3.5 h-3.5" />
+              <Edit2 className="w-4 h-4" />
               Edit Profile
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        {/* ── Left Column: Profile Illustration & Quick Info (col-span-3) ── */}
-        <div className="md:col-span-3 space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden text-center flex flex-col">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8 items-start relative">
+        {/* ── Left Column: Profile Illustration & Quick Info ── */}
+        <div className="xl:col-span-1 space-y-6 xl:sticky xl:top-6">
+          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg flex flex-col text-center">
             {/* Profile Photo */}
-            <div className="relative h-28 bg-gradient-to-br from-[#9333ea]/20 to-[#9333ea]/5">
-              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2">
-                <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                  <div className="w-20 h-20 rounded-full border-4 border-white dark:border-slate-800 bg-white dark:bg-slate-700 flex items-center justify-center overflow-hidden shadow-sm">
-                    {formData.logo_url ? (
-                      <img
-                        src={formData.logo_url}
-                        alt={formData.company_name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-xl font-black text-[#9333ea]">{initials}</span>
-                    )}
-                  </div>
-                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    {uploadingLogo ? (
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Camera className="w-5 h-5 text-white" />
-                    )}
-                  </div>
+            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
+            
+            <div className="px-6 pb-6 relative">
+              <div className="relative -mt-16 mb-4 inline-block group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
+                  {formData.logo_url ? (
+                    <img
+                      src={formData.logo_url}
+                      alt={formData.company_name}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                  ) : (
+                    <span className="text-4xl font-black text-[#9333ea]">{initials}</span>
+                  )}
                 </div>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleLogoUpload}
-                  accept="image/*"
-                  className="hidden"
-                />
+                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+                  {uploadingLogo ? (
+                    <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-white" />
+                  )}
+                </div>
               </div>
-            </div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleLogoUpload}
+                accept="image/*"
+                className="hidden"
+              />
 
-            <div className="pt-14 pb-5 px-4 flex-1 flex flex-col">
-              <h2 className="text-base font-black text-slate-900 dark:text-white truncate">
+              <h2 className="text-lg font-black text-slate-900 dark:text-white truncate">
                 {formData.company_name || 'Company Name'}
               </h2>
-              <p className="text-xs font-semibold text-[#9333ea] mt-0.5 truncate">
+              <p className="text-sm font-semibold text-[#9333ea] mt-1 truncate">
                 {formData.industry || 'Industry Not Set'}
               </p>
               
-              <div className="mt-4 flex items-center justify-center gap-1.5">
-                <div className={`w-2 h-2 rounded-full ${data?.is_verified ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                  {data?.is_verified ? 'Verified' : 'Unverified'}
+              <div className="mt-5 flex items-center justify-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 py-2 px-2 rounded-xl">
+                <div className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shadow-sm shrink-0 ${data?.is_verified ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">
+                  {data?.is_verified ? 'Verified Account' : 'Unverified'}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── Right Column: Profile Form (col-span-9) ── */}
-        <div className="md:col-span-9 space-y-6">
+        {/* ── Right Column: Profile Form ── */}
+        <div className="xl:col-span-2 space-y-6">
           {/* Profile Tabs */}
           <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-700 overflow-x-auto no-scrollbar">
             {tabItems.map(tab => (
@@ -644,7 +639,7 @@ export default function CompanyProfile() {
                 {/* Company Information */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                   <SectionHeading icon={Building2} title="Company Information" />
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
                       icon={Building2}
                       label="Company Name"
@@ -717,7 +712,7 @@ export default function CompanyProfile() {
                 {/* Headquarters & Address */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                   <SectionHeading icon={MapPin} title="Headquarters & Address" />
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
                       icon={Building2}
                       label="Headquarters"
@@ -764,7 +759,7 @@ export default function CompanyProfile() {
                 {/* Primary Contact */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                   <SectionHeading icon={User} title="Primary Contact" />
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
                       icon={User}
                       label="Contact Person Name"

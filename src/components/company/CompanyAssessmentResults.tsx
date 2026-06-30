@@ -350,24 +350,27 @@ const CompanyAssessmentResults = () => {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6">
         {[
-          { label: 'Total Candidates', value: stats.totalStudents, icon: Users, bg: 'bg-violet-100 dark:bg-violet-900/30', color: 'text-violet-600 dark:text-violet-400' },
-          { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, bg: 'bg-blue-100 dark:bg-blue-900/30', color: 'text-blue-600 dark:text-blue-400' },
-          { label: 'Avg. Score', value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/30', color: 'text-emerald-600 dark:text-emerald-400' },
-          { label: 'Top Performers', value: stats.topPerformers, icon: Trophy, bg: 'bg-amber-100 dark:bg-amber-900/30', color: 'text-amber-600 dark:text-amber-400' },
-        ].map(({ label, value, icon: Icon, bg, color }) => (
+          { label: 'Total Candidates', value: stats.totalStudents, icon: Users, bg: 'bg-violet-100 dark:bg-violet-900/40', color: 'text-violet-600 dark:text-violet-400', shadow: 'shadow-violet-100 dark:shadow-violet-900/20' },
+          { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, bg: 'bg-blue-100 dark:bg-blue-900/40', color: 'text-blue-600 dark:text-blue-400', shadow: 'shadow-blue-100 dark:shadow-blue-900/20' },
+          { label: 'Avg. Score', value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/40', color: 'text-emerald-600 dark:text-emerald-400', shadow: 'shadow-emerald-100 dark:shadow-emerald-900/20' },
+          { label: 'Top Performers', value: stats.topPerformers, icon: Trophy, bg: 'bg-amber-100 dark:bg-amber-900/40', color: 'text-amber-600 dark:text-amber-400', shadow: 'shadow-amber-100 dark:shadow-amber-900/20' },
+        ].map(({ label, value, icon: Icon, bg, color, shadow }) => (
           <div
             key={label}
-            className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-4 sm:p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+            className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 lg:p-5 xl:p-6 group relative overflow-hidden"
           >
-            <div className="flex items-center gap-3">
-              <div className={`p-2.5 ${bg} rounded-xl shrink-0`}>
-                <Icon className={`w-5 h-5 ${color}`} />
+            <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-white/0 to-white/0 dark:from-white/0 dark:to-white/0 ${bg.replace('100', '50/50')} rounded-bl-full -z-0 opacity-50 group-hover:scale-110 transition-transform duration-500`} />
+            <div className="relative z-10 flex items-center gap-3 lg:gap-4">
+              <div className={`p-3 lg:p-3.5 ${bg} ${shadow} shadow-md rounded-2xl shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                <Icon className={`w-5 h-5 xl:w-6 xl:h-6 ${color}`} />
               </div>
-              <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate">{label}</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white truncate">{value}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] lg:text-[11px] xl:text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider leading-tight mb-1">
+                  {label}
+                </p>
+                <p className="text-xl lg:text-2xl xl:text-3xl font-black text-gray-900 dark:text-white truncate tracking-tight">{value}</p>
               </div>
             </div>
           </div>
@@ -379,11 +382,11 @@ const CompanyAssessmentResults = () => {
 
         {/* Filter bar */}
         <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
-          <div className="flex flex-row items-center justify-between gap-4 w-full">
-            <div className="flex flex-nowrap overflow-x-auto items-center gap-3 flex-1 pb-1 custom-scrollbar">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 flex-1 w-full">
 
               {/* Search */}
-              <div className="relative w-[160px] shrink-0">
+              <div className="relative w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search students…"
@@ -394,7 +397,7 @@ const CompanyAssessmentResults = () => {
               </div>
 
               {/* Organization */}
-              <FilterSelect value={orgFilter} onChange={v => { setOrgFilter(v); setJobFilter('all'); setInterviewFilter('all'); setPage(1) }} placeholder="Organization" width="w-[140px]">
+              <FilterSelect value={orgFilter} onChange={v => { setOrgFilter(v); setJobFilter('all'); setInterviewFilter('all'); setPage(1) }} placeholder="Organization" width="w-full">
                 <SelectItem value="all">All Organizations</SelectItem>
                 {organizations.map(org => (
                   <SelectItem key={org.id} value={String(org.id)}>{org.name}</SelectItem>
@@ -402,7 +405,7 @@ const CompanyAssessmentResults = () => {
               </FilterSelect>
 
               {/* Job Role */}
-              <FilterSelect disabled={orgFilter === 'all'} value={jobFilter} onChange={v => { setJobFilter(v); setInterviewFilter('all'); setPage(1) }} placeholder="Job Role" width="w-[140px]">
+              <FilterSelect disabled={orgFilter === 'all'} value={jobFilter} onChange={v => { setJobFilter(v); setInterviewFilter('all'); setPage(1) }} placeholder="Job Role" width="w-full">
                 <SelectItem value="all">All Jobs</SelectItem>
                 {jobs.filter(job => String(job.org_id) === orgFilter).map(job => (
                   <SelectItem key={job.id} value={String(job.id)}>{job.title}</SelectItem>
@@ -410,7 +413,7 @@ const CompanyAssessmentResults = () => {
               </FilterSelect>
 
               {/* Interview */}
-              <FilterSelect disabled={jobFilter === 'all'} value={interviewFilter} onChange={v => { setInterviewFilter(v); setPage(1) }} placeholder="Interview Name" width="w-[140px]">
+              <FilterSelect disabled={jobFilter === 'all'} value={interviewFilter} onChange={v => { setInterviewFilter(v); setPage(1) }} placeholder="Interview Name" width="w-full">
                 <SelectItem value="all">All Interviews</SelectItem>
                 {interviews.filter(iv => String(iv.job_id) === jobFilter).map(iv => (
                   <SelectItem key={iv.id} value={String(iv.id)}>{iv.name}</SelectItem>
@@ -418,7 +421,7 @@ const CompanyAssessmentResults = () => {
               </FilterSelect>
 
               {/* Score threshold */}
-              <FilterSelect value={thresholdFilter} onChange={v => { setThresholdFilter(v); setPage(1) }} placeholder="Score Threshold" width="w-[120px]">
+              <FilterSelect value={thresholdFilter} onChange={v => { setThresholdFilter(v); setPage(1) }} placeholder="Score Threshold" width="w-full">
                 <SelectItem value="all">All Scores</SelectItem>
                 <SelectItem value="50">Above 50%</SelectItem>
                 <SelectItem value="60">Above 60%</SelectItem>
