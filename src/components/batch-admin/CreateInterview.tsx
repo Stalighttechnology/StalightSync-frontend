@@ -124,15 +124,16 @@ const CreateInterviewTab = () => {
       <div className="h-px bg-slate-200/60 dark:bg-slate-800/60 w-full" />
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2 max-w-md mx-auto lg:max-w-none">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 max-w-md md:max-w-2xl lg:max-w-none mx-auto">
         {interviewTypes.map((type) => (
           <div
             key={type.id}
-            className="group relative flex flex-col bg-white dark:bg-slate-800/80
+            className={`group relative flex flex-col bg-white dark:bg-slate-800/80
               border-2 border-slate-100 dark:border-slate-800/60 rounded-[1.5rem]
               shadow-sm hover:shadow-xl hover:-translate-y-1.5
               hover:border-purple-200/60 dark:hover:border-purple-900/30
-              transition-all duration-300 overflow-hidden cursor-pointer"
+              transition-all duration-300 overflow-hidden cursor-pointer
+              ${type.id === 'aptitude' ? 'md:col-span-2 lg:col-span-1' : ''}`}
             onClick={() => setSelectedType(type.id)}
             role="button"
             tabIndex={0}

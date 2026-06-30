@@ -37,7 +37,7 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
     const completionPercentage = props.completionPercentage ?? 0;
     
     return (
-      <div className='flex gap-6 flex-col items-center lg:items-start px-4 lg:px-0 w-full'>
+      <div className='flex gap-6 flex-col items-center lg:items-start px-4 lg:px-0 w-full mb-6 lg:mb-8'>
         <div className='flex w-full items-center lg:flex-row flex-col gap-6 lg:items-start justify-between mt-1'>
             <div className="flex justify-between items-center flex-col sm:flex-row gap-2">
                 <div className="flex z-10 gap-3 w-full flex-row sm:flex-col justify-between items-center sm:items-start">
@@ -896,7 +896,7 @@ const Dashboard = () => {
     <>
       <Suspense fallback={<Loader />}>
         {/* Mobile & Desktop/Laptop view */}
-        <div className='md:hidden lg:block w-full flex flex-col gap-6 py-2 px-4 sm:px-6 lg:px-8'>
+        <div className='md:hidden lg:flex lg:flex-col gap-8 w-full py-2 px-4 sm:px-6 lg:px-8'>
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 
             totalInterViews={totalInterViews} 
