@@ -135,7 +135,7 @@ const LearnPractice = () => {
       </div>
 
       {/* Grid containing cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
         
         {/* Coding Practice Card */}
         <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-orange-500/40 dark:hover:border-orange-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(249,115,22,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(249,115,22,0.08)]">
@@ -262,7 +262,7 @@ const LearnPractice = () => {
         </div>
 
         {/* Mock Interview Card */}
-        <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.08)] md:col-span-2 lg:col-span-1">
+        <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.08)] md:col-span-2 xl:col-span-1">
           {/* Subtle gradient light indicator top */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           

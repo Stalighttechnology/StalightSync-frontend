@@ -413,11 +413,6 @@ const CompleteProfile = () => {
       <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
         <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
         <div className="relative z-10 space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-200 bg-white/10 dark:bg-purple-950/50 px-3 py-1 rounded-full border border-white/20">
-              Identity Portal
-            </span>
-          </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Professional Profile</h1>
           <p className="text-purple-100/90 text-sm font-medium">Manage your identity, academic details, and track your career growth.</p>
         </div>
@@ -429,9 +424,9 @@ const CompleteProfile = () => {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
         {/* Left Column: Avatar, Academics & Account Info */}
-        <div className="space-y-8 lg:sticky lg:top-4">
+        <div className="space-y-8 xl:sticky xl:top-4">
 
           {/* Avatar Card */}
           <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg">
@@ -541,7 +536,7 @@ const CompleteProfile = () => {
                           value={formData.semester}
                           onChange={e => setFormData({ ...formData, semester: e.target.value })}
                           disabled
-                          className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-[#7c3aed] dark:text-white disabled:opacity-70 disabled:cursor-not-allowed"
+                          className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:border-[#7c3aed] dark:text-white disabled:opacity-70 disabled:cursor-not-allowed appearance-none"
                         >
                           <option value="">Select</option>
                           {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
@@ -694,7 +689,7 @@ const CompleteProfile = () => {
               <Button
                 type="submit"
                 disabled={changingPassword}
-                className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-purple-600 dark:hover:bg-purple-700 text-white rounded-xl h-10 font-bold text-xs transition-all duration-200 active:scale-[0.98] border-none cursor-pointer"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-10 font-bold text-xs transition-all duration-200 active:scale-[0.98] border-none cursor-pointer"
               >
                 {changingPassword ? "Updating..." : "Update Password"}
               </Button>
@@ -703,7 +698,7 @@ const CompleteProfile = () => {
         </div>
 
         {/* Right Column: Profile details & structured content */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="xl:col-span-2 space-y-8">
 
           {/* Profile Form Content */}
           <form onSubmit={handleSubmit} className="space-y-8">

@@ -251,7 +251,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
       ) : (
         <>
           {/* Desktop/Laptop Table view */}
-          <div className="hidden lg:block overflow-x-auto w-full">
+          <div className="hidden xl:block overflow-x-auto w-full">
             <Table>
               <TableHeader className="bg-slate-50/75 dark:bg-slate-900/40">
                 {table.getHeaderGroups().map((hg) => (
@@ -293,7 +293,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           </div>
 
           {/* Tablet & Mobile Card list view */}
-          <div className="lg:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
+          <div className="xl:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
             {filteredData.length > 0 ? (
               filteredData.map((item) => {
                 const fbStr = item.feedBack;

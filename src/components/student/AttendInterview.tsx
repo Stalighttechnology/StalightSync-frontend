@@ -333,7 +333,8 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
     <div className="space-y-4 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)] transition-all duration-300">
       {query.isLoading ? <Loader /> : (
         <>
-          <div className="overflow-x-auto no-scrollbar">
+          {/* Desktop Table View */}
+          <div className="hidden xl:block overflow-x-auto no-scrollbar">
             <Table>
               <TableHeader className="bg-slate-50/50 dark:bg-slate-800/30">
                 {table.getHeaderGroups().map((hg) => (
@@ -369,6 +370,121 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
                 )}
               </TableBody>
             </Table>
+          </div>
+
+          {/* Tablet & Mobile Card List View */}
+          <div className="xl:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
+            {table.getRowModel().rows.length === 0 ? (
+              <div className="text-center py-12 text-slate-400 dark:text-slate-500">
+                <div className="flex flex-col items-center justify-center gap-3">
+                  <Award className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+                  <span className="font-semibold text-sm">No active mock interviews found.</span>
+                </div>
+              </div>
+            ) : (
+              table.getRowModel().rows.map((row) => {
+                const item = row.original;
+                const now = new Date();
+                const startDate = item.startDate ? new Date(item.startDate) : null;
+                const endDate = item.endDate ? new Date(item.endDate) : null;
+                const isBeforeStart = startDate && startDate > now;
+                const isAfterEnd = endDate && endDate < now;
+
+                return (
+                  <div key={row.id} className="py-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 hover:bg-slate-50/30 dark:hover:bg-slate-800/20 transition-colors">
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 text-base capitalize truncate block max-w-[280px]">
+                          {item.name}
+                        </span>
+                        <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full border inline-flex items-center justify-center ${
+                          item.difficultyLevel === "Easy"
+                            ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100/50 dark:border-emerald-900/30"
+                            : item.difficultyLevel === "Medium"
+                              ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100/50 dark:border-amber-900/30"
+                              : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100/50 dark:border-rose-900/30"
+                        }`}>
+                          {item.difficultyLevel}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        {item.companyName && (
+                          <span className="flex items-center gap-1.5">
+                            {item.companyLogo && (
+                              <img src={item.companyLogo} alt="Logo" className="w-4 h-4 rounded object-contain" />
+                            )}
+                            <span className="font-semibold text-slate-700 dark:text-slate-350">{item.companyName}</span>
+                          </span>
+                        )}
+                        {item.companyName && <span>•</span>}
+                        <span>{item.questions_count || 0} Questions</span>
+                        <span>•</span>
+                        <span>{item.interviewType}</span>
+                        <span>•</span>
+                        <span>{item.durationMinutes ? `${item.durationMinutes} mins` : "30 mins"}</span>
+                      </div>
+
+                      {endDate && (
+                        <div className="text-xs text-slate-400">
+                          Deadline: {new Date(endDate).toLocaleDateString()} {new Date(endDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800/60">
+                      {isBeforeStart ? (
+                        <div className="flex flex-col items-start sm:items-end gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-100/50 dark:border-amber-900/30">
+                            Starts: {startDate.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                          </span>
+                          {item.showCountdown !== false && (
+                            <CountdownBadge targetDate={startDate} />
+                          )}
+                          <Button disabled className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-200/40 dark:border-slate-700/40">
+                            Locked
+                          </Button>
+                        </div>
+                      ) : isAfterEnd ? (
+                        <div className="flex flex-col items-start sm:items-end gap-1">
+                          <span className="text-xs font-bold text-red-500 flex items-center gap-1">
+                            <ShieldAlert className="w-3.5 h-3.5" /> Overdue
+                          </span>
+                          <Button disabled className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-400 dark:text-slate-500 cursor-not-allowed border border-slate-200/40 dark:border-slate-700/40">
+                            Locked
+                          </Button>
+                        </div>
+                      ) : item.isCompleted ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          Submitted
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => setPreCheckModal({
+                            isOpen: true,
+                            interviewId: item.id,
+                            interviewName: item.name,
+                          })}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1d243c] dark:bg-purple-600 text-xs font-bold text-white hover:bg-black dark:hover:bg-purple-750 transition-all hover:scale-[1.02] hover:shadow-sm"
+                        >
+                          <span>Take Interview</span>
+                          <span className="relative flex size-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-200 opacity-75" />
+                            <span className="relative inline-flex size-2 rounded-full bg-sky-400" />
+                          </span>
+                        </button>
+                      )}
+
+                      {canDelete(item) && (
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(item)} disabled={deletingId === item.id} className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 p-2 rounded-lg transition-colors">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/60">

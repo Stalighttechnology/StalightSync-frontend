@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Briefcase, Search, MapPin, DollarSign, Calendar, CheckCircle2,
-  Loader2, ChevronRight, Building2, Target, Clock, Users, TrendingUp, Info
+  Loader2, ChevronRight, Building2, Target, Clock, Users, TrendingUp, Info,
+  Sparkles, XCircle
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -214,120 +215,148 @@ export default function StudentJobs() {
     return match ? match[1] : pkg;
   };
 
+  const getButtonStyles = (isApplied: boolean, status: string, jobStatus: string) => {
+    if (!isApplied) {
+      if (jobStatus !== 'active') {
+        return "bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700/80 cursor-default shadow-none";
+      }
+      return "bg-purple-600 hover:bg-purple-700 text-white hover:text-white dark:bg-purple-600 dark:hover:bg-purple-700 border-transparent shadow-sm hover:scale-[1.02] active:scale-[0.98]";
+    }
+
+    switch (status.toLowerCase()) {
+      case "selected":
+        return "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800/80 cursor-default shadow-none font-extrabold";
+      case "shortlisted":
+        return "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 border-blue-200/80 dark:border-blue-800/80 cursor-default shadow-none font-extrabold";
+      case "rejected":
+        return "bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/80 cursor-default shadow-none font-extrabold";
+      case "applied":
+      default:
+        return "bg-slate-50 dark:bg-slate-800/60 text-slate-450 dark:text-slate-400 border-slate-200 dark:border-slate-750 cursor-default shadow-none";
+    }
+  };
+
   return (
-    <div className="w-full min-h-screen bg-white font-sans antialiased pb-16">
+    <div className="w-full min-h-screen font-sans antialiased pb-16 transition-colors duration-300">
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
 
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
-          <div className="space-y-1">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F2937]">
-              Job Opportunities
-            </h2>
-            <p className="text-sm font-medium text-[#6B7280]">
-              Discover and apply to the latest openings curated specifically for your skill set.
-            </p>
+        {/* Premium Header Panel */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-violet-600 dark:from-slate-900 dark:via-purple-950/20 dark:to-slate-900 p-8 rounded-[24px] border border-purple-200/20 dark:border-purple-900/30 shadow-[0_12px_40px_rgba(124,58,237,0.06)] flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          {/* Ambient Background Glows */}
+          <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/20 rounded-full blur-[80px] pointer-events-none z-0"></div>
+          <div className="absolute -bottom-10 left-1/3 w-[200px] h-[200px] bg-indigo-500/10 rounded-full blur-[60px] pointer-events-none z-0"></div>
+          
+          <div className="relative z-10 space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-purple-200 bg-white/10 dark:bg-purple-900/30 px-3.5 py-1 rounded-full border border-white/10 dark:border-purple-800/20">
+                Placement Cell
+              </span>
+            </div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-white">Job Opportunities</h2>
+            <p className="text-purple-100/80 text-sm font-medium max-w-xl">Discover and apply to the latest openings curated specifically for your skill set.</p>
           </div>
-          <div className="px-4 py-2 rounded-lg bg-[#F5F6FA] border border-[#E5E7EB] font-semibold text-sm text-[#1F2937] w-fit flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#9333ea]" />
+          <div className="relative z-10 px-5 py-3 rounded-2xl bg-white/10 dark:bg-purple-950/40 border border-white/20 dark:border-purple-800/30 font-bold text-xs text-white uppercase tracking-wider flex items-center gap-2.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
+            <Briefcase className="w-4 h-4 text-purple-200" />
             <span>{filtered.length} Active Listings</span>
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Premium Stats Grid */}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           {[
-            { icon: Briefcase, label: "Available Jobs", value: jobs.length },
-            { icon: CheckCircle2, label: "Applied", value: Object.values(applied).filter(Boolean).length },
-            { icon: Target, label: "Match Rate", value: `${jobs.length > 0 ? Math.round((Object.values(applied).filter(Boolean).length / jobs.length) * 100) : 0}%` },
-            { icon: TrendingUp, label: "New This Week", value: jobs.filter((j) => new Date(j.created_at) > new Date(new Date().setDate(new Date().getDate() - 7))).length },
+            { icon: Briefcase, label: "Available Jobs", value: jobs.length, color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 border-blue-100/50 dark:border-blue-900/20" },
+            { icon: CheckCircle2, label: "Applied", value: Object.values(applied).filter(Boolean).length, color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100/50 dark:border-emerald-900/20" },
+            { icon: Target, label: "Match Rate", value: `${jobs.length > 0 ? Math.round((Object.values(applied).filter(Boolean).length / jobs.length) * 100) : 0}%`, color: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/30 border-purple-100/50 dark:border-purple-900/20" },
+            { icon: TrendingUp, label: "New This Week", value: jobs.filter((j) => new Date(j.created_at) > new Date(new Date().setDate(new Date().getDate() - 7))).length, color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-100/50 dark:border-amber-900/20" },
           ].map((stat, i) => (
-            <Card key={i} className="border border-[#E5E7EB] shadow-none bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-[#F5F6FA] border border-[#E5E7EB] flex-shrink-0">
-                  <stat.icon className="w-5 h-5 text-[#1F2937]" strokeWidth={2} />
+            <Card key={i} className="border border-slate-200/80 dark:border-slate-800/80 shadow-sm bg-white dark:bg-slate-900 rounded-[20px] overflow-hidden transition-all duration-300 hover:shadow-md">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className={`p-3 rounded-xl border flex-shrink-0 ${stat.color}`}>
+                  <stat.icon className="w-5 h-5" strokeWidth={2.5} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">{stat.label}</p>
-                  <p className="text-2xl font-bold text-[#1F2937] leading-none mt-1">{stat.value}</p>
+                  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-2xl font-black text-slate-800 dark:text-white leading-none mt-1.5">{stat.value}</p>
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row flex-wrap gap-4">
-          <div className="relative flex-1 min-w-[200px] group">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] group-focus-within:text-[#9333ea] transition-colors" />
+        {/* Polished Filters Section */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm">
+          <div className="relative xl:col-span-6 group">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-purple-600 dark:group-focus-within:text-purple-400 transition-colors" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search roles, companies, or required skills..."
-              className="pl-10 h-11 rounded-lg border border-[#E5E7EB] bg-white shadow-none focus-visible:ring-1 focus-visible:ring-[#9333ea] focus-visible:border-[#9333ea] text-sm font-medium text-[#1F2937] placeholder:text-[#6B7280]"
+              className="pl-10 h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-450 focus-visible:ring-1 focus-visible:ring-purple-500 dark:focus-visible:ring-purple-450"
             />
           </div>
-          <div className="min-w-[160px] flex-1 sm:flex-initial">
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
-                <SelectValue placeholder="All Job Types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Job Types</SelectItem>
-                {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
-                  <SelectItem key={v} value={v}>{l}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="min-w-[160px] flex-1 sm:flex-initial">
-            <Select value={companyFilter} onValueChange={setCompanyFilter}>
-              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
-                <SelectValue placeholder="All Companies" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Companies</SelectItem>
-                {uniqueCompanies.map((company) => (
-                  <SelectItem key={company} value={company}>{company}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="min-w-[160px] flex-1 sm:flex-initial">
-            <Select value={applicationStateFilter} onValueChange={setApplicationStateFilter}>
-              <SelectTrigger className="w-full h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] font-semibold bg-white px-4 focus:ring-1 focus:ring-[#9333ea] focus:border-[#9333ea]">
-                <SelectValue placeholder="All Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="applied">Applied</SelectItem>
-                <SelectItem value="not_applied">Not Applied</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 xl:col-span-6">
+            <div className="w-full">
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-205 font-semibold bg-slate-50 dark:bg-slate-950 px-4 focus:ring-1 focus:ring-purple-500">
+                  <SelectValue placeholder="All Job Types" />
+                </SelectTrigger>
+                <SelectContent className="dark:bg-slate-950 dark:border-slate-800 rounded-xl">
+                  <SelectItem value="all">All Job Types</SelectItem>
+                  {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => (
+                    <SelectItem key={v} value={v}>{l}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="w-full">
+              <Select value={companyFilter} onValueChange={setCompanyFilter}>
+                <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-205 font-semibold bg-slate-50 dark:bg-slate-950 px-4 focus:ring-1 focus:ring-purple-500">
+                  <SelectValue placeholder="All Companies" />
+                </SelectTrigger>
+                <SelectContent className="dark:bg-slate-950 dark:border-slate-800 rounded-xl">
+                  <SelectItem value="all">All Companies</SelectItem>
+                  {uniqueCompanies.map((company) => (
+                    <SelectItem key={company} value={company}>{company}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="w-full">
+              <Select value={applicationStateFilter} onValueChange={setApplicationStateFilter}>
+                <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-205 font-semibold bg-slate-50 dark:bg-slate-950 px-4 focus:ring-1 focus:ring-purple-500">
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+                <SelectContent className="dark:bg-slate-950 dark:border-slate-800 rounded-xl">
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="applied">Applied</SelectItem>
+                  <SelectItem value="not_applied">Not Applied</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
         {/* Jobs Grid */}
         <div>
           {loading ? (
-            <div className="flex justify-center items-center h-64 border border-[#E5E7EB] rounded-xl bg-[#F5F6FA]">
+            <div className="flex justify-center items-center h-64 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
               <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-6 h-6 text-[#9333ea] animate-spin" />
-                <span className="text-sm font-semibold text-[#6B7280]">Fetching opportunities...</span>
+                <Loader2 className="w-6 h-6 text-purple-600 dark:text-purple-400 animate-spin" />
+                <span className="text-sm font-semibold text-slate-450 dark:text-slate-500">Fetching opportunities...</span>
               </div>
             </div>
           ) : filtered.length === 0 ? (
-            <Card className="border-dashed border-2 border-[#E5E7EB] bg-transparent shadow-none rounded-xl">
+            <Card className="border-dashed border-2 border-slate-200 dark:border-slate-800 bg-transparent shadow-none rounded-[20px]">
               <CardContent className="py-20 text-center flex flex-col items-center">
-                <div className="w-14 h-14 bg-white rounded-xl border border-[#E5E7EB] flex items-center justify-center mb-4">
-                  <Search className="w-6 h-6 text-[#6B7280]" />
+                <div className="w-14 h-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-center mb-4 shadow-xs">
+                  <Search className="w-6 h-6 text-slate-400" />
                 </div>
-                <h3 className="text-lg font-bold text-[#1F2937] mb-1">No listings found</h3>
-                <p className="text-[#6B7280] text-sm font-medium">Try adjusting your search criteria or filters.</p>
+                <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-1">No listings found</h3>
+                <p className="text-slate-500 text-sm font-medium">Try adjusting your search criteria or filters.</p>
               </CardContent>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {currentJobs.map((job) => {
                 const isApplied = job.has_applied || !!applied[job.id];
                 const applicationStatus = applied[job.id] || "applied";
@@ -337,58 +366,58 @@ export default function StudentJobs() {
                 return (
                   <Card
                     key={job.id}
-                    className="bg-white border border-[#E5E7EB] rounded-xl shadow-none hover:border-[#9333ea] transition-colors flex flex-col overflow-hidden"
+                    className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-[20px] shadow-sm hover:shadow-[0_12px_30px_rgba(0,0,0,0.02)] hover:border-purple-500/40 dark:hover:border-purple-500/30 transition-all duration-300 flex flex-col overflow-hidden group"
                   >
-                    <CardContent className="p-6 flex flex-col flex-grow">
+                    <CardContent className="p-6 sm:p-7 flex flex-col flex-grow">
 
                       {/* Card Header */}
-                      <div className="flex justify-between items-start gap-4 mb-5">
+                      <div className="flex justify-between items-start gap-4 mb-6">
                         <div className="flex items-center gap-4 min-w-0">
-                          <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          <div className="w-14 h-14 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-inner group-hover:scale-105 transition-transform duration-300">
                             {job.company_logo_url ? (
-                              <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-contain p-1" />
+                              <img src={job.company_logo_url} alt={job.company_name} className="w-full h-full object-contain p-1.5" />
                             ) : (
-                              <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                              <Building2 className="w-6 h-6 text-slate-700 dark:text-slate-350" strokeWidth={1.5} />
                             )}
                           </div>
                           <div className="min-w-0">
-                            <h3 className="text-lg font-bold text-[#1F2937] truncate tracking-tight">
+                            <h3 className="text-[17px] font-bold text-slate-800 dark:text-white truncate tracking-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                               {job.title}
                             </h3>
-                            <p className="text-sm font-medium text-[#6B7280] mt-0.5 truncate">
+                            <p className="text-sm font-semibold text-slate-450 dark:text-slate-500 mt-1 truncate">
                               {job.company_name}
                             </p>
                           </div>
                         </div>
                         <div className="flex gap-2 items-center flex-shrink-0">
                           {job.status !== 'active' && (
-                            <Badge className="rounded-md border border-amber-200 bg-amber-50 text-amber-700 px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase">
+                            <Badge className="rounded-lg border border-amber-200/60 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20 px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase">
                               {job.status.replace("_", " ")}
                             </Badge>
                           )}
-                          <Badge className={`rounded-md border px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase ${JOB_TYPE_COLORS[job.job_type] || "bg-[#F5F6FA] text-[#1F2937] border-[#E5E7EB]"}`}>
+                          <Badge className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold tracking-wide shadow-none uppercase ${JOB_TYPE_COLORS[job.job_type] || "bg-slate-50 dark:bg-slate-800 text-slate-750 dark:text-slate-250 border-slate-200 dark:border-slate-700"}`}>
                             {JOB_TYPE_LABELS[job.job_type] || job.job_type}
                           </Badge>
                         </div>
                       </div>
 
                       {/* "Card-in-Card" Data Display */}
-                      <div className="bg-[#F5F6FA] rounded-xl p-4 border border-[#E5E7EB] grid grid-cols-2 gap-4 mb-5">
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-1.5 text-[#6B7280]">
+                      <div className="bg-slate-50 dark:bg-slate-950/65 rounded-2xl p-4 border border-slate-150/40 dark:border-slate-800/80 grid grid-cols-2 gap-4 mb-6">
+                        <div className="flex flex-col gap-1 border-r border-slate-200/50 dark:border-slate-800/50 pr-2">
+                          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
                             <MapPin className="w-3.5 h-3.5" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider">Location</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider">Location</span>
                           </div>
-                          <span className="text-sm font-semibold text-[#1F2937] truncate pl-5">
+                          <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate pl-5">
                             {job.location}
                           </span>
                         </div>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-1.5 text-[#6B7280]">
+                        <div className="flex flex-col gap-1 pl-2">
+                          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
                             <DollarSign className="w-3.5 h-3.5" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider">Package</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider">Package</span>
                           </div>
-                          <span className="text-sm font-bold text-[#9333ea] pl-5">
+                          <span className="text-sm font-extrabold text-purple-600 dark:text-purple-400 pl-5">
                             ₹{packageNum} LPA
                           </span>
                         </div>
@@ -396,14 +425,14 @@ export default function StudentJobs() {
 
                       {/* Skills Tags */}
                       {skills.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-5">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           {skills.slice(0, 4).map((s) => (
-                            <span key={s} className="px-3 py-1 text-xs font-medium bg-white text-[#1F2937] rounded-md border border-[#E5E7EB]">
+                            <span key={s} className="px-3 py-1 text-xs font-semibold bg-white dark:bg-slate-800/60 text-slate-650 dark:text-slate-300 rounded-lg border border-slate-200 dark:border-slate-700/60 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
                               {s}
                             </span>
                           ))}
                           {skills.length > 4 && (
-                            <span className="px-3 py-1 text-xs font-medium bg-[#F5F6FA] text-[#6B7280] rounded-md border border-[#E5E7EB]">
+                            <span className="px-3 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 rounded-lg border border-slate-200 dark:border-slate-700/60">
                               +{skills.length - 4}
                             </span>
                           )}
@@ -411,35 +440,41 @@ export default function StudentJobs() {
                       )}
 
                       {/* Description Preview */}
-                      <p className="text-sm text-[#6B7280] line-clamp-2 leading-relaxed mb-6 flex-grow">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-7 flex-grow">
                         {job.description}
                       </p>
 
                       {/* Footer Info & Action */}
-                      <div className="mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB]">
-                        <div className="flex items-center gap-4 text-xs font-semibold text-[#6B7280]">
+                      <div className="mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-slate-100 dark:border-slate-800/60">
+                        <div className="flex items-center gap-4 text-xs font-semibold text-slate-400 dark:text-slate-500">
                           {job.deadline && (
                             <span className="flex items-center gap-1.5">
-                              <Calendar className="w-4 h-4 text-[#1F2937]" /> Due {job.deadline}
+                              <Calendar className="w-4 h-4 text-slate-800 dark:text-slate-400" /> Due {job.deadline}
                             </span>
                           )}
                           <span className="flex items-center gap-1.5">
-                            <Users className="w-4 h-4 text-[#1F2937]" /> {job.applicant_count || 0} applied
+                            <Users className="w-4 h-4 text-slate-800 dark:text-slate-400" /> {job.applicant_count || 0} applied
                           </span>
                         </div>
 
                         <Button
-                          className={`h-10 px-6 rounded-lg text-sm font-medium transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${isApplied || job.status !== 'active'
-                              ? "bg-[#F5F6FA] text-[#6B7280] border-[#E5E7EB] hover:bg-[#F5F6FA] hover:text-[#6B7280] cursor-default shadow-none"
-                              : "bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white border-transparent shadow-none"
-                            }`}
+                          className={`h-10 px-6 rounded-xl text-sm font-bold transition-all w-full sm:w-auto flex items-center justify-center gap-2 border ${getButtonStyles(isApplied, applicationStatus, job.status)}`}
                           variant={isApplied || job.status !== 'active' ? "outline" : "default"}
                           onClick={() => !isApplied && job.status === 'active' && openApply(job)}
                           disabled={isApplied || job.status !== 'active'}
                         >
                           {isApplied ? (
                             <span className="capitalize flex items-center gap-2">
-                              <CheckCircle2 className="w-4 h-4" /> {applicationStatus.replace(/_/g, " ")}
+                              {applicationStatus.toLowerCase() === "selected" ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                              ) : applicationStatus.toLowerCase() === "shortlisted" ? (
+                                <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 animate-pulse" />
+                              ) : applicationStatus.toLowerCase() === "rejected" ? (
+                                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                              ) : (
+                                <CheckCircle2 className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                              )}
+                              {applicationStatus.replace(/_/g, " ")}
                             </span>
                           ) : job.status !== 'active' ? (
                             <>
@@ -452,71 +487,73 @@ export default function StudentJobs() {
                           )}
                         </Button>
                       </div>
-
                     </CardContent>
                   </Card>
                 );
               })}
-
-              {totalPages > 1 && (
-                <div className="flex justify-center items-center gap-2 mt-8 col-span-1 lg:col-span-2 pt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                  >
-                    Previous
-                  </Button>
-                  <div className="flex items-center gap-1 hidden sm:flex">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                      <Button
-                        key={pageNum}
-                        variant={pageNum === currentPage ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setCurrentPage(pageNum)}
-                        className={`w-8 h-8 p-0 ${pageNum === currentPage ? 'bg-[#9333ea] text-white hover:bg-[#9147e0] border-transparent' : ''}`}
-                      >
-                        {pageNum}
-                      </Button>
-                    ))}
-                  </div>
-                  <span className="sm:hidden text-sm font-medium text-gray-500">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                  >
-                    Next
-                  </Button>
-                </div>
-              )}
             </div>
           )}
         </div>
 
+        {/* Pagination */}
+        {totalPages > 1 && !loading && filtered.length > 0 && (
+          <div className="flex justify-center items-center gap-2 mt-8 pt-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold"
+            >
+              Previous
+            </Button>
+            <div className="flex items-center gap-1.5 hidden sm:flex">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                <Button
+                  key={pageNum}
+                  variant={pageNum === currentPage ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setCurrentPage(pageNum)}
+                  className={`w-9 h-9 p-0 rounded-xl font-bold transition-all ${pageNum === currentPage ? 'bg-purple-600 text-white hover:bg-purple-750 border-transparent' : 'border-slate-200 dark:border-slate-800'}`}
+                >
+                  {pageNum}
+                </Button>
+              ))}
+            </div>
+            <span className="sm:hidden text-sm font-medium text-slate-455 dark:text-slate-500">
+              Page {currentPage} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold"
+            >
+              Next
+            </Button>
+          </div>
+        )}
+
         {/* Premium Apply Dialog */}
         {selectedJob && (
           <Dialog open onOpenChange={() => setSelectedJob(null)}>
-            <DialogContent className="sm:max-w-[460px] p-0 border border-[#E5E7EB] shadow-lg rounded-xl bg-white font-sans overflow-hidden">
+            <DialogContent className="sm:max-w-[480px] p-0 border border-slate-200 dark:border-slate-800 shadow-xl rounded-3xl bg-white dark:bg-slate-900 font-sans overflow-hidden">
 
-              <DialogHeader className="p-6 border-b border-[#E5E7EB] bg-white">
+              <DialogHeader className="p-6 sm:p-7 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/20">
                 <DialogTitle className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E5E7EB] flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  <div className="w-14 h-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
                     {selectedJob.company_logo_url ? (
-                      <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-contain p-1" />
+                      <img src={selectedJob.company_logo_url} alt={selectedJob.company_name} className="w-full h-full object-contain p-1.5" />
                     ) : (
-                      <Building2 className="w-6 h-6 text-[#1F2937]" strokeWidth={1.5} />
+                      <Building2 className="w-6 h-6 text-slate-800 dark:text-slate-305" strokeWidth={1.5} />
                     )}
                   </div>
                   <div className="text-left min-w-0 pr-4">
-                    <span className="block text-lg font-bold text-[#1F2937] leading-tight truncate">
+                    <span className="block text-lg font-black text-slate-900 dark:text-white leading-tight truncate">
                       Apply to {selectedJob.company_name}
                     </span>
-                    <span className="block text-xs font-semibold text-[#6B7280] mt-1.5 line-clamp-2 sm:line-clamp-3 leading-relaxed break-words">
+                    <span className="block text-xs font-semibold text-slate-450 dark:text-slate-500 mt-2.5 leading-relaxed break-words line-clamp-2">
                       {selectedJob.title} • {selectedJob.location}
                     </span>
                   </div>
@@ -526,19 +563,19 @@ export default function StudentJobs() {
                 </DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleApply} className="p-6 space-y-6 max-h-[70vh] overflow-y-auto bg-white">
+              <form onSubmit={handleApply} className="p-6 sm:p-7 space-y-6 max-h-[70vh] overflow-y-auto">
 
                 {/* Meta details list */}
-                <div className="grid grid-cols-2 gap-4 bg-[#F5F6FA] border border-[#E5E7EB] p-4 rounded-xl">
+                <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-150/50 dark:border-slate-850/50 p-4 rounded-2xl">
                   <div>
-                    <p className="text-[#6B7280] mb-1 text-[10px] font-bold uppercase tracking-wider">Package</p>
-                    <p className="font-bold text-sm text-[#9333ea]">{selectedJob.package}</p>
+                    <p className="text-slate-450 dark:text-slate-500 mb-1 text-[10px] font-bold uppercase tracking-wider">Package</p>
+                    <p className="font-extrabold text-sm text-purple-650 dark:text-purple-400">₹{formatPackage(selectedJob.package)} LPA</p>
                   </div>
                   {selectedJob.deadline && (
                     <div>
-                      <p className="text-[#6B7280] mb-1 text-[10px] font-bold uppercase tracking-wider">Deadline</p>
-                      <p className="font-bold text-sm text-[#1F2937] flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-[#6B7280]" /> {selectedJob.deadline}
+                      <p className="text-slate-450 dark:text-slate-500 mb-1 text-[10px] font-bold uppercase tracking-wider">Deadline</p>
+                      <p className="font-bold text-sm text-slate-850 dark:text-slate-200 flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-slate-400" /> {selectedJob.deadline}
                       </p>
                     </div>
                   )}
@@ -548,16 +585,16 @@ export default function StudentJobs() {
                 <div className="space-y-5">
                   {selectedJob.eligibility && (
                     <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-[#1F2937]">Eligibility</h4>
-                      <p className="text-sm text-[#6B7280] leading-relaxed bg-[#F5F6FA] p-4 rounded-lg border border-[#E5E7EB]">
+                      <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Eligibility</h4>
+                      <p className="text-sm text-slate-650 dark:text-slate-300 leading-relaxed bg-slate-50/50 dark:bg-slate-950/20 p-4 rounded-xl border border-slate-150/40 dark:border-slate-850/40 whitespace-pre-wrap">
                         {selectedJob.eligibility}
                       </p>
                     </div>
                   )}
                   {selectedJob.selection_process && (
                     <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-[#1F2937]">Selection Process</h4>
-                      <p className="text-sm text-[#6B7280] leading-relaxed bg-[#F5F6FA] p-4 rounded-lg border border-[#E5E7EB]">
+                      <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Selection Process</h4>
+                      <p className="text-sm text-slate-650 dark:text-slate-300 leading-relaxed bg-slate-50/50 dark:bg-slate-950/20 p-4 rounded-xl border border-slate-150/40 dark:border-slate-850/40 whitespace-pre-wrap">
                         {selectedJob.selection_process}
                       </p>
                     </div>
@@ -565,37 +602,37 @@ export default function StudentJobs() {
                 </div>
 
                 {/* Info Note */}
-                <div className="flex gap-3 items-start bg-white p-4 rounded-lg border border-[#E5E7EB]">
-                  <Info className="w-5 h-5 text-[#9333ea] shrink-0" />
-                  <p className="text-xs font-medium text-[#6B7280] leading-relaxed">
+                <div className="flex gap-3 items-start bg-purple-50/30 dark:bg-purple-950/10 p-4 rounded-2xl border border-purple-100/40 dark:border-purple-900/20">
+                  <Info className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                  <p className="text-xs font-semibold text-purple-900 dark:text-purple-300 leading-relaxed">
                     Your platform profile (skills, education, and projects) will be attached securely and automatically.
                   </p>
                 </div>
 
                 {/* Resume Selection */}
-                <div className="space-y-2 pt-4 border-t border-[#E5E7EB]">
-                  <Label className="text-sm font-semibold text-[#1F2937]">
-                    Select Resume/CV <span className="text-[#9333ea]">*</span>
+                <div className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <Label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                    Select Resume/CV <span className="text-red-500">*</span>
                   </Label>
                   {resumes.length > 0 ? (
                     <select
                       value={selectedResumeId}
                       onChange={(e) => setSelectedResumeId(e.target.value)}
-                      className="w-full h-11 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1F2937] shadow-none focus:ring-1 focus:ring-[#9333ea] outline-none cursor-pointer"
+                      className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 shadow-none focus:ring-1 focus:ring-purple-500 outline-none cursor-pointer"
                       required
                     >
                       {resumes.map((r) => (
-                        <option key={r.id} value={r.id}>
+                        <option key={r.id} value={r.id} className="text-slate-900">
                           {r.name} {r.is_default ? "(Default)" : ""}
                         </option>
                       ))}
                     </select>
                   ) : (
-                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-220 p-4 rounded-xl flex flex-col gap-2">
-                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 p-4 rounded-xl flex flex-col gap-2">
+                      <p className="text-xs font-bold text-amber-700 dark:text-amber-400">
                         You have not uploaded any resumes yet.
                       </p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Please upload at least one resume on your Profile page before applying.
                       </p>
                     </div>
@@ -604,12 +641,12 @@ export default function StudentJobs() {
 
                 {/* Dynamic Fields */}
                 {(selectedJob.custom_fields || []).length > 0 && (
-                  <div className="space-y-5 pt-4 border-t border-[#E5E7EB]">
-                    <h4 className="text-sm font-bold text-[#1F2937]">Additional Details</h4>
+                  <div className="space-y-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Additional Details</h4>
                     {selectedJob.custom_fields.map((cf) => (
                       <div key={cf.label} className="space-y-2">
-                        <Label className="text-sm font-semibold text-[#1F2937]">
-                          {cf.label} {cf.required && <span className="text-[#9333ea]">*</span>}
+                        <Label className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                          {cf.label} {cf.required && <span className="text-red-500">*</span>}
                         </Label>
                         <Input
                           type={cf.type === "url" ? "url" : cf.type === "number" ? "number" : "text"}
@@ -617,7 +654,7 @@ export default function StudentJobs() {
                           value={customAnswers[cf.label] || ""}
                           onChange={(e) => setCustomAnswers((p) => ({ ...p, [cf.label]: e.target.value }))}
                           placeholder={`Enter your ${cf.label.toLowerCase()}`}
-                          className="h-11 rounded-lg border-[#E5E7EB] bg-white focus-visible:ring-1 focus-visible:ring-[#9333ea] shadow-none text-sm text-[#1F2937]"
+                          className="h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 focus-visible:ring-1 focus-visible:ring-purple-500"
                         />
                       </div>
                     ))}
@@ -625,11 +662,11 @@ export default function StudentJobs() {
                 )}
 
                 {/* Actions */}
-                <div className="flex justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+                <div className="flex justify-end gap-3 pt-5 border-t border-slate-100 dark:border-slate-800/80">
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-lg text-sm font-medium text-[#1F2937] hover:text-[#1F2937] border-[#E5E7EB] bg-white hover:bg-[#F5F6FA] shadow-none px-6"
+                    className="h-11 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-950/40 shadow-none px-6"
                     onClick={() => setSelectedJob(null)}
                   >
                     Cancel
@@ -637,7 +674,7 @@ export default function StudentJobs() {
                   <Button
                     type="submit"
                     disabled={applying}
-                    className="h-11 rounded-lg text-sm font-medium bg-[#9333ea] hover:bg-[#9147e0] text-white hover:text-white shadow-none px-6 border border-transparent flex items-center gap-2"
+                    className="h-11 rounded-xl text-sm font-bold bg-purple-650 hover:bg-purple-700 text-white hover:text-white dark:bg-purple-600 dark:hover:bg-purple-700 shadow-sm px-6 border border-transparent flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     {applying ? (
                       <><Loader2 className="w-4 h-4 animate-spin" /> Submitting</>

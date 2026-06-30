@@ -442,7 +442,7 @@ export default function StudentMyApplications() {
                             </div>
                             
                             {/* Mobile Badge View */}
-                            <div className="mt-3 lg:hidden flex flex-wrap gap-2 items-center">
+                            <div className="mt-3 xl:hidden flex flex-wrap gap-2 items-center">
                               <Badge className={`border px-2.5 py-1 text-[11px] font-bold tracking-wide shadow-none flex items-center gap-1.5 w-fit ${cfg.badgeCls}`}>
                                 <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
                                 {cfg.label}
@@ -468,7 +468,7 @@ export default function StudentMyApplications() {
                         </div>
 
                         {/* Desktop Right Side: Badge & Timeline */}
-                        <div className="hidden lg:flex flex-col items-end gap-4 w-full max-w-[340px]">
+                        <div className="hidden xl:flex flex-col items-end gap-4 w-full max-w-[340px]">
                           <div className="flex gap-2">
                             <Badge className={`border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase shadow-none flex items-center gap-1.5 ${cfg.badgeCls}`}>
                               <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
@@ -501,7 +501,7 @@ export default function StudentMyApplications() {
 
                       {/* Mobile Timeline View */}
                       {app.status !== "rejected" && (
-                        <div className="px-5 pb-6 lg:hidden border-b border-[#E5E7EB] dark:border-gray-800/60">
+                        <div className="px-5 pb-6 xl:hidden border-b border-[#E5E7EB] dark:border-gray-800/60">
                           <StatusTimeline status={app.status} />
                         </div>
                       )}
