@@ -720,8 +720,8 @@ const ManageInterviewsTab = () => {
     return (
       <div className="space-y-4">
         {/* Filter & Search Header Row */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-          <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+          <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl w-full lg:w-auto">
             {[
               { id: 'all', label: 'All Requests', count: reqs.length },
               { id: 'pending', label: 'Pending', count: reqs.filter(r => r.status?.toLowerCase() === 'pending').length },
@@ -735,7 +735,7 @@ const ManageInterviewsTab = () => {
                   setStatusFilter(tab.id)
                   setReqPage(1)
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer flex-1 lg:flex-none justify-center ${
                   statusFilter === tab.id
                     ? 'bg-white dark:bg-slate-900 text-slate-850 dark:text-slate-100 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -754,7 +754,7 @@ const ManageInterviewsTab = () => {
           </div>
 
           {/* Search bar for requests */}
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full lg:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
             <Input
               type="text"
@@ -775,7 +775,8 @@ const ManageInterviewsTab = () => {
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Desktop Request Table */}
+            <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
@@ -825,6 +826,53 @@ const ManageInterviewsTab = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Mobile/Tablet Request Card List */}
+            <div className="lg:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60">
+              {paginatedReqs.map((req) => (
+                <div key={req.id} className="py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{req.interview_name}</h4>
+                      {getStatusBadge(req.status)}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      <span>Company: {req.company_name}</span>
+                      <span>•</span>
+                      <span>Role: {req.job_role_title}</span>
+                      <span>•</span>
+                      <span className="capitalize">{req.applicant_type}</span>
+                      <span>•</span>
+                      <span>{new Date(req.created_at).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  {req.status === 'pending' ? (
+                    <div className="flex items-center gap-2 shrink-0 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleApprove(req.id)}
+                        className="bg-green-50 text-green-700 hover:bg-green-100 border-green-200 rounded-lg text-xs h-8"
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openRejectDialog(req.id)}
+                        className="bg-red-50 text-red-700 hover:bg-red-100 border-red-200 rounded-lg text-xs h-8"
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex shrink-0 justify-end pt-1 sm:pt-0">
+                      {getStatusBadge(req.status)}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
 
             {/* Pagination Controls */}

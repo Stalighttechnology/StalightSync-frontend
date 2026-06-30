@@ -3,7 +3,8 @@ import { Outlet, Link } from 'react-router-dom';
 import Loader from "@/components/ui/loader";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { User } from 'lucide-react';
+import { User, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface DashboardLayoutProps {
   Sidebar: React.ComponentType<{ callBack: React.Dispatch<React.SetStateAction<boolean>> }>;
@@ -19,7 +20,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   profileLink
 }) => {
   const sidebarWidth = 256;
-  const setSidebarOpen = () => {};
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const [user, setUser] = useState<any>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -72,26 +73,45 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-screen w-full flex overflow-x-hidden transition-colors duration-300">
 
+      {/* ── Mobile Sidebar Backdrop Overlay ── */}
+      {isMobileSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 backdrop-blur-xs lg:hidden transition-opacity duration-300"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
       {/* ── Sidebar ── */}
       <aside
-        className="fixed left-0 top-0 h-screen z-50 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800"
+        className={`fixed left-0 top-0 h-screen z-50 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-transform duration-300 ease-in-out
+          ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         style={{ width: sidebarWidth }}
       >
-        <Sidebar callBack={setSidebarOpen} />
+        <Sidebar callBack={setIsMobileSidebarOpen} />
       </aside>
 
       {/* ── Main ── */}
-      <div className="flex flex-col flex-1 min-h-screen min-w-0" style={{ marginLeft: sidebarWidth }}>
+      <div className="flex flex-col flex-1 min-h-screen min-w-0 lg:ml-64 transition-all duration-300">
 
         {/* ── Header ── */}
         <header
-          className="fixed top-0 right-0 z-40 flex items-center px-6 lg:px-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800"
-          style={{ left: sidebarWidth, height: 64 }}
+          className="fixed top-0 right-0 left-0 lg:left-64 z-40 flex items-center px-4 lg:px-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-all duration-300"
+          style={{ height: 64 }}
         >
           <div className="w-full flex items-center justify-between">
 
-            {/* LEFT — Welcome block */}
-            <Navbar />
+            {/* LEFT — Welcome block with Hamburger */}
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                onClick={() => setIsMobileSidebarOpen(true)}
+              >
+                <Menu className="w-6 h-6" />
+              </Button>
+              <Navbar />
+            </div>
 
             {/* RIGHT — actions */}
             <div className="flex items-center gap-4">

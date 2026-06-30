@@ -466,12 +466,12 @@ const ManageStudentsTab = () => {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Students</h2>
           <p className="text-gray-600 dark:text-gray-300">View and manage students in your batch</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {managedBatches.length > 0 && (
             <Select
               value={selectedBatchId}
@@ -481,7 +481,7 @@ const ManageStudentsTab = () => {
                 setExistingStudentAssignment((prev) => ({ ...prev, batchId: value }))
               }}
             >
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger className="w-full sm:w-[220px]">
                 <SelectValue placeholder="Select batch" />
               </SelectTrigger>
               <SelectContent>
@@ -493,11 +493,11 @@ const ManageStudentsTab = () => {
               </SelectContent>
             </Select>
           )}
-          <Button variant="outline" className="flex items-center gap-2" onClick={() => setIsAssignExistingModalOpen(true)}>
+          <Button variant="outline" className="flex items-center gap-2 flex-1 sm:flex-initial justify-center" onClick={() => setIsAssignExistingModalOpen(true)}>
             <User className="w-4 h-4" />
             Assign Existing Student
           </Button>
-          <Button className="flex items-center gap-2" onClick={() => setIsAddModalOpen(true)}>
+          <Button className="flex items-center gap-2 flex-1 sm:flex-initial justify-center" onClick={() => setIsAddModalOpen(true)}>
             <UserPlus className="w-4 h-4" />
             Add Student
           </Button>
@@ -683,21 +683,22 @@ const ManageStudentsTab = () => {
                 return (
                   <div
                     key={student.id}
-                    className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 transition-colors"
+                    className="flex flex-col lg:flex-row lg:items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 transition-colors gap-4"
                   >
-                    {/* Row Number */}
-                    <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0 mr-4">
-                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                        #{rowNumber}
-                      </span>
-                    </div>
+                    {/* Top Row / Left: Student Info */}
+                    <div className="flex items-center gap-4 flex-1 w-full min-w-0">
+                      {/* Row Number */}
+                      <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                          #{rowNumber}
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-4 flex-1">
                       {student.image ? (
                         <img
                           src={student.image}
                           alt={displayName}
-                          className="w-12 h-12 rounded-full object-cover"
+                          className="w-12 h-12 rounded-full object-cover shrink-0"
                         />
                       ) : (
                         <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
@@ -706,19 +707,19 @@ const ManageStudentsTab = () => {
                           </span>
                         </div>
                       )}
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{displayName}</h3>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mt-1">
-                          <span className="flex items-center gap-1">
-                            <Mail className="w-4 h-4" />
-                            {student.email}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 dark:text-white truncate">{displayName}</h3>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                          <span className="flex items-center gap-1 min-w-0 truncate">
+                            <Mail className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{student.email}</span>
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4" />
+                          <span className="flex items-center gap-1 whitespace-nowrap">
+                            <Calendar className="w-4 h-4 shrink-0" />
                             Joined {new Date(student.createdAt).toLocaleDateString()}
                           </span>
                           {student.batch && (
-                            <Badge variant="outline" className="text-xs">
+                            <Badge variant="outline" className="text-xs py-0.5">
                               {getBatchName(student)}
                             </Badge>
                           )}
@@ -726,23 +727,26 @@ const ManageStudentsTab = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <div className="text-sm text-gray-600 dark:text-gray-400">Interviews</div>
-                        <div className="font-semibold text-gray-900 dark:text-white">
-                          {student.interviewCount}
-                        </div>
-                      </div>
-                      {student.averageScore !== undefined && (
-                        <div className="text-right">
-                          <div className="text-sm text-gray-600 dark:text-gray-400">Avg Score</div>
-                          <div className="font-semibold text-gray-900 dark:text-white">
-                            {Math.round(student.averageScore)}%
+                    {/* Bottom Row / Right: Stats & Actions */}
+                    <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800/60">
+                      <div className="flex items-center gap-4">
+                        <div className="text-left">
+                          <div className="text-xs text-gray-500 dark:text-gray-400">Interviews</div>
+                          <div className="font-bold text-gray-900 dark:text-white">
+                            {student.interviewCount}
                           </div>
                         </div>
-                      )}
+                        {student.averageScore !== undefined && (
+                          <div className="text-left border-l border-gray-150 dark:border-gray-800/80 pl-4">
+                            <div className="text-xs text-gray-500 dark:text-gray-400">Avg Score</div>
+                            <div className="font-bold text-gray-900 dark:text-white">
+                              {Math.round(student.averageScore)}%
+                            </div>
+                          </div>
+                        )}
+                      </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleViewStudent(student)}>
+                        <Button variant="outline" size="sm" onClick={() => handleViewStudent(student)} className="h-8">
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
@@ -751,6 +755,7 @@ const ManageStudentsTab = () => {
                           size="sm"
                           onClick={() => handleDeleteStudent(student.id, displayName)}
                           disabled={deleting === student.id}
+                          className="h-8"
                         >
                           <Trash2 className="h-4 w-4 mr-1" />
                           {deleting === student.id ? 'Deleting…' : 'Delete'}
