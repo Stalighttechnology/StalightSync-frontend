@@ -19,7 +19,16 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     ...(options.headers as Record<string, string>),
   };
 
-  if (!(options.body instanceof FormData)) {
+  if (options.body instanceof FormData) {
+    // Clone FormData so it can be reused on token‑refresh retries
+    const fd = options.body as FormData;
+    const cloned = new FormData();
+    fd.forEach((value, key) => {
+      cloned.append(key, value);
+    });
+    // Store on a temporary variable attached to options for later use
+    (options as any).__originalFormData = cloned;
+  } else {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -127,7 +136,12 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
           retryOptions.headers.Authorization = `Bearer ${storedTokenAfterRefresh}`;
         }
 
-        const retryRes = await fetch(fullUrl, {
+        // If we have a cloned FormData from the original request, use it for the retry
+        if ((options as any).__originalFormData) {
+          retryOptions.body = (options as any).__originalFormData;
+        } else {
+          retryOptions.body = options.body;
+        }
           ...retryOptions,
           credentials: 'include',
           headers: retryOptions.headers,
