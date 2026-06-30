@@ -128,8 +128,8 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
           <img src="/applogo.png" alt="" className="w-8 h-8 object-contain rounded-lg shadow-sm" />
           <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }} className="text-xl tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
         </div>
-        <button 
-          onClick={() => callBack(false)} 
+        <button
+          onClick={() => callBack(false)}
           className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
         >
           <X className="w-5 h-5" />

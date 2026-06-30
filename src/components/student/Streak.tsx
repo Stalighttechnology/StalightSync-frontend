@@ -173,7 +173,7 @@ export default function Streak({ days = 365 }: StreakProps) {
       const el = containerRef.current
       if (!el) return
       const available = el.clientWidth
-      const leftSpace = (weekdayRef.current && weekdayRef.current.clientWidth) ? weekdayRef.current.clientWidth : 56
+      const leftSpace = (weekdayRef.current && weekdayRef.current.clientWidth) ? weekdayRef.current.clientWidth : 36
       const gap = 4
       const maxCell = 16
       const minCell = 6
@@ -215,40 +215,44 @@ export default function Streak({ days = 365 }: StreakProps) {
   }
 
   return (
-    <div className="w-full" ref={containerRef}>
+    <div className="w-full overflow-hidden" ref={containerRef}>
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Activity Streak</h3>
         <div className="text-xs text-gray-500">Current: {currentStreak} • Max: {longestStreak}</div>
       </div>
 
-      <div className="flex gap-4">
-        {/* Weekday labels aligned mathematically to the grid cells */}
+      <div className="flex gap-1 sm:gap-2">
+        {/* Weekday labels — fixed width column */}
         <div 
           ref={weekdayRef} 
-          className="hidden md:flex flex-col justify-between select-none"
-          style={{ height: (colWidth || 12) * 7 + 6 * 6 }}
+          className="hidden md:flex flex-col select-none shrink-0 pt-1"
+          style={{ width: 32 }}
         >
-          {weekdayLabels.map((l, idx) => (
-            <div 
-              key={l} 
-              style={{ 
-                height: colWidth || 12, 
-                lineHeight: `${colWidth || 12}px`,
-                marginBottom: idx < 6 ? 6 : 0
-              }} 
-              className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center"
-            >
-              {l}
-            </div>
-          ))}
+          {/* Spacer to align with month labels */}
+          <div className="mb-2 h-4" />
+          <div className="flex flex-col justify-between" style={{ height: (colWidth || 12) * 7 + 6 * 6 }}>
+            {weekdayLabels.map((l, idx) => (
+              <div 
+                key={l} 
+                style={{ 
+                  height: colWidth || 12, 
+                  lineHeight: `${colWidth || 12}px`,
+                  marginBottom: idx < 6 ? 6 : 0
+                }} 
+                className="text-[9px] font-semibold text-slate-400 dark:text-slate-500 uppercase flex items-center leading-none"
+              >
+                {l}
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="relative overflow-x-auto w-full no-scrollbar">
+        <div className="relative overflow-x-auto flex-1 min-w-0 no-scrollbar">
           {/* month labels + grid in the same scroll area so they align */}
           <div style={{ width: contentWidth ? `${contentWidth}px` : 'auto' }} className="pt-1">
             
             {/* Month Labels Row aligned to columns */}
-            <div style={{ display: 'flex', paddingLeft: 0, gap: 6 }} className="mb-2 h-5 relative select-none">
+            <div style={{ display: 'flex', paddingLeft: 0, gap: 6 }} className="mb-2 h-4 relative select-none">
               {(() => {
                 let lastRenderedColIndex = -999;
                 return weekCols.map((col, ci) => {
@@ -261,7 +265,7 @@ export default function Streak({ days = 365 }: StreakProps) {
                   return (
                     <div key={`ml-${ci}`} style={{ width: cellSize }} className="relative flex-shrink-0">
                       {showLabel && (
-                        <span className="absolute left-0 top-0 text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                        <span className="absolute left-0 top-0 text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap leading-none">
                           {colMonths[ci]}
                         </span>
                       )}
@@ -301,14 +305,14 @@ export default function Streak({ days = 365 }: StreakProps) {
         </div>
       </div>
 
-      <div className="mt-3 text-[11px] text-gray-400 flex items-center gap-2">
-        <span className="text-xs text-gray-500 mr-2">LESS</span>
-        <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: colorPalette[0], border: '1px solid rgba(0,0,0,0.04)' }} />
-        <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: colorPalette[1], border: '1px solid rgba(139,92,246,0.08)' }} />
-        <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: colorPalette[2], border: '1px solid rgba(139,92,246,0.12)' }} />
-        <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: colorPalette[3], border: '1px solid rgba(139,92,246,0.16)' }} />
-        <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: colorPalette[4], border: '1px solid rgba(139,92,246,0.18)' }} />
-        <span className="ml-2 text-xs text-gray-500">MORE</span>
+      <div className="mt-3 text-[10px] text-gray-400 flex items-center gap-1.5 flex-wrap">
+        <span className="text-[10px] text-gray-500 mr-1 font-medium">LESS</span>
+        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colorPalette[0], border: '1px solid rgba(0,0,0,0.04)' }} />
+        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colorPalette[1], border: '1px solid rgba(139,92,246,0.08)' }} />
+        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colorPalette[2], border: '1px solid rgba(139,92,246,0.12)' }} />
+        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colorPalette[3], border: '1px solid rgba(139,92,246,0.16)' }} />
+        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colorPalette[4], border: '1px solid rgba(139,92,246,0.18)' }} />
+        <span className="ml-1 text-[10px] text-gray-500 font-medium">MORE</span>
       </div>
 
       {/* Tooltip */}
