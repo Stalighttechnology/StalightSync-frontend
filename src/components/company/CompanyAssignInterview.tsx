@@ -229,8 +229,8 @@ const CompanyAssignInterview = () => {
   }
 
   return (
-    <div className="lg:h-[calc(100vh-112px)] flex flex-col font-sans lg:overflow-hidden">
-      <div className="w-full px-6 flex flex-col lg:h-full gap-5">
+    <div className="xl:h-[calc(100vh-112px)] flex flex-col font-sans xl:overflow-hidden">
+      <div className="w-full px-6 flex flex-col xl:h-full gap-5">
 
         {/* Header Section */}
         <div className="flex-shrink-0 flex flex-col gap-1 pb-2">
@@ -240,11 +240,11 @@ const CompanyAssignInterview = () => {
           </p>
         </div>
 
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 gap-6">
 
           {/* Left Sidebar: Form Panel */}
-          <div className="lg:col-span-4 w-full lg:h-full flex flex-col min-h-0">
-            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full lg:overflow-hidden overflow-visible">
+          <div className="xl:col-span-4 w-full xl:h-full flex flex-col min-h-0">
+            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col xl:h-full xl:overflow-hidden overflow-visible">
               <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4">
                 <CardTitle className="text-lg font-semibold text-slate-900">
                   New Assignment
@@ -252,7 +252,7 @@ const CompanyAssignInterview = () => {
                 <p className="text-xs text-slate-500 mt-1">Configure criteria to dispatch a candidate pool.</p>
               </CardHeader>
 
-              <CardContent className="flex-1 lg:overflow-y-auto p-6 space-y-5">
+              <CardContent className="flex-1 xl:overflow-y-auto p-6 space-y-5">
 
                 {/* Target Interview */}
                 <div className="space-y-1.5">
@@ -384,9 +384,9 @@ const CompanyAssignInterview = () => {
           </div>
 
           {/* Right Main Area: Table Panel */}
-          <div className="lg:col-span-8 w-full lg:h-full flex flex-col min-h-0">
-            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col lg:h-full overflow-hidden">
-              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="xl:col-span-8 w-full xl:h-full flex flex-col min-h-0">
+            <Card className="bg-white border border-slate-200/80 shadow-xs rounded-xl flex flex-col xl:h-full overflow-hidden">
+              <CardHeader className="flex-shrink-0 border-b border-slate-100 px-6 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="text-lg font-semibold text-slate-900">
                     Submission History
@@ -413,7 +413,7 @@ const CompanyAssignInterview = () => {
                 </div>
               </CardHeader>
 
-              <CardContent className="flex-1 lg:overflow-y-auto p-0 flex flex-col">
+              <CardContent className="flex-1 xl:overflow-y-auto p-0 flex flex-col">
                 {requests.length === 0 ? (
                   <div className="flex flex-col items-center justify-center flex-1 py-32 px-4 text-center">
                     <div className="w-16 h-16 bg-slate-50 border border-slate-100 text-slate-350 rounded-2xl flex items-center justify-center mb-4 shadow-xs">
