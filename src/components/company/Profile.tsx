@@ -345,7 +345,7 @@ export default function CompanyProfile() {
     try {
       setUploadingLogo(true);
       const fd = new FormData();
-      fd.append("photo", file);
+      fd.append("logo", file);
       const response = await apiFetch("/company/upload-logo/", {
         method: "POST",
         body: fd,
