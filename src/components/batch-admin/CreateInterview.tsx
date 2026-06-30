@@ -42,9 +42,9 @@ const interviewTypes: InterviewType[] = [
     lucideIcon: <Code2 className="w-6 h-6" />,
     badge: 'Technical',
     badgeColor: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
-    accentFrom: '#3b82f6',
-    accentTo: '#6366f1',
-    iconBg: 'rgba(59,130,246,0.10)',
+    accentFrom: '#9333ea',
+    accentTo: '#a855f7',
+    iconBg: 'rgba(147,51,234,0.10)',
   },
   {
     id: 'aptitude',
@@ -54,25 +54,27 @@ const interviewTypes: InterviewType[] = [
     lucideIcon: <Brain className="w-6 h-6" />,
     badge: 'Analytical',
     badgeColor: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
-    accentFrom: '#22c55e',
-    accentTo: '#16a34a',
-    iconBg: 'rgba(34,197,94,0.10)',
+    accentFrom: '#9333ea',
+    accentTo: '#a855f7',
+    iconBg: 'rgba(147,51,234,0.10)',
   },
 ]
 
 /* ─── Back button shared ─── */
 const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-  <Button
-    onClick={onClick}
-    variant="outline"
-    className="mb-5 h-9 px-4 rounded-xl text-xs font-semibold border-slate-200 dark:border-slate-700
-      text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800
-      hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-white
-      transition-all duration-200 shadow-sm gap-2"
-  >
-    <ArrowLeft className="w-3.5 h-3.5" />
-    Back to Interview Types
-  </Button>
+  <div className="flex justify-end mb-6">
+    <Button
+      onClick={onClick}
+      variant="outline"
+      className="h-10 px-5 rounded-xl text-[13px] font-bold border-purple-200 dark:border-purple-800/40
+        text-purple-700 dark:text-purple-300 bg-purple-50/50 dark:bg-purple-900/20
+        hover:bg-purple-600 dark:hover:bg-purple-500 hover:text-white dark:hover:text-white
+        hover:border-purple-600 hover:shadow-md hover:-translate-x-1 transition-all duration-300 shadow-sm gap-2"
+    >
+      <ArrowLeft className="w-4 h-4" />
+      Back to Formats
+    </Button>
+  </div>
 )
 
 /* ─── Main component ─── */
@@ -82,7 +84,7 @@ const CreateInterviewTab = () => {
   /* ── Form views ── */
   if (selectedType === 'live-voice') {
     return (
-      <div className="w-full">
+      <div className="w-full max-w-5xl mx-auto">
         <BackButton onClick={() => setSelectedType(null)} />
         <CreateInterviewForm interviewType="Live Voice Interview" />
       </div>
@@ -91,7 +93,7 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'coding') {
     return (
-      <div className="w-full">
+      <div className="w-full max-w-5xl mx-auto">
         <BackButton onClick={() => setSelectedType(null)} />
         <CodingInterviewForm />
       </div>
@@ -100,7 +102,7 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'aptitude') {
     return (
-      <div className="w-full">
+      <div className="w-full max-w-5xl mx-auto">
         <BackButton onClick={() => setSelectedType(null)} />
         <AptitudeInterviewForm />
       </div>

@@ -485,7 +485,7 @@ const CodingInterviewForm = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
               {/* Num questions */}
               <div>
                 <FieldLabel icon={<Hash className="w-3 h-3" />} required>
@@ -537,7 +537,7 @@ const CodingInterviewForm = () => {
             subtitle="Set the assessment window, duration, and access rules"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
             {/* Start Date */}
             <div>
               <FieldLabel icon={<Calendar className="w-3 h-3" />}>Start Date &amp; Time</FieldLabel>
@@ -750,7 +750,7 @@ const CodingInterviewForm = () => {
           </div>
 
           {/* Sample I/O */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
             <div>
               <FieldLabel required>Sample Input</FieldLabel>
               <STA
@@ -826,7 +826,7 @@ const CodingInterviewForm = () => {
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
                 <div>
                   <FieldLabel>Input</FieldLabel>
                   <STA

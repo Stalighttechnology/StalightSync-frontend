@@ -315,7 +315,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
           subtitle="Define the interview type, stack, and difficulty"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
 
           {/* Interview Type */}
           <Field label="Interview Type" icon={<Cpu className="w-3 h-3" />} required>
@@ -428,7 +428,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
             title="AI Voice Interview Settings"
             subtitle="Configure the AI persona and specific role expectations"
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
             <Field label="Target Job Role" icon={<FileText className="w-3 h-3" />} required error={!jobRole.trim() && hasErrors ? 'Job Role is required for AI Voice Interview' : ''}>
               <StyledInput
                 type="text"
@@ -483,7 +483,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
 
           <div className="mt-4">
             <label className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block mb-2">Question Generation Mode</label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
               <div
                 className={`p-4 border rounded-xl cursor-pointer transition-all ${generationMode === 'standard' ? 'border-[#9333ea] bg-[#9333ea]/5' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'}`}
                 onClick={() => setGenerationMode('standard')}
@@ -528,7 +528,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
           subtitle="Set the interview window, duration, and access rules"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
 
           {/* Start Date */}
           <Field
