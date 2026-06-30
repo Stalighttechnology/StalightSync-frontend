@@ -370,14 +370,14 @@ const CompleteProfile = () => {
     const updatedUser = await saveProfile(formData);
     if (updatedUser) {
       toast.success("Profile saved!");
-      
+
       // Fast sync local storage
       localStorage.setItem("user_data", JSON.stringify(updatedUser));
       const parsed = updatedUser;
       parsed.name = `${parsed.first_name || ''} ${parsed.last_name || ''}`.trim() || parsed.username;
       localStorage.setItem("user_data", JSON.stringify(parsed));
       window.dispatchEvent(new Event("user_data_updated"));
-      
+
       setIsEditing(false);
       await loadProfile();
     }
@@ -621,37 +621,6 @@ const CompleteProfile = () => {
               </div>
             </div>
           </Card>
-
-          {/* Profile Strength Indicator */}
-          <Card className="rounded-3xl border border-purple-100 dark:border-purple-900/40 bg-gradient-to-br from-purple-50/40 to-white dark:from-slate-900/40 dark:to-slate-950 p-6 shadow-sm">
-            <div className="flex justify-between items-center mb-3">
-              <p className="text-[10px] font-black text-[#7c3aed] dark:text-purple-400 uppercase tracking-widest">Profile Strength</p>
-              <span className="text-sm font-black text-slate-900 dark:text-slate-200">{progressPercentage}%</span>
-            </div>
-            <div className="w-full bg-purple-100/60 dark:bg-purple-950/80 h-3 rounded-full overflow-hidden">
-              <div
-                className="bg-[#7c3aed] dark:bg-purple-500 h-full rounded-full transition-all duration-500 relative shadow-[0_0_10px_rgba(124,58,237,0.3)]"
-                style={{ width: `${progressPercentage}%` }}
-              />
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
-              {progressPercentage === 100
-                ? "Excellent! Your profile is complete and optimized."
-                : "Fill more profile fields to increase your resume rank."}
-            </p>
-          </Card>
-
-          {/* Performance Summary Cards */}
-          <div className="grid grid-cols-2 gap-4">
-            <Card className="rounded-3xl border border-emerald-100 dark:border-emerald-950/50 bg-gradient-to-br from-emerald-50/50 to-white dark:from-slate-900/40 dark:to-slate-950 p-5 text-center shadow-xs">
-              <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1.5">Coding Perf</p>
-              <div className="text-2xl font-black text-emerald-800 dark:text-emerald-400">{codingPerformancePct ?? 0}%</div>
-            </Card>
-            <Card className="rounded-3xl border border-purple-100 dark:border-purple-950/30 bg-gradient-to-br from-purple-50/50 to-white dark:from-slate-900/40 dark:to-slate-950 p-5 text-center shadow-xs">
-              <p className="text-[9px] font-black text-[#7c3aed] dark:text-purple-400 uppercase tracking-widest mb-1.5">Interview Perf</p>
-              <div className="text-2xl font-black text-purple-800 dark:text-purple-400">{interviewPerformancePct ?? 0}%</div>
-            </Card>
-          </div>
 
           {/* Account Security Change Password */}
           <Card className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/85 bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">

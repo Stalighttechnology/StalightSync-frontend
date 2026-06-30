@@ -28,7 +28,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   useEffect(() => {
     const load = () => {
       const raw = localStorage.getItem('user_data');
-      if (raw) { try { setUser(JSON.parse(raw)); } catch (e) { } }
+      if (raw) { try { setUser(JSON.parse(raw)); } catch (e) {} }
     };
     load();
 
@@ -50,7 +50,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     : (user?.name ? user.name : (user?.username ?? 'User'));
 
   const firstName = String(displayName).split(' ')[0];
-  const initial = String(displayName).charAt(0).toUpperCase();
+  const initial   = String(displayName).charAt(0).toUpperCase();
 
   const getAvatarUrl = () => {
     const pic = user?.profile_picture_url || user?.profilePictureUrl || user?.image;
@@ -75,7 +75,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* ── Mobile Sidebar Backdrop Overlay ── */}
       {isMobileSidebarOpen && (
-        <div
+        <div 
           className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 backdrop-blur-xs lg:hidden transition-opacity duration-300"
           onClick={() => setIsMobileSidebarOpen(false)}
         />

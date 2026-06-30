@@ -255,9 +255,17 @@ export default function StudentJobs() {
             <h2 className="text-3xl font-extrabold tracking-tight text-white">Job Opportunities</h2>
             <p className="text-purple-100/80 text-sm font-medium max-w-xl">Discover and apply to the latest openings curated specifically for your skill set.</p>
           </div>
-          <div className="relative z-10 px-5 py-3 rounded-2xl bg-white/10 dark:bg-purple-950/40 border border-white/20 dark:border-purple-800/30 font-bold text-xs text-white uppercase tracking-wider flex items-center gap-2.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
-            <Briefcase className="w-4 h-4 text-purple-200" />
-            <span>{filtered.length} Active Listings</span>
+          <div className="relative z-10 flex flex-col items-start md:items-end gap-1">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-200/70">
+              Available Now
+            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-4xl font-black text-white leading-none">{filtered.length}</span>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-purple-100 leading-tight">Active</span>
+                <span className="text-sm font-bold text-purple-100 leading-tight">Listings</span>
+              </div>
+            </div>
           </div>
         </div>
 

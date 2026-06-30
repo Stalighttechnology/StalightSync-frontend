@@ -1112,7 +1112,7 @@ export default function CompanyJobs() {
                                 Pause
                               </Button>
                               <Button variant="outline" className="h-8 sm:h-9 gap-1.5 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 font-semibold transition-all px-3 rounded-lg text-xs sm:text-sm" onClick={() => handleJobAction(job, 'close_applications')}>
-                                Close Apps
+                                Close Application
                               </Button>
                             </>
                           )}
@@ -1123,7 +1123,7 @@ export default function CompanyJobs() {
                                 Resume
                               </Button>
                               <Button variant="outline" className="h-8 sm:h-9 gap-1.5 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 font-semibold transition-all px-3 rounded-lg text-xs sm:text-sm" onClick={() => handleJobAction(job, 'close_applications')}>
-                                Close Apps
+                                Close Application
                               </Button>
                             </>
                           )}
@@ -1153,12 +1153,7 @@ export default function CompanyJobs() {
                             </Button>
                           )}
 
-                          <Button
-                            className="h-8 sm:h-9 gap-1.5 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white font-semibold shadow-sm transition-all px-3 sm:px-4 rounded-lg text-xs sm:text-sm"
-                            onClick={() => navigate(`/company/jobs/${job.id}/pipeline`)}
-                          >
-                            <Users className="w-3.5 h-3.5" /> Pipeline
-                          </Button>
+
                         </div>
                       </div>
                     </div>

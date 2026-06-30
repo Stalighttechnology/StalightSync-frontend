@@ -8,6 +8,7 @@ import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, L
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
 const questionCounts = [3, 5, 10, 15]
@@ -199,26 +200,43 @@ export default function MockInterviewPage() {
 
   return (
     <div className="w-full space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full bg-slate-100 hover:bg-slate-200">
-              <ArrowLeft className="w-5 h-5 text-slate-700" />
-            </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900">Mock Interview</h1>
-              <p className="text-slate-500 mt-1">Practice and improve your interviewing skills with AI.</p>
-            </div>
-          </div>
-          <Button onClick={openKeyModal} variant="outline" className="gap-2 rounded-xl">
-            <Key className="w-4 h-4 text-amber-500" /> Manage API Key
+        {/* Header Controls */}
+        <div className="flex justify-end mb-4">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate(-1)}
+            className="gap-1.5 rounded-xl px-5 py-2 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group flex items-center justify-center w-full sm:w-auto"
+          >
+            <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
+            Back
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Header Card */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
+          
+          <div className="relative flex flex-col gap-2 sm:gap-3">
+             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+               Mock Interview
+             </h1>
+             <p className="text-slate-500 text-sm sm:text-base font-medium">
+               Practice and improve your interviewing skills with AI.
+             </p>
+          </div>
+          
+          <div className="relative shrink-0 w-full lg:w-auto">
+            <Button onClick={openKeyModal} className="gap-2 bg-white rounded-xl border border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 shadow-sm transition-all font-bold px-6 py-3 w-full lg:w-auto">
+              <Key className="w-4 h-4 text-amber-500" /> Manage API Key
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           
           {/* Setup Form */}
-          <Card className="lg:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
+          <Card className="xl:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
             <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
               <CardTitle className="text-lg flex items-center gap-2">
                 <Settings className="w-5 h-5 text-[#9333ea]" /> Interview Setup
@@ -232,7 +250,7 @@ export default function MockInterviewPage() {
                   value={role} 
                   onChange={(e) => setRole(e.target.value)} 
                   placeholder="e.g. Frontend Developer" 
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm transition-all" 
+                  className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none" 
                 />
               </div>
               
@@ -243,60 +261,70 @@ export default function MockInterviewPage() {
                   value={skills} 
                   onChange={(e) => setSkills(e.target.value)} 
                   placeholder="e.g. React, Python, System Design" 
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm transition-all" 
+                  className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none" 
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-slate-700">Difficulty</label>
-                  <select 
-                    value={difficulty} 
-                    onChange={(e) => setDifficulty(e.target.value)} 
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
-                  >
-                    {difficulties.map(d => <option key={d} value={d}>{d}</option>)}
-                  </select>
+                  <Select value={difficulty} onValueChange={(val) => setDifficulty(val)}>
+                    <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
+                      <SelectValue placeholder="Select difficulty" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {difficulties.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-slate-700">Questions</label>
-                  <select 
-                    value={noOfQuestions} 
-                    onChange={(e) => setNoOfQuestions(e.target.value === '' ? '' : parseInt(e.target.value))} 
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
-                  >
-                    <option value="" disabled>Select number of questions</option>
-                    {questionCounts.map(c => <option key={c} value={c}>{c} Questions</option>)}
-                  </select>
+                  <Select value={noOfQuestions ? String(noOfQuestions) : ""} onValueChange={(val) => setNoOfQuestions(parseInt(val))}>
+                    <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
+                      <SelectValue placeholder="Select number" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {questionCounts.map(c => <SelectItem key={c} value={String(c)}>{c} Questions</SelectItem>)}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-700">Generation Mode</label>
-                <select 
-                  value={generationMode} 
-                  onChange={(e) => setGenerationMode(e.target.value)} 
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] bg-white text-sm"
-                >
-                  <option value="standard">Standard (Pre-generated)</option>
-                  <option value="dynamic">Dynamic AI (Adapts to answers)</option>
-                </select>
-                <p className="text-xs text-slate-500">Dynamic AI requires evaluating your answer before generating the next question.</p>
+                <Select value={generationMode} onValueChange={(val) => setGenerationMode(val)}>
+                  <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
+                    <SelectValue placeholder="Select mode" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="standard">Standard (Pre-generated)</SelectItem>
+                      <SelectItem value="dynamic">Dynamic AI (Adapts to answers)</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-slate-500 mt-1.5 font-medium">
+                  Dynamic AI requires evaluating your answer before generating the next question.
+                </p>
               </div>
 
               <Button 
                 onClick={handleStart} 
-                className="w-full bg-[#9333ea] hover:bg-[#7e22ce] text-white rounded-xl py-6 mt-4 shadow-md shadow-purple-200 transition-all text-base font-semibold" 
-                disabled={isStarting}
+                disabled={isStarting || !role || !skills || !noOfQuestions}
+                className="w-full h-12 mt-2 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all"
               >
-                {isStarting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
+                {isStarting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
                 {isStarting ? 'Preparing Interview...' : 'Start Mock Interview'}
               </Button>
             </CardContent>
           </Card>
 
           {/* History Table */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2">
             <Card className="shadow-md border-slate-200/60 rounded-2xl h-full">
               <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
                 <CardTitle className="text-lg flex items-center gap-2">

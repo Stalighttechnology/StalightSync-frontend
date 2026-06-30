@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from '@/lib/api'
 import { problemsData } from '@/lib/problems-data'
+import { ChevronLeft, Code2, Target, CheckCircle2, Activity } from 'lucide-react'
 
 interface TopicData {
   name: string
@@ -101,45 +102,54 @@ const CodingPracticePage = () => {
     <div className="w-full min-h-screen bg-[#FFFFFF] font-sans selection:bg-[#9333ea]/20 py-12">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         
+        <div className="flex justify-end mb-4">
+          <Link to="/learn-practice">
+            <Button 
+              variant="outline" 
+              className="rounded-xl px-5 py-2.5 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
+              Back to Menu
+            </Button>
+          </Link>
+        </div>
+
         {/* ================= HEADER ================= */}
-        <div className="bg-[#FFFFFF] rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] mb-12 flex flex-col lg:flex-row gap-8 items-start lg:items-center justify-between">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-8 md:mb-12 flex flex-col lg:flex-row gap-6 md:gap-8 items-start lg:items-center justify-between">
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
           
-          <div className="flex-1 w-full space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2937] tracking-tight">
+          <div className="relative flex-1 w-full space-y-5 md:space-y-7">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-[#9333ea]/10 rounded-xl">
+                  <Code2 className="w-6 h-6 text-[#9333ea]" />
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                   Coding Practice
                 </h1>
-                <p className="text-[#6B7280] text-base mt-2 font-medium">
-                  Master algorithms and data structures through structured practice.
-                </p>
               </div>
-              <Link to="/learn-practice">
-                <Button 
-                  variant="outline" 
-                  className="rounded-xl px-5 py-2 bg-[#FFFFFF] border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#1F2937] transition-all shadow-sm"
-                >
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
-                  Back to Menu
-                </Button>
-              </Link>
+              <p className="text-slate-500 text-base font-medium ml-[52px]">
+                Master algorithms and data structures through structured practice.
+              </p>
             </div>
 
             {/* Main Progress Bar inside Header */}
-            <div className="max-w-2xl bg-[#FFFFFF] p-6 rounded-xl border border-[#E5E7EB] shadow-sm">
+            <div className="max-w-2xl bg-white/80 backdrop-blur-sm p-6 rounded-xl border border-white shadow-sm ml-0 sm:ml-[52px]">
               <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-[#1F2937] uppercase tracking-wider">
-                  Overall Progress
-                </span>
-                <span className="text-xl font-bold text-[#9333ea]">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#9333ea]" />
+                  <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                    Overall Progress
+                  </span>
+                </div>
+                <span className="text-xl font-black text-[#9333ea]">
                   {overallProgress}%
                 </span>
               </div>
-              <div className="w-full bg-[#F5F6FA] rounded-full h-3 overflow-hidden border border-[#E5E7EB]">
+              <div className="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden shadow-inner">
                 <div
-                  className="h-full bg-[#9333ea] rounded-full transition-all duration-1000 ease-out"
+                  className="h-full bg-gradient-to-r from-purple-500 to-[#9333ea] rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(147,51,234,0.3)]"
                   style={{ width: `${overallProgress}%` }}
                 />
               </div>
@@ -147,25 +157,23 @@ const CodingPracticePage = () => {
           </div>
 
           {/* Stats Grid */}
-          <div className="flex gap-4 w-full lg:w-auto">
-            {[
-              { label: 'Solved', value: totalSolved },
-              { label: 'Total', value: totalProblems }
-            ].map((item, i) => (
-              <div key={i} className="flex-1 lg:flex-none min-w-[140px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl p-6 shadow-sm flex flex-col items-center justify-center">
-                <p className="text-4xl font-extrabold text-[#1F2937] mb-2">
-                  {item.value}
-                </p>
-                <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-center">
-                  {item.label}
-                </p>
-              </div>
-            ))}
+          <div className="flex gap-6 sm:gap-8 bg-white/80 backdrop-blur-sm border border-white shadow-sm rounded-2xl p-6 ml-0 lg:ml-auto">
+            <div className="flex flex-col items-center justify-center min-w-[70px]">
+              <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalSolved}</p>
+              <p className="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-widest mt-1">Solved</p>
+            </div>
+            
+            <div className="w-px bg-slate-200" />
+            
+            <div className="flex flex-col items-center justify-center min-w-[70px]">
+              <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalProblems}</p>
+              <p className="text-[10px] sm:text-xs font-bold text-[#9333ea] uppercase tracking-widest mt-1">Total</p>
+            </div>
           </div>
         </div>
 
         {/* ================= TOPICS GRID ================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
 
           {codingTopics.map((topic, index) => {
             const percentage = topic.total > 0 ? Math.round((topic.solved / topic.total) * 100) : 0
@@ -218,14 +226,9 @@ const CodingPracticePage = () => {
 
                   <Button
                     onClick={() => handlePracticeClick(topic.name)}
-                    className="w-full py-6 rounded-xl font-bold text-white bg-[#9333ea] hover:bg-[#9147e0] active:bg-[#7e22ce] focus:outline-none focus:ring-2 focus:ring-[#9333ea] focus:ring-offset-2 transition-all shadow-sm relative overflow-hidden"
+                    className="w-full py-4 md:py-5 lg:py-6 rounded-xl font-bold text-white bg-[#9333ea] hover:bg-[#9147e0] active:bg-[#7e22ce] focus:outline-none focus:ring-2 focus:ring-[#9333ea] focus:ring-offset-2 transition-all shadow-sm text-sm md:text-base"
                   >
-                    <span className="group-hover:opacity-0 transition-opacity duration-200 absolute inset-0 flex items-center justify-center text-white">
-                      {isCompleted ? 'Review Problems' : isStarted ? 'Continue Practice' : 'Start Practice'}
-                    </span>
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute inset-0 flex items-center justify-center text-white">
-                      {isCompleted ? 'Review Again' : 'Practice Now'}
-                    </span>
+                    {isCompleted ? 'Review Problems' : isStarted ? 'Continue Practice' : 'Start Practice'}
                   </Button>
                 </CardContent>
               </Card>

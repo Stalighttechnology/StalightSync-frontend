@@ -120,7 +120,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         </Button>
       ),
       cell: ({ row }) => (
-        <div className="font-semibold text-slate-800 dark:text-slate-200 capitalize max-w-[240px] truncate">
+        <div className="font-semibold text-slate-800 dark:text-slate-200 capitalize max-w-[110px] md:max-w-[160px] lg:max-w-[200px] xl:max-w-[240px] truncate">
           {row.getValue("name")}
         </div>
       ),
@@ -250,14 +250,14 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         </div>
       ) : (
         <>
-          {/* Desktop/Laptop Table view */}
-          <div className="hidden xl:block overflow-x-auto w-full">
+          {/* Table view - shown at md (768px tablet)+ */}
+          <div className="hidden md:block overflow-x-auto w-full">
             <Table>
               <TableHeader className="bg-slate-50/75 dark:bg-slate-900/40">
                 {table.getHeaderGroups().map((hg) => (
                   <TableRow key={hg.id} className="border-b border-slate-200/60 dark:border-slate-800/80">
                     {hg.headers.map((h) => (
-                      <TableHead key={h.id} className="px-6 py-4 text-xs tracking-wider uppercase">
+                      <TableHead key={h.id} className="px-2 md:px-3 lg:px-5 xl:px-6 py-3 text-xs tracking-wider uppercase whitespace-nowrap">
                         {flexRender(h.column.columnDef.header, h.getContext())}
                       </TableHead>
                     ))}
@@ -272,7 +272,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                       className="border-b border-slate-150/50 dark:border-slate-850/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="px-6 py-4">
+                        <TableCell key={cell.id} className="px-2 md:px-3 lg:px-5 xl:px-6 py-2.5 lg:py-3 xl:py-4">
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
@@ -292,8 +292,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
             </Table>
           </div>
 
-          {/* Tablet & Mobile Card list view */}
-          <div className="xl:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
+          {/* Mobile-only Card list view - only below 768px */}
+          <div className="md:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60 w-full">
             {filteredData.length > 0 ? (
               filteredData.map((item) => {
                 const fbStr = item.feedBack;
