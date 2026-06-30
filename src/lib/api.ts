@@ -142,6 +142,8 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
         } else {
           retryOptions.body = options.body;
         }
+
+        const retryRes = await fetch(fullUrl, {
           ...retryOptions,
           credentials: 'include',
           headers: retryOptions.headers,
