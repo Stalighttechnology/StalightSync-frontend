@@ -37,8 +37,8 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
     const completionPercentage = props.completionPercentage ?? 0;
     
     return (
-      <div className='flex gap-6 flex-col items-center lg:items-start px-4 lg:px-0 w-full mb-6 lg:mb-8'>
-        <div className='flex w-full items-center lg:flex-row flex-col gap-6 lg:items-start justify-between mt-1'>
+      <div className='flex gap-6 flex-col items-center xl:items-start px-4 xl:px-0 w-full mb-6 xl:mb-8'>
+        <div className='flex w-full items-center xl:flex-row flex-col gap-6 xl:items-start justify-between mt-1'>
             <div className="flex justify-between items-center flex-col sm:flex-row gap-2">
                 <div className="flex z-10 gap-3 w-full flex-row sm:flex-col justify-between items-center sm:items-start">
                     <h1 className='text-gray-900 dark:text-white font-bold text-xl'>Interview Progress</h1>
@@ -896,7 +896,7 @@ const Dashboard = () => {
     <>
       <Suspense fallback={<Loader />}>
         {/* Mobile & Desktop/Laptop view */}
-        <div className='md:hidden lg:flex lg:flex-col gap-8 w-full py-2 px-4 sm:px-6 lg:px-8'>
+        <div className='md:hidden xl:flex xl:flex-col gap-8 w-full py-2 px-4 sm:px-6 xl:px-8'>
           <DashboardTabHeader 
             completedInterViews={completedInterViews} 
             totalInterViews={totalInterViews} 
@@ -905,7 +905,7 @@ const Dashboard = () => {
             completionPercentage={completionPercentage}
           />
 
-          <div className='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 xl:grid-cols-3 gap-6'>
             <InterviewProgressChart 
               completedInterviews={completedInterViews}
               inProgressInterviews={inProgressInterViews} 
@@ -980,7 +980,7 @@ const Dashboard = () => {
             <Streak days={365} />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
               {/* Skills Tips */}
               {weakestSkills.length > 0 && (
                   <Card className="p-6 rounded-2xl bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/30">
@@ -1000,8 +1000,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Tablet View (768px–1024px) */}
-        <div className="hidden md:grid lg:hidden grid-cols-2 gap-6 w-full py-2 px-4 sm:px-6">
+        {/* Tablet View (768px–1280px) */}
+        <div className="hidden md:grid xl:hidden grid-cols-2 gap-6 w-full py-2 px-4 sm:px-6">
           {/* Row 1 */}
           <Card className="col-span-2 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
             <div className="flex flex-col gap-5">

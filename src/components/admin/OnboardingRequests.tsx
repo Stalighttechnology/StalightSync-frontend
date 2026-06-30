@@ -110,7 +110,7 @@ const OnboardingRequests: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {[
           { label: "All Requests", value: counts.all, color: "text-blue-600", bg: "bg-blue-100 dark:bg-blue-900" },
           { label: "Pending", value: counts.pending, color: "text-yellow-600", bg: "bg-yellow-100 dark:bg-yellow-900" },
@@ -118,15 +118,15 @@ const OnboardingRequests: React.FC = () => {
           { label: "Paused", value: counts.paused, color: "text-orange-600", bg: "bg-orange-100 dark:bg-orange-900" },
           { label: "Rejected", value: counts.rejected, color: "text-red-600", bg: "bg-red-100 dark:bg-red-900" },
         ].map(({ label, value, color, bg }) => (
-          <Card key={label}>
+          <Card key={label} className="col-span-1">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className={`p-2 ${bg} rounded-lg`}>
+                <div className={`p-2 ${bg} rounded-lg shrink-0`}>
                   <Building2 className={`w-5 h-5 ${color}`} />
                 </div>
-                <div>
-                  <p className="text-sm text-gray-500">{label}</p>
-                  <p className="text-xl font-bold text-gray-900 dark:text-white">{loading ? "–" : value}</p>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-gray-500 truncate">{label}</p>
+                  <p className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">{loading ? "–" : value}</p>
                 </div>
               </div>
             </CardContent>
@@ -143,20 +143,20 @@ const OnboardingRequests: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4">
-            <div className="flex-1">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1 w-full">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by company name or email..."
-                  className="pl-9"
+                  className="pl-9 w-full"
                 />
               </div>
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full sm:w-48">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>

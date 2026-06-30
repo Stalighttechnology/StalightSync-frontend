@@ -109,10 +109,22 @@ export default function Streak({ days = 365 }: StreakProps) {
     return colDates
   })
 
-  // month for each week column (e.g., 'JAN', 'FEB')
+  // month for each week column (e.g., 'JAN', 'FEB') using majority month of days in that week
   const colMonths: string[] = weekCols.map((col) => {
-    const first = col.find(d => d.getTime() <= startOfDay(new Date()).getTime()) || col[0]
-    return first.toLocaleString(undefined, { month: 'short' }).toUpperCase()
+    const monthCounts: Record<string, number> = {}
+    for (const d of col) {
+      const m = d.toLocaleString(undefined, { month: 'short' }).toUpperCase()
+      monthCounts[m] = (monthCounts[m] || 0) + 1
+    }
+    let majorityMonth = col[0].toLocaleString(undefined, { month: 'short' }).toUpperCase()
+    let maxCount = 0
+    for (const [m, count] of Object.entries(monthCounts)) {
+      if (count > maxCount) {
+        maxCount = count
+        majorityMonth = m
+      }
+    }
+    return majorityMonth
   })
 
   // compress consecutive columns into month label spans: [{name, span}]
@@ -209,52 +221,81 @@ export default function Streak({ days = 365 }: StreakProps) {
         <div className="text-xs text-gray-500">Current: {currentStreak} • Max: {longestStreak}</div>
       </div>
 
-        <div className="flex gap-4">
-        <div ref={weekdayRef} className="hidden md:flex flex-col items-start pr-2">
-          {weekdayLabels.map((l) => (
-            <div key={l} className="text-xs text-gray-400 h-6 leading-6">{l}</div>
+      <div className="flex gap-4">
+        {/* Weekday labels aligned mathematically to the grid cells */}
+        <div 
+          ref={weekdayRef} 
+          className="hidden md:flex flex-col justify-between select-none"
+          style={{ height: (colWidth || 12) * 7 + 6 * 6 }}
+        >
+          {weekdayLabels.map((l, idx) => (
+            <div 
+              key={l} 
+              style={{ 
+                height: colWidth || 12, 
+                lineHeight: `${colWidth || 12}px`,
+                marginBottom: idx < 6 ? 6 : 0
+              }} 
+              className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase flex items-center"
+            >
+              {l}
+            </div>
           ))}
         </div>
 
-        <div className="relative overflow-x-auto">
+        <div className="relative overflow-x-auto w-full no-scrollbar">
           {/* month labels + grid in the same scroll area so they align */}
-          <div style={{ width: contentWidth ? `${contentWidth}px` : 'auto' }}>
-            <div style={{ display: 'flex', paddingLeft: 0 }} className="mb-1">
-              {monthLabels.map((m, idx) => (
-                <div
-                  key={`m-${idx}`}
-                  style={{ width: (colWidth || 10) * m.span + Math.max(0, (m.span - 1) * 4), textAlign: 'center' }}
-                  className="text-[12px] text-gray-500 mr-0 font-medium tracking-wider"
-                >
-                  {m.name}
-                </div>
-              ))}
+          <div style={{ width: contentWidth ? `${contentWidth}px` : 'auto' }} className="pt-1">
+            
+            {/* Month Labels Row aligned to columns */}
+            <div style={{ display: 'flex', paddingLeft: 0, gap: 6 }} className="mb-2 h-5 relative select-none">
+              {(() => {
+                let lastRenderedColIndex = -999;
+                return weekCols.map((col, ci) => {
+                  const isNewMonth = ci === 0 || colMonths[ci] !== colMonths[ci - 1]
+                  const showLabel = isNewMonth && (ci - lastRenderedColIndex >= 3)
+                  if (showLabel) {
+                    lastRenderedColIndex = ci
+                  }
+                  const cellSize = colWidth || 12
+                  return (
+                    <div key={`ml-${ci}`} style={{ width: cellSize }} className="relative flex-shrink-0">
+                      {showLabel && (
+                        <span className="absolute left-0 top-0 text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                          {colMonths[ci]}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })
+              })()}
             </div>
 
-            <div style={{ display: 'flex', paddingLeft: 0 }}>
+            {/* Grid Columns */}
+            <div style={{ display: 'flex', paddingLeft: 0, gap: 6 }}>
               {weekCols.map((col, ci) => (
-                <div key={`col-${ci}`} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginRight: 6 }}>
-                {col.map((d, ri) => {
-                  const key = isoDate(d)
-                  const c = counts[key] || 0
-                  const isFuture = d.getTime() > startOfDay(new Date()).getTime()
-                  const baseStyle = colorStyleForCount(c)
-                  const cellSize = colWidth || 12
-                  const isHoverCell = hover?.date === key
-                  const hoverStyle = isHoverCell ? { transform: 'scale(1.12)', boxShadow: '0 4px 10px rgba(0,0,0,0.12)' } : {}
-                  return (
-                    <div
-                      key={key}
-                      onMouseEnter={(e) => setHover({ x: (e as any).clientX, y: (e as any).clientY, date: key, count: c })}
-                      onMouseLeave={() => setHover(null)}
-                      onClick={() => !isFuture && openDayModal(key)}
-                      className={`rounded-md transition-transform duration-150 ease-in-out`}
-                      style={{ width: cellSize, height: cellSize, ...baseStyle, opacity: isFuture ? 0.3 : 1, cursor: isFuture ? 'default' : 'pointer', ...hoverStyle }}
-                    />
-                  )
-                })}
-              </div>
-            ))}
+                <div key={`col-${ci}`} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {col.map((d, ri) => {
+                    const key = isoDate(d)
+                    const c = counts[key] || 0
+                    const isFuture = d.getTime() > startOfDay(new Date()).getTime()
+                    const baseStyle = colorStyleForCount(c)
+                    const cellSize = colWidth || 12
+                    const isHoverCell = hover?.date === key
+                    const hoverStyle = isHoverCell ? { transform: 'scale(1.15)', boxShadow: '0 4px 10px rgba(0,0,0,0.12)' } : {}
+                    return (
+                      <div
+                        key={key}
+                        onMouseEnter={(e) => setHover({ x: (e as any).clientX, y: (e as any).clientY, date: key, count: c })}
+                        onMouseLeave={() => setHover(null)}
+                        onClick={() => !isFuture && openDayModal(key)}
+                        className={`rounded-md transition-transform duration-150 ease-in-out`}
+                        style={{ width: cellSize, height: cellSize, ...baseStyle, opacity: isFuture ? 0.35 : 1, cursor: isFuture ? 'default' : 'pointer', ...hoverStyle }}
+                      />
+                    )
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
