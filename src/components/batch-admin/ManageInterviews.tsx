@@ -10,6 +10,7 @@ import ConfirmationDialog from '@/components/ui/confirmation-dialog'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -1769,33 +1770,19 @@ const ManageInterviewsTab = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="interview-start-date" className="text-xs font-bold text-slate-500">Start Date & Time</Label>
-                      {(() => {
-                        return (
-                          <Input
-                            id="interview-start-date"
-                            type="datetime-local"
-                            value={editDialog.startDate}
-                            onChange={(e) => setEditDialog((current) => ({ ...current, startDate: e.target.value }))}
-                            className="h-10 rounded-xl"
-                          />
-                        )
-                      })()}
+                      <Label htmlFor="interview-start-date" className="text-xs font-bold text-slate-500">Start Date &amp; Time</Label>
+                      <DateTimePicker
+                        value={editDialog.startDate}
+                        onChange={(val) => setEditDialog((current) => ({ ...current, startDate: val }))}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="interview-end-date" className="text-xs font-bold text-slate-500">End Date & Time *</Label>
-                      {(() => {
-                        return (
-                          <Input
-                            id="interview-end-date"
-                            type="datetime-local"
-                            value={editDialog.endDate}
-                            min={editDialog.startDate}
-                            onChange={(e) => setEditDialog((current) => ({ ...current, endDate: e.target.value }))}
-                            className="h-10 rounded-xl"
-                          />
-                        )
-                      })()}
+                      <Label htmlFor="interview-end-date" className="text-xs font-bold text-slate-500">End Date &amp; Time *</Label>
+                      <DateTimePicker
+                        value={editDialog.endDate}
+                        min={editDialog.startDate}
+                        onChange={(val) => setEditDialog((current) => ({ ...current, endDate: val }))}
+                      />
                     </div>
                   </div>
                   

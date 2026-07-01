@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-time-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -265,13 +266,10 @@ function InterviewDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-xs font-bold text-[#4B5563] uppercase tracking-wider">Date *</Label>
-              <Input
-                type="date"
-                required
+              <DatePicker
                 min={new Date().toISOString().split("T")[0]}
                 value={form.date}
-                onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
-                className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm"
+                onChange={(val) => setForm((p) => ({ ...p, date: val }))}
               />
             </div>
             <div className="space-y-2">
@@ -1059,7 +1057,7 @@ export default function CompanyJobs() {
                           {/* Pipeline Metrics */}
                           <div className="flex flex-wrap items-center gap-2 my-2.5">
                             {[
-                              { label: "Apps", value: job.applicant_count || 0, color: "text-blue-600 dark:text-blue-400" },
+                              { label: "Applications", value: job.applicant_count || 0, color: "text-blue-600 dark:text-blue-400" },
                               { label: "Shortlisted", value: job.shortlisted_count || 0, color: "text-amber-600 dark:text-amber-400" },
                               { label: "Selected", value: job.selected_count || 0, color: "text-emerald-600 dark:text-emerald-400" },
                             ].map(({ label, value: v, color }) => (
@@ -1263,7 +1261,12 @@ export default function CompanyJobs() {
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Application Deadline</Label>
-                <Input type="date" disabled={repostJobId !== null} min={new Date().toISOString().split("T")[0]} value={jobForm.deadline} onChange={(e) => updateJobForm("deadline", e.target.value)} className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
+                <DatePicker
+                  disabled={repostJobId !== null}
+                  min={new Date().toISOString().split("T")[0]}
+                  value={jobForm.deadline}
+                  onChange={(val) => updateJobForm("deadline", val)}
+                />
               </div>
               <div className="space-y-2 md:col-span-2">
                 <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Required Skills *</Label>

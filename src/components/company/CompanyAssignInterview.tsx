@@ -309,7 +309,7 @@ const CompanyAssignInterview = () => {
                               <span className="truncate">{role.title}</span>
                               {role.applicant_count !== undefined && (
                                 <span className={`text-[11px] py-0.5 px-2 rounded-full font-medium shrink-0 bg-slate-100 text-slate-600`}>
-                                  {role.applicant_count} apps
+                                  {role.applicant_count} applications
                                 </span>
                               )}
                             </div>

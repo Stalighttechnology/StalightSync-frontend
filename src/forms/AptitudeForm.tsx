@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List, Trash2 } from 'lucide-react'
 import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -574,8 +575,11 @@ const AptitudeInterviewForm = () => {
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
                 <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> Start Date &amp; Time
               </label>
-              <input type="datetime-local" value={startDate} min={minDateTime} onChange={e => setStartDate(e.target.value)} 
-                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]" />
+              <DateTimePicker
+                value={startDate}
+                min={minDateTime}
+                onChange={setStartDate}
+              />
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Leave blank for no scheduled start</p>
             </div>
 
@@ -584,8 +588,11 @@ const AptitudeInterviewForm = () => {
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
                 <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> End Date &amp; Time
               </label>
-              <input type="datetime-local" value={endDate} min={startDate || minDateTime} onChange={e => setEndDate(e.target.value)} 
-                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]" />
+              <DateTimePicker
+                value={endDate}
+                min={startDate || minDateTime}
+                onChange={setEndDate}
+              />
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Deadline by which students must finish</p>
             </div>
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
 import { authenticatedFetch } from '@/lib/api'
@@ -541,8 +542,12 @@ const CodingInterviewForm = () => {
             {/* Start Date */}
             <div>
               <FieldLabel icon={<Calendar className="w-3 h-3" />}>Start Date &amp; Time</FieldLabel>
-              <SI type="datetime-local" value={startDate} min={minDT}
-                onChange={e => setStartDate(e.target.value)} err={!!errors.startDate} />
+              <DateTimePicker
+                value={startDate}
+                min={minDT}
+                onChange={setStartDate}
+                hasError={!!errors.startDate}
+              />
               <FieldError msg={errors.startDate} />
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Leave blank for no scheduled start</p>
             </div>
@@ -550,8 +555,12 @@ const CodingInterviewForm = () => {
             {/* End Date */}
             <div>
               <FieldLabel icon={<Calendar className="w-3 h-3" />}>End Date &amp; Time</FieldLabel>
-              <SI type="datetime-local" value={endDate} min={startDate || minDT}
-                onChange={e => setEndDate(e.target.value)} err={!!errors.endDate} />
+              <DateTimePicker
+                value={endDate}
+                min={startDate || minDT}
+                onChange={setEndDate}
+                hasError={!!errors.endDate}
+              />
               <FieldError msg={errors.endDate} />
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Deadline by which students must finish</p>
             </div>

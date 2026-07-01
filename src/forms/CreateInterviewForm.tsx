@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import Loader from '@/components/ui/loader'
 import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
@@ -537,11 +538,10 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
             hint="Leave blank for no scheduled start"
             error={errors.startDate}
           >
-            <StyledInput
-              type="datetime-local"
+            <DateTimePicker
               value={startDate}
               min={minDateTime}
-              onChange={e => setStartDate(e.target.value)}
+              onChange={setStartDate}
               hasError={!!errors.startDate}
             />
           </Field>
@@ -553,11 +553,10 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
             hint="Deadline by which students must finish"
             error={errors.endDate}
           >
-            <StyledInput
-              type="datetime-local"
+            <DateTimePicker
               value={endDate}
               min={startDate || minDateTime}
-              onChange={e => setEndDate(e.target.value)}
+              onChange={setEndDate}
               hasError={!!errors.endDate}
             />
           </Field>

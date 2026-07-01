@@ -682,7 +682,7 @@ export default function StudentJobs() {
                   <Button
                     type="submit"
                     disabled={applying}
-                    className="h-11 rounded-xl text-sm font-bold bg-purple-650 hover:bg-purple-700 text-white hover:text-white dark:bg-purple-600 dark:hover:bg-purple-700 shadow-sm px-6 border border-transparent flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                    className="h-11 rounded-xl text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white hover:text-white dark:bg-purple-600 dark:hover:bg-purple-700 shadow-sm px-6 border border-transparent flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
                     {applying ? (
                       <><Loader2 className="w-4 h-4 animate-spin" /> Submitting</>
