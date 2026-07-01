@@ -275,10 +275,10 @@ const AdminDashboardTab = () => {
           value={stats.totalInterviews}
           subtext="Assigned candidates"
           icon={<Users className="w-5 h-5" />}
-          accentFrom="#3b82f6"
-          accentTo="#6366f1"
-          iconBg="rgba(59,130,246,0.10)"
-          iconColor="#3b82f6"
+          accentFrom="#7c3aed"
+          accentTo="#8b5cf6"
+          iconBg="rgba(124,58,237,0.10)"
+          iconColor="#7c3aed"
         />
 
         <StatCard
@@ -297,16 +297,16 @@ const AdminDashboardTab = () => {
           value={batches.length}
           subtext={
             <span>
-              <span className="text-emerald-500 font-bold">{batchesWithAdmins} with admin</span>
+              <span className="text-[#9333ea] dark:text-purple-400 font-bold">{batchesWithAdmins} with admin</span>
               <span className="text-slate-300 dark:text-slate-600 mx-1">·</span>
               <span className="text-amber-500 font-bold">{batchesWithout} pending</span>
             </span>
           }
           icon={<GraduationCap className="w-5 h-5" />}
-          accentFrom="#9333ea"
-          accentTo="#7e22ce"
-          iconBg="rgba(147,51,234,0.10)"
-          iconColor="#9333ea"
+          accentFrom="#4f46e5"
+          accentTo="#6366f1"
+          iconBg="rgba(79,70,229,0.10)"
+          iconColor="#4f46e5"
         />
 
         <StatCard
@@ -319,10 +319,10 @@ const AdminDashboardTab = () => {
           }
           subtext="Interviews completed"
           icon={<TrendingUp className="w-5 h-5" />}
-          accentFrom="#22c55e"
-          accentTo="#16a34a"
-          iconBg="rgba(34,197,94,0.10)"
-          iconColor="#22c55e"
+          accentFrom="#6d28d9"
+          accentTo="#7c3aed"
+          iconBg="rgba(109,40,217,0.10)"
+          iconColor="#6d28d9"
         />
       </div>
 
@@ -333,10 +333,10 @@ const AdminDashboardTab = () => {
           value={stats.totalAiInterviews}
           subtext="Assigned voice assessments"
           icon={<LayoutDashboard className="w-5 h-5" />}
-          accentFrom="#ec4899"
-          accentTo="#f43f5e"
-          iconBg="rgba(236,72,153,0.10)"
-          iconColor="#ec4899"
+          accentFrom="#7c3aed"
+          accentTo="#8b5cf6"
+          iconBg="rgba(124,58,237,0.10)"
+          iconColor="#7c3aed"
         />
 
         <StatCard
@@ -344,10 +344,10 @@ const AdminDashboardTab = () => {
           value={stats.completedAiInterviews}
           subtext="Processed by Gemini"
           icon={<ShieldCheck className="w-5 h-5" />}
-          accentFrom="#06b6d4"
-          accentTo="#0ea5e9"
-          iconBg="rgba(6,182,212,0.10)"
-          iconColor="#06b6d4"
+          accentFrom="#9333ea"
+          accentTo="#a855f7"
+          iconBg="rgba(147,51,234,0.10)"
+          iconColor="#9333ea"
         />
 
         <StatCard
@@ -360,10 +360,10 @@ const AdminDashboardTab = () => {
           }
           subtext="Overall AI performance"
           icon={<TrendingUp className="w-5 h-5" />}
-          accentFrom="#f59e0b"
-          accentTo="#eab308"
-          iconBg="rgba(245,158,11,0.10)"
-          iconColor="#f59e0b"
+          accentFrom="#4f46e5"
+          accentTo="#6366f1"
+          iconBg="rgba(79,70,229,0.10)"
+          iconColor="#4f46e5"
         />
       </div>
 

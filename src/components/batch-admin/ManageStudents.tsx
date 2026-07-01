@@ -71,7 +71,13 @@ const ManageStudentsTab = () => {
   const [totalPages, setTotalPages] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const [managedBatches, setManagedBatches] = useState<ManagedBatch[]>([])
-  const [selectedBatchId, setSelectedBatchId] = useState('')
+  const [selectedBatchId, setSelectedBatchId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('batch_id') || '';
+    }
+    return '';
+  })
   const pageSize = 10
   const [newStudent, setNewStudent] = useState({
     firstName: '',
@@ -132,6 +138,17 @@ const ManageStudentsTab = () => {
       batch: normalizedBatch,
     }
   }
+
+  // Sync selectedBatchId with URL param changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const bId = params.get('batch_id');
+      if (bId) {
+        setSelectedBatchId(bId);
+      }
+    }
+  }, [window.location.search]);
 
   // Reset to page 1 when debounced search term changes
   useEffect(() => {

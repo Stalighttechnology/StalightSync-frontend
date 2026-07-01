@@ -303,29 +303,30 @@ const BatchAdminRecruitment: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA] dark:bg-gray-950 font-sans antialiased pb-16">
-      <div className="w-full py-8 px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="w-full space-y-8 pb-16">
 
-        {/* Header */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-[#1F2937] dark:text-white tracking-tight">Batch Recruitment Dashboard</h1>
-            <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
-              {isViewingAllBatches
-                ? `Monitor job opportunities and applications across ${batches.length} batch(es)`
-                : `Recruitment for ${batch?.name}`}
-            </p>
-          </div>
+      {/* Header Banner */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
+        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Batch Recruitment Dashboard</h1>
+          <p className="text-purple-100/90 text-sm font-medium">
+            {isViewingAllBatches
+              ? `Monitor job opportunities and applications across ${batches.length} batch(es)`
+              : `Recruitment for ${batch?.name}`}
+          </p>
+        </div>
 
-          {/* Batch Selector */}
+        {/* Batch Selector */}
+        <div className="relative z-10 w-full md:w-auto">
           <Select
             value={selectedBatchId?.toString() ?? 'all'}
             onValueChange={(value) => setSelectedBatchId(value === 'all' ? null : Number(value))}
           >
-            <SelectTrigger className="w-full md:w-[260px] h-10 bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 shadow-sm text-sm font-medium">
+            <SelectTrigger className="w-full md:w-[240px] h-10 bg-white hover:bg-purple-50/50 text-slate-800 border-none rounded-xl text-sm font-bold shadow-md transition-all">
               <SelectValue placeholder="All batches" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-xl border-slate-100">
               <SelectItem value="all">All Batches</SelectItem>
               {batches.map(batch => (
                 <SelectItem key={batch.id} value={batch.id.toString()}>
@@ -335,251 +336,263 @@ const BatchAdminRecruitment: React.FC = () => {
             </SelectContent>
           </Select>
         </div>
+      </div>
 
-        {/* Stats Cards */}
-        <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
-          {[
-            { title: "Total Students", value: displayedStats.total_students, subtitle: isViewingAllBatches ? 'Across all batches' : 'In batch', icon: Users },
-            { title: "Available Jobs", value: displayedStats.total_jobs, subtitle: 'Active opportunities', icon: Briefcase },
-            { title: "Applications", value: displayedStats.total_applications, subtitle: 'Total submitted', icon: FileText },
-            { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, subtitle: 'Students placed', icon: TrendingUp },
-          ].map((stat, idx) => (
-            <Card key={idx} className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="p-2 rounded-lg bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 flex-shrink-0 min-w-[80px] min-h-[80px] flex items-center justify-center">
-                  <stat.icon className="h-8 w-8 text-[#6C3EF4] dark:text-[#8D6BFF]" strokeWidth={2} />
-                </div>
-                <div>
-                  <p className="text-[11px] font-medium text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">{stat.title}</p>
-                  <p className="text-2xl font-semibold text-[#1F2937] dark:text-white mt-0.5">{stat.value}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Controls Bar */}
-        <div className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm flex flex-col">
-          <div className="p-5 border-b border-[#E5E7EB] dark:border-gray-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-[#1F2937] dark:text-white">Jobs & Applications</h2>
-              <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-0.5">Filter and manage recruitment data</p>
-            </div>
-            <Button onClick={exportApplications} variant="outline" className="h-9 gap-2 border-[#E5E7EB] text-[#1F2937] dark:border-gray-700 dark:text-white hover:bg-[#F5F6FA] dark:hover:bg-gray-800">
-              <Download className="h-4 w-4 text-[#6B7280]" />
-              Export CSV
-            </Button>
-          </div>
-          <div className="p-5 flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
-              <Input
-                placeholder="Search jobs or students..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-10 rounded-lg border-[#E5E7EB] dark:border-gray-800 bg-[#FFFFFF] dark:bg-gray-900 focus-visible:ring-[#6C3EF4] shadow-sm text-sm"
-              />
-            </div>
-            <Select value={selectedJobId?.toString() || 'all'} onValueChange={(val) => setSelectedJobId(val === 'all' ? null : Number(val))}>
-              <SelectTrigger className="w-full md:w-[220px] h-10 rounded-lg border-[#E5E7EB] dark:border-gray-800 text-sm">
-                <SelectValue placeholder="All jobs" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All jobs</SelectItem>
-                {displayedJobs.map(job => (
-                  <SelectItem key={job.id} value={job.id.toString()}>
-                    {job.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-[180px] h-10 rounded-lg border-[#E5E7EB] dark:border-gray-800 text-sm">
-                <SelectValue placeholder="All statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="applied">Applied</SelectItem>
-                <SelectItem value="shortlisted">Shortlisted</SelectItem>
-                <SelectItem value="selected">Selected</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {/* Split Grid - Changed items-start to items-stretch so both panels have equal height */}
-        <div className="grid gap-6 lg:grid-cols-2 items-stretch min-h-[600px]">
-
-          {/* Jobs Panel */}
-          {/* Added h-full to the wrapper so it stretches fully */}
-          <div className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm flex flex-col overflow-hidden h-full">
-            <div className="p-5 border-b border-[#E5E7EB] dark:border-gray-800 bg-[#F9FAFB] dark:bg-gray-800/50 flex justify-between items-center">
-              <h3 className="font-semibold text-[#1F2937] dark:text-white">Available Jobs</h3>
-              <Badge variant="outline" className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-700 text-[#6B7280] font-medium">
-                {filteredJobs.length} total
-              </Badge>
-            </div>
-            {/* Added flex-1 to the inner container */}
-            <div className="p-5 flex-1 bg-[#F5F6FA]/50 dark:bg-gray-950/50 flex flex-col space-y-4">
-              {paginatedJobs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
-                  <Briefcase className="h-10 w-10 text-[#6B7280]/40 mb-3" />
-                  <p className="text-sm font-medium text-[#1F2937] dark:text-white">No jobs found</p>
-                  <p className="text-xs text-[#6B7280] mt-1">Adjust your filters to see more results.</p>
-                </div>
-              ) : (
-                paginatedJobs.map(job => {
-                  const jobStats = getJobStats(job.id);
-                  return (
-                    <div key={job.id} className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                      <div className="flex gap-4">
-                        {job.company_logo_url ? (
-                          <img
-                            src={job.company_logo_url}
-                            alt={job.company_name}
-                            className="w-12 h-12 rounded-lg border border-[#E5E7EB] dark:border-gray-800 object-contain flex-shrink-0 bg-white"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 rounded-lg bg-[#F5F6FA] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="h-5 w-5 text-[#6B7280]" />
-                          </div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-[#1F2937] dark:text-white text-base truncate">{job.title}</h4>
-                          <p className="text-sm text-[#6B7280] dark:text-gray-400 truncate mt-0.5">{job.company_name}</p>
-
-                          <div className="flex flex-wrap gap-2 mt-3">
-                            <Badge variant="outline" className="bg-transparent border-[#E5E7EB] dark:border-gray-700 text-[#6B7280] dark:text-gray-400 font-medium text-[11px] px-2 py-0.5">
-                              <MapPin className="h-3 w-3 mr-1 text-[#6B7280]" />
-                              {job.location}
-                            </Badge>
-                            <Badge className="bg-[#6C3EF4]/10 hover:bg-[#6C3EF4]/20 text-[#6C3EF4] dark:bg-[#6C3EF4]/20 dark:text-[#8D6BFF] border-transparent font-medium text-[11px] px-2 py-0.5">
-                              ₹{job.package} {String(job.package).includes('LPA') ? '' : 'LPA'}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Application Stats Inline Grid */}
-                      <div className="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-[#E5E7EB] dark:border-gray-800">
-                        <div className="text-center">
-                          <p className="text-[10px] uppercase tracking-wider font-medium text-[#6B7280]">Applied</p>
-                          <p className="text-sm font-semibold text-[#1F2937] dark:text-gray-200 mt-0.5">{jobStats.applied}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-[10px] uppercase tracking-wider font-medium text-[#6B7280]">Shortlisted</p>
-                          <p className="text-sm font-semibold text-[#3B82F6] mt-0.5">{jobStats.shortlisted}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-[10px] uppercase tracking-wider font-medium text-[#6B7280]">Selected</p>
-                          <p className="text-sm font-semibold text-[#10B981] mt-0.5">{jobStats.selected}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-[10px] uppercase tracking-wider font-medium text-[#6B7280]">Rejected</p>
-                          <p className="text-sm font-semibold text-[#F43F5E] mt-0.5">{jobStats.rejected}</p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-
-              {/* Added mt-auto to anchor the pagination to the very bottom */}
-              <div className="mt-auto pt-2">
-                <PaginationControls
-                  currentPage={jobsPage}
-                  totalPages={totalJobsPages}
-                  onPageChange={setJobsPage}
-                  itemName="jobs"
-                />
+      {/* Stats Cards */}
+      <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+        {[
+          { title: "Total Students", value: displayedStats.total_students, icon: Users },
+          { title: "Available Jobs", value: displayedStats.total_jobs, icon: Briefcase },
+          { title: "Applications", value: displayedStats.total_applications, icon: FileText },
+          { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, icon: TrendingUp },
+        ].map((stat, idx) => (
+          <Card key={idx} className="group relative overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:border-purple-500/30">
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#9333ea] opacity-100" />
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{stat.title}</p>
+                <h3 className="text-2xl font-black text-slate-850 dark:text-white mt-1.5">{stat.value}</h3>
+              </div>
+              <div className="w-11 h-11 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center text-[#9333ea]">
+                <stat.icon className="w-5.5 h-5.5" />
               </div>
             </div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Controls Bar */}
+      <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-805 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h2 className="text-base font-black text-slate-800 dark:text-white tracking-tight">Jobs & Applications</h2>
+            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">Filter and manage recruitment data</p>
           </div>
+          <Button 
+            onClick={exportApplications} 
+            variant="outline" 
+            className="h-9 gap-2 border-slate-200 text-slate-700 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 rounded-xl text-xs font-bold w-full sm:w-auto justify-center transition-all duration-200"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
+        <div className="p-5 flex flex-col xl:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input
+              placeholder="Search jobs or students..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus-visible:ring-[#9333ea] shadow-sm text-sm"
+            />
+          </div>
+          <Select value={selectedJobId?.toString() || 'all'} onValueChange={(val) => setSelectedJobId(val === 'all' ? null : Number(val))}>
+            <SelectTrigger className="w-full xl:w-[220px] h-10 rounded-xl border-slate-200 dark:border-slate-800 text-sm bg-white dark:bg-slate-900">
+              <SelectValue placeholder="All jobs" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl border-slate-100">
+              <SelectItem value="all">All jobs</SelectItem>
+              {displayedJobs.map(job => (
+                <SelectItem key={job.id} value={job.id.toString()}>
+                  {job.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full xl:w-[180px] h-10 rounded-xl border-slate-200 dark:border-slate-800 text-sm bg-white dark:bg-slate-900">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl border-slate-100">
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="applied">Applied</SelectItem>
+              <SelectItem value="shortlisted">Shortlisted</SelectItem>
+              <SelectItem value="selected">Selected</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </Card>
 
-          {/* Applications Panel */}
-          {/* Added h-full to the wrapper so it stretches fully */}
-          <div className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl shadow-sm flex flex-col overflow-hidden h-full">
-            <div className="p-5 border-b border-[#E5E7EB] dark:border-gray-800 bg-[#F9FAFB] dark:bg-gray-800/50 flex justify-between items-center">
-              <h3 className="font-semibold text-[#1F2937] dark:text-white">Applications</h3>
-              <Badge variant="outline" className="bg-[#FFFFFF] dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-700 text-[#6B7280] font-medium">
-                {filteredApplications.length} total
-              </Badge>
-            </div>
-            {/* Added flex-1 to the inner container */}
-            <div className="p-5 flex-1 bg-[#F5F6FA]/50 dark:bg-gray-950/50 flex flex-col space-y-4">
-              {paginatedApplications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
-                  <FileText className="h-10 w-10 text-[#6B7280]/40 mb-3" />
-                  <p className="text-sm font-medium text-[#1F2937] dark:text-white">No applications found</p>
-                  <p className="text-xs text-[#6B7280] mt-1">Adjust your filters to see more results.</p>
-                </div>
-              ) : (
-                paginatedApplications.map(app => (
-                  <div key={app.id} className="bg-[#FFFFFF] dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h4 className="font-semibold text-[#1F2937] dark:text-white text-[15px] truncate">{app.student.student_name}</h4>
-                          <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={`flex-shrink-0 border-transparent font-medium px-2.5 py-0.5 text-[11px] ${app.status === 'applied' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' :
-                              app.status === 'shortlisted' ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                                app.status === 'selected' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                                  'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
-                            }`}
-                        >
-                          {app.status === 'applied' && <Clock className="h-3 w-3 mr-1.5 opacity-70" />}
-                          {app.status === 'shortlisted' && <Target className="h-3 w-3 mr-1.5 opacity-70" />}
-                          {app.status === 'selected' && <CheckCircle className="h-3 w-3 mr-1.5 opacity-70" />}
-                          {app.status === 'rejected' && <XCircle className="h-3 w-3 mr-1.5 opacity-70" />}
-                          {statusMapping[app.status] || app.status}
-                        </Badge>
-                      </div>
+      {/* Split Grid */}
+      <div className="grid gap-6 lg:grid-cols-2 items-stretch min-h-[600px]">
 
-                      <div className="bg-[#F9FAFB] dark:bg-gray-800/50 rounded-lg p-3 border border-[#E5E7EB] dark:border-gray-800">
-                        <p className="text-[13px] font-medium text-[#1F2937] dark:text-gray-200 truncate">{app.job_title}</p>
-                        <p className="text-xs text-[#6B7280] dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-gray-400">
-                        <span className="font-medium text-[#1F2937] dark:text-gray-300 bg-[#F5F6FA] dark:bg-gray-800 px-2 py-1 rounded-md">CGPA: {app.student.cgpa}</span>
-                        <span>{new Date(app.applied_at).toLocaleDateString()}</span>
-                      </div>
-
-                      {app.interview_scheduled && app.interview_date && (
-                        <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-lg">
-                          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {new Date(app.interview_date).toLocaleString()}
-                          </p>
-                          {app.interview_location && (
-                            <p className="text-xs text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
-                              {app.interview_location}
-                            </p>
-                          )}
+        {/* Jobs Panel */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden h-full">
+          <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
+            <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Available Jobs</h3>
+            <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
+              {filteredJobs.length} total
+            </Badge>
+          </div>
+          <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
+            {paginatedJobs.length === 0 ? (
+              <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
+                <Briefcase className="h-10 w-10 text-slate-300 mb-3" />
+                <p className="text-sm font-semibold text-slate-800 dark:text-white">No jobs found</p>
+                <p className="text-xs text-slate-400 mt-1">Adjust your filters to see more results.</p>
+              </div>
+            ) : (
+              paginatedJobs.map(job => {
+                const jobStats = getJobStats(job.id);
+                return (
+                  <div key={job.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
+                    <div className="flex gap-4">
+                      {job.company_logo_url ? (
+                        <img
+                          src={job.company_logo_url}
+                          alt={job.company_name}
+                          className="w-12 h-12 rounded-xl border border-slate-200 object-contain flex-shrink-0 bg-white p-1"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-750 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="h-5 w-5 text-slate-400" />
                         </div>
                       )}
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-extrabold text-slate-850 dark:text-white text-base truncate tracking-tight">{job.title}</h4>
+                        <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 truncate mt-0.5">{job.company_name}</p>
+
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          <Badge variant="outline" className="bg-transparent border-slate-200 dark:border-slate-700 text-slate-550 dark:text-gray-400 font-bold text-[10px] px-2 py-0.5 rounded-full">
+                            <MapPin className="h-3 w-3 mr-1 text-slate-455" />
+                            {job.location}
+                          </Badge>
+                          <Badge className="bg-purple-50 text-[#9333ea] hover:bg-purple-100 dark:bg-purple-950/20 dark:text-[#a855f7] border border-purple-100 dark:border-purple-900/30 font-bold text-[10px] px-2 py-0.5 rounded-full">
+                            ₹{job.package} {String(job.package).includes('LPA') ? '' : 'LPA'}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Application Stats Inline Grid */}
+                    <div className="grid grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                      <div className="text-center bg-slate-50 dark:bg-slate-800/40 p-2 rounded-xl border border-slate-100/50 dark:border-slate-800">
+                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400">Applied</p>
+                        <p className="text-sm font-black text-slate-750 dark:text-gray-200 mt-0.5">{jobStats.applied}</p>
+                      </div>
+                      <div className="text-center bg-blue-50/40 dark:bg-blue-950/10 p-2 rounded-xl border border-blue-100/30 dark:border-blue-900/10">
+                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-blue-500/80">Shortlisted</p>
+                        <p className="text-sm font-black text-blue-600 dark:text-blue-400 mt-0.5">{jobStats.shortlisted}</p>
+                      </div>
+                      <div className="text-center bg-emerald-50/40 dark:bg-emerald-950/10 p-2 rounded-xl border border-emerald-100/30 dark:border-emerald-900/10">
+                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-emerald-500/85">Selected</p>
+                        <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{jobStats.selected}</p>
+                      </div>
+                      <div className="text-center bg-rose-50/40 dark:bg-rose-950/10 p-2 rounded-xl border border-rose-100/30 dark:border-rose-900/10">
+                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-rose-500/80">Rejected</p>
+                        <p className="text-sm font-black text-rose-600 dark:text-rose-450 mt-0.5">{jobStats.rejected}</p>
+                      </div>
                     </div>
                   </div>
-                ))
-              )}
+                );
+              })
+            )}
 
-              {/* Added mt-auto to anchor the pagination to the very bottom */}
-              <div className="mt-auto pt-2">
-                <PaginationControls
-                  currentPage={applicationsPage}
-                  totalPages={totalApplicationsPages}
-                  onPageChange={setApplicationsPage}
-                  itemName="applications"
-                />
-              </div>
+            <div className="mt-auto pt-2">
+              <PaginationControls
+                currentPage={jobsPage}
+                totalPages={totalJobsPages}
+                onPageChange={setJobsPage}
+                itemName="jobs"
+              />
             </div>
           </div>
-
         </div>
+
+        {/* Applications Panel */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden h-full">
+          <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
+            <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Applications</h3>
+            <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
+              {filteredApplications.length} total
+            </Badge>
+          </div>
+          <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
+            {paginatedApplications.length === 0 ? (
+              <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
+                <FileText className="h-10 w-10 text-slate-300 mb-3" />
+                <p className="text-sm font-semibold text-slate-800 dark:text-white">No applications found</p>
+                <p className="text-xs text-slate-400 mt-1">Adjust your filters to see more results.</p>
+              </div>
+            ) : (
+              paginatedApplications.map(app => (
+                <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-slate-850 dark:text-white text-[15px] truncate tracking-tight">{app.student.student_name}</h4>
+                        <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className={`flex-shrink-0 border-transparent font-extrabold text-[9px] uppercase tracking-wider rounded-full px-2.5 py-0.5 ${app.status === 'applied' ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-gray-300' :
+                            app.status === 'shortlisted' ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                              app.status === 'selected' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
+                                'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-455'
+                          }`}
+                      >
+                        {app.status === 'applied' && <Clock className="h-3 w-3 mr-1.5 opacity-70" />}
+                        {app.status === 'shortlisted' && <Target className="h-3 w-3 mr-1.5 opacity-70" />}
+                        {app.status === 'selected' && <CheckCircle className="h-3 w-3 mr-1.5 opacity-70" />}
+                        {app.status === 'rejected' && <XCircle className="h-3 w-3 mr-1.5 opacity-70" />}
+                        {statusMapping[app.status] || app.status}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center gap-3 bg-purple-50/30 dark:bg-purple-950/10 rounded-xl p-3 border border-purple-100/10 dark:border-purple-900/10 border-l-4 border-l-[#9333ea]">
+                      {app.company_logo_url ? (
+                        <img
+                          src={app.company_logo_url}
+                          alt={app.company_name}
+                          className="w-10 h-10 rounded-lg border border-purple-100/20 object-contain flex-shrink-0 bg-white p-0.5"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="h-4 w-4 text-[#9333ea]" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-black text-[#9333ea] dark:text-purple-400 truncate">{app.job_title}</p>
+                        <p className="text-[10px] font-bold text-slate-450 dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span className="font-bold text-[10px] uppercase text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-850 px-2 py-0.5 rounded-full">CGPA: {app.student.cgpa}</span>
+                      <span className="font-semibold text-[10px]">{new Date(app.applied_at).toLocaleDateString()}</span>
+                    </div>
+
+                    {app.interview_scheduled && app.interview_date && (
+                      <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl">
+                        <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5" />
+                          {new Date(app.interview_date).toLocaleString()}
+                        </p>
+                        {app.interview_location && (
+                          <p className="text-xs font-semibold text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
+                            {app.interview_location}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+
+            <div className="mt-auto pt-2">
+              <PaginationControls
+                currentPage={applicationsPage}
+                totalPages={totalApplicationsPages}
+                onPageChange={setApplicationsPage}
+                itemName="applications"
+              />
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );
