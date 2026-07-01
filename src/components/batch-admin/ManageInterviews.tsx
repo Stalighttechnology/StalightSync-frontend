@@ -721,8 +721,8 @@ const ManageInterviewsTab = () => {
     return (
       <div className="space-y-4">
         {/* Filter & Search Header Row */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
-          <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl w-full lg:w-auto">
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-4">
+          <div className="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl w-full xl:w-auto">
             {[
               { id: 'all', label: 'All Requests', count: reqs.length },
               { id: 'pending', label: 'Pending', count: reqs.filter(r => r.status?.toLowerCase() === 'pending').length },
@@ -736,7 +736,7 @@ const ManageInterviewsTab = () => {
                   setStatusFilter(tab.id)
                   setReqPage(1)
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer flex-1 lg:flex-none justify-center ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer flex-1 xl:flex-none justify-center ${
                   statusFilter === tab.id
                     ? 'bg-white dark:bg-slate-900 text-slate-850 dark:text-slate-100 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -755,7 +755,7 @@ const ManageInterviewsTab = () => {
           </div>
 
           {/* Search bar for requests */}
-          <div className="relative w-full lg:w-72">
+          <div className="relative w-full xl:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
             <Input
               type="text"
@@ -777,7 +777,7 @@ const ManageInterviewsTab = () => {
         ) : (
           <>
             {/* Desktop Request Table */}
-            <div className="hidden lg:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 text-xs font-semibold uppercase">
@@ -830,13 +830,12 @@ const ManageInterviewsTab = () => {
             </div>
 
             {/* Mobile/Tablet Request Card List */}
-            <div className="lg:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60">
+            <div className="xl:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/60">
               {paginatedReqs.map((req) => (
                 <div key={req.id} className="py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{req.interview_name}</h4>
-                      {getStatusBadge(req.status)}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
                       <span>Company: {req.company_name}</span>
@@ -974,7 +973,7 @@ const ManageInterviewsTab = () => {
           <TabsContent value="manage" className="space-y-6 mt-0">
             <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
               <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-[#9333ea]" />
@@ -1020,7 +1019,7 @@ const ManageInterviewsTab = () => {
                       return (
                         <div
                           key={interview.id}
-                          className="flex flex-col lg:flex-row lg:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
+                          className="flex flex-col xl:flex-row xl:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
                           rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
                         >
                           <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -1070,7 +1069,7 @@ const ManageInterviewsTab = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-start lg:justify-end mt-2 lg:mt-0 flex-wrap sm:flex-nowrap">
+                          <div className="flex items-center gap-2 shrink-0 w-full xl:w-auto justify-start xl:justify-end mt-2 xl:mt-0 flex-wrap sm:flex-nowrap">
                             <Button
                               variant="outline"
                               size="sm"
