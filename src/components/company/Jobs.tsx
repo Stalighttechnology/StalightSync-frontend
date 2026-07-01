@@ -312,7 +312,7 @@ function InterviewDialog({
             <Button
               type="button"
               variant="outline"
-              className="flex-1 h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all font-semibold shadow-sm"
+              className="flex-1 h-11 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-all font-semibold shadow-sm"
               onClick={onClose}
             >
               Cancel
@@ -1255,10 +1255,75 @@ export default function CompanyJobs() {
                 <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Location *</Label>
                 <Input required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.location} onChange={(e) => updateJobForm("location", e.target.value)} placeholder="e.g. Bengaluru, India (Hybrid)" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Salary Package *</Label>
-                <Input required disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)} value={jobForm.package} onChange={(e) => updateJobForm("package", e.target.value)} placeholder="e.g. 12 - 15 LPA / $80k - $100k" className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500" />
-              </div>
+              {jobForm.job_type === "internship" ? (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Stipend Type *</Label>
+                    <Select
+                      disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)}
+                      value={
+                        jobForm.package === "No Stipend"
+                          ? "no_stipend"
+                          : jobForm.package === "As per company standards" || jobForm.package === "" || jobForm.package === "0"
+                          ? "standards"
+                          : "paid"
+                      }
+                      onValueChange={(val) => {
+                        if (val === "no_stipend") {
+                          updateJobForm("package", "No Stipend");
+                        } else if (val === "standards") {
+                          updateJobForm("package", "As per company standards");
+                        } else {
+                          updateJobForm("package", "");
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm transition-all font-medium disabled:opacity-50">
+                        <SelectValue placeholder="Select Stipend Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="paid">Paid Internship</SelectItem>
+                          <SelectItem value="no_stipend">No Stipend (Unpaid)</SelectItem>
+                          <SelectItem value="standards">As per company standards</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {jobForm.package !== "No Stipend" && jobForm.package !== "As per company standards" && (
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Stipend (₹/month) *</Label>
+                      <Input
+                        required
+                        disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)}
+                        value={jobForm.package === "0" ? "" : jobForm.package}
+                        onChange={(e) => updateJobForm("package", e.target.value)}
+                        placeholder="e.g. 30000"
+                        className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500"
+                      />
+                      <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] mt-1 font-medium">
+                        Enter monthly stipend amount.
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Salary Package (LPA) *</Label>
+                  <Input
+                    required
+                    disabled={repostJobId !== null || (editJobId !== null && editingJobAppsCount > 0)}
+                    value={jobForm.package}
+                    onChange={(e) => updateJobForm("package", e.target.value)}
+                    placeholder="e.g. 6"
+                    className="h-11 rounded-lg border-[#E5E7EB] focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm text-sm disabled:bg-gray-50 disabled:text-gray-500"
+                  />
+                  <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] mt-1 font-medium">
+                    Enter annual LPA (e.g. 6 or 4-6). Leave blank or enter 0 for 'As per company standards'.
+                  </p>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">Application Deadline</Label>
                 <DatePicker
@@ -1316,7 +1381,12 @@ export default function CompanyJobs() {
             </div>
 
             <div className="flex gap-4 pt-6 border-t border-[#E5E7EB]">
-              <Button type="button" variant="outline" className="flex-1 h-12 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] transition-all shadow-sm font-bold text-base" onClick={() => { setShowCreateJob(false); resetJobForm(); setRepostJobId(null); setOriginalOrgIds([]); }}>
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 h-12 rounded-lg border-[#E5E7EB] text-[#1F2937] hover:bg-[#F5F6FA] hover:text-[#1F2937] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-all shadow-sm font-bold text-base"
+                onClick={() => { setShowCreateJob(false); resetJobForm(); setRepostJobId(null); setOriginalOrgIds([]); }}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={creatingJob} className="flex-1 h-12 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white rounded-lg gap-2 transition-all shadow-sm font-bold text-base">

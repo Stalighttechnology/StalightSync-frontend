@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Briefcase, Search, MapPin, DollarSign, Calendar, CheckCircle2,
+  Briefcase, Search, MapPin, Calendar, CheckCircle2,
   Loader2, ChevronRight, Building2, Target, Clock, Users, TrendingUp, Info,
   Sparkles, XCircle
 } from "lucide-react";
@@ -211,8 +211,45 @@ export default function StudentJobs() {
   const currentJobs = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const formatPackage = (pkg: string): string => {
-    const match = pkg.match(/(\d+(?:\.\d+)?)/);
-    return match ? match[1] : pkg;
+    if (!pkg) return "As per company standards";
+    
+    const cleaned = pkg.trim();
+    
+    if (
+      cleaned === "0" ||
+      /^(?:0|negotiable|hide|as per company standards|tbd|to be decided|disclosed|disclose)$/i.test(cleaned)
+    ) {
+      return "As per company standards";
+    }
+
+    const isMonthly = /(?:month|stipend|pm|\/mo)/i.test(cleaned);
+    const numbers = cleaned.match(/(\d+(?:\.\d+)?)/g);
+    
+    if (!numbers || numbers.length === 0) {
+      return cleaned;
+    }
+
+    const formatNumber = (numStr: string) => {
+      const val = parseInt(numStr.replace(/,/g, ""), 10);
+      if (isNaN(val)) return numStr;
+      return val.toLocaleString("en-IN");
+    };
+
+    const firstNumVal = parseFloat(numbers[0].replace(/,/g, ""));
+    const isMonthlyHeuristic = isMonthly || firstNumVal > 1000;
+
+    if (isMonthlyHeuristic) {
+      const formattedNum = formatNumber(numbers[0]);
+      return `₹${formattedNum}/month`;
+    }
+
+    const isRange = /-/i.test(cleaned) || /\bto\b/i.test(cleaned);
+    
+    if (isRange && numbers.length >= 2) {
+      return `₹${numbers[0]}–${numbers[1]} LPA`;
+    } else {
+      return `₹${numbers[0]} LPA`;
+    }
   };
 
   const getButtonStyles = (isApplied: boolean, status: string, jobStatus: string) => {
@@ -422,11 +459,10 @@ export default function StudentJobs() {
                         </div>
                         <div className="flex flex-col gap-1 pl-2">
                           <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
-                            <DollarSign className="w-3.5 h-3.5" />
                             <span className="text-[10px] font-bold uppercase tracking-wider">Package</span>
                           </div>
                           <span className="text-sm font-extrabold text-purple-600 dark:text-purple-400 pl-5">
-                            ₹{packageNum} LPA
+                            {packageNum}
                           </span>
                         </div>
                       </div>
@@ -577,7 +613,7 @@ export default function StudentJobs() {
                 <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-150/50 dark:border-slate-850/50 p-4 rounded-2xl">
                   <div>
                     <p className="text-slate-450 dark:text-slate-500 mb-1 text-[10px] font-bold uppercase tracking-wider">Package</p>
-                    <p className="font-extrabold text-sm text-purple-650 dark:text-purple-400">₹{formatPackage(selectedJob.package)} LPA</p>
+                    <p className="font-extrabold text-sm text-purple-600 dark:text-purple-400">{formatPackage(selectedJob.package)}</p>
                   </div>
                   {selectedJob.deadline && (
                     <div>
