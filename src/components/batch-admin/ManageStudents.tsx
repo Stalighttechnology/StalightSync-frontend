@@ -707,7 +707,7 @@ const ManageStudentsTab = () => {
                       {/* Row Number */}
                       <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
                         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                          #{rowNumber}
+                          {rowNumber}
                         </span>
                       </div>
 

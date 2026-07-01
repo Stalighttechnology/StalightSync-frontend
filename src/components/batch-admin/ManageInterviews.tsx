@@ -95,7 +95,7 @@ const ManageInterviewsTab = () => {
   const [totalCount, setTotalCount] = useState(0)
   const [searchQuery, setSearchQuery] = useState('')
   const debouncedSearchQuery = useDebounce(searchQuery, 400)
-  const pageSize = 10
+  const pageSize = 5
 
   const filteredInterviews = interviews;
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -618,7 +618,7 @@ const ManageInterviewsTab = () => {
     const [statusFilter, setStatusFilter] = useState<string>('all')
     const [requestSearchQuery, setRequestSearchQuery] = useState<string>('')
     const debouncedRequestSearchQuery = useDebounce(requestSearchQuery, 400)
-    const reqPageSize = 10
+    const reqPageSize = 5
 
     const fetchReqs = async () => {
       try {
@@ -839,11 +839,11 @@ const ManageInterviewsTab = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
                       <span>Company: {req.company_name}</span>
-                      <span>•</span>
+                      <span>â€¢</span>
                       <span>Role: {req.job_role_title}</span>
-                      <span>•</span>
+                      <span>â€¢</span>
                       <span className="capitalize">{req.applicant_type}</span>
-                      <span>•</span>
+                      <span>â€¢</span>
                       <span>{new Date(req.created_at).toLocaleDateString()}</span>
                     </div>
                   </div>
@@ -947,17 +947,18 @@ const ManageInterviewsTab = () => {
 
   // Render setup with tab layouts for admin or normal user card
   return (
-    <div className="w-full space-y-6">
-      {/* Global Header */}
-      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
+    <div className="w-full space-y-5">
+      {/* â”€â”€ Page Header â”€â”€ */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Interviews</h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <h2 className="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">Manage Interviews</h2>
+          <p className="text-slate-400 text-sm mt-0.5 font-medium">
             Create, review and manage interview assessments
           </p>
         </div>
         {totalCount > 0 && (
-          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <span className="inline-flex items-center gap-1.5 bg-[#F5F3FF] text-[#7C3AED] border border-[#DDD6FE]/70 text-sm font-black px-4 py-2 rounded-xl shrink-0">
+            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block animate-pulse" />
             {totalCount} total interview{totalCount !== 1 ? "s" : ""}
           </span>
         )}
@@ -1019,97 +1020,85 @@ const ManageInterviewsTab = () => {
                       return (
                         <div
                           key={interview.id}
-                          className="flex flex-col xl:flex-row xl:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
-                          rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
+                          className="rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/80 hover:border-[#9333ea]/25 hover:shadow-lg hover:shadow-purple-500/8 transition-all duration-300 overflow-hidden"
                         >
-                          <div className="flex items-start gap-4 flex-1 min-w-0">
-                            {/* Row Number */}
-                            <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
-                              <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
-                                #{rowNumber}
-                              </span>
+                          {/* Card body */}
+                          <div className="p-4 sm:p-5 flex items-start gap-3 sm:gap-4">
+                            {/* Row number */}
+                            <div className="w-9 h-9 bg-gradient-to-br from-violet-50 to-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/60">
+                              <span className="text-xs font-black text-[#9333ea]">#{rowNumber}</span>
                             </div>
 
+                            {/* Content */}
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                                <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base tracking-tight truncate">
+                              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm sm:text-[15px] tracking-tight leading-tight">
                                   {interview.name || interview.title}
                                 </h3>
                                 {isAttended && (
-                                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200/30">
-                                    Attended
+                                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/40">
+                                    ✓ Attended
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 leading-relaxed max-w-2xl line-clamp-2">
+
+                              <p className="text-xs text-slate-400 dark:text-slate-500 mb-3 leading-relaxed line-clamp-2">
                                 {interview.description || 'No description'}
                               </p>
-                              <div className="flex flex-wrap items-center gap-2 mt-3">
-                                <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 font-bold text-xs">
-                                  <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                                  <span>
-                                    {interview.createdAt || (interview as any).created_at
-                                      ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
-                                      : 'N/A'}
-                                  </span>
-                                </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-md px-2 py-0.5">
+                                  <Calendar className="h-3 w-3 shrink-0" />
+                                  {interview.createdAt || (interview as any).created_at
+                                    ? new Date(interview.createdAt || (interview as any).created_at).toLocaleDateString()
+                                    : 'N/A'}
+                                </span>
                                 {interview.interview_type && getInterviewTypeBadge(interview.interview_type)}
                                 {interview.role && (
-                                  <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] rounded-md border border-purple-100">
                                     {interview.role}
                                   </span>
                                 )}
                                 {(interview.difficulty || interview.difficulty_level) && getDifficultyBadge(interview.difficulty || interview.difficulty_level)}
                                 {interview.questionsCount !== undefined && (
-                                  <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
-                                    {interview.questionsCount} Questions
+                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600 rounded-md border border-blue-100">
+                                    {interview.questionsCount} Qs
                                   </span>
                                 )}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0 w-full xl:w-auto justify-start xl:justify-end mt-2 xl:mt-0 flex-wrap sm:flex-nowrap">
-                            <Button
-                              variant="outline"
-                              size="sm"
+                          {/* Bottom action bar — 3 equal sections */}
+                          <div className="flex items-stretch border-t border-slate-100 dark:border-slate-800/60">
+                            <button
                               onClick={() => handleViewInterview(interview)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#9333ea] hover:bg-[#F5F3FF] dark:hover:bg-purple-950/20 transition-all duration-200 border-r border-slate-100 dark:border-slate-800/60"
                             >
-                              <Eye className="w-3.5 h-3.5 text-slate-400" />
+                              <Eye className="w-3.5 h-3.5" />
                               View
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
+                            </button>
+                            <button
                               onClick={() => handleEditInterview(interview)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#9333ea] hover:bg-[#F5F3FF] dark:hover:bg-purple-950/20 transition-all duration-200 border-r border-slate-100 dark:border-slate-800/60"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-slate-400" />
+                              <Pencil className="w-3.5 h-3.5" />
                               Edit
-                            </Button>
+                            </button>
                             {isAttended ? (
-                              <div className="group relative cursor-not-allowed">
-                                <Button
-                                  variant="destructive"
-                                  size="sm"
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold opacity-40 pointer-events-none"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  Delete
-                                </Button>
+                              <div className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-rose-300 cursor-not-allowed opacity-50">
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete
                               </div>
                             ) : (
-                              <Button
-                                variant="destructive"
-                                size="sm"
+                              <button
                                 onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
                                 disabled={deleting === interview.id}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200/30 text-rose-600 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/30 dark:text-rose-400 transition-all duration-200 shadow-sm"
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all duration-200 disabled:opacity-40"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 {deleting === interview.id ? 'Deleting...' : 'Delete'}
-                              </Button>
+                              </button>
                             )}
                           </div>
                         </div>
@@ -1448,7 +1437,7 @@ const ManageInterviewsTab = () => {
                   <div className="rounded-xl border border-emerald-100/60 dark:border-emerald-900/30 bg-emerald-50/60 dark:bg-emerald-950/15 p-3.5">
                     <p className="text-[9px] uppercase font-black tracking-wider text-emerald-500 dark:text-emerald-400 mb-1">Avg Score</p>
                     <p className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none">
-                      {(viewDialog.interview as any).average_score !== undefined ? `${(viewDialog.interview as any).average_score}%` : '—'}
+                      {(viewDialog.interview as any).average_score !== undefined ? `${(viewDialog.interview as any).average_score}%` : 'â€”'}
                     </p>
                   </div>
                   <div className="rounded-xl border border-orange-100/60 dark:border-orange-900/30 bg-orange-50/60 dark:bg-orange-950/15 p-3.5">

@@ -651,12 +651,12 @@ const AdminProfileTab = () => {
                   ) : (
                     <span className="text-4xl font-black text-[#9333ea]">{initials}</span>
                   )}
-                </div>
-                <div 
-                  className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer"
-                  onClick={handlePhotoUpload}
-                >
-                  <Camera className="w-6 h-6 text-white" />
+                  <div 
+                    className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer z-10"
+                    onClick={handlePhotoUpload}
+                  >
+                    <Camera className="w-6 h-6 text-white drop-shadow-md" />
+                  </div>
                 </div>
               </div>
               <input

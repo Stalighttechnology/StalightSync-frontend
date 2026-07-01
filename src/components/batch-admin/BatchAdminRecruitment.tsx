@@ -22,6 +22,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import {
   Briefcase,
@@ -415,11 +421,19 @@ const BatchAdminRecruitment: React.FC = () => {
         </div>
       </Card>
 
-      {/* Split Grid */}
-      <div className="grid gap-6 lg:grid-cols-2 items-stretch min-h-[600px]">
+      {/* Responsive View: Tabs on Tablet/Mobile, Side-by-side on Desktop */}
+      <Tabs defaultValue="jobs" className="w-full">
+        <div className="flex justify-center mb-6 lg:hidden">
+          <TabsList className="grid w-full grid-cols-2 max-w-[400px] bg-slate-100 dark:bg-slate-800 p-1 rounded-xl h-11">
+            <TabsTrigger value="jobs" className="rounded-lg font-bold">Available Jobs</TabsTrigger>
+            <TabsTrigger value="applications" className="rounded-lg font-bold">Applications</TabsTrigger>
+          </TabsList>
+        </div>
 
-        {/* Jobs Panel */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden h-full">
+        <div className="lg:grid lg:gap-6 lg:grid-cols-2 lg:items-stretch lg:min-h-[600px]">
+          <TabsContent value="jobs" forceMount className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block lg:h-full">
+          {/* Jobs Panel */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden min-h-[500px]">
           <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
             <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Available Jobs</h3>
             <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
@@ -500,9 +514,11 @@ const BatchAdminRecruitment: React.FC = () => {
             </div>
           </div>
         </div>
+      </TabsContent>
 
-        {/* Applications Panel */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden h-full">
+        <TabsContent value="applications" forceMount className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block lg:h-full">
+          {/* Applications Panel */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden min-h-[500px]">
           <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
             <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Applications</h3>
             <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
@@ -591,9 +607,10 @@ const BatchAdminRecruitment: React.FC = () => {
               />
             </div>
           </div>
+          </div>
+        </TabsContent>
         </div>
-
-      </div>
+      </Tabs>
     </div>
   );
 };
