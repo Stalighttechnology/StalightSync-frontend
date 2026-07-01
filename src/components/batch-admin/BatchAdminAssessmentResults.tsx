@@ -274,11 +274,11 @@ const BatchAdminAssessmentResults = () => {
 
         {/* ── Filter bar ─────────────────────────────────────────── */}
         <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
-          <div className="flex flex-row items-center justify-between gap-4 w-full">
-            <div className="flex flex-nowrap overflow-x-auto items-center gap-3 flex-1 pb-1 custom-scrollbar">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
+            <div className="flex flex-wrap items-center gap-3 flex-1">
 
               {/* Search */}
-              <div className="relative w-[160px] shrink-0">
+              <div className="relative w-full sm:w-[200px] shrink-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search students…"
@@ -289,19 +289,19 @@ const BatchAdminAssessmentResults = () => {
               </div>
 
               {/* Batch */}
-              <FilterSelect value={batchFilter} onChange={v => { setBatchFilter(v); setInterviewNameFilter('all'); setPage(1) }} placeholder="All Batches" width="w-[140px]">
+              <FilterSelect value={batchFilter} onChange={v => { setBatchFilter(v); setInterviewNameFilter('all'); setPage(1) }} placeholder="All Batches" width="w-full sm:w-[160px]">
                 <SelectItem value="all">All Batches</SelectItem>
                 {batches.map(b => <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>)}
               </FilterSelect>
 
               {/* Interview Name — narrowed by batch */}
-              <FilterSelect value={interviewNameFilter} onChange={v => { setInterviewNameFilter(v); setPage(1) }} placeholder="Interview Name" width="w-[140px]">
+              <FilterSelect value={interviewNameFilter} onChange={v => { setInterviewNameFilter(v); setPage(1) }} placeholder="Interview Name" width="w-full sm:w-[160px]">
                 <SelectItem value="all">All Interviews</SelectItem>
                 {availableInterviews.map((name, i) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
               </FilterSelect>
 
               {/* Score threshold */}
-              <FilterSelect value={thresholdFilter} onChange={v => { setThresholdFilter(v); setPage(1) }} placeholder="Score Threshold" width="w-[120px]">
+              <FilterSelect value={thresholdFilter} onChange={v => { setThresholdFilter(v); setPage(1) }} placeholder="Score Threshold" width="w-full sm:w-[140px]">
                 <SelectItem value="all">All Scores</SelectItem>
                 <SelectItem value="50">Above 50%</SelectItem>
                 <SelectItem value="60">Above 60%</SelectItem>
@@ -315,7 +315,7 @@ const BatchAdminAssessmentResults = () => {
             <Button
               onClick={() => exportAssessmentPDF(results, 'batch_admin', isCampusOrg)}
               variant="outline"
-              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
+              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm w-full xl:w-auto justify-center"
             >
               <Download className="w-4 h-4" /> Export PDF
             </Button>

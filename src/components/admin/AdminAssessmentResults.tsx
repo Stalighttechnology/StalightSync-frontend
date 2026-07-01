@@ -404,11 +404,11 @@ const AdminAssessmentResults = () => {
 
         {/* Filter bar — search left, dropdowns center, export right */}
         <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
-          <div className="flex flex-row items-center justify-between gap-4 w-full">
-            <div className="flex flex-nowrap overflow-x-auto items-center gap-3 flex-1 pb-1 custom-scrollbar">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
+            <div className="flex flex-wrap items-center gap-3 flex-1">
 
               {/* Search */}
-              <div className="relative w-[160px] shrink-0">
+              <div className="relative w-full sm:w-[200px] shrink-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="Search students…"
@@ -425,14 +425,14 @@ const AdminAssessmentResults = () => {
                     value={assessmentNameFilter}
                     onChange={v => { setAssessmentNameFilter(v); setAssessmentBatchFilter('all') }}
                     placeholder="Assessment Name"
-                    width="w-[140px]"
+                    width="w-full sm:w-[160px]"
                   >
                     <SelectItem value="all">All Assessments</SelectItem>
                     {Array.from(new Set(interviews.map((i: any) => i.name))).map((name: any, i: number) => <SelectItem key={i} value={name}>{name}</SelectItem>)}
                   </FilterSelect>
 
                   {/* Assessment Type */}
-                  <FilterSelect value={assessmentTypeFilter} onChange={setAssessmentTypeFilter} placeholder="Assessment Type" width="w-[140px]">
+                  <FilterSelect value={assessmentTypeFilter} onChange={setAssessmentTypeFilter} placeholder="Assessment Type" width="w-full sm:w-[140px]">
                     <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="Coding"><span className="flex items-center gap-1.5"><Code2 className="w-3.5 h-3.5 text-blue-500" />Coding</span></SelectItem>
                     <SelectItem value="Aptitude"><span className="flex items-center gap-1.5"><Brain className="w-3.5 h-3.5 text-purple-500" />Aptitude</span></SelectItem>
@@ -440,7 +440,7 @@ const AdminAssessmentResults = () => {
                   </FilterSelect>
 
                   {/* Batch — narrowed by assessment name */}
-                  <FilterSelect value={assessmentBatchFilter} onChange={setAssessmentBatchFilter} placeholder="Batch" width="w-[140px]">
+                  <FilterSelect value={assessmentBatchFilter} onChange={setAssessmentBatchFilter} placeholder="Batch" width="w-full sm:w-[140px]">
                     <SelectItem value="all">All Batches</SelectItem>
                     {assessmentBatches.map(b => <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>)}
                   </FilterSelect>
@@ -452,7 +452,7 @@ const AdminAssessmentResults = () => {
                     value={orgFilter}
                     onChange={v => { setOrgFilter(v); setJobFilter('all'); setInterviewFilter('all') }}
                     placeholder="Organization"
-                    width="w-[140px]"
+                    width="w-full sm:w-[160px]"
                   >
                     <SelectItem value="all">All Companies</SelectItem>
                     {companies.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
@@ -463,7 +463,7 @@ const AdminAssessmentResults = () => {
                     value={jobFilter}
                     onChange={v => { setJobFilter(v); setInterviewFilter('all') }}
                     placeholder="Job Role"
-                    width="w-[140px]"
+                    width="w-full sm:w-[140px]"
                   >
                     <SelectItem value="all">All Jobs</SelectItem>
                     {availableJobs.map(j => <SelectItem key={j.id} value={String(j.id)}>{j.title}</SelectItem>)}
@@ -474,7 +474,7 @@ const AdminAssessmentResults = () => {
                     value={interviewFilter} 
                     onChange={setInterviewFilter} 
                     placeholder="Interview Name" 
-                    width="w-[140px]"
+                    width="w-full sm:w-[160px]"
                     searchable
                     options={[
                       { value: 'all', label: 'All Interviews' },
@@ -485,7 +485,7 @@ const AdminAssessmentResults = () => {
               )}
 
               {/* Score Threshold — shared */}
-              <FilterSelect value={thresholdFilter} onChange={setThresholdFilter} placeholder="Score Threshold" width="w-[120px]">
+              <FilterSelect value={thresholdFilter} onChange={setThresholdFilter} placeholder="Score Threshold" width="w-full sm:w-[140px]">
                 <SelectItem value="all">All Scores</SelectItem>
                 <SelectItem value="50">Above 50%</SelectItem>
                 <SelectItem value="60">Above 60%</SelectItem>
@@ -498,7 +498,7 @@ const AdminAssessmentResults = () => {
             <Button
               onClick={() => exportAssessmentPDF(results, 'admin', isCampusOrg)}
               variant="outline"
-              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm"
+              className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm w-full xl:w-auto justify-center"
             >
               <Download className="w-4 h-4" /> Export PDF
             </Button>
