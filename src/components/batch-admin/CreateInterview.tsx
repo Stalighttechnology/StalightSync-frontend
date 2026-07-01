@@ -5,7 +5,7 @@ import CreateInterviewForm from '@/forms/CreateInterviewForm'
 import AptitudeInterviewForm from '@/forms/AptitudeForm'
 import CodingInterviewForm from '@/forms/CodingForm'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Mic, Code2, Brain, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Mic, Code2, Brain, ChevronRight, Info } from 'lucide-react'
 
 /* ─── Interview type definitions ─── */
 interface InterviewType {
@@ -126,16 +126,16 @@ const CreateInterviewTab = () => {
       <div className="h-px bg-slate-200/60 dark:bg-slate-800/60 w-full" />
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2 max-w-md md:max-w-2xl lg:max-w-none mx-auto">
+      <div className="flex flex-wrap justify-center gap-6 pt-2 w-full mx-auto">
         {interviewTypes.map((type) => (
           <div
             key={type.id}
-            className={`group relative flex flex-col bg-white dark:bg-slate-800/80
+            className="group relative flex flex-col bg-white dark:bg-slate-800/80
               border-2 border-slate-100 dark:border-slate-800/60 rounded-[1.5rem]
               shadow-sm hover:shadow-xl hover:-translate-y-1.5
               hover:border-purple-200/60 dark:hover:border-purple-900/30
               transition-all duration-300 overflow-hidden cursor-pointer
-              ${type.id === 'aptitude' ? 'md:col-span-2 lg:col-span-1' : ''}`}
+              w-full sm:w-[340px] lg:w-[320px] xl:w-[340px] flex-shrink-0"
             onClick={() => setSelectedType(type.id)}
             role="button"
             tabIndex={0}
@@ -143,7 +143,7 @@ const CreateInterviewTab = () => {
           >
             {/* Gradient top accent on hover */}
             <div
-              className="absolute inset-x-0 top-0 h-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              className="absolute inset-x-0 top-0 h-1.5 opacity-100 transition-opacity duration-300"
               style={{ background: `linear-gradient(90deg, ${type.accentFrom}, ${type.accentTo})` }}
             />
 
@@ -173,12 +173,12 @@ const CreateInterviewTab = () => {
               <button
                 className="w-full flex items-center justify-center gap-2 h-12 rounded-xl
                   text-sm font-bold transition-all duration-300
-                  border-2 border-slate-100 dark:border-slate-700/80
-                  text-slate-600 dark:text-slate-300
-                  bg-slate-50 dark:bg-slate-800/50
-                  group-hover:border-purple-600 group-hover:bg-purple-600 group-hover:text-white
-                  dark:group-hover:border-purple-600 dark:group-hover:bg-purple-600 dark:group-hover:text-white
-                  shadow-sm group-hover:shadow-md mt-2"
+                  border-2 border-purple-600 dark:border-purple-600
+                  text-white dark:text-white
+                  bg-purple-600 dark:bg-purple-600
+                  hover:bg-purple-700 hover:border-purple-700
+                  dark:hover:bg-purple-700 dark:hover:border-purple-700
+                  shadow-sm hover:shadow-md mt-2"
                 onClick={(e) => {
                   e.stopPropagation()
                   setSelectedType(type.id)
@@ -193,10 +193,13 @@ const CreateInterviewTab = () => {
       </div>
 
       {/* Bottom hint */}
-      <div className="pt-6 text-center">
-        <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400 font-semibold border border-slate-100 dark:border-slate-800">
-          You can configure all assessment details after selecting a format.
-        </p>
+      <div className="pt-8 max-w-md xl:max-w-none mx-auto">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100/50 dark:border-purple-900/30 text-purple-700 dark:text-purple-300 text-sm font-semibold shadow-xs">
+          <Info className="w-5 h-5 flex-shrink-0 text-purple-600 dark:text-purple-400" />
+          <p className="leading-snug">
+            You can configure all assessment details (such as timings, duration, and test questions) after selecting a format.
+          </p>
+        </div>
       </div>
     </div>
   )

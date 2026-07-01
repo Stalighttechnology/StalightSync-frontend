@@ -452,7 +452,7 @@ export default function AdminJobsDashboard() {
 
           {/* Stats */}
           {stats && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
               {[
                 { label: "Total Jobs",   value: stats.totalJobs,        icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"   },
                 { label: "Applications", value: stats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },
@@ -582,7 +582,7 @@ export default function AdminJobsDashboard() {
  
           {/* App stats */}
           {appStats && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
               {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
                 const Icon = cfg.icon;
                 const isActive = appStatus === key;
@@ -708,7 +708,7 @@ export default function AdminJobsDashboard() {
         </div>
 
         {/* Global Stats */}
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
           {[
             { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"  },
             { label: "Applications",   value: computedStats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },

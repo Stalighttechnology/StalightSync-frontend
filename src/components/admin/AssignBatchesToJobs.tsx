@@ -304,7 +304,7 @@ export default function AssignBatchesToJobs() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           {
             label: "Total Jobs",
@@ -344,10 +344,10 @@ export default function AssignBatchesToJobs() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
         {/* ── Left: Job + Batch selection ── */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="xl:col-span-2 space-y-6">
 
           {/* Job selector */}
           <Card>

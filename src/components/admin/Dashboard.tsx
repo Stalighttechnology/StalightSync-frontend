@@ -42,7 +42,7 @@ const StatCard: React.FC<StatCardProps> = ({
   >
     {/* top accent bar */}
     <div
-      className="absolute inset-x-0 top-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+      className="absolute inset-x-0 top-0 h-[3px] opacity-100 transition-opacity duration-300"
       style={{ background: `linear-gradient(90deg, ${accentFrom}, ${accentTo})` }}
     />
 
@@ -268,7 +268,7 @@ const AdminDashboardTab = () => {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <StatCard
           label="Total Interviews Assigned"
@@ -327,7 +327,7 @@ const AdminDashboardTab = () => {
       </div>
 
       {/* ── AI Analytics ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard
           label="Total AI Interviews"
           value={stats.totalAiInterviews}
@@ -368,10 +368,10 @@ const AdminDashboardTab = () => {
       </div>
 
       {/* ── Charts ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
 
         {/* Bar Chart – wider */}
-        <Card className="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-700
+        <Card className="xl:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-700
           bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
           <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700
             bg-slate-50/60 dark:bg-slate-800/80">
@@ -419,7 +419,7 @@ const AdminDashboardTab = () => {
         </Card>
 
         {/* Pie Chart – narrower */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-700
+        <Card className="xl:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-700
           bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
           <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700
             bg-slate-50/60 dark:bg-slate-800/80">
@@ -498,7 +498,7 @@ const AdminDashboardTab = () => {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {batches.map(batch => (
                 <BatchCard key={batch.id} batch={batch} />
               ))}

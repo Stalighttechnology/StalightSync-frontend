@@ -99,7 +99,7 @@ export default function AdminPipeline() {
 
       {/* Summary Cards */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
           {[
             { label: "Companies",       value: summary.totalCompanies,    icon: Building2,   bg: "bg-blue-100 dark:bg-blue-900",    color: "text-blue-600"   },
             { label: "Total Jobs",      value: summary.totalJobs,         icon: Briefcase,   bg: "bg-indigo-100 dark:bg-indigo-900",color: "text-indigo-600" },

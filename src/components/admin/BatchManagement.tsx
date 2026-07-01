@@ -547,7 +547,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
           { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, from: '#9333ea', to: '#7e22ce', bg: 'rgba(147,51,234,0.10)', text: '#9333ea' },
           { label: 'Total Students', value: totalStudents, icon: Users, from: '#3b82f6', to: '#6366f1', bg: 'rgba(59,130,246,0.10)', text: '#3b82f6' },

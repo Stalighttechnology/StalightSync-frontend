@@ -83,7 +83,7 @@ const avatarGradient = (name: string) => GRADIENTS[(name.charCodeAt(0) || 0) % G
 /* ------------------------------------------------------------------ */
 
 const StatsRow = ({ stats }: { stats: AssessmentStats }) => (
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
     {[
       { label: 'Total Students',   value: stats.totalStudents,           icon: Users,      bg: 'bg-violet-100 dark:bg-violet-900/30',   color: 'text-violet-600 dark:text-violet-400' },
       { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,     bg: 'bg-blue-100 dark:bg-blue-900/30',       color: 'text-blue-600 dark:text-blue-400' },
