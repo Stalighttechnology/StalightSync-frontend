@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Card, CardContent } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 // import { getDeviceDetails } from '@/lib/utils'
@@ -582,32 +583,28 @@ const AdminProfileTab = () => {
     <div className="w-full space-y-6 pb-10">
 
       {/* ── Page Header Section ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Profile Information
-          </h1>
-          <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-            View and update your personal information
-          </p>
+      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
+        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
+        <div className="relative z-10 space-y-2">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Profile Information</h1>
+          <p className="text-purple-100/90 text-sm font-medium">View and update your personal and organizational profile settings.</p>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2 shrink-0">
           {isEditing ? (
             <>
               <button
                 onClick={handleCancelProfile}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-all duration-200"
+                className="h-10 px-5 rounded-xl font-bold bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer text-xs sm:text-sm whitespace-nowrap flex items-center justify-center"
               >
-                <X className="w-3.5 h-3.5" />
                 Cancel
               </button>
               <button
                 onClick={handleSaveProfile}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-md"
+                className="h-10 flex items-center justify-center gap-1.5 px-5 rounded-xl font-bold bg-white hover:bg-purple-50 text-[#7c3aed] shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer text-xs sm:text-sm whitespace-nowrap"
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-4 h-4" />
                 Save Changes
               </button>
             </>
@@ -615,17 +612,17 @@ const AdminProfileTab = () => {
             <>
               <button
                 onClick={() => setIsEditing(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-sm"
+                className="h-10 flex items-center justify-center gap-1.5 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer text-xs sm:text-sm whitespace-nowrap"
               >
-                <Edit2 className="w-3.5 h-3.5" />
+                <Edit2 className="w-4 h-4" />
                 Edit Profile
               </button>
               <button
                 onClick={() => setIsPasswordModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all duration-200 shadow-sm"
+                className="h-10 flex items-center justify-center gap-1.5 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer text-xs sm:text-sm whitespace-nowrap"
               >
-                <KeyRound className="w-3.5 h-3.5" />
-                Change Password
+                <KeyRound className="w-4 h-4" />
+                Password
               </button>
             </>
           )}
@@ -633,34 +630,35 @@ const AdminProfileTab = () => {
       </div>
 
       {/* ── Main 2-Column Grid Layout ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
 
         {/* ── Left Column: Profile Illustration & Quick Info (col-span-3) ── */}
-        <div className="lg:col-span-3 flex flex-col space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-6 flex flex-col items-center text-center">
-            {/* Profile Photo */}
-            <div className="relative mb-4 group">
-              <div className="w-28 h-28 rounded-full border-4 border-white dark:border-slate-800 shadow-xl
-                bg-gradient-to-br from-[#9333ea] to-[#7e22ce] flex items-center justify-center
-                overflow-hidden">
-                {profileDetails.photoUrl ? (
-                  <img
-                    src={profileDetails.photoUrl}
-                    alt={profileDetails.fullName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-3xl font-black text-white tracking-tight">{initials}</span>
-                )}
+        <div className="xl:col-span-3 flex flex-col md:flex-row xl:flex-col gap-6 w-full md:items-stretch">
+          <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg flex flex-col text-center w-full md:w-1/2 xl:w-full">
+            {/* Top Accent Band */}
+            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
+            
+            <div className="px-6 pb-6 relative flex-1 flex flex-col justify-center">
+              {/* Photo Ring */}
+              <div className="relative -mt-16 mb-4 inline-block group">
+                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
+                  {profileDetails.photoUrl ? (
+                    <img
+                      src={profileDetails.photoUrl}
+                      alt={profileDetails.fullName}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                  ) : (
+                    <span className="text-4xl font-black text-[#9333ea]">{initials}</span>
+                  )}
+                </div>
+                <div 
+                  className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer"
+                  onClick={handlePhotoUpload}
+                >
+                  <Camera className="w-6 h-6 text-white" />
+                </div>
               </div>
-              {/* Camera Badge */}
-              <button
-                onClick={handlePhotoUpload}
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full
-                  bg-[#9333ea] hover:bg-[#a855f7] text-white flex items-center justify-center
-                  shadow-lg transition-all duration-200 hover:scale-110 border-2 border-white dark:border-slate-800">
-                <Camera className="w-4 h-4" />
-              </button>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -668,35 +666,35 @@ const AdminProfileTab = () => {
                 accept="image/*"
                 className="hidden"
               />
-            </div>
 
-            <h2 className="text-lg font-black text-slate-800 dark:text-white tracking-tight">
-              {profileDetails.fullName || 'Administrator'}
-            </h2>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
-              {profileDetails.role}
-            </p>
-          </div>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white truncate">
+                {profileDetails.fullName || 'Administrator'}
+              </h2>
+              <p className="text-sm font-semibold text-[#9333ea] mt-1 truncate">
+                {profileDetails.role}
+              </p>
+            </div>
+          </Card>
 
           {/* Quick Info Box */}
-          <div className="space-y-3">
+          <div className="space-y-3 w-full md:w-1/2 xl:w-full flex flex-col">
             <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
               Quick Info
             </p>
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5 space-y-4">
+            <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-800 shadow-sm p-6 space-y-5 flex-1 flex flex-col justify-center">
               <div>
-                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
+                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
                   Email
                 </label>
-                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2 rounded-full text-center text-xs break-all border border-[#9333ea]/10">
+                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs break-all border border-[#9333ea]/10">
                   {profileDetails.officialEmail}
                 </div>
               </div>
               <div>
-                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
+                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
                   Mobile
                 </label>
-                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2 rounded-full text-center text-xs border border-[#9333ea]/10">
+                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs border border-[#9333ea]/10">
                   {profileDetails.mobileNumber}
                 </div>
               </div>
@@ -705,7 +703,7 @@ const AdminProfileTab = () => {
         </div>
 
         {/* ── Right Column: Sub-Tabs & Details Panel (col-span-9) ── */}
-        <div className="lg:col-span-9 flex flex-col space-y-6">
+        <div className="xl:col-span-9 flex flex-col space-y-6 w-full">
 
           {/* Sub Tab Switcher */}
           <div className="border-b border-slate-200 dark:border-slate-700 pb-1 scrollbar-none overflow-x-auto">
