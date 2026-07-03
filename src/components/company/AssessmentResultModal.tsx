@@ -115,20 +115,20 @@ function buildPdfHtml(
 
     const optionItems = (q.options || []).map((opt, idx) => {
       const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.candidate_answer, idx))
-      const isCorrect  = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.correct_answer, idx))
+      const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === String.fromCharCode(65 + idx)) : optionMatches(opt, q.correct_answer, idx))
 
-      const dotBg      = isSelected ? '#7c3aed' : '#fff'
-      const dotBorder  = isSelected ? '#7c3aed' : '#d1d5db'
+      const dotBg = isSelected ? '#7c3aed' : '#fff'
+      const dotBorder = isSelected ? '#7c3aed' : '#d1d5db'
       const labelColor = isCorrect ? '#16a34a' : isSelected ? '#dc2626' : '#374151'
       const labelWeight = (isCorrect || isSelected) ? '700' : '400'
 
       const badge = isCorrect && isSelected
         ? ' <span style="font-size:10px;font-weight:700;color:#16a34a;margin-left:6px;">(Correct Answer)</span>'
         : isCorrect
-        ? ' <span style="font-size:10px;font-weight:700;color:#16a34a;margin-left:6px;">(Correct Answer)</span>'
-        : isSelected
-        ? ' <span style="font-size:10px;font-weight:700;color:#dc2626;margin-left:6px;">(Your Answer)</span>'
-        : ''
+          ? ' <span style="font-size:10px;font-weight:700;color:#16a34a;margin-left:6px;">(Correct Answer)</span>'
+          : isSelected
+            ? ' <span style="font-size:10px;font-weight:700;color:#dc2626;margin-left:6px;">(Your Answer)</span>'
+            : ''
 
       return `<tr>
         <td style="padding:5px 8px 5px 0;width:22px;vertical-align:middle;">
@@ -177,7 +177,7 @@ function buildPdfHtml(
   // ── coding question rows
   const codingRows = (data.coding_questions || []).map((q, i) => {
     const execColor = q.execution_result?.toLowerCase().includes('success') ? '#16a34a' : '#d97706'
-    const execBg    = q.execution_result?.toLowerCase().includes('success') ? '#dcfce7' : '#fef3c7'
+    const execBg = q.execution_result?.toLowerCase().includes('success') ? '#dcfce7' : '#fef3c7'
 
     return `
       <div style="border:1px solid #e5e7eb;border-radius:10px;padding:18px 20px;margin-bottom:16px;background:#fff;page-break-inside:avoid;">
@@ -202,7 +202,7 @@ function buildPdfHtml(
         <p style="font-size:14px;font-weight:700;color:#111827;margin:0 0 14px;">${q.test_cases_passed || '—'}</p>
 
         <p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 6px;">Submitted Code</p>
-        <pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;font-size:11px;font-family:Courier New,monospace;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.5;">${(q.candidate_code || '/* No submission */').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+        <pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;font-size:11px;font-family:Courier New,monospace;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.5;">${(q.candidate_code || '/* No submission */').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
       </div>`
   }).join('')
 
@@ -419,8 +419,8 @@ export function AssessmentResultModal({
           const qs = Array.isArray(json.questions)
             ? json.questions
             : typeof json.questions === 'string'
-            ? JSON.parse(json.questions || '[]')
-            : []
+              ? JSON.parse(json.questions || '[]')
+              : []
           const subs = json.submissions || {}
           const subsList = Array.isArray(subs) ? subs : Object.values(subs)
 
@@ -428,49 +428,49 @@ export function AssessmentResultModal({
             const coding_questions =
               subsList.length > 0
                 ? subsList.map((sub: any, i: number) => ({
-                    id: String(sub.problemId || i),
-                    problem_title: sub.problem_title,
-                    problem_statement: sub.problem_statement,
-                    candidate_code: sub.code || sub.submitted_code,
-                    language_used: sub.language,
-                    execution_result: sub.execution_result,
-                    test_cases_passed:
-                      sub.passed_test_cases != null && sub.total_test_cases != null
-                        ? `${sub.passed_test_cases}/${sub.total_test_cases}`
-                        : undefined
-                  }))
+                  id: String(sub.problemId || i),
+                  problem_title: sub.problem_title,
+                  problem_statement: sub.problem_statement,
+                  candidate_code: sub.code || sub.submitted_code,
+                  language_used: sub.language,
+                  execution_result: sub.execution_result,
+                  test_cases_passed:
+                    sub.passed_test_cases != null && sub.total_test_cases != null
+                      ? `${sub.passed_test_cases}/${sub.total_test_cases}`
+                      : undefined
+                }))
                 : qs
-                    .filter((q: any, i: number) => {
-                      const qId = q.id || q.questionId || q.question_id || String(i)
-                      return Array.isArray(subs)
-                        ? subs.some((s: any) => s.problemId === qId)
-                        : !!subs[qId] || !!subs[qId.replace('question-', '')]
-                    })
-                    .map((q: any, i: number) => {
-                      const qId = q.id || q.questionId || q.question_id || String(i)
-                      const sub =
-                        (Array.isArray(subs)
-                          ? subs.find((s: any) => s.problemId === qId)
-                          : subs[qId] || subs[qId.replace('question-', '')]) || {}
-                      return {
-                        id: String(qId),
-                        problem_title: q.title || `Problem ${i + 1}`,
-                        problem_statement: q.description || q.question || q.title || `Problem Statement ${i + 1}`,
-                        candidate_code: sub.code || sub.submitted_code,
-                        language_used: sub.language,
-                        execution_result: sub.execution_result || sub.status,
-                        test_cases_passed:
-                          sub.passed_test_cases != null && sub.total_test_cases != null
-                            ? `${sub.passed_test_cases}/${sub.total_test_cases}`
-                            : undefined
-                      }
-                    })
+                  .filter((q: any, i: number) => {
+                    const qId = q.id || q.questionId || q.question_id || String(i)
+                    return Array.isArray(subs)
+                      ? subs.some((s: any) => s.problemId === qId)
+                      : !!subs[qId] || !!subs[qId.replace('question-', '')]
+                  })
+                  .map((q: any, i: number) => {
+                    const qId = q.id || q.questionId || q.question_id || String(i)
+                    const sub =
+                      (Array.isArray(subs)
+                        ? subs.find((s: any) => s.problemId === qId)
+                        : subs[qId] || subs[qId.replace('question-', '')]) || {}
+                    return {
+                      id: String(qId),
+                      problem_title: q.title || `Problem ${i + 1}`,
+                      problem_statement: q.description || q.question || q.title || `Problem Statement ${i + 1}`,
+                      candidate_code: sub.code || sub.submitted_code,
+                      language_used: sub.language,
+                      execution_result: sub.execution_result || sub.status,
+                      test_cases_passed:
+                        sub.passed_test_cases != null && sub.total_test_cases != null
+                          ? `${sub.passed_test_cases}/${sub.total_test_cases}`
+                          : undefined
+                    }
+                  })
             setData({
               candidate: json.candidate,
               job: json.job,
               interview: json.interview,
               coding_questions,
-              score: json.totalScore != null ? json.totalScore : result.score || 0,
+              score: json.scorePercentage != null ? json.scorePercentage : (json.totalScore != null ? json.totalScore : result.score || 0),
               ai_session: json.ai_session,
               voice_scores: json.voice_scores
             })
@@ -480,22 +480,62 @@ export function AssessmentResultModal({
             const mappedQuestions =
               subsList.length > 0 && subsList.some((s: any) => s.question_text || s.student_answer)
                 ? subsList.map((sub: any, i: number) => {
-                    let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
+                  let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
+                  const candidateAnswer =
+                    sub.student_answer || sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
+                  if (candidateAnswer) {
+                    if (sub.status?.toLowerCase() === 'correct' || sub.is_correct) {
+                      resultStatus = 'correct'; correct++
+                    } else {
+                      resultStatus = 'wrong'; wrong++
+                    }
+                  } else { unanswered++ }
+                  return {
+                    id: String(sub.problemId || i),
+                    question: sub.question_text || `Question ${i + 1}`,
+                    options: sub.options || [],
+                    candidate_answer: candidateAnswer,
+                    correct_answer: sub.correct_answer || '',
+                    result: resultStatus,
+                    selected_option_label: sub.selected_option_label,
+                    selected_option_text: sub.selected_option_text,
+                    correct_option_label: sub.correct_option_label,
+                    correct_option_text: sub.correct_option_text
+                  }
+                })
+                : qs
+                  .filter((q: any, i: number) => {
+                    const qId = q.id || q.questionId || q.question_id || String(i)
+                    return Array.isArray(subs)
+                      ? subs.some((s: any) => s.problemId === qId)
+                      : !!subs[qId] || !!subs[qId.replace('question-', '')]
+                  })
+                  .map((q: any, i: number) => {
+                    const qId = q.id || q.questionId || q.question_id || String(i)
+                    const sub =
+                      (Array.isArray(subs)
+                        ? subs.find((s: any) => s.problemId === qId)
+                        : subs[qId] || subs[qId.replace('question-', '')]) || {}
                     const candidateAnswer =
-                      sub.student_answer || sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
+                      sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
+                    const correctAnswer = q.correctAnswer || q.correct_answer || ''
+                    let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
                     if (candidateAnswer) {
-                      if (sub.status?.toLowerCase() === 'correct' || sub.is_correct) {
+                      if (
+                        sub.status?.toLowerCase() === 'correct' ||
+                        (correctAnswer && candidateAnswer.toString().toLowerCase() === correctAnswer.toString().toLowerCase())
+                      ) {
                         resultStatus = 'correct'; correct++
                       } else {
                         resultStatus = 'wrong'; wrong++
                       }
                     } else { unanswered++ }
                     return {
-                      id: String(sub.problemId || i),
-                      question: sub.question_text || `Question ${i + 1}`,
-                      options: sub.options || [],
+                      id: String(qId),
+                      question: q.question || q.title || `Question ${i + 1}`,
+                      options: q.options || q.choices || [],
                       candidate_answer: candidateAnswer,
-                      correct_answer: sub.correct_answer || '',
+                      correct_answer: correctAnswer,
                       result: resultStatus,
                       selected_option_label: sub.selected_option_label,
                       selected_option_text: sub.selected_option_text,
@@ -503,53 +543,13 @@ export function AssessmentResultModal({
                       correct_option_text: sub.correct_option_text
                     }
                   })
-                : qs
-                    .filter((q: any, i: number) => {
-                      const qId = q.id || q.questionId || q.question_id || String(i)
-                      return Array.isArray(subs)
-                        ? subs.some((s: any) => s.problemId === qId)
-                        : !!subs[qId] || !!subs[qId.replace('question-', '')]
-                    })
-                    .map((q: any, i: number) => {
-                      const qId = q.id || q.questionId || q.question_id || String(i)
-                      const sub =
-                        (Array.isArray(subs)
-                          ? subs.find((s: any) => s.problemId === qId)
-                          : subs[qId] || subs[qId.replace('question-', '')]) || {}
-                      const candidateAnswer =
-                        sub.code || sub.submitted_code || sub.answer || sub.candidate_answer || ''
-                      const correctAnswer = q.correctAnswer || q.correct_answer || ''
-                      let resultStatus: 'correct' | 'wrong' | 'unanswered' = 'unanswered'
-                      if (candidateAnswer) {
-                        if (
-                          sub.status?.toLowerCase() === 'correct' ||
-                          (correctAnswer && candidateAnswer.toString().toLowerCase() === correctAnswer.toString().toLowerCase())
-                        ) {
-                          resultStatus = 'correct'; correct++
-                        } else {
-                          resultStatus = 'wrong'; wrong++
-                        }
-                      } else { unanswered++ }
-                      return {
-                        id: String(qId),
-                        question: q.question || q.title || `Question ${i + 1}`,
-                        options: q.options || q.choices || [],
-                        candidate_answer: candidateAnswer,
-                        correct_answer: correctAnswer,
-                        result: resultStatus,
-                        selected_option_label: sub.selected_option_label,
-                        selected_option_text: sub.selected_option_text,
-                        correct_option_label: sub.correct_option_label,
-                        correct_option_text: sub.correct_option_text
-                      }
-                    })
 
             setData({
               candidate: json.candidate,
               job: json.job,
               interview: json.interview,
-              score: json.totalScore != null ? json.totalScore : result.score || 0,
-              percentage: json.totalScore != null ? json.totalScore : result.score || 0,
+              score: json.scorePercentage != null ? json.scorePercentage : (json.totalScore != null ? json.totalScore : result.score || 0),
+              percentage: json.scorePercentage != null ? json.scorePercentage : (json.totalScore != null ? json.totalScore : result.score || 0),
               correct_answers: correct,
               wrong_answers: wrong,
               unanswered_questions: unanswered,
@@ -558,7 +558,7 @@ export function AssessmentResultModal({
               voice_scores: json.voice_scores
             })
           }
-          
+
           setLoading(false)
         })
         .catch(err => {
@@ -579,57 +579,96 @@ export function AssessmentResultModal({
     const total = data.questions.length
 
     return (
-      <div className="space-y-3 w-full">
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-          Question {aptitudePage + 1} of {total}
-        </h3>
-        <p className="text-sm font-medium text-gray-900 dark:text-white whitespace-pre-wrap mb-4">{q.question}</p>
+      <div className="w-full">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+          {/* Question Header */}
+          <div className="flex items-start justify-between p-6 border-b border-gray-100 dark:border-gray-800">
+            <div className="flex items-start gap-4">
+              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#6d28d9] text-white text-sm font-bold shrink-0 mt-0.5">
+                {aptitudePage + 1}
+              </div>
+              <p className="text-[17px] font-bold text-gray-900 dark:text-gray-100 leading-relaxed pt-1 whitespace-pre-wrap">
+                {q.question}
+              </p>
+            </div>
+            <div className="shrink-0 ml-4">
+              <span className="inline-flex px-2 py-1 rounded bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xs font-bold">
+                1 Marks
+              </span>
+            </div>
+          </div>
 
-        {q.options && q.options.length > 0 && (
-          <div className="mb-4">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Options</h4>
-            <ul className="space-y-1">
-              {q.options.map((opt, idx) => {
-                const label = String.fromCharCode(65 + idx)
-                const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt)))
-                const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt)))
-                return (
-                  <li key={idx} className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 py-1.5">
-                    {isSelected ? (
-                      <div className="w-4 h-4 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
-                        <div className="w-1.5 h-1.5 bg-white rounded-full" />
+          {/* Options Section */}
+          {q.options && q.options.length > 0 && (
+            <div className="p-6">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4">Options</h4>
+              <div className="flex flex-col gap-3">
+                {q.options.map((opt, idx) => {
+                  const label = String.fromCharCode(65 + idx)
+                  const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt)))
+                  const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt)))
+                  
+                  let borderClass = 'border-gray-200 dark:border-gray-800'
+                  let bgClass = 'bg-white dark:bg-gray-900'
+                  
+                  if (isSelected) {
+                    borderClass = 'border-[#c4b5fd] dark:border-purple-600'
+                    bgClass = 'bg-[#f5f0ff] dark:bg-purple-900/20'
+                  }
+
+                  return (
+                    <div key={idx} className={`flex items-center p-4 rounded-lg border ${borderClass} ${bgClass} transition-colors`}>
+                      <div className={`flex items-center justify-center w-4 h-4 rounded-full shrink-0 mr-4 ${isSelected ? 'border-[4px] border-[#6d28d9]' : 'border border-gray-300 dark:border-gray-600'}`} />
+                      <span className={`w-6 font-bold ${isCorrect ? 'text-[#10b981]' : 'text-gray-400 dark:text-gray-500'}`}>
+                        {label}
+                      </span>
+                      <span className="text-[15px] text-gray-900 dark:text-gray-100 flex-1">
+                        {opt}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Feedback Banner */}
+              {q.result !== 'unanswered' && (
+                <div className={`mt-5 p-4 rounded-lg flex items-center gap-3 ${q.result === 'correct' ? 'bg-[#ecfdf5] dark:bg-emerald-900/20' : 'bg-[#fef2f2] dark:bg-red-900/20'}`}>
+                  {q.result === 'correct' ? (
+                    <>
+                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#10b981] shrink-0">
+                        <CheckCircle2 className="w-4 h-4 text-white" strokeWidth={3} />
                       </div>
-                    ) : (
-                      <div className="w-4 h-4 rounded-full border border-gray-400 shrink-0" />
-                    )}
-                    <span className={isCorrect ? 'font-semibold text-emerald-600 dark:text-emerald-400' : ''}>
-                      {opt}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
+                      <span className="font-bold text-[#059669] dark:text-emerald-400">Correct! Well done.</span>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#ef4444] shrink-0">
+                        <XCircle className="w-4 h-4 text-white" strokeWidth={3} />
+                      </div>
+                      <span className="font-bold text-[#dc2626] dark:text-red-400">Incorrect!</span>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
-        <div className="flex flex-col gap-2 text-sm">
-          <div className="flex gap-2">
-            <span className="font-semibold text-gray-600 dark:text-gray-400">Selected Answer:</span>
-            <span className={`font-medium ${q.result === 'correct' ? 'text-emerald-600 dark:text-emerald-400' : q.result === 'wrong' ? 'text-red-600 dark:text-red-400' : 'text-gray-500'}`}>
-              {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
-            </span>
-          </div>
-          <div className="flex gap-2">
-            <span className="font-semibold text-gray-600 dark:text-gray-400">Correct Answer:</span>
-            <span className="font-medium text-gray-900 dark:text-gray-100">
-              {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
-            </span>
-          </div>
-          <div className="mt-1">
-            {q.result === 'correct' && <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100"><CheckCircle2 className="w-3 h-3 mr-1" /> Correct</Badge>}
-            {q.result === 'wrong' && <Badge className="bg-red-100 text-red-700 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" /> Incorrect</Badge>}
-            {q.result === 'unanswered' && <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100"><MinusCircle className="w-3 h-3 mr-1" /> Unanswered</Badge>}
-          </div>
+          {(!q.options || q.options.length === 0) && (
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Selected Answer</span>
+                <span className={`text-base font-medium ${q.result === 'correct' ? 'text-[#10b981]' : q.result === 'wrong' ? 'text-[#ef4444]' : 'text-gray-900 dark:text-white'}`}>
+                  {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
+                </span>
+              </div>
+              <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Correct Answer</span>
+                <span className="text-base font-medium text-gray-900 dark:text-white">
+                  {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )
@@ -678,7 +717,7 @@ export function AssessmentResultModal({
   const isCoding =
     result?.interview_type?.toLowerCase().includes('coding') ||
     result?.type?.toLowerCase().includes('coding')
-  
+
   const isVoice =
     result?.interview_type?.toLowerCase().includes('voice') ||
     result?.type?.toLowerCase().includes('voice')
@@ -707,76 +746,87 @@ export function AssessmentResultModal({
   const scoreVal = data?.score != null ? data.score : result?.score || 0
   const scoreColor =
     scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' :
-    scoreVal >= 50 ? 'text-amber-600 dark:text-amber-400' :
-    'text-red-600 dark:text-red-400'
+      scoreVal >= 50 ? 'text-amber-600 dark:text-amber-400' :
+        'text-red-600 dark:text-red-400'
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-7xl w-[92vw] h-[85vh] p-0 gap-0 overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 flex flex-col shadow-2xl rounded-2xl">
-        <DialogHeader className="px-8 py-5 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 sticky top-0 z-20 shrink-0">
+        <DialogHeader className="px-8 pt-8 pb-4 bg-white dark:bg-gray-900 sticky top-0 z-20 shrink-0 rounded-t-2xl">
           <div className="flex items-start justify-between">
-            <div className="flex flex-col space-y-1 w-full">
-              <div className="flex justify-between items-start">
-                <div>
-                  <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
-                    {data?.candidate?.name || result?.student_name || 'Not Available'}
-                  </DialogTitle>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
-                    {[
-                      data?.candidate?.organization || result?.organization_name,
-                      window.location.pathname.includes('/company/')
-                        ? data?.job?.title || result?.job_name
-                        : null,
-                      data?.interview?.name || result?.interview_name || result?.type || 'Assessment'
-                    ]
-                      .filter(Boolean)
-                      .map((val, idx, arr) => (
-                        <React.Fragment key={idx}>
-                          <span className="font-medium text-gray-700 dark:text-gray-300">{val}</span>
-                          {idx < arr.length - 1 && <span>•</span>}
-                        </React.Fragment>
-                      ))}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className={`text-2xl font-bold ${scoreColor}`}>
-                    {scoreVal != null ? `${scoreVal}% Score` : 'No Score'}
-                  </p>
+            {/* Candidate Info */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xl font-bold">
+                {(data?.candidate?.name || result?.student_name || 'N')?.[0]?.toUpperCase()}
+              </div>
+              <div className="flex flex-col">
+                <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-white leading-tight">
+                  {data?.candidate?.name || result?.student_name || 'Not Available'}
+                </DialogTitle>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {data?.candidate?.organization || result?.organization_name || 'No Organization'}
+                  </span>
+                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-500" fill="currentColor" stroke="white" />
                 </div>
               </div>
-              {totalQuestions > 0 && (
-                <div className="mt-4 flex flex-col gap-1.5">
-                  <div className="flex justify-between items-center text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    <span>Question {currentPage + 1} of {totalQuestions}</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-violet-600 transition-all"
-                      style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
-            <div className="flex items-center gap-2 ml-6 shrink-0">
+
+            {/* Top Right Buttons */}
+            <div className="flex items-center gap-3">
               <Button
                 type="button"
-                size="sm"
                 onClick={handleExportPDF}
-                className="gap-2 hidden sm:flex bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm h-9"
+                className="gap-2 hidden sm:flex bg-[#7c3aed] hover:bg-[#6d28d9] text-white shadow-sm h-10 px-5 rounded-lg font-semibold transition-all"
                 disabled={loading || isExporting || !data}
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                 Export PDF
               </Button>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 onClick={() => onOpenChange(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="h-10 w-10 rounded-full border-gray-200 text-gray-400 hover:text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition-all"
               >
-                <XCircle className="w-6 h-6" />
+                <XCircle className="w-5 h-5" />
               </Button>
+            </div>
+          </div>
+
+          {/* Assessment Info & Score Row */}
+          <div className="mt-6 flex items-end justify-between">
+            {/* Left: Assessment Name & Progress */}
+            <div className="flex flex-col w-full max-w-[60%]">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-3">
+                {data?.interview?.name || result?.interview_name || result?.type || 'Assessment'}
+              </h2>
+              {totalQuestions > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-bold text-[#6d28d9] uppercase tracking-wide">
+                    QUESTION {currentPage + 1} OF {totalQuestions}
+                  </span>
+                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#7c3aed] rounded-full transition-all duration-300 ease-out"
+                      style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Circular Score */}
+            <div className="flex items-center gap-2 mb-1">
+              <div className={`flex items-center justify-center w-16 h-16 rounded-full border-[3px] bg-white dark:bg-gray-900 ${scoreVal >= 75 ? 'border-emerald-500' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
+                <span className={`text-xl font-bold ${scoreVal >= 75 ? 'text-emerald-500' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>{scoreVal != null ? `${scoreVal}%` : '—'}</span>
+              </div>
+              <span className={`text-2xl font-bold ${scoreVal >= 75 ? 'text-emerald-500' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>Score</span>
+              {scoreVal === 100 && (
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20 ml-1">
+                  <span className="text-lg">🏆</span>
+                </div>
+              )}
             </div>
           </div>
         </DialogHeader>
@@ -802,46 +852,45 @@ export function AssessmentResultModal({
         </ScrollArea>
 
         {totalQuestions > 0 && (
-          <div className="px-8 py-2 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 flex justify-between items-center shrink-0 z-20 w-full h-14">
-            <div className="flex items-center gap-6">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setPage(p => Math.max(0, p - 1))}
-                disabled={currentPage === 0}
-                className="rounded-full w-8 h-8 text-gray-500 hover:text-gray-900 dark:hover:text-white"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400 tracking-wide">
-                Question {currentPage + 1} of {totalQuestions}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
-                disabled={currentPage === totalQuestions - 1}
-                className="rounded-full w-8 h-8 text-gray-500 hover:text-gray-900 dark:hover:text-white"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-            </div>
-            <div className="flex items-center">
-              {result?.shortlisted ? (
-                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
-                  <CheckCircle2 className="w-4 h-4" /> Shortlisted
-                </span>
-              ) : window.location.pathname.includes('/company/') ? (
+          <div className="px-8 py-5 bg-white dark:bg-gray-900 flex justify-between items-center shrink-0 z-20 w-full rounded-b-2xl border-t border-gray-100 dark:border-gray-800">
+            <Button
+              variant="outline"
+              onClick={() => setPage(p => Math.max(0, p - 1))}
+              disabled={currentPage === 0}
+              className="rounded-xl h-11 px-5 text-gray-900 dark:text-white font-semibold border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
+            >
+              <ChevronLeft className="w-4 h-4 mr-2" strokeWidth={3} /> Previous
+            </Button>
+            
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Question {currentPage + 1} of {totalQuestions}
+            </span>
+
+            <div className="flex items-center gap-4">
+              {window.location.pathname.includes('/company/') && result && !result.shortlisted && (
                 <Button
                   onClick={() => onShortlist?.(result.id)}
                   disabled={isShortlisting}
-                  className="gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm h-9"
-                  size="sm"
+                  variant="outline"
+                  className="rounded-xl h-11 px-5 text-[#10b981] border-[#10b981] font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                 >
-                  {isShortlisting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Shortlist Candidate
+                  {isShortlisting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} />}
+                  Shortlist
                 </Button>
-              ) : null}
+              )}
+              {result?.shortlisted && (
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#ecfdf5] text-[#10b981] border border-[#10b981]/20">
+                  <CheckCircle2 className="w-4 h-4" strokeWidth={3} /> Shortlisted
+                </span>
+              )}
+              <Button
+                variant="outline"
+                onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
+                disabled={currentPage === totalQuestions - 1}
+                className="rounded-xl h-11 px-5 text-[#6d28d9] dark:text-[#a78bfa] font-semibold border-[#c4b5fd] dark:border-[#8b5cf6] hover:bg-[#f3e8ff] dark:hover:bg-purple-900/30"
+              >
+                Next <ChevronRight className="w-4 h-4 ml-2" strokeWidth={3} />
+              </Button>
             </div>
           </div>
         )}
