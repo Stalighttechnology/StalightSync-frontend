@@ -399,8 +399,8 @@ export default function AssignBatchesToJobs() {
                           <label
                             key={j.id}
                             className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer border-2 transition-all ${isSel
-                                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                                : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                              : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
                               }`}
                           >
                             <Checkbox
@@ -526,28 +526,29 @@ export default function AssignBatchesToJobs() {
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Select Batch <span className="text-red-500">*</span>
                       </label>
-                      <div className="relative">
-                        <select
-                          value={assignBatchId ? String(assignBatchId) : ""}
-                          onChange={(e) => setAssignBatchId(Number(e.target.value))}
-                          className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer"
-                        >
-                          <option value="" disabled>Select a batch...</option>
+                      <Select
+                        value={assignBatchId ? String(assignBatchId) : "none"}
+                        onValueChange={(val) => setAssignBatchId(val === "none" ? null : Number(val))}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select a batch..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none" className="hidden">Select a batch...</SelectItem>
                           {available.map(b => (
-                            <option key={b.id} value={String(b.id)}>
+                            <SelectItem key={String(b.id)} value={String(b.id)}>
                               {b.name}
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50 pointer-events-none" />
-                      </div>
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     {/* Campus batch indicator */}
                     {assignBatchId && !fetchingFilters && (
                       <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${isCampusBatch
-                          ? "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 border border-orange-200"
-                          : "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200"
+                        ? "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 border border-orange-200"
+                        : "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200"
                         }`}>
                         {isCampusBatch ? (
                           <>
@@ -563,69 +564,67 @@ export default function AssignBatchesToJobs() {
                       </div>
                     )}
 
-                    {/* Branch + Semester — only for campus batches */}
-                    {isCampusBatch && (
-                      <div className="flex gap-4">
-                        <div className="space-y-2 flex-1">
-                          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Branch <span className="text-red-500">*</span>
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={assignBranch}
-                              onChange={(e) => setAssignBranch(e.target.value)}
-                              disabled={fetchingFilters || availableBranches.length === 0}
-                              className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer"
-                            >
-                              <option value="" disabled>{fetchingFilters ? "Loading..." : "Select branch..."}</option>
-                              {availableBranches.map(b => (
-                                <option key={b} value={b}>{b}</option>
-                              ))}
-                            </select>
-                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50 pointer-events-none" />
-                          </div>
-                        </div>
-
-                        <div className="space-y-2 flex-1">
-                          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Semester <span className="text-red-500">*</span>
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={assignSemester}
-                              onChange={(e) => setAssignSemester(e.target.value)}
-                              disabled={fetchingFilters || availableSemesters.length === 0}
-                              className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-8 cursor-pointer"
-                            >
-                              <option value="" disabled>{fetchingFilters ? "Loading..." : "Select semester..."}</option>
-                              {availableSemesters.map(s => (
-                                <option key={String(s)} value={String(s)}>
-                                  Semester {s}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50 pointer-events-none" />
-                          </div>
-                        </div>
+                    {/* Branch + Semester */}
+                    <div className="flex gap-4 mt-4">
+                      <div className="space-y-2 flex-1">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Branch <span className="text-red-500">*</span>
+                        </label>
+                        <Select
+                          value={assignBranch || "none"}
+                          onValueChange={(val) => setAssignBranch(val === "none" ? "" : val)}
+                          disabled={!isCampusBatch || fetchingFilters || availableBranches.length === 0}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select branch..."} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none" className="hidden">Select branch...</SelectItem>
+                            {availableBranches.map(b => (
+                              <SelectItem key={String(b)} value={String(b)}>{b}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
-                    )}
+
+                      <div className="space-y-2 flex-1">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Semester <span className="text-red-500">*</span>
+                        </label>
+                        <Select
+                          value={assignSemester || "none"}
+                          onValueChange={(val) => setAssignSemester(val === "none" ? "" : val)}
+                          disabled={!isCampusBatch || fetchingFilters || availableSemesters.length === 0}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select semester..."} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none" className="hidden">Select semester...</SelectItem>
+                            {availableSemesters.map(s => (
+                              <SelectItem key={String(s)} value={String(s)}>
+                                Semester {s}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
 
                     {/* Assign button */}
-                    {assignBatchId && (
-                      <div className="flex items-center justify-end pt-3 border-t border-gray-200 dark:border-gray-700">
-                        <Button
-                          onClick={handleAssign}
-                          disabled={assigning || !canAssign}
-                          className="gap-2"
-                        >
-                          {assigning
-                            ? <Loader2 className="w-4 h-4 animate-spin" />
-                            : <Plus className="w-4 h-4" />
-                          }
-                          Assign to Job
-                        </Button>
-                      </div>
-                    )}
+                    <div className="flex items-center justify-end pt-3 border-t border-gray-200 dark:border-gray-700 mt-4">
+                      <Button
+                        onClick={handleAssign}
+                        disabled={assigning || !canAssign}
+                        className="gap-2"
+                      >
+                        {assigning
+                          ? <Loader2 className="w-4 h-4 animate-spin" />
+                          : <Plus className="w-4 h-4" />
+                        }
+                        Assign to Job
+                      </Button>
+                    </div>
                   </>
                 )}
               </CardContent>
