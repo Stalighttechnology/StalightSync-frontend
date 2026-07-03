@@ -6,46 +6,19 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-function Select({
-  open: controlledOpen,
-  defaultOpen,
-  onOpenChange,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  const [internalOpen, setInternalOpen] = React.useState(defaultOpen || false);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : internalOpen;
-  
-  const id = React.useRef(Math.random().toString());
-
-  React.useEffect(() => {
-    const handleCloseOthers = (e: any) => {
-      if (e.detail?.id !== id.current) {
-        if (!isControlled) setInternalOpen(false);
-        onOpenChange?.(false);
-      }
-    };
-    window.addEventListener("closeOtherDropdowns", handleCloseOthers);
-    return () => window.removeEventListener("closeOtherDropdowns", handleCloseOthers);
-  }, [isControlled, onOpenChange]);
-
-  const handleOpenChange = (newOpen: boolean) => {
-    if (newOpen) {
-      // Broadcast close event first so other dropdowns unmount and release their scroll lock
-      window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: id.current } }));
-      
-      // Delay opening this dropdown slightly to allow previous locks to clear
+function Select({ onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  const handleOpenChange = (open: boolean) => {
+    onOpenChange?.(open)
+    if (!open) {
       setTimeout(() => {
-        if (!isControlled) setInternalOpen(true);
-        onOpenChange?.(true);
-      }, 0);
-    } else {
-      if (!isControlled) setInternalOpen(false);
-      onOpenChange?.(false);
+        document.body.style.pointerEvents = ''
+        document.body.style.overflow = ''
+        document.body.style.paddingRight = ''
+        document.body.removeAttribute('data-scroll-locked')
+      }, 50)
     }
-  };
-
-  return <SelectPrimitive.Root data-slot="select" open={open} onOpenChange={handleOpenChange} {...props} />
+  }
+  return <SelectPrimitive.Root data-slot="select" onOpenChange={handleOpenChange} {...props} />
 }
 
 function SelectGroup({
@@ -98,7 +71,7 @@ function SelectContent({
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
-          "bg-white text-gray-900 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-[9999] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] origin-[var(--radix-select-content-transform-origin)] overflow-x-hidden overflow-y-auto rounded-lg border border-gray-200 shadow-lg",
+          "bg-white text-gray-900 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-[9999] max-h-96 min-w-[8rem] overflow-hidden rounded-lg border border-gray-200 shadow-lg",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className
@@ -112,7 +85,7 @@ function SelectContent({
           className={cn(
             "p-1",
             position === "popper" &&
-              "w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
+              "w-full min-w-[var(--radix-select-trigger-width)]"
           )}
         >
           {children}

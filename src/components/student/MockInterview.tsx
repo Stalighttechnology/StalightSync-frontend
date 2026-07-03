@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { authenticatedFetch } from '@/lib/api'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, Loader2, Key, AlertCircle, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, Loader2, Key, AlertCircle, ExternalLink, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
@@ -15,7 +15,7 @@ const questionCounts = [3, 5, 10, 15]
 
 export default function MockInterviewPage() {
   const navigate = useNavigate()
-  
+
   // Setup Form State
   const [role, setRole] = useState('')
   const [skills, setSkills] = useState('')
@@ -23,7 +23,7 @@ export default function MockInterviewPage() {
   const [noOfQuestions, setNoOfQuestions] = useState<number | ''>('')
   const [generationMode, setGenerationMode] = useState('standard')
   const [isStarting, setIsStarting] = useState(false)
-  
+
   // Key Modal State
   const [apiKeyMasked, setApiKeyMasked] = useState<string | null>(null)
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
@@ -35,7 +35,7 @@ export default function MockInterviewPage() {
   const [historyPage, setHistoryPage] = useState(1)
   const historyPerPage = 10
   const totalHistoryPages = Math.ceil(history.length / historyPerPage)
-  
+
   // Detail Modal State
   const [selectedReport, setSelectedReport] = useState<any>(null)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
@@ -68,7 +68,7 @@ export default function MockInterviewPage() {
         setApiKeyMasked(data.masked || null)
         return data.has_key
       }
-    } catch (e) {}
+    } catch (e) { }
     return false
   }
 
@@ -200,151 +200,154 @@ export default function MockInterviewPage() {
 
   return (
     <div className="w-full space-y-6">
-        {/* Header Controls */}
-        <div className="flex justify-end mb-4">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate(-1)}
-            className="gap-1.5 rounded-xl px-5 py-2 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group flex items-center justify-center w-full sm:w-auto"
-          >
-            <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
-            Back
+      {/* Header Controls */}
+      <div className="flex justify-end mb-4">
+        <Button
+          variant="outline"
+          onClick={() => navigate(-1)}
+          className="gap-1.5 rounded-xl px-5 py-2 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group flex items-center justify-center w-full sm:w-auto"
+        >
+          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
+          Back
+        </Button>
+      </div>
+
+      {/* Main Header Card */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
+
+        <div className="relative flex flex-col gap-2 sm:gap-3">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Mock Interview
+          </h1>
+          <p className="text-slate-500 text-sm sm:text-base font-medium">
+            Practice and improve your interviewing skills with AI.
+          </p>
+        </div>
+
+        <div className="relative shrink-0 w-full lg:w-auto">
+          <Button onClick={openKeyModal} className="gap-2 bg-white rounded-xl border border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 shadow-sm transition-all font-bold px-6 py-3 w-full lg:w-auto">
+            <Key className="w-4 h-4 text-amber-500" /> Manage API Key
           </Button>
         </div>
+      </div>
 
-        {/* Main Header Card */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
-          
-          <div className="relative flex flex-col gap-2 sm:gap-3">
-             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-               Mock Interview
-             </h1>
-             <p className="text-slate-500 text-sm sm:text-base font-medium">
-               Practice and improve your interviewing skills with AI.
-             </p>
-          </div>
-          
-          <div className="relative shrink-0 w-full lg:w-auto">
-            <Button onClick={openKeyModal} className="gap-2 bg-white rounded-xl border border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 shadow-sm transition-all font-bold px-6 py-3 w-full lg:w-auto">
-              <Key className="w-4 h-4 text-amber-500" /> Manage API Key
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+        {/* Setup Form */}
+        <Card className="xl:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
+          <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Settings className="w-5 h-5 text-[#9333ea]" /> Interview Setup
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5 space-y-5">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Role Applied For</label>
+              <input
+                type="text"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="e.g. Frontend Developer"
+                className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Skills / Topics (comma separated)</label>
+              <input
+                type="text"
+                value={skills}
+                onChange={(e) => setSkills(e.target.value)}
+                placeholder="e.g. React, Python, System Design"
+                className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700">Difficulty</label>
+                <div className="relative">
+                  <select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value)}
+                    className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>Select difficulty</option>
+                    {difficulties.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700">Questions</label>
+                <div className="relative">
+                  <select
+                    value={noOfQuestions ? String(noOfQuestions) : ""}
+                    onChange={(e) => setNoOfQuestions(parseInt(e.target.value))}
+                    className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>Select number</option>
+                    {questionCounts.map(c => <option key={c} value={String(c)}>{c} Questions</option>)}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Generation Mode</label>
+              <div className="relative">
+                <select
+                  value={generationMode}
+                  onChange={(e) => setGenerationMode(e.target.value)}
+                  className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                >
+                  <option value="" disabled>Select mode</option>
+                  <option value="standard">Standard (Pre-generated)</option>
+                  <option value="dynamic">Dynamic AI (Adapts to answers)</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+              </div>
+              <p className="text-xs text-slate-500 mt-1.5 font-medium">
+                Dynamic AI requires evaluating your answer before generating the next question.
+              </p>
+            </div>
+
+            <Button
+              onClick={handleStart}
+              disabled={isStarting || !role || !skills || !noOfQuestions}
+              className="w-full h-12 mt-2 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all"
+            >
+              {isStarting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
+              {isStarting ? 'Preparing Interview...' : 'Start Mock Interview'}
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          
-          {/* Setup Form */}
-          <Card className="xl:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
+        {/* History Table */}
+        <div className="xl:col-span-2">
+          <Card className="shadow-md border-slate-200/60 rounded-2xl h-full">
             <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Settings className="w-5 h-5 text-[#9333ea]" /> Interview Setup
+                <Clock className="w-5 h-5 text-blue-500" /> Past Mock Interviews
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-5 space-y-5">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Role Applied For</label>
-                <input 
-                  type="text" 
-                  value={role} 
-                  onChange={(e) => setRole(e.target.value)} 
-                  placeholder="e.g. Frontend Developer" 
-                  className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none" 
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Skills / Topics (comma separated)</label>
-                <input 
-                  type="text" 
-                  value={skills} 
-                  onChange={(e) => setSkills(e.target.value)} 
-                  placeholder="e.g. React, Python, System Design" 
-                  className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none" 
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700">Difficulty</label>
-                  <Select value={difficulty} onValueChange={(val) => setDifficulty(val)}>
-                    <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
-                      <SelectValue placeholder="Select difficulty" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {difficulties.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+            <CardContent className="p-0">
+              {isLoadingHistory ? (
+                <div className="p-12 flex justify-center">
+                  <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-700">Questions</label>
-                  <Select value={noOfQuestions ? String(noOfQuestions) : ""} onValueChange={(val) => setNoOfQuestions(parseInt(val))}>
-                    <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
-                      <SelectValue placeholder="Select number" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {questionCounts.map(c => <SelectItem key={c} value={String(c)}>{c} Questions</SelectItem>)}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+              ) : history.length === 0 ? (
+                <div className="p-12 text-center text-slate-500">
+                  <FileText className="w-12 h-12 mx-auto text-slate-300 mb-4" />
+                  <p>No mock interviews yet. Start one to see your history!</p>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Generation Mode</label>
-                <Select value={generationMode} onValueChange={(val) => setGenerationMode(val)}>
-                  <SelectTrigger className="w-full bg-white border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none">
-                    <SelectValue placeholder="Select mode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="standard">Standard (Pre-generated)</SelectItem>
-                      <SelectItem value="dynamic">Dynamic AI (Adapts to answers)</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                  Dynamic AI requires evaluating your answer before generating the next question.
-                </p>
-              </div>
-
-              <Button 
-                onClick={handleStart} 
-                disabled={isStarting || !role || !skills || !noOfQuestions}
-                className="w-full h-12 mt-2 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all"
-              >
-                {isStarting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                {isStarting ? 'Preparing Interview...' : 'Start Mock Interview'}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* History Table */}
-          <div className="xl:col-span-2">
-            <Card className="shadow-md border-slate-200/60 rounded-2xl h-full">
-              <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-500" /> Past Mock Interviews
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                {isLoadingHistory ? (
-                  <div className="p-12 flex justify-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-                  </div>
-                ) : history.length === 0 ? (
-                  <div className="p-12 text-center text-slate-500">
-                    <FileText className="w-12 h-12 mx-auto text-slate-300 mb-4" />
-                    <p>No mock interviews yet. Start one to see your history!</p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm text-left">
+              ) : (
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
                       <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                         <tr>
                           <th className="px-6 py-4">Interview</th>
@@ -377,9 +380,9 @@ export default function MockInterviewPage() {
                               {renderStatusBadge(item.evaluation_status)}
                             </td>
                             <td className="px-6 py-4 text-right">
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                                 onClick={() => handleViewReport(item.id)}
                               >
@@ -416,215 +419,215 @@ export default function MockInterviewPage() {
                   )}
                 </>
               )}
-              </CardContent>
-            </Card>
-          </div>
+            </CardContent>
+          </Card>
         </div>
+      </div>
 
-        {/* Detail Modal */}
-        <Dialog open={isReportModalOpen} onOpenChange={setIsReportModalOpen}>
-          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto" aria-describedby={undefined}>
-            <DialogHeader>
-              <DialogTitle>Mock Interview Report</DialogTitle>
-            </DialogHeader>
-            
-            {isLoadingReport ? (
-              <div className="p-12 flex justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-              </div>
-            ) : selectedReport ? (
-              <div className="space-y-6 mt-4">
-                {selectedReport.evaluation_status === 'processing' && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center text-blue-800">
-                    <Loader2 className="w-5 h-5 mr-3 animate-spin" />
-                    <p className="text-sm font-medium">Evaluation is still being generated. Please check back in a few moments.</p>
+      {/* Detail Modal */}
+      <Dialog open={isReportModalOpen} onOpenChange={setIsReportModalOpen}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>Mock Interview Report</DialogTitle>
+          </DialogHeader>
+
+          {isLoadingReport ? (
+            <div className="p-12 flex justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            </div>
+          ) : selectedReport ? (
+            <div className="space-y-6 mt-4">
+              {selectedReport.evaluation_status === 'processing' && (
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center text-blue-800">
+                  <Loader2 className="w-5 h-5 mr-3 animate-spin" />
+                  <p className="text-sm font-medium">Evaluation is still being generated. Please check back in a few moments.</p>
+                </div>
+              )}
+
+              {selectedReport.evaluation_status === 'failed' && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-800">
+                  <div className="flex items-center mb-2">
+                    <XCircle className="w-5 h-5 mr-2 text-red-500" />
+                    <h3 className="font-semibold">Evaluation Failed</h3>
                   </div>
-                )}
-                
-                {selectedReport.evaluation_status === 'failed' && (
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-800">
-                    <div className="flex items-center mb-2">
-                      <XCircle className="w-5 h-5 mr-2 text-red-500" />
-                      <h3 className="font-semibold">Evaluation Failed</h3>
-                    </div>
-                    <p className="text-sm opacity-90">{selectedReport.evaluation_error || "An error occurred while generating the AI report."}</p>
-                  </div>
-                )}
+                  <p className="text-sm opacity-90">{selectedReport.evaluation_error || "An error occurred while generating the AI report."}</p>
+                </div>
+              )}
 
-                {selectedReport.report ? (
-                  <>
-                    {/* Score Cards */}
-                    {(() => {
-                      const overall = selectedReport.overall_score ?? (() => {
-                        const vals = [selectedReport.communication_score, selectedReport.technical_score, selectedReport.behavioral_score, selectedReport.hr_score].filter((v): v is number => v !== null && v !== undefined);
-                        return vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
-                      })();
+              {selectedReport.report ? (
+                <>
+                  {/* Score Cards */}
+                  {(() => {
+                    const overall = selectedReport.overall_score ?? (() => {
+                      const vals = [selectedReport.communication_score, selectedReport.technical_score, selectedReport.behavioral_score, selectedReport.hr_score].filter((v): v is number => v !== null && v !== undefined);
+                      return vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+                    })();
 
-                      const scoreValueColor = (s: number | null | undefined): string => {
-                        if (s === null || s === undefined) return 'text-slate-400';
-                        if (s >= 80) return 'text-emerald-600';
-                        if (s >= 60) return 'text-blue-600';
-                        if (s >= 40) return 'text-orange-500';
-                        return 'text-rose-600';
-                      };
+                    const scoreValueColor = (s: number | null | undefined): string => {
+                      if (s === null || s === undefined) return 'text-slate-400';
+                      if (s >= 80) return 'text-emerald-600';
+                      if (s >= 60) return 'text-blue-600';
+                      if (s >= 40) return 'text-orange-500';
+                      return 'text-rose-600';
+                    };
 
-                      const overallValueColor = scoreValueColor(overall);
+                    const overallValueColor = scoreValueColor(overall);
 
-                      const categories = [
-                        { label: 'Communication', value: selectedReport.communication_score },
-                        { label: 'Technical', value: selectedReport.technical_score },
-                        { label: 'Behavioral', value: selectedReport.behavioral_score },
-                        { label: 'HR', value: selectedReport.hr_score },
-                      ];
+                    const categories = [
+                      { label: 'Communication', value: selectedReport.communication_score },
+                      { label: 'Technical', value: selectedReport.technical_score },
+                      { label: 'Behavioral', value: selectedReport.behavioral_score },
+                      { label: 'HR', value: selectedReport.hr_score },
+                    ];
 
-                      return (
-                        <div className="space-y-3">
-                          {/* Overall Score card */}
-                          <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Overall Score</div>
-                            <div className={`text-4xl font-black mb-2 ${overallValueColor}`}>
-                              {overall !== null && overall !== undefined ? `${overall}%` : '--'}
-                            </div>
-                            {selectedReport.ai_recommendation && (
-                              <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-[#1d243c] border border-slate-200">
-                                {selectedReport.ai_recommendation}
-                              </span>
-                            )}
+                    return (
+                      <div className="space-y-3">
+                        {/* Overall Score card */}
+                        <div className="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+                          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Overall Score</div>
+                          <div className={`text-4xl font-black mb-2 ${overallValueColor}`}>
+                            {overall !== null && overall !== undefined ? `${overall}%` : '--'}
                           </div>
+                          {selectedReport.ai_recommendation && (
+                            <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-[#1d243c] border border-slate-200">
+                              {selectedReport.ai_recommendation}
+                            </span>
+                          )}
+                        </div>
 
-                          {/* Category score cards */}
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            {categories.map(({ label, value }) => (
-                              <div key={label} className="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm min-w-0">
-                                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1 truncate">{label}</div>
-                                <div className={`text-xl font-bold ${scoreValueColor(value)}`}>
-                                  {value !== null && value !== undefined ? `${value}%` : '--'}
-                                </div>
+                        {/* Category score cards */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          {categories.map(({ label, value }) => (
+                            <div key={label} className="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm min-w-0">
+                              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1 truncate">{label}</div>
+                              <div className={`text-xl font-bold ${scoreValueColor(value)}`}>
+                                {value !== null && value !== undefined ? `${value}%` : '--'}
                               </div>
-                            ))}
-                          </div>
+                            </div>
+                          ))}
                         </div>
-                      );
-                    })()}
-
-                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                      <div className="bg-slate-50 px-5 py-3 border-b border-slate-100 font-semibold text-slate-800">
-                        Analysis Summary
                       </div>
-                      <div className="p-5">
-                        <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                          {selectedReport.report.detailed_analysis?.summary || selectedReport.feedback}
-                        </p>
-                        
-                        <div className="grid sm:grid-cols-2 gap-6">
-                          {selectedReport.report.detailed_analysis?.strengths && (
-                            <div>
-                              <h4 className="text-sm font-semibold text-emerald-700 mb-3 flex items-center">
-                                <CheckCircle className="w-4 h-4 mr-2" /> Key Strengths
-                              </h4>
-                              <ul className="space-y-2">
-                                {selectedReport.report.detailed_analysis.strengths.map((s: string, i: number) => (
-                                  <li key={i} className="text-sm text-slate-600 flex items-start">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 mt-1.5 shrink-0" />
-                                    {s}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                          {selectedReport.report.detailed_analysis?.weaknesses && (
-                            <div>
-                              <h4 className="text-sm font-semibold text-rose-700 mb-3 flex items-center">
-                                <AlertCircle className="w-4 h-4 mr-2" /> Areas for Improvement
-                              </h4>
-                              <ul className="space-y-2">
-                                {selectedReport.report.detailed_analysis.weaknesses.map((s: string, i: number) => (
-                                  <li key={i} className="text-sm text-slate-600 flex items-start">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mr-2 mt-1.5 shrink-0" />
-                                    {s}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
+                    );
+                  })()}
+
+                  <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <div className="bg-slate-50 px-5 py-3 border-b border-slate-100 font-semibold text-slate-800">
+                      Analysis Summary
+                    </div>
+                    <div className="p-5">
+                      <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                        {selectedReport.report.detailed_analysis?.summary || selectedReport.feedback}
+                      </p>
+
+                      <div className="grid sm:grid-cols-2 gap-6">
+                        {selectedReport.report.detailed_analysis?.strengths && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-emerald-700 mb-3 flex items-center">
+                              <CheckCircle className="w-4 h-4 mr-2" /> Key Strengths
+                            </h4>
+                            <ul className="space-y-2">
+                              {selectedReport.report.detailed_analysis.strengths.map((s: string, i: number) => (
+                                <li key={i} className="text-sm text-slate-600 flex items-start">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 mt-1.5 shrink-0" />
+                                  {s}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {selectedReport.report.detailed_analysis?.weaknesses && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-rose-700 mb-3 flex items-center">
+                              <AlertCircle className="w-4 h-4 mr-2" /> Areas for Improvement
+                            </h4>
+                            <ul className="space-y-2">
+                              {selectedReport.report.detailed_analysis.weaknesses.map((s: string, i: number) => (
+                                <li key={i} className="text-sm text-slate-600 flex items-start">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mr-2 mt-1.5 shrink-0" />
+                                  {s}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </>
-                ) : (
-                  <div className="p-8 text-center text-slate-500">
-                    <p>No detailed report data available yet.</p>
                   </div>
-                )}
-              </div>
-            ) : null}
-          </DialogContent>
-        </Dialog>
+                </>
+              ) : (
+                <div className="p-8 text-center text-slate-500">
+                  <p>No detailed report data available yet.</p>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
-        {/* API Key Modal */}
-        <Dialog open={apiKeyModalOpen} onOpenChange={setApiKeyModalOpen}>
-          <DialogContent className="sm:max-w-[400px] rounded-2xl p-5">
-            <DialogHeader>
-              <DialogTitle className="text-lg">Configure API Key</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 pt-2">
-              <p className="text-[13px] text-slate-600 leading-relaxed">
-                Mock interviews require a personal Gemini API Key. Your key is securely encrypted and never shared.
-              </p>
-              
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">New API Key</label>
-                <input 
-                  type="password" 
-                  value={keyInput} 
-                  onChange={(e) => setKeyInput(e.target.value)} 
-                  placeholder="Paste your Gemini API key" 
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm shadow-sm" 
-                />
-                {apiKeyMasked && (
-                  <p className="text-[11px] text-emerald-600 mt-1.5 font-medium flex items-center">
-                    <CheckCircle className="w-3 h-3 mr-1" /> Key configured: {apiKeyMasked}
-                  </p>
-                )}
-              </div>
-              
-              <div className="bg-purple-50/50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-800/30 rounded-xl p-3 space-y-2 mt-2">
-                <div className="flex items-start gap-2">
-                  <Key className="w-3.5 h-3.5 text-[#9333ea] mt-0.5 shrink-0" />
-                  <div>
-                    <h4 className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">Need an API Key?</h4>
-                    <ol className="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5 list-decimal list-inside space-y-0.5">
-                      <li>Visit <strong>Google AI Studio</strong>.</li>
-                      <li>Create a new API key & copy it.</li>
-                      <li>Paste it above and save.</li>
-                    </ol>
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-between pt-1 border-t border-purple-100 dark:border-purple-800/30 mt-2">
-                  <Button 
-                    variant="link" 
-                    className="p-0 h-auto text-[#9333ea] hover:text-[#7e22ce] text-[11px] font-semibold flex items-center gap-1"
-                    onClick={() => window.open('https://aistudio.google.com/app/apikey', '_blank')}
-                  >
-                    Get API Key <ExternalLink className="w-2.5 h-2.5" />
-                  </Button>
-                  <span className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold">100% Secure</span>
+      {/* API Key Modal */}
+      <Dialog open={apiKeyModalOpen} onOpenChange={setApiKeyModalOpen}>
+        <DialogContent className="sm:max-w-[400px] rounded-2xl p-5">
+          <DialogHeader>
+            <DialogTitle className="text-lg">Configure API Key</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <p className="text-[13px] text-slate-600 leading-relaxed">
+              Mock interviews require a personal Gemini API Key. Your key is securely encrypted and never shared.
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">New API Key</label>
+              <input
+                type="password"
+                value={keyInput}
+                onChange={(e) => setKeyInput(e.target.value)}
+                placeholder="Paste your Gemini API key"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#9333ea] focus:border-transparent text-sm shadow-sm"
+              />
+              {apiKeyMasked && (
+                <p className="text-[11px] text-emerald-600 mt-1.5 font-medium flex items-center">
+                  <CheckCircle className="w-3 h-3 mr-1" /> Key configured: {apiKeyMasked}
+                </p>
+              )}
+            </div>
+
+            <div className="bg-purple-50/50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-800/30 rounded-xl p-3 space-y-2 mt-2">
+              <div className="flex items-start gap-2">
+                <Key className="w-3.5 h-3.5 text-[#9333ea] mt-0.5 shrink-0" />
+                <div>
+                  <h4 className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">Need an API Key?</h4>
+                  <ol className="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5 list-decimal list-inside space-y-0.5">
+                    <li>Visit <strong>Google AI Studio</strong>.</li>
+                    <li>Create a new API key & copy it.</li>
+                    <li>Paste it above and save.</li>
+                  </ol>
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-2">
-                {apiKeyMasked && (
-                  <Button variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={deleteKey}>
-                    Delete Key
-                  </Button>
-                )}
-                <Button onClick={saveKey} disabled={!keyInput} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
-                  Save Key
+
+              <div className="flex items-center justify-between pt-1 border-t border-purple-100 dark:border-purple-800/30 mt-2">
+                <Button
+                  variant="link"
+                  className="p-0 h-auto text-[#9333ea] hover:text-[#7e22ce] text-[11px] font-semibold flex items-center gap-1"
+                  onClick={() => window.open('https://aistudio.google.com/app/apikey', '_blank')}
+                >
+                  Get API Key <ExternalLink className="w-2.5 h-2.5" />
                 </Button>
+                <span className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold">100% Secure</span>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
+            <div className="flex justify-end gap-3 pt-2">
+              {apiKeyMasked && (
+                <Button variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={deleteKey}>
+                  Delete Key
+                </Button>
+              )}
+              <Button onClick={saveKey} disabled={!keyInput} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
+                Save Key
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
