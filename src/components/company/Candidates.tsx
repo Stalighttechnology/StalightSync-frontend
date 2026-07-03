@@ -660,12 +660,12 @@ export default function CompanyCandidates() {
                       </p>
                     </div>
                     <div>
-                      <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                      <nav className="relative z-0 inline-flex items-center gap-2" aria-label="Pagination">
                         <Button
                           onClick={() => setCurrentPage(1)}
                           disabled={currentPage === 1}
                           variant="outline"
-                          className="rounded-l-md px-2 py-2"
+                          className="px-3 py-2"
                           size="sm"
                         >
                           First
@@ -674,19 +674,19 @@ export default function CompanyCandidates() {
                           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                           disabled={currentPage === 1}
                           variant="outline"
-                          className="px-2 py-2"
+                          className="px-3 py-2"
                           size="sm"
                         >
                           Previous
                         </Button>
-                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 shadow-sm">
                           Page {currentPage} of {Math.ceil(filtered.length / itemsPerPage)}
                         </span>
                         <Button
                           onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filtered.length / itemsPerPage)))}
                           disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
                           variant="outline"
-                          className="px-2 py-2"
+                          className="px-3 py-2"
                           size="sm"
                         >
                           Next
@@ -695,7 +695,7 @@ export default function CompanyCandidates() {
                           onClick={() => setCurrentPage(Math.ceil(filtered.length / itemsPerPage))}
                           disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
                           variant="outline"
-                          className="rounded-r-md px-2 py-2"
+                          className="px-3 py-2"
                           size="sm"
                         >
                           Last
