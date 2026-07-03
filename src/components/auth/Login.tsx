@@ -107,7 +107,7 @@ const Login = () => {
         </section>
 
         {/* RIGHT SIDE: Form */}
-        <section className="relative flex w-full md:w-1/2 flex-col bg-[#FCFAFF] overflow-y-auto">
+        <section className="relative flex w-full md:w-1/2 flex-col bg-[#FCFAFF] overflow-hidden">
           {/* Soft Shape */}
           <div className="absolute right-[-80px] top-[-80px] h-[200px] w-[200px] rounded-full bg-[#7C3AED]/5 pointer-events-none"></div>
 
