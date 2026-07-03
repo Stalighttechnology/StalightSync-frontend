@@ -74,14 +74,24 @@ export default function TopicPracticePage() {
         }
         const solvedProblems = new Set<string>()
         submissions.forEach((submission: any) => {
-          const key = `${submission.problemType}-${submission.topic}-${submission.problemId}`
-          solvedProblems.add(key)
+          const problemType = submission.problem_type || submission.problemType
+          const rawTopic = submission.topic || submission.topic_name || submission.problem_topic || submission.problemTopic || ''
+          const topicSlug = String(rawTopic).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+          const problemId = submission.problem_id || submission.problemId
+          
+          if (problemType) {
+            const key = `${problemType}-${topicSlug}-${problemId}`
+            solvedProblems.add(key)
+            if (problemId) {
+              solvedProblems.add(String(problemId))
+            }
+          }
         })
 
         const problemType = topic.includes('sql') ? 'sql' : 'coding'
         const updatedProblems = probs.map(p => ({
           ...p,
-          solved: solvedProblems.has(`${problemType}-${topic}-${p.id}`)
+          solved: solvedProblems.has(`${problemType}-${topic}-${p.id}`) || solvedProblems.has(String(p.id))
         }))
 
         setProblems(updatedProblems)

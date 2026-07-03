@@ -65,9 +65,20 @@ const SqlPracticePage = () => {
         try {
           const submissions = await fetchCurrentUserProblemSubmissions()
           submissions.forEach((sub: any) => {
-            if (sub.problemType === 'sql') {
-              const key = `sql-${sub.topic}-${sub.problemId}`
+            const problemType = sub.problem_type || sub.problemType
+            const problemId = sub.problem_id || sub.problemId
+            const topic = sub.topic || sub.topic_name || sub.problem_topic || sub.problemTopic
+            
+            if (problemType === 'sql') {
+              const key = `sql-${topic}-${problemId}`
               solvedProblems.add(key)
+              
+              // Also add fallback key if backend only stores raw problem ID
+              if (problemId) {
+                solvedProblems.add(String(problemId))
+                // and a standard composite key just in case topic wasn't perfectly parsed
+                solvedProblems.add(`sql-${sub.topic}-${problemId}`)
+              }
             }
           })
         } catch (e) {
@@ -109,7 +120,7 @@ const SqlPracticePage = () => {
 
           problems.forEach(problem => {
             const key = `sql-${topic.id}-${problem.id}`
-            if (solvedProblems.has(key)) solved++
+            if (solvedProblems.has(key) || solvedProblems.has(String(problem.id))) solved++
           })
 
           return { ...topic, solved }

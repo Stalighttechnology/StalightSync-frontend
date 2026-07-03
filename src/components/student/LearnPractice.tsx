@@ -61,6 +61,28 @@ const LearnPractice = () => {
           // ignore
         }
 
+        // Add local storage SQL progress to match SqlPractice.tsx
+        if (typeof window !== 'undefined') {
+          sqlSections.forEach(section => {
+            const key = `sql-section-completed-${section.id}`
+            try {
+              const raw = window.localStorage.getItem(key)
+              if (raw) {
+                const parsed = JSON.parse(raw)
+                if (Array.isArray(parsed)) {
+                  parsed
+                    .filter((x: any) => typeof x === 'number')
+                    .forEach((pid: number) => {
+                      solvedProblems.add(`sql-${section.id}-${pid}`)
+                    })
+                }
+              }
+            } catch {
+              // ignore
+            }
+          })
+        }
+
         const codingTopics = [
           'conditional-statements-loops', 'arrays', 'string', 'recursion', 'searching', 
           'sorting', 'linked-list', 'stack', 'queue', 'hashing', 'trees', 'heap', 
@@ -80,7 +102,7 @@ const LearnPractice = () => {
           topicProblems.forEach(problem => {
             const key = `coding-${topicSlug}-${String(problem.id)}`
             // check both the constructed key and raw problem_id variants
-            if (solvedProblems.has(key) || solvedProblems.has(String(`coding-${topicSlug}-${String(problem.id)}`))) codingSolved++
+            if (solvedProblems.has(key) || solvedProblems.has(String(problem.id))) codingSolved++
           })
         })
 
@@ -89,7 +111,7 @@ const LearnPractice = () => {
           const sectionProblems = section.problems || []
           sectionProblems.forEach(problem => {
             const key1 = `sql-${section.id}-${problem.id}`
-            const key2 = String(`sql-${section.id}-${problem.id}`)
+            const key2 = String(problem.id)
             if (solvedProblems.has(key1) || solvedProblems.has(key2)) sqlSolved++
           })
         })

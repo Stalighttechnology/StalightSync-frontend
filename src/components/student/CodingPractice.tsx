@@ -50,9 +50,17 @@ const CodingPracticePage = () => {
         // Get unique solved problems by topic and problemId
         const solvedProblems = new Set<string>()
         submissions.forEach((submission: any) => {
-          if (submission.problemType === 'coding') {
-            const key = `${submission.problemType}-${submission.topic}-${submission.problemId}`
+          const problemType = submission.problem_type || submission.problemType
+          const rawTopic = submission.topic || submission.topic_name || submission.problem_topic || submission.problemTopic || ''
+          const topicSlug = String(rawTopic).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+          const problemId = submission.problem_id || submission.problemId
+          
+          if (problemType === 'coding') {
+            const key = `coding-${topicSlug}-${problemId}`
             solvedProblems.add(key)
+            if (problemId) {
+              solvedProblems.add(String(problemId))
+            }
           }
         })
 
@@ -62,7 +70,7 @@ const CodingPracticePage = () => {
           let solved = 0
           topicProblems.forEach(problem => {
             const key = `coding-${topicSlug}-${problem.id}`
-            if (solvedProblems.has(key)) {
+            if (solvedProblems.has(key) || solvedProblems.has(String(problem.id))) {
               solved++
             }
           })
