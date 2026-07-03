@@ -186,10 +186,18 @@ export default function AssignBatchesToJobs() {
   );
   const available = batches.filter(b => !batchOnlyAssignedIds.has(b.id));
 
+  const isAlreadyAssigned =
+    !!assignBatchId &&
+    isCampusBatch &&
+    !!assignBranch &&
+    !!assignSemester &&
+    assignedIds.has(`${assignBatchId}-${assignBranch}-${assignSemester}`);
+
   // Assign button enabled logic
   const canAssign =
     !!assignBatchId &&
-    (!isCampusBatch || (!!assignBranch && !!assignSemester));
+    (!isCampusBatch || (!!assignBranch && !!assignSemester)) &&
+    !isAlreadyAssigned;
 
   const jobObj = selectedJob && selectedJob !== "all"
     ? jobs.find(j => j.id === parseInt(selectedJob))
@@ -615,14 +623,17 @@ export default function AssignBatchesToJobs() {
                     <div className="flex items-center justify-end pt-3 border-t border-gray-200 dark:border-gray-700 mt-4">
                       <Button
                         onClick={handleAssign}
-                        disabled={assigning || !canAssign}
+                        disabled={assigning || !canAssign || isAlreadyAssigned}
                         className="gap-2"
                       >
-                        {assigning
-                          ? <Loader2 className="w-4 h-4 animate-spin" />
-                          : <Plus className="w-4 h-4" />
-                        }
-                        Assign to Job
+                        {assigning ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : isAlreadyAssigned ? (
+                          <CheckCircle2 className="w-4 h-4" />
+                        ) : (
+                          <Plus className="w-4 h-4" />
+                        )}
+                        {isAlreadyAssigned ? "Already Assigned" : "Assign to Job"}
                       </Button>
                     </div>
                   </>

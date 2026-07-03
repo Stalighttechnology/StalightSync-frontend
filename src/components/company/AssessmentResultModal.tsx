@@ -573,26 +573,36 @@ export function AssessmentResultModal({
 
   const renderAptitude = () => {
     if (!data?.questions?.length)
-      return <div className="text-center py-20 text-gray-500"><p>No assessment submission available.</p></div>
+      return (
+        <div className="flex flex-col items-center justify-center py-24 text-center h-full min-h-[300px]">
+          <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-gray-100 dark:border-gray-800">
+            <AlertCircle className="w-10 h-10 text-gray-400" />
+          </div>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No submission found</h3>
+          <p className="text-gray-500 dark:text-gray-400 max-w-md text-base">
+            It looks like this candidate did not complete the assessment, or the submission data is missing.
+          </p>
+        </div>
+      )
 
     const q = data.questions[aptitudePage]
     const total = data.questions.length
 
     return (
       <div className="w-full">
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
           {/* Question Header */}
-          <div className="flex items-start justify-between p-6 border-b border-gray-100 dark:border-gray-800">
-            <div className="flex items-start gap-4">
-              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#6d28d9] text-white text-sm font-bold shrink-0 mt-0.5">
+          <div className="flex items-center justify-between p-6 pb-2">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center justify-center w-9 h-9 rounded-full bg-[#6d28d9] text-white text-[15px] font-bold shrink-0">
                 {aptitudePage + 1}
               </div>
-              <p className="text-[17px] font-bold text-gray-900 dark:text-gray-100 leading-relaxed pt-1 whitespace-pre-wrap">
+              <p className="text-[17px] font-bold text-gray-900 dark:text-gray-100">
                 {q.question}
               </p>
             </div>
             <div className="shrink-0 ml-4">
-              <span className="inline-flex px-2 py-1 rounded bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xs font-bold">
+              <span className="inline-flex px-3 py-1.5 rounded-lg bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xs font-bold">
                 1 Marks
               </span>
             </div>
@@ -600,8 +610,8 @@ export function AssessmentResultModal({
 
           {/* Options Section */}
           {q.options && q.options.length > 0 && (
-            <div className="p-6">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4">Options</h4>
+            <div className="p-6 pt-4">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-4">Options</h4>
               <div className="flex flex-col gap-3">
                 {q.options.map((opt, idx) => {
                   const label = String.fromCharCode(65 + idx)
@@ -611,18 +621,19 @@ export function AssessmentResultModal({
                   let borderClass = 'border-gray-200 dark:border-gray-800'
                   let bgClass = 'bg-white dark:bg-gray-900'
                   
+                  // In the screenshot, the selected correct option is highlighted in purple
                   if (isSelected) {
-                    borderClass = 'border-[#c4b5fd] dark:border-purple-600'
-                    bgClass = 'bg-[#f5f0ff] dark:bg-purple-900/20'
+                    borderClass = 'border-[#e9d5ff] dark:border-purple-600'
+                    bgClass = 'bg-[#faf5ff] dark:bg-purple-900/20'
                   }
 
                   return (
-                    <div key={idx} className={`flex items-center p-4 rounded-lg border ${borderClass} ${bgClass} transition-colors`}>
-                      <div className={`flex items-center justify-center w-4 h-4 rounded-full shrink-0 mr-4 ${isSelected ? 'border-[4px] border-[#6d28d9]' : 'border border-gray-300 dark:border-gray-600'}`} />
-                      <span className={`w-6 font-bold ${isCorrect ? 'text-[#10b981]' : 'text-gray-400 dark:text-gray-500'}`}>
+                    <div key={idx} className={`flex items-center px-4 py-3.5 rounded-xl border ${borderClass} ${bgClass} transition-colors`}>
+                      <div className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 mr-4 ${isSelected ? 'border-[5px] border-[#6d28d9]' : 'border-2 border-gray-200 dark:border-gray-600'}`} />
+                      <span className={`w-8 font-bold ${isCorrect ? 'text-[#10b981]' : 'text-gray-400 dark:text-gray-500'}`}>
                         {label}
                       </span>
-                      <span className="text-[15px] text-gray-900 dark:text-gray-100 flex-1">
+                      <span className="text-[15px] text-gray-900 dark:text-gray-100 flex-1 font-medium">
                         {opt}
                       </span>
                     </div>
@@ -632,22 +643,19 @@ export function AssessmentResultModal({
 
               {/* Feedback Banner */}
               {q.result !== 'unanswered' && (
-                <div className={`mt-5 p-4 rounded-lg flex items-center gap-3 ${q.result === 'correct' ? 'bg-[#ecfdf5] dark:bg-emerald-900/20' : 'bg-[#fef2f2] dark:bg-red-900/20'}`}>
+                <div className={`mt-6 p-4 rounded-xl flex items-center gap-3 ${q.result === 'correct' ? 'bg-[#ecfdf5] dark:bg-emerald-900/20' : 'bg-[#fef2f2] dark:bg-red-900/20'}`}>
                   {q.result === 'correct' ? (
-                    <>
-                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#10b981] shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-white" strokeWidth={3} />
-                      </div>
-                      <span className="font-bold text-[#059669] dark:text-emerald-400">Correct! Well done.</span>
-                    </>
+                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#10b981] shrink-0">
+                       <CheckCircle2 className="w-4 h-4 text-white" strokeWidth={3} />
+                     </div>
                   ) : (
-                    <>
-                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#ef4444] shrink-0">
-                        <XCircle className="w-4 h-4 text-white" strokeWidth={3} />
-                      </div>
-                      <span className="font-bold text-[#dc2626] dark:text-red-400">Incorrect!</span>
-                    </>
+                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#ef4444] shrink-0">
+                       <XCircle className="w-4 h-4 text-white" strokeWidth={3} />
+                     </div>
                   )}
+                  <span className={`font-bold text-[15px] ${q.result === 'correct' ? 'text-[#059669] dark:text-emerald-400' : 'text-[#dc2626] dark:text-red-400'}`}>
+                    {q.result === 'correct' ? 'Correct! Well done.' : 'Incorrect!'}
+                  </span>
                 </div>
               )}
             </div>
@@ -655,13 +663,13 @@ export function AssessmentResultModal({
 
           {(!q.options || q.options.length === 0) && (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                 <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Selected Answer</span>
                 <span className={`text-base font-medium ${q.result === 'correct' ? 'text-[#10b981]' : q.result === 'wrong' ? 'text-[#ef4444]' : 'text-gray-900 dark:text-white'}`}>
                   {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
                 </span>
               </div>
-              <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                 <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Correct Answer</span>
                 <span className="text-base font-medium text-gray-900 dark:text-white">
                   {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
@@ -676,7 +684,17 @@ export function AssessmentResultModal({
 
   const renderCoding = () => {
     if (!data?.coding_questions?.length)
-      return <div className="text-center py-20 text-gray-500"><p>No assessment submission available.</p></div>
+      return (
+        <div className="flex flex-col items-center justify-center py-24 text-center h-full min-h-[300px]">
+          <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-gray-100 dark:border-gray-800">
+            <AlertCircle className="w-10 h-10 text-gray-400" />
+          </div>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No submission found</h3>
+          <p className="text-gray-500 dark:text-gray-400 max-w-md text-base">
+            It looks like this candidate did not submit any code, or the submission data is missing.
+          </p>
+        </div>
+      )
 
     const q = data.coding_questions[codingPage]
     const total = data.coding_questions.length
@@ -795,18 +813,18 @@ export function AssessmentResultModal({
           </div>
 
           {/* Assessment Info & Score Row */}
-          <div className="mt-6 flex items-end justify-between">
+          <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 relative">
             {/* Left: Assessment Name & Progress */}
-            <div className="flex flex-col w-full max-w-[60%]">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-3">
+            <div className="flex flex-col w-full md:w-1/2">
+              <h2 className="text-[17px] text-gray-900 dark:text-white mb-4">
                 {data?.interview?.name || result?.interview_name || result?.type || 'Assessment'}
               </h2>
               {totalQuestions > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-bold text-[#6d28d9] uppercase tracking-wide">
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-bold text-[#6d28d9] uppercase tracking-wider">
                     QUESTION {currentPage + 1} OF {totalQuestions}
                   </span>
-                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className="w-full h-[5px] bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-[#7c3aed] rounded-full transition-all duration-300 ease-out"
                       style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
@@ -816,17 +834,21 @@ export function AssessmentResultModal({
               )}
             </div>
 
-            {/* Right: Circular Score */}
-            <div className="flex items-center gap-2 mb-1">
-              <div className={`flex items-center justify-center w-16 h-16 rounded-full border-[3px] bg-white dark:bg-gray-900 ${scoreVal >= 75 ? 'border-emerald-500' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
-                <span className={`text-xl font-bold ${scoreVal >= 75 ? 'text-emerald-500' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>{scoreVal != null ? `${scoreVal}%` : '—'}</span>
+            {/* Right: Circular Score (Centered visually next to the name) */}
+            <div className="flex items-center gap-4 shrink-0 md:absolute md:left-[55%] md:top-1/2 md:-translate-y-1/2">
+              <div className={`flex items-center justify-center w-20 h-20 rounded-full border-[3px] bg-white dark:bg-gray-900 shadow-sm ${totalQuestions === 0 ? 'border-gray-200 dark:border-gray-700' : scoreVal >= 75 ? 'border-[#10b981]' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
+                <span className={`text-[26px] font-bold tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
+                  {totalQuestions === 0 ? '—' : scoreVal != null ? `${scoreVal}%` : '—'}
+                </span>
               </div>
-              <span className={`text-2xl font-bold ${scoreVal >= 75 ? 'text-emerald-500' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>Score</span>
-              {scoreVal === 100 && (
-                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20 ml-1">
-                  <span className="text-lg">🏆</span>
-                </div>
-              )}
+              <div className="flex items-center gap-3">
+                <span className={`text-[28px] font-bold leading-none tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>Score</span>
+                {totalQuestions > 0 && scoreVal === 100 && (
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
+                    <span className="text-lg leading-none">🏆</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </DialogHeader>
@@ -862,7 +884,7 @@ export function AssessmentResultModal({
               <ChevronLeft className="w-4 h-4 mr-2" strokeWidth={3} /> Previous
             </Button>
             
-            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+            <span className="text-[15px] text-gray-500 dark:text-gray-400">
               Question {currentPage + 1} of {totalQuestions}
             </span>
 
@@ -887,7 +909,7 @@ export function AssessmentResultModal({
                 variant="outline"
                 onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
                 disabled={currentPage === totalQuestions - 1}
-                className="rounded-xl h-11 px-5 text-[#6d28d9] dark:text-[#a78bfa] font-semibold border-[#c4b5fd] dark:border-[#8b5cf6] hover:bg-[#f3e8ff] dark:hover:bg-purple-900/30"
+                className="rounded-xl h-11 px-6 text-[#6d28d9] dark:text-[#a78bfa] font-bold border-[#e9d5ff] dark:border-[#8b5cf6] hover:bg-[#faf5ff] dark:hover:bg-purple-900/30"
               >
                 Next <ChevronRight className="w-4 h-4 ml-2" strokeWidth={3} />
               </Button>
