@@ -1709,7 +1709,7 @@ const ManageInterviewsTab = () => {
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               <TabsContent value="details" className="m-0 focus-visible:outline-none">
-                <div className="space-y-4 pb-4">
+                <div className="space-y-4 pb-40">
                   <div className="space-y-2">
                     <Label htmlFor="interview-name" className="text-xs font-bold text-slate-500">Interview Name *</Label>
                     <Input
@@ -1761,6 +1761,7 @@ const ManageInterviewsTab = () => {
                       <Label htmlFor="interview-start-date" className="text-xs font-bold text-slate-500">Start Date &amp; Time</Label>
                       <DateTimePicker
                         value={editDialog.startDate}
+                        min={formatLocalDatetime(new Date().toISOString())}
                         onChange={(val) => setEditDialog((current) => ({ ...current, startDate: val }))}
                       />
                     </div>
@@ -1768,7 +1769,7 @@ const ManageInterviewsTab = () => {
                       <Label htmlFor="interview-end-date" className="text-xs font-bold text-slate-500">End Date &amp; Time *</Label>
                       <DateTimePicker
                         value={editDialog.endDate}
-                        min={editDialog.startDate}
+                        min={editDialog.startDate || formatLocalDatetime(new Date().toISOString())}
                         onChange={(val) => setEditDialog((current) => ({ ...current, endDate: val }))}
                       />
                     </div>
