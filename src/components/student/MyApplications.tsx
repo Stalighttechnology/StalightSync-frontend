@@ -604,50 +604,9 @@ export default function StudentMyApplications() {
                             )}
                           </div>
                         </div>
-                      ) : ((app.interview_date && ["applied", "shortlisted"].includes(app.status) && app.status !== "auto_closed") || app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (
+                      ) : (app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (
                         <div className="px-5 sm:px-6 pb-6 pt-0 lg:pt-2">
-                          {app.interview_date && ["applied", "shortlisted"].includes(app.status) ? (
-                            <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
-                              <div className="flex items-center gap-2 mb-3.5">
-                                <Calendar className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
-                                <h4 className="text-sm font-bold text-[#1F2937] dark:text-gray-100">
-                                  Interview Details
-                                </h4>
-                              </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Date</p>
-                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
-                                    {formatInterviewDate(app.interview_date)}
-                                  </p>
-                                </div>
-                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Time</p>
-                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1">
-                                    {app.interview_time}
-                                  </p>
-                                </div>
-                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-[#E5E7EB] dark:border-gray-700 p-3 shadow-sm">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Location / Link</p>
-                                  <p className="text-sm font-semibold text-[#1F2937] dark:text-white mt-1 truncate">
-                                    {app.interview_location}
-                                  </p>
-                                </div>
-                              </div>
-                              
-                              {app.interview_message && (
-                                <div className="flex items-start gap-3 bg-blue-50/80 dark:bg-blue-900/20 rounded-lg p-3.5 mt-3 border border-blue-100 dark:border-blue-800/50">
-                                  <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                                  <div>
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 mb-1">Recruiter Note</p>
-                                    <p className="text-sm font-medium text-blue-900 dark:text-blue-200 leading-relaxed">
-                                      {app.interview_message}
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ) : app.status === "auto_closed" ? (
+                          {app.status === "auto_closed" ? (
                             <div className="rounded-xl border border-gray-200/60 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-900/50 p-4 flex items-start gap-3">
                               <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-gray-500 dark:text-gray-400" />
                               <div>
