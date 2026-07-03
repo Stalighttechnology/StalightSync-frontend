@@ -538,8 +538,9 @@ const ManageStudentsTab = () => {
                   <Input
                     id="firstName"
                     value={newStudent.firstName}
-                    onChange={(e) => setNewStudent({ ...newStudent, firstName: e.target.value })}
+                    onChange={(e) => setNewStudent({ ...newStudent, firstName: e.target.value.replace(/[0-9]/g, '') })}
                     placeholder="John"
+                    required
                   />
                 </div>
                 <div className="space-y-2">
@@ -547,8 +548,9 @@ const ManageStudentsTab = () => {
                   <Input
                     id="lastName"
                     value={newStudent.lastName}
-                    onChange={(e) => setNewStudent({ ...newStudent, lastName: e.target.value })}
+                    onChange={(e) => setNewStudent({ ...newStudent, lastName: e.target.value.replace(/[0-9]/g, '') })}
                     placeholder="Doe"
+                    required
                   />
                 </div>
               </div>
