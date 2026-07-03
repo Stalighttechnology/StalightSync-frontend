@@ -1709,7 +1709,7 @@ const ManageInterviewsTab = () => {
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               <TabsContent value="details" className="m-0 focus-visible:outline-none">
-                <div className="space-y-4 pb-40">
+                <div className="space-y-4 pb-4">
                   <div className="space-y-2">
                     <Label htmlFor="interview-name" className="text-xs font-bold text-slate-500">Interview Name *</Label>
                     <Input

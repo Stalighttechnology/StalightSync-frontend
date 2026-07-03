@@ -459,14 +459,9 @@ button {
 }
 
 /* Prevent Radix Select / Popover / Dialog from locking body scrolling and disabling pointer events */
-body[data-scroll-locked],
-body,
-html {
-  pointer-events: auto !important;
-  overflow-y: scroll !important;
-}
-
 body[data-scroll-locked] {
+  pointer-events: auto !important;
+  overflow-y: auto !important;
   margin-right: 0px !important;
   padding-right: 0px !important;
 }
