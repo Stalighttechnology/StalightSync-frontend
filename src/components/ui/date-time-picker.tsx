@@ -178,8 +178,8 @@ export function DateTimePicker({
       </button>
 
       {isOpen && (
-        <div className="absolute z-[100] mt-1 p-3 w-64 sm:w-[260px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 left-0">
-          <div className="flex items-center justify-between mb-3">
+        <div className="absolute z-[100] mt-1 p-2.5 w-[230px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 left-0">
+          <div className="flex items-center justify-between mb-2">
             <button
               type="button"
               onClick={handlePrevMonth}
@@ -187,7 +187,7 @@ export function DateTimePicker({
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+            <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
               {viewDate.format("MMMM YYYY")}
             </span>
             <button
@@ -199,16 +199,16 @@ export function DateTimePicker({
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[9px] font-extrabold text-slate-400 dark:text-slate-500 mb-1.5 uppercase tracking-wider">
+          <div className="grid grid-cols-7 gap-1 text-center text-[8px] font-extrabold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
               <div key={day}>{day}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1 mb-3 text-center">
+          <div className="grid grid-cols-7 gap-1 mb-2 text-center">
             {daysArray.map((day, idx) => {
               if (day === null) {
-                return <div key={`empty-${idx}`} className="h-7 w-7" />;
+                return <div key={`empty-${idx}`} className="h-6 w-6" />;
               }
 
               const isSelected = currentDate ? currentDate.date() === day && currentDate.month() === viewDate.month() && currentDate.year() === viewDate.year() : false;
@@ -222,7 +222,7 @@ export function DateTimePicker({
                   disabled={isPast}
                   onClick={() => handleSelectDay(day)}
                   className={cn(
-                    "h-7 w-7 text-[11px] font-bold rounded-md flex items-center justify-center transition-all",
+                    "h-6 w-6 text-[10px] font-bold rounded-md flex items-center justify-center transition-all",
                     isSelected
                       ? "bg-[#9333ea] text-white shadow-sm"
                       : isPast
@@ -236,7 +236,7 @@ export function DateTimePicker({
             })}
           </div>
 
-          <div className="border-t border-slate-100 dark:border-slate-800 pt-2.5 flex items-center justify-between gap-2">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-2 flex items-center justify-between gap-1">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               <Clock className="w-3 h-3 text-[#9333ea]" /> Time
             </span>
