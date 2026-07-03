@@ -1069,36 +1069,47 @@ const ManageInterviewsTab = () => {
                             </div>
                           </div>
 
-                          {/* Bottom action bar — 3 equal sections */}
-                          <div className="flex items-stretch border-t border-slate-100 dark:border-slate-800/60">
-                            <button
+                          {/* Action Buttons */}
+                          <div className="px-4 py-3 sm:px-5 border-t border-slate-100 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleViewInterview(interview)}
-                              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#9333ea] hover:bg-[#F5F3FF] dark:hover:bg-purple-950/20 transition-all duration-200 border-r border-slate-100 dark:border-slate-800/60"
+                              className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-[#9333ea] hover:border-[#9333ea]/30 hover:bg-[#F5F3FF] dark:hover:bg-purple-900/20 transition-all shadow-sm"
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-3.5 h-3.5 mr-1.5" />
                               View
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleEditInterview(interview)}
-                              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#9333ea] hover:bg-[#F5F3FF] dark:hover:bg-purple-950/20 transition-all duration-200 border-r border-slate-100 dark:border-slate-800/60"
+                              className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shadow-sm"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
+                              <Pencil className="w-3.5 h-3.5 mr-1.5" />
                               Edit
-                            </button>
+                            </Button>
                             {isAttended ? (
-                              <div className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-rose-300 cursor-not-allowed opacity-50">
-                                <Trash2 className="w-3.5 h-3.5" />
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled
+                                className="h-8 text-xs font-semibold text-rose-300 dark:text-rose-800 border-slate-100 dark:border-slate-800 shadow-sm"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 mr-1.5" />
                                 Delete
-                              </div>
+                              </Button>
                             ) : (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
                                 disabled={deleting === interview.id}
-                                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-all duration-200 disabled:opacity-40"
+                                className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 text-rose-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 dark:hover:bg-rose-900/20 border-rose-100 dark:border-rose-900/50 transition-all shadow-sm"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5 mr-1.5" />
                                 {deleting === interview.id ? 'Deleting...' : 'Delete'}
-                              </button>
+                              </Button>
                             )}
                           </div>
                         </div>
