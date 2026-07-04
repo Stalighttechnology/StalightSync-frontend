@@ -136,16 +136,15 @@ function StringFilterDropdown({ options, value, onChange, placeholder, alignRigh
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-10 w-full sm:w-auto min-w-[180px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-left font-medium shadow-sm"
+        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 transition-all text-left font-medium shadow-sm"
       >
         <span className="truncate mr-2">
           {value === "all" ? placeholder : value}
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-
       {open && (
-        <div className={`absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
+        <div className={`absolute z-10 mt-2 w-full min-w-[240px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="p-2 border-b border-gray-100 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -431,45 +430,52 @@ export default function CompanyCandidates() {
       </div>
 
       {/* Unified Search & Filters */}
-      <div className="flex gap-4 items-end bg-white border border-gray-200 shadow-sm p-4 rounded-2xl flex-wrap">
-        <div className="relative flex-1 min-w-[280px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-gray-200 shadow-sm p-4 sm:p-5 rounded-2xl items-end">
+        <div className="lg:col-span-2">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, or USN..."
-              className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+              className="pl-10 h-10 w-full bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
             />
           </div>
         </div>
 
         {uniqueJobTitles.length > 0 && (
-          <StringFilterDropdown
-            options={uniqueJobTitles}
-            value={selectedJobTitle}
-            onChange={(val) => setSelectedJobTitle(val)}
-            placeholder="All Job Titles"
-          />
+          <div className="w-full">
+            <StringFilterDropdown
+              options={uniqueJobTitles}
+              value={selectedJobTitle}
+              onChange={(val) => setSelectedJobTitle(val)}
+              placeholder="All Job Titles"
+            />
+          </div>
         )}
 
-        <StringFilterDropdown
-          options={uniqueOrganizations}
-          value={orgFilter}
-          onChange={(val) => setOrgFilter(val)}
-          placeholder="All Organizations"
-          alignRight={true}
-        />
+        <div className="w-full flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <StringFilterDropdown
+              options={uniqueOrganizations}
+              value={orgFilter}
+              onChange={(val) => setOrgFilter(val)}
+              placeholder="All Organizations"
+              alignRight={true}
+            />
+          </div>
 
-        {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
-          <Button
-            variant="outline"
-            className="h-10 gap-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-violet-50 hover:text-violet-700 transition-all shadow-sm px-5 font-semibold"
-            onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
-          >
-            <FilterX className="w-4 h-4" /> Clear
-          </Button>
-        )}
+          {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
+            <Button
+              variant="outline"
+              title="Clear all filters"
+              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-all shadow-sm"
+              onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
+            >
+              <FilterX className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Batch Application Summary */}

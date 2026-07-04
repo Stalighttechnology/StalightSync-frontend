@@ -350,7 +350,7 @@ const CompanyAssessmentResults = () => {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-6">
         {[
           { label: 'Total Candidates', value: stats.totalStudents, icon: Users, bg: 'bg-violet-100 dark:bg-violet-900/40', color: 'text-violet-600 dark:text-violet-400', shadow: 'shadow-violet-100 dark:shadow-violet-900/20' },
           { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, bg: 'bg-blue-100 dark:bg-blue-900/40', color: 'text-blue-600 dark:text-blue-400', shadow: 'shadow-blue-100 dark:shadow-blue-900/20' },
@@ -370,7 +370,7 @@ const CompanyAssessmentResults = () => {
                 <p className="text-[10px] lg:text-[11px] xl:text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider leading-tight mb-1">
                   {label}
                 </p>
-                <p className="text-xl lg:text-2xl xl:text-3xl font-black text-gray-900 dark:text-white truncate tracking-tight">{value}</p>
+                <p className="text-xl lg:text-2xl xl:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-none">{value}</p>
               </div>
             </div>
           </div>
