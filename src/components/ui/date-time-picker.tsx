@@ -412,37 +412,37 @@ export function DatePicker({
       </button>
 
       {isOpen && !disabled && (
-        <div className={`absolute z-[100] mt-2 p-4 w-72 sm:w-[320px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 ${alignRight ? 'right-0' : 'left-0'}`}>
-          <div className="flex items-center justify-between mb-4">
+        <div className={`absolute z-[100] mt-1 p-2.5 w-[230px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 ${alignRight ? 'right-0' : 'left-0'}`}>
+          <div className="flex items-center justify-between mb-2">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
+              className="p-1 rounded-md border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
               {viewDate.format("MMMM YYYY")}
             </span>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
+              className="p-1 rounded-md border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-2">
+          <div className="grid grid-cols-7 gap-1 text-center text-[8px] font-extrabold text-slate-400 dark:text-slate-500 mb-1 uppercase tracking-wider">
             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
               <div key={day}>{day}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1 mb-4 text-center">
+          <div className="grid grid-cols-7 gap-1 mb-2 text-center">
             {daysArray.map((day, idx) => {
               if (day === null) {
-                return <div key={`empty-${idx}`} className="h-8 w-8" />;
+                return <div key={`empty-${idx}`} className="h-6 w-6" />;
               }
 
               const isSelected = currentDate ? currentDate.date() === day && currentDate.month() === viewDate.month() && currentDate.year() === viewDate.year() : false;
@@ -456,7 +456,7 @@ export function DatePicker({
                   disabled={isPast}
                   onClick={() => handleSelectDay(day)}
                   className={cn(
-                    "h-8 w-8 text-xs font-semibold rounded-lg flex items-center justify-center transition-all",
+                    "h-6 w-6 text-[10px] font-bold rounded-md flex items-center justify-center transition-all",
                     isSelected
                       ? "bg-purple-600 text-white shadow-sm"
                       : isPast
@@ -470,7 +470,7 @@ export function DatePicker({
             })}
           </div>
 
-          <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-xs font-semibold">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-2 flex items-center justify-between text-[10px] font-bold">
             <button
               type="button"
               onClick={handleClear}

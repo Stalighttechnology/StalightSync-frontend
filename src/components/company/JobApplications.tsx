@@ -23,6 +23,7 @@ import {
   DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { DateTimePicker, DatePicker } from "@/components/ui/date-time-picker";
 import { Separator } from "@/components/ui/separator";
 
 interface Application {
@@ -1311,29 +1312,20 @@ export default function CompanyJobApplications() {
               </DialogHeader>
             </div>
             <form onSubmit={sendInterview} className="p-5 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date *</Label>
-                  <Input
-                    type="date"
-                    required
-                    min={todayForInput()}
-                    value={interviewForm.date}
-                    onChange={(e) => setInterviewForm((p) => ({ ...p, date: e.target.value }))}
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Time *</Label>
-                  <Input
-                    type="time"
-                    required
-                    min={interviewForm.date === todayForInput() ? nextMinuteForInput() : undefined}
-                    value={interviewForm.time}
-                    onChange={(e) => setInterviewForm((p) => ({ ...p, time: e.target.value }))}
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date & Time *</Label>
+                <DateTimePicker
+                  min={new Date().toISOString().slice(0, 16)}
+                  value={interviewForm.date && interviewForm.time ? `${interviewForm.date}T${interviewForm.time}` : ""}
+                  onChange={(val) => {
+                    if (!val) {
+                      setInterviewForm((p) => ({ ...p, date: "", time: "" }));
+                    } else {
+                      const [datePart, timePart] = val.split("T");
+                      setInterviewForm((p) => ({ ...p, date: datePart, time: timePart }));
+                    }
+                  }}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Location / Mode *</Label>
@@ -1417,24 +1409,19 @@ export default function CompanyJobApplications() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Joining Date *</Label>
-                  <Input
-                    type="date"
-                    required
+                  <DatePicker
                     min={offerForm.offer_expiry_date || todayForInput()}
                     value={offerForm.offer_joining_date}
-                    onChange={(e) => setOfferForm((p) => ({ ...p, offer_joining_date: e.target.value }))}
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                    onChange={(val) => setOfferForm((p) => ({ ...p, offer_joining_date: val }))}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Offer Expires *</Label>
-                  <Input
-                    type="date"
-                    required
+                  <DatePicker
                     min={todayForInput()}
                     value={offerForm.offer_expiry_date}
-                    onChange={(e) => {
-                      const newExpiry = e.target.value;
+                    onChange={(val) => {
+                      const newExpiry = val;
                       setOfferForm((p) => {
                         // If joining date is earlier than new expiry, reset joining date
                         const updates: any = { offer_expiry_date: newExpiry };
@@ -1444,7 +1431,7 @@ export default function CompanyJobApplications() {
                         return { ...p, ...updates };
                       });
                     }}
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
+                    alignRight={true}
                   />
                 </div>
               </div>
