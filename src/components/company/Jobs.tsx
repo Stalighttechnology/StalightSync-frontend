@@ -1331,6 +1331,7 @@ export default function CompanyJobs() {
                   min={new Date().toISOString().split("T")[0]}
                   value={jobForm.deadline}
                   onChange={(val) => updateJobForm("deadline", val)}
+                  alignRight={true}
                 />
               </div>
               <div className="space-y-2 md:col-span-2">

@@ -295,6 +295,7 @@ interface DatePickerProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  alignRight?: boolean;
 }
 
 export function DatePicker({
@@ -304,6 +305,7 @@ export function DatePicker({
   placeholder = "Pick a date",
   disabled = false,
   className,
+  alignRight = false,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -410,7 +412,7 @@ export function DatePicker({
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-[100] mt-2 p-4 w-72 sm:w-[320px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 left-0">
+        <div className={`absolute z-[100] mt-2 p-4 w-72 sm:w-[320px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl animate-in fade-in-50 zoom-in-95 ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"

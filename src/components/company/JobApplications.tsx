@@ -208,7 +208,7 @@ const todayForInput = () => new Date().toISOString().split("T")[0];
 
 const nextMinuteForInput = () => new Date(Date.now() + 60000).toTimeString().slice(0, 5);
 
-function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: string, onChange: (val: string) => void }) {
+function JobFilterDropdown({ jobs, value, onChange, alignRight }: { jobs: Job[], value: string, onChange: (val: string) => void, alignRight?: boolean }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -251,7 +251,7 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
         <span className="truncate mr-2 font-medium">
           {value === "all" ? "All Jobs" : selectedJob?.title || "Unknown Job"}
@@ -260,7 +260,7 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
       </button>
       
       {open && (
-        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+        <div className={`absolute z-10 mt-2 w-full min-w-[240px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="p-2 border-b border-gray-100 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -300,7 +300,7 @@ function JobFilterDropdown({ jobs, value, onChange }: { jobs: Job[], value: stri
   );
 }
 
-function OrganizationFilterDropdown({ organizations, value, onChange }: { organizations: string[], value: string, onChange: (val: string) => void }) {
+function OrganizationFilterDropdown({ organizations, value, onChange, alignRight }: { organizations: string[], value: string, onChange: (val: string) => void, alignRight?: boolean }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -342,7 +342,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-10 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
         <span className="truncate mr-2 font-medium">
           {value === "all" ? "All Organizations" : value}
@@ -351,7 +351,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
       </button>
       
       {open && (
-        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+        <div className={`absolute z-10 mt-2 w-full min-w-[240px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden ${alignRight ? 'right-0' : 'left-0'}`}>
           <div className="p-2 border-b border-gray-100 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -687,66 +687,80 @@ export default function CompanyJobApplications() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-48">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 bg-white border border-gray-200 shadow-sm p-4 sm:p-5 rounded-2xl items-end">
+        <div className="lg:col-span-2 xl:col-span-2 relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
             value={search}
             onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
             placeholder="Search applicants..."
-            className="pl-10 h-10 bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+            className="pl-10 h-10 w-full bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
-        <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
-          <SelectTrigger className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium md:min-w-[160px]">
-            <SelectValue placeholder="All Statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="applied">Applied</SelectItem>
-              <SelectItem value="shortlisted">Shortlisted</SelectItem>
-              <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
-              <SelectItem value="selected">Selected</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-              <SelectItem value="offer">Offers</SelectItem>
-              <SelectItem value="auto_closed">Auto Closed</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
         
-        <JobFilterDropdown 
-          jobs={jobs} 
-          value={jobFilter} 
-          onChange={(val) => { setJobFilter(val); setCurrentPage(1); }} 
-        />
+        <div className="w-full">
+          <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
+            <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="applied">Applied</SelectItem>
+                <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
+                <SelectItem value="selected">Selected</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="offer">Offers</SelectItem>
+                <SelectItem value="auto_closed">Auto Closed</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="w-full">
+          <JobFilterDropdown 
+            jobs={jobs} 
+            value={jobFilter} 
+            onChange={(val) => { setJobFilter(val); setCurrentPage(1); }} 
+          />
+        </div>
 
-        <OrganizationFilterDropdown
-          organizations={uniqueOrganizations}
-          value={orgFilter}
-          onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
-        />
+        <div className="w-full">
+          <OrganizationFilterDropdown
+            organizations={uniqueOrganizations}
+            value={orgFilter}
+            onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
+            alignRight={true}
+          />
+        </div>
 
-        <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
-          <SelectTrigger className="h-10 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium md:min-w-[140px]">
-            <SelectValue placeholder="Sort By" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="newest">Newest First</SelectItem>
-              <SelectItem value="oldest">Oldest First</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
-          <Button
-            variant="outline"
-            className="h-10 px-4 text-gray-600 border-gray-200"
-            onClick={() => { setSearch(""); setStatusFilter("all"); setJobFilter("all"); setOrgFilter("all"); setSortBy("newest"); setCurrentPage(1); }}
-          >
-            Clear Filters
-          </Button>
-        )}
+        <div className="w-full flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
+              <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
+                <SelectValue placeholder="Sort By" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
+            <Button
+              variant="outline"
+              title="Clear all filters"
+              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-all shadow-sm"
+              onClick={() => { setSearch(""); setStatusFilter("all"); setJobFilter("all"); setOrgFilter("all"); setSortBy("newest"); setCurrentPage(1); }}
+            >
+              <FilterX className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Applicants List */}
