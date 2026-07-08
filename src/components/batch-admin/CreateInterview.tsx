@@ -126,7 +126,7 @@ const CreateInterviewTab = () => {
       <div className="h-px bg-slate-200/60 dark:bg-slate-800/60 w-full" />
 
       {/* Cards grid */}
-      <div className="flex flex-wrap justify-center gap-6 pt-2 w-full mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 w-full max-w-5xl mx-auto">
         {interviewTypes.map((type) => (
           <div
             key={type.id}
@@ -135,7 +135,7 @@ const CreateInterviewTab = () => {
               shadow-sm hover:shadow-xl hover:-translate-y-1.5
               hover:border-purple-200/60 dark:hover:border-purple-900/30
               transition-all duration-300 overflow-hidden cursor-pointer
-              w-full sm:w-[340px] lg:w-[320px] xl:w-[340px] flex-shrink-0"
+              w-full max-w-[360px] md:max-w-none mx-auto"
             onClick={() => setSelectedType(type.id)}
             role="button"
             tabIndex={0}
