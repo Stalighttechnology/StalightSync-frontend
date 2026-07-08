@@ -55,6 +55,21 @@ const CompanyAssignInterview = () => {
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<number[]>([])
 
   // Custom dropdown states removed in favor of shadcn Select
+  const [interviewSearch, setInterviewSearch] = useState('')
+  const [orgSearch, setOrgSearch] = useState('')
+  const [jobRoleSearch, setJobRoleSearch] = useState('')
+
+  const filteredInterviews = interviews.filter(iv =>
+    iv.title.toLowerCase().includes(interviewSearch.toLowerCase())
+  )
+
+  const filteredOrgs = organizations.filter(org =>
+    org.name.toLowerCase().includes(orgSearch.toLowerCase())
+  )
+
+  const filteredJobRoles = jobRoles.filter(role =>
+    role.title.toLowerCase().includes(jobRoleSearch.toLowerCase())
+  )
 
   const [loading, setLoading] = useState(true)
   const [loadingJobRoles, setLoadingJobRoles] = useState(false)
@@ -257,15 +272,28 @@ const CompanyAssignInterview = () => {
                 {/* Target Interview */}
                 <div className="space-y-1.5">
                   <Label htmlFor="interview" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Interview</Label>
-                  <Select value={selectedInterview} onValueChange={setSelectedInterview}>
+                  <Select value={selectedInterview} onValueChange={setSelectedInterview} onOpenChange={(open) => !open && setInterviewSearch('')}>
                     <SelectTrigger id="interview" className="w-full h-10 border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
                       <SelectValue placeholder="Select an interview" />
                     </SelectTrigger>
                     <SelectContent>
+                      <div className="px-2 py-1.5 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800">
+                        <Input
+                          placeholder="Search interviews..."
+                          className="h-8 text-xs focus-visible:ring-1 focus-visible:ring-purple-500"
+                          value={interviewSearch}
+                          onChange={(e) => setInterviewSearch(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                          onPointerDown={(e) => e.stopPropagation()}
+                        />
+                      </div>
                       {interviews.length === 0 ? (
                         <SelectItem value="none" disabled>No interviews found</SelectItem>
+                      ) : filteredInterviews.length === 0 ? (
+                        <SelectItem value="none" disabled>No matching interviews</SelectItem>
                       ) : (
-                        interviews.map((iv) => (
+                        filteredInterviews.map((iv) => (
                           <SelectItem key={iv.id} value={iv.id.toString()}>{iv.title}</SelectItem>
                         ))
                       )}
@@ -276,15 +304,28 @@ const CompanyAssignInterview = () => {
                 {/* Target Organization */}
                 <div className="space-y-1.5">
                   <Label htmlFor="organization" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Organization</Label>
-                  <Select value={selectedOrg} onValueChange={setSelectedOrg}>
+                  <Select value={selectedOrg} onValueChange={setSelectedOrg} onOpenChange={(open) => !open && setOrgSearch('')}>
                     <SelectTrigger id="organization" className="w-full h-10 border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
                       <SelectValue placeholder="Select organization" />
                     </SelectTrigger>
                     <SelectContent>
+                      <div className="px-2 py-1.5 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800">
+                        <Input
+                          placeholder="Search organizations..."
+                          className="h-8 text-xs focus-visible:ring-1 focus-visible:ring-purple-500"
+                          value={orgSearch}
+                          onChange={(e) => setOrgSearch(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                          onPointerDown={(e) => e.stopPropagation()}
+                        />
+                      </div>
                       {organizations.length === 0 ? (
                         <SelectItem value="none" disabled>No organizations found</SelectItem>
+                      ) : filteredOrgs.length === 0 ? (
+                        <SelectItem value="none" disabled>No matching organizations</SelectItem>
                       ) : (
-                        organizations.map((org) => (
+                        filteredOrgs.map((org) => (
                           <SelectItem key={org.id} value={org.id.toString()}>{org.name}</SelectItem>
                         ))
                       )}
@@ -295,15 +336,28 @@ const CompanyAssignInterview = () => {
                 {/* Job Role Filter */}
                 <div className="space-y-1.5">
                   <Label htmlFor="job-role" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Role</Label>
-                  <Select value={selectedJobRole} onValueChange={setSelectedJobRole} disabled={!selectedInterview || !selectedOrg || loadingJobRoles}>
+                  <Select value={selectedJobRole} onValueChange={setSelectedJobRole} disabled={!selectedInterview || !selectedOrg || loadingJobRoles} onOpenChange={(open) => !open && setJobRoleSearch('')}>
                     <SelectTrigger id="job-role" className="w-full h-10 border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal disabled:opacity-50 disabled:bg-slate-50 disabled:cursor-not-allowed">
                       <SelectValue placeholder={loadingJobRoles ? "Loading roles..." : (!selectedInterview || !selectedOrg) ? "Awaiting dependencies" : "Select job role"} />
                     </SelectTrigger>
                     <SelectContent>
+                      <div className="px-2 py-1.5 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800">
+                        <Input
+                          placeholder="Search job roles..."
+                          className="h-8 text-xs focus-visible:ring-1 focus-visible:ring-purple-500"
+                          value={jobRoleSearch}
+                          onChange={(e) => setJobRoleSearch(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                          onPointerDown={(e) => e.stopPropagation()}
+                        />
+                      </div>
                       {jobRoles.length === 0 && !loadingJobRoles ? (
                         <SelectItem value="none" disabled>No roles found</SelectItem>
+                      ) : filteredJobRoles.length === 0 && !loadingJobRoles ? (
+                        <SelectItem value="none" disabled>No matching roles</SelectItem>
                       ) : (
-                        jobRoles.map((role) => (
+                        filteredJobRoles.map((role) => (
                           <SelectItem key={role.id} value={role.id.toString()}>
                             <div className="flex items-center justify-between w-full gap-4">
                               <span className="truncate">{role.title}</span>
