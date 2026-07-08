@@ -1013,7 +1013,7 @@ const ManageInterviewsTab = () => {
                     {interviews.length > 0 ? "No interviews matched your search." : "No interviews found."}
                   </p>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
                     {filteredInterviews.map((interview, index) => {
                       const rowNumber = (page - 1) * pageSize + index + 1
                       const isAttended = interview.is_attended || false
@@ -1070,34 +1070,34 @@ const ManageInterviewsTab = () => {
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="px-4 py-3 sm:px-5 border-t border-slate-100 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                          <div className="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-900/50 grid grid-cols-3 gap-2 sm:gap-3">
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleViewInterview(interview)}
-                              className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-[#9333ea] hover:border-[#9333ea]/30 hover:bg-[#F5F3FF] dark:hover:bg-purple-900/20 transition-all shadow-sm"
+                              className="w-full h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-[#9333ea] hover:border-[#9333ea]/30 hover:bg-[#F5F3FF] dark:hover:bg-purple-900/20 transition-all shadow-sm"
                             >
-                              <Eye className="w-3.5 h-3.5 mr-1.5" />
-                              View
+                              <Eye className="w-3.5 h-3.5 sm:mr-1.5" />
+                              <span className="hidden sm:inline">View</span>
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleEditInterview(interview)}
-                              className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shadow-sm"
+                              className="w-full h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shadow-sm"
                             >
-                              <Pencil className="w-3.5 h-3.5 mr-1.5" />
-                              Edit
+                              <Pencil className="w-3.5 h-3.5 sm:mr-1.5" />
+                              <span className="hidden sm:inline">Edit</span>
                             </Button>
                             {isAttended ? (
                               <Button
                                 variant="outline"
                                 size="sm"
                                 disabled
-                                className="h-8 text-xs font-semibold text-rose-300 dark:text-rose-800 border-slate-100 dark:border-slate-800 shadow-sm"
+                                className="w-full h-8 text-xs font-semibold text-rose-300 dark:text-rose-800 border-slate-100 dark:border-slate-800 shadow-sm"
                               >
-                                <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-                                Delete
+                                <Trash2 className="w-3.5 h-3.5 sm:mr-1.5" />
+                                <span className="hidden sm:inline">Delete</span>
                               </Button>
                             ) : (
                               <Button
@@ -1105,10 +1105,16 @@ const ManageInterviewsTab = () => {
                                 size="sm"
                                 onClick={() => handleDeleteInterview(interview.id, interview.title || interview.name || '')}
                                 disabled={deleting === interview.id}
-                                className="h-8 text-xs font-semibold bg-white dark:bg-slate-800 text-rose-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 dark:hover:bg-rose-900/20 border-rose-100 dark:border-rose-900/50 transition-all shadow-sm"
+                                className="w-full h-8 text-xs font-semibold bg-white dark:bg-slate-800 text-rose-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 dark:hover:bg-rose-900/20 border-rose-100 dark:border-rose-900/50 transition-all shadow-sm"
                               >
-                                <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-                                {deleting === interview.id ? 'Deleting...' : 'Delete'}
+                                {deleting === interview.id ? (
+                                  <span className="hidden sm:inline">Deleting...</span>
+                                ) : (
+                                  <>
+                                    <Trash2 className="w-3.5 h-3.5 sm:mr-1.5" />
+                                    <span className="hidden sm:inline">Delete</span>
+                                  </>
+                                )}
                               </Button>
                             )}
                           </div>

@@ -6,7 +6,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-function Select({ onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+function Select({ onOpenChange, modal = false, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   const handleOpenChange = (open: boolean) => {
     onOpenChange?.(open)
     if (!open) {
@@ -18,7 +18,7 @@ function Select({ onOpenChange, ...props }: React.ComponentProps<typeof SelectPr
       }, 50)
     }
   }
-  return <SelectPrimitive.Root data-slot="select" onOpenChange={handleOpenChange} {...props} />
+  return <SelectPrimitive.Root data-slot="select" onOpenChange={handleOpenChange} modal={modal} {...props} />
 }
 
 function SelectGroup({

@@ -157,7 +157,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {/* ── Content ── */}
-        <main className="flex-1 pt-16" style={{ paddingRight: 'var(--removed-body-scroll-bar-size, 0px)' }}>
+        <main className="flex-1 pt-16">
           <div className="px-6 lg:px-8 pt-4 pb-6">
             <Suspense fallback={<Loader />}>
               <Outlet />
