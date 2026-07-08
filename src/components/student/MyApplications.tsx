@@ -211,7 +211,16 @@ export default function StudentMyApplications() {
   const fetchApps = () => {
     setLoading(true);
     API.get("/student/job-applications/")
-      .then((r) => setApps(r.data.applications || []))
+      .then((r) => {
+        const applications: Application[] = r.data.applications || [];
+        setApps(applications);
+        // Auto-log views for any newly released offers that haven't been viewed
+        applications.forEach((app) => {
+          if (app.status === 'offer_released' && !(app as any).offer_viewed_at) {
+            API.post(`/student/job-applications/${app.id}/view-offer/`).catch((err) => console.error("View log failed:", err));
+          }
+        });
+      })
       .catch(() => toast.error("Failed to load applications"))
       .finally(() => setLoading(false));
   };
@@ -549,11 +558,33 @@ export default function StudentMyApplications() {
                                 </div>
                               )}
                             </div>
-                            {app.offer_letter_url && (
-                              <div className="mt-3">
-                                <a href={app.offer_letter_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center gap-1.5">
-                                  <Award className="w-4 h-4" /> View Offer Letter
+                            {app.offer_letter_url ? (
+                              <div className="mt-4 p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-10 h-10 bg-violet-100 dark:bg-violet-900/40 rounded-lg flex items-center justify-center text-[#9333ea]">
+                                    <Award className="w-5 h-5" />
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-bold text-[#1F2937] dark:text-gray-200">Official Offer Letter Attached</p>
+                                    <p className="text-[10px] text-[#6B7280] dark:text-gray-400 mt-0.5">Click to view/download the document</p>
+                                  </div>
+                                </div>
+                                <a 
+                                  href={app.offer_letter_url} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer" 
+                                  onClick={() => {
+                                    API.post(`/student/job-applications/${app.id}/download-offer/`).catch((err) => console.error("Download log failed:", err));
+                                  }}
+                                  className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold text-xs transition-colors shadow-sm gap-1.5"
+                                >
+                                  <Award className="w-3.5 h-3.5" /> View Offer Letter PDF
                                 </a>
+                              </div>
+                            ) : (
+                              <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800/40 border border-gray-150 dark:border-gray-700/60 rounded-xl flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 text-slate-400" />
+                                <span className="text-xs text-slate-500 font-medium">No offer letter PDF attached by company.</span>
                               </div>
                             )}
                             

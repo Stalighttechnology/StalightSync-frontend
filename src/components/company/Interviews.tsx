@@ -13,8 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Calendar, Clock, MapPin, MessageSquare,
-  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown
+  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown,
+  Award, X, Info, CheckCircle, XCircle, AlertCircle, CalendarDays, DollarSign
 } from "lucide-react";
+import Swal from "sweetalert2";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
@@ -33,6 +35,18 @@ interface Application {
   applied_at: string;
   job_title?: string;
   auto_closed_reason?: string;
+  offer_released_at?: string;
+  offer_accepted_at?: string;
+  offer_declined_at?: string;
+  offer_expired_at?: string;
+  offer_letter_url?: string;
+  offer_ctc?: string;
+  offer_location?: string;
+  offer_joining_date?: string;
+  offer_expiry_date?: string;
+  offer_status?: string;
+  offer_viewed_at?: string;
+  offer_logs?: any[];
 }
 
 interface InterviewForm {
@@ -155,6 +169,9 @@ export default function CompanyInterviews() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+  const [selectedOfferApp, setSelectedOfferApp] = useState<Application | null>(null);
+  const [extendingExpiry, setExtendingExpiry] = useState(false);
+  const [newExpiryDate, setNewExpiryDate] = useState("");
   const [form, setForm] = useState<InterviewForm>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -227,6 +244,52 @@ export default function CompanyInterviews() {
       setApplications((prev) => prev.map((a) => a.id === id ? { ...a, status: status as any } : a));
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Failed to update status");
+    }
+  };
+
+  const handleRevokeOffer = async (appId: number) => {
+    try {
+      const result = await Swal.fire({
+        title: 'Revoke Offer?',
+        text: "Are you sure you want to REVOKE this offer? The candidate will no longer be able to accept it.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, Revoke it!'
+      });
+      if (!result.isConfirmed) return;
+
+      await API.post(`/job-applications/${appId}/status/`, { status: 'offer_revoked' });
+      toast.success("Offer revoked successfully");
+      setApplications(prev => prev.map(a => a.id === appId ? { ...a, status: 'offer_revoked', offer_status: 'revoked' } : a));
+      setSelectedOfferApp(null);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Failed to revoke offer");
+    }
+  };
+
+  const handleExtendExpiry = async (appId: number) => {
+    if (!newExpiryDate) {
+      toast.error("Please select a new expiry date");
+      return;
+    }
+    setExtendingExpiry(true);
+    try {
+      const res = await API.post(`/company/job-applications/${appId}/extend-offer/`, { offer_expiry_date: newExpiryDate });
+      toast.success("Offer expiry date extended successfully!");
+      setApplications(prev => prev.map(a => a.id === appId ? { 
+        ...a, 
+        offer_expiry_date: res.data.offer_expiry_date, 
+        status: res.data.status,
+        offer_status: res.data.status === 'offer_released' ? 'released' : a.offer_status
+      } : a));
+      setNewExpiryDate("");
+      setSelectedOfferApp(null);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Failed to extend expiry");
+    } finally {
+      setExtendingExpiry(false);
     }
   };
 
@@ -459,7 +522,7 @@ export default function CompanyInterviews() {
                             size="sm"
                             variant="outline"
                             className="h-9 text-xs px-4 rounded-lg border-gray-200 text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 font-semibold"
-                            onClick={() => toast.info("View Offer functionality coming soon.")}
+                            onClick={() => setSelectedOfferApp(app)}
                           >
                             View Offer
                           </Button>
@@ -659,6 +722,281 @@ export default function CompanyInterviews() {
                 </Button>
               </div>
             </form>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* View Offer Details Dialog */}
+      <Dialog
+        open={!!selectedOfferApp}
+        onOpenChange={() => { setSelectedOfferApp(null); setNewExpiryDate(""); }}
+      >
+        {selectedOfferApp && (
+          <DialogContent className="max-w-2xl rounded-2xl border-0 shadow-2xl p-0 overflow-hidden dark:bg-slate-800">
+            <div className="bg-gradient-to-r from-violet-600 to-indigo-600 p-6 text-white">
+              <DialogHeader>
+                <div className="flex justify-between items-center">
+                  <DialogTitle className="flex items-center gap-2 text-xl font-bold text-white">
+                    <Award className="w-6 h-6 text-yellow-300 animate-pulse" />
+                    Offer Letter Details
+                  </DialogTitle>
+                </div>
+                <DialogDescription className="text-violet-100 text-sm mt-1">
+                  Manage and view offer details for {selectedOfferApp.student_name || (selectedOfferApp as any).student?.student_name || "Candidate"}
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+
+            <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
+              {/* Candidate Info Card */}
+              <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Candidate Name</h4>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                    {selectedOfferApp.student_name || (selectedOfferApp as any).student?.student_name || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</h4>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                    {selectedOfferApp.student_email || (selectedOfferApp as any).student?.email || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Job Title</h4>
+                  <span className="inline-block mt-1 text-xs font-semibold px-2 py-0.5 bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300 rounded-md">
+                    {selectedOfferApp.job_title || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-semibold">Offer Status</h4>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    {(() => {
+                      const status = selectedOfferApp.status;
+                      if (status === 'offer_accepted') {
+                        return <span className="text-xs px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200">Accepted</span>;
+                      } else if (status === 'offer_declined') {
+                        return <span className="text-xs px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-rose-50 text-rose-700 border-rose-200">Declined</span>;
+                      } else if (status === 'offer_expired') {
+                        return <span className="text-xs px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-amber-50 text-amber-700 border-amber-200">Expired</span>;
+                      } else if (status === 'offer_revoked') {
+                        return <span className="text-xs px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-slate-100 text-slate-700 border-slate-200">Revoked</span>;
+                      } else {
+                        return <span className="text-xs px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-blue-50 text-blue-700 border-blue-200">Released</span>;
+                      }
+                    })()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Offer Details Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <DollarSign className="w-3.5 h-3.5 text-violet-500" /> CTC / Package
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-white mt-1">
+                    {selectedOfferApp.offer_ctc || "N/A"}
+                  </p>
+                </div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-violet-500" /> Work Location
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-white mt-1 truncate" title={selectedOfferApp.offer_location}>
+                    {selectedOfferApp.offer_location || "N/A"}
+                  </p>
+                </div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <CalendarDays className="w-3.5 h-3.5 text-violet-500" /> Joining Date
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-white mt-1">
+                    {selectedOfferApp.offer_joining_date ? new Date(selectedOfferApp.offer_joining_date).toLocaleDateString() : "N/A"}
+                  </p>
+                </div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-violet-500" /> Released Date
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-white mt-1">
+                    {selectedOfferApp.offer_released_at ? new Date(selectedOfferApp.offer_released_at).toLocaleDateString() : "N/A"}
+                  </p>
+                </div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-xl shadow-sm col-span-2">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 text-violet-500" /> Expiry Date
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-white mt-1">
+                    {selectedOfferApp.offer_expiry_date ? new Date(selectedOfferApp.offer_expiry_date).toLocaleDateString() : "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Offer Letter Document */}
+              {selectedOfferApp.offer_letter_url && (
+                <div className="bg-violet-50/50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 p-4 rounded-xl flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-violet-100 dark:bg-violet-900/50 rounded-lg flex items-center justify-center text-violet-600 dark:text-violet-400">
+                      <Award className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Offer Letter PDF</h4>
+                      <p className="text-xs text-slate-500">Official employment document</p>
+                    </div>
+                  </div>
+                  <a
+                    href={selectedOfferApp.offer_letter_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="h-9 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-all"
+                  >
+                    View & Download PDF
+                  </a>
+                </div>
+              )}
+
+              {/* Offer Timeline Lifecycle Section */}
+              <div className="space-y-3">
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                  <Info className="w-3.5 h-3.5 text-violet-500" /> Offer Lifecycle Activity Log
+                </h4>
+                
+                <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-slate-50/30 dark:bg-slate-900/20 max-h-[180px] overflow-y-auto custom-scrollbar space-y-4">
+                  {selectedOfferApp.offer_logs && selectedOfferApp.offer_logs.length > 0 ? (
+                    <div className="relative pl-6 border-l border-slate-200 dark:border-slate-700 space-y-4">
+                      {selectedOfferApp.offer_logs.map((log: any, index: number) => (
+                        <div key={log.id || index} className="relative">
+                          <span className={`absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white dark:bg-slate-900 flex items-center justify-center ${
+                            log.action.includes('Accepted') ? 'border-emerald-500 text-emerald-500' :
+                            log.action.includes('Declined') || log.action.includes('Revoked') ? 'border-rose-500 text-rose-500' :
+                            'border-violet-500 text-violet-500'
+                          }`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          </span>
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1">
+                            <div>
+                              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{log.action}</p>
+                              {log.details && <p className="text-[11px] text-slate-500 mt-0.5">{log.details}</p>}
+                            </div>
+                            <span className="text-[10px] text-slate-400 sm:text-right shrink-0">
+                              {new Date(log.timestamp).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="relative pl-6 border-l border-slate-200 dark:border-slate-700 space-y-4">
+                      {/* Synthesize status timeline logs if DB logs don't exist yet */}
+                      <div className="relative">
+                        <span className="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white border-violet-500 text-violet-500 flex items-center justify-center">
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        </span>
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Offer Released</p>
+                        {selectedOfferApp.offer_released_at && (
+                          <span className="text-[10px] text-slate-400 mt-0.5">
+                            {new Date(selectedOfferApp.offer_released_at).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                      {selectedOfferApp.offer_viewed_at && (
+                        <div className="relative">
+                          <span className="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white border-violet-500 text-violet-500 flex items-center justify-center">
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          </span>
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Viewed by Candidate</p>
+                          <span className="text-[10px] text-slate-400 mt-0.5">
+                            {new Date(selectedOfferApp.offer_viewed_at).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      {selectedOfferApp.status === 'offer_accepted' && selectedOfferApp.offer_accepted_at && (
+                        <div className="relative">
+                          <span className="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white border-emerald-500 text-emerald-500 flex items-center justify-center">
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          </span>
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Accepted Offer</p>
+                          <span className="text-[10px] text-slate-400 mt-0.5">
+                            {new Date(selectedOfferApp.offer_accepted_at).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      {selectedOfferApp.status === 'offer_declined' && selectedOfferApp.offer_declined_at && (
+                        <div className="relative">
+                          <span className="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white border-rose-500 text-rose-500 flex items-center justify-center">
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          </span>
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Declined Offer</p>
+                          <span className="text-[10px] text-slate-400 mt-0.5">
+                            {new Date(selectedOfferApp.offer_declined_at).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                      {selectedOfferApp.status === 'offer_expired' && selectedOfferApp.offer_expired_at && (
+                        <div className="relative">
+                          <span className="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full border-2 bg-white border-amber-500 text-amber-500 flex items-center justify-center">
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          </span>
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Offer Expired</p>
+                          <span className="text-[10px] text-slate-400 mt-0.5">
+                            {new Date(selectedOfferApp.offer_expired_at).toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Forms / Recruiter Actions */}
+              {selectedOfferApp.status === 'offer_released' && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Recruiter Actions</h4>
+                  
+                  {/* Extend Expiry UI */}
+                  <div className="flex flex-col sm:flex-row gap-3 items-end bg-slate-50 dark:bg-slate-900/40 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="flex-1 space-y-1.5">
+                      <label className="text-[11px] font-bold text-slate-500 uppercase">Extend Expiry Date</label>
+                      <Input
+                        type="date"
+                        value={newExpiryDate}
+                        min={new Date().toISOString().split("T")[0]}
+                        onChange={(e) => setNewExpiryDate(e.target.value)}
+                        className="h-10 rounded-xl bg-white dark:bg-slate-900"
+                      />
+                    </div>
+                    <Button
+                      onClick={() => handleExtendExpiry(selectedOfferApp.id)}
+                      disabled={extendingExpiry}
+                      className="h-10 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs transition-all"
+                    >
+                      {extendingExpiry ? "Saving..." : "Extend Expiry"}
+                    </Button>
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => handleRevokeOffer(selectedOfferApp.id)}
+                      className="h-10 px-5 rounded-xl border-rose-250 text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-semibold text-xs flex items-center gap-1.5 transition-all"
+                    >
+                      <XCircle className="w-4 h-4" /> Revoke Released Offer
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+              <Button
+                variant="outline"
+                className="h-9 px-4 rounded-lg font-semibold text-xs"
+                onClick={() => { setSelectedOfferApp(null); setNewExpiryDate(""); }}
+              >
+                Close Details
+              </Button>
+            </div>
           </DialogContent>
         )}
       </Dialog>
