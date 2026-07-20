@@ -16,6 +16,7 @@ interface PreCheckModalProps {
   interviewName: string;
   isOpen: boolean;
   onClose: () => void;
+  proctoringEnabled?: boolean;
 }
 
 type PermState = 'not_requested' | 'checking' | 'granted' | 'denied';
@@ -25,6 +26,7 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
   interviewName,
   isOpen,
   onClose,
+  proctoringEnabled = true,
 }) => {
   const navigate = useNavigate();
   const [camPerm, setCamPerm] = useState<PermState>('not_requested');
@@ -34,7 +36,7 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
   const [hasReadGuidelines, setHasReadGuidelines] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const bothGranted = camPerm === 'granted' && micPerm === 'granted';
+  const bothGranted = proctoringEnabled ? (camPerm === 'granted' && micPerm === 'granted') : true;
 
   useEffect(() => {
     // If the content is small enough that there is no scrollbar, auto-enable
@@ -163,10 +165,10 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
   };
 
   const steps = [
-    { num: 1, text: <>Click <span className="font-semibold text-slate-900 dark:text-slate-100">Allow Permissions</span> to enable camera and microphone.</> },
-    { num: 2, text: <>Once granted, click <span className="font-semibold text-slate-900 dark:text-slate-100">Start Interview</span> to begin.</> },
-    { num: 3, text: 'Stay focused on this window throughout the interview.' },
-  ];
+    proctoringEnabled ? { num: 1, text: <>Click <span className="font-semibold text-slate-900 dark:text-slate-100">Allow Permissions</span> to enable camera and microphone.</> } : null,
+    { num: proctoringEnabled ? 2 : 1, text: <>Once ready, click <span className="font-semibold text-slate-900 dark:text-slate-100">Start Interview</span> to begin.</> },
+    { num: proctoringEnabled ? 3 : 2, text: 'Stay focused on this window throughout the interview.' },
+  ].filter(Boolean) as { num: number; text: React.ReactNode }[];
 
   return (
     <>
@@ -177,22 +179,22 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
       />
 
       {/* Modal Panel */}
-      <div className="fixed inset-0 z-[201] flex items-center justify-center p-4 sm:p-6">
+      <div className="fixed inset-0 z-[201] flex items-center justify-center p-2 sm:p-6">
         <div
-          className="w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-200"
+          className="w-full max-w-md max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/60">
+          <div className="flex items-start justify-between px-4 py-4 sm:px-6 sm:pt-6 sm:pb-4 border-b border-slate-100 dark:border-slate-800/60">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-500/10">
                 <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               </div>
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                  Secure Pre-Check
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
+                  {proctoringEnabled ? "Secure Pre-Check" : "Ready to Start?"}
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate max-w-[200px] sm:max-w-[240px]">
                   {interviewName}
                 </p>
               </div>
@@ -210,65 +212,63 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
           <div 
             ref={scrollRef}
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto px-6 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
+            className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-5 sm:space-y-6 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
           >
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Complete the system pre-check to begin your secure interview session.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              {proctoringEnabled 
+                ? "Complete the system pre-check to begin your secure proctored interview session." 
+                : "Read the guidelines below to begin your interview session."}
             </p>
 
             {/* System Requirements */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                System Requirements
-              </h3>
-              <div className="flex flex-col gap-3">
-                <PermissionCard icon={Video} label="Camera" state={camPerm} />
-                <PermissionCard icon={Mic} label="Microphone" state={micPerm} />
+            {proctoringEnabled && (
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  System Requirements
+                </h3>
+                <div className="flex flex-col gap-2.5">
+                  <PermissionCard icon={Video} label="Camera" state={camPerm} />
+                  <PermissionCard icon={Mic} label="Microphone" state={micPerm} />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Strict Rules */}
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Strict Interview Rules
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Interview Rules & Guidelines
               </h3>
-              <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>No multiple faces.</strong> Only the candidate should be visible during the entire interview.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
                   <span className="leading-relaxed"><strong>Quiet environment.</strong> No background noise, speaking to others, or external voices.</span>
                 </li>
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                <li className="flex items-start gap-2.5">
+                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
                   <span className="leading-relaxed"><strong>No tab switching.</strong> Stay focused on the interview screen. Navigating away is strictly prohibited.</span>
                 </li>
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                <li className="flex items-start gap-2.5">
+                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
                   <span className="leading-relaxed"><strong>No external devices.</strong> Using mobile phones, tablets, or other screens is not allowed.</span>
                 </li>
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>No wearables or audio gadgets.</strong> Earbuds, headphones, smartwatches, and smart glasses are strictly prohibited. Normal prescription spectacles are allowed.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>Continuous visibility.</strong> Your face must remain clearly within the camera frame at all times.</span>
-                </li>
+                {proctoringEnabled && (
+                  <li className="flex items-start gap-2.5">
+                    <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
+                    <span className="leading-relaxed"><strong>Continuous visibility.</strong> Keep your camera and microphone enabled, with your face visible in the frame.</span>
+                  </li>
+                )}
               </ul>
             </div>
 
             {/* Instructions */}
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Instructions
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {steps.map(({ num, text }) => (
-                  <li key={num} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
-                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">
+                  <li key={num} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    <span className="flex h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">
                       {num}
                     </span>
                     <span className="pt-0.5 leading-relaxed">{text}</span>
@@ -278,16 +278,16 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
             </div>
 
             {/* Error / Warnings */}
-            {error && (
-              <div className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/10 p-4">
+            {proctoringEnabled && error && (
+              <div className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/10 p-3 sm:p-4">
                 <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                <p className="text-xs sm:text-sm text-red-800 dark:text-red-200">{error}</p>
               </div>
             )}
 
-            {(camPerm === 'denied' || micPerm === 'denied') && !isChecking && !error && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 p-4">
-                <p className="text-sm text-amber-800 dark:text-amber-200">
+            {proctoringEnabled && (camPerm === 'denied' || micPerm === 'denied') && !isChecking && !error && (
+              <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
                   <span className="font-semibold">Permission denied.</span> Please open your browser settings, allow camera and microphone access, then try again.
                 </p>
               </div>
@@ -295,24 +295,26 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
           </div>
 
           {/* Footer buttons */}
-          <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3">
-            {!hasReadGuidelines && (
-              <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium text-center bg-indigo-50 dark:bg-indigo-900/20 py-2.5 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
-                Please scroll down and read all rules to enable permissions.
+          <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3">
+            {proctoringEnabled && !hasReadGuidelines && (
+              <div className="text-[11px] sm:text-xs text-indigo-600 dark:text-indigo-400 font-semibold text-center bg-indigo-50 dark:bg-indigo-900/20 py-2 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
+                Please scroll down to read all guidelines and enable permissions.
               </div>
             )}
-            <div className="flex flex-col-reverse sm:flex-row gap-3">
-              <button
-                onClick={handleAllowPermissions}
-                disabled={isChecking || bothGranted || !hasReadGuidelines}
-                className="flex-1 flex items-center justify-center h-10 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {isChecking ? 'Checking...' : bothGranted ? 'Permissions Granted' : 'Allow Permissions'}
-              </button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              {proctoringEnabled && (
+                <button
+                  onClick={handleAllowPermissions}
+                  disabled={isChecking || bothGranted || !hasReadGuidelines}
+                  className="w-full sm:flex-1 flex items-center justify-center h-10 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isChecking ? 'Checking...' : bothGranted ? 'Permissions Granted' : 'Allow Permissions'}
+                </button>
+              )}
               <button
                 onClick={handleStartInterview}
                 disabled={!bothGranted || isChecking}
-                className="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:bg-indigo-600 disabled:cursor-not-allowed transition-colors shadow-sm"
+                className="w-full sm:flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-indigo-600 text-xs sm:text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50 disabled:bg-indigo-600 disabled:cursor-not-allowed transition-colors shadow-sm"
               >
                 Start Interview
                 {bothGranted && <ArrowRight className="h-4 w-4" />}
@@ -320,9 +322,9 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
             </div>
           </div>
 
-          <div className="px-6 pb-4 bg-slate-50/50 dark:bg-slate-900/50">
-            <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-              Your session is monitored for interview integrity only.
+          <div className="px-4 pb-3 sm:px-6 sm:pb-4 bg-slate-50/50 dark:bg-slate-900/50">
+            <p className="text-center text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">
+              {proctoringEnabled ? "Your session is monitored for interview integrity only." : "Your responses will be recorded for evaluation."}
             </p>
           </div>
         </div>

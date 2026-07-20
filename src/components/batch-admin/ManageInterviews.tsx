@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Trash2, FileText, Calendar, User, Eye, Pencil, Plus, X, Activity, ChevronUp, ChevronDown, Search } from 'lucide-react'
+import { Trash2, FileText, Calendar, User, Eye, Pencil, Plus, X, Activity, ChevronUp, ChevronDown, Search, ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
 import { apiFetch, getCurrentUser } from '@/lib/api'
@@ -37,6 +37,7 @@ interface Interview {
   passing_criteria?: string
   start_date?: string
   allowed_attempts?: number
+  is_public?: boolean
 }
 
 const getDifficultyBadge = (difficulty?: string) => {
@@ -190,6 +191,12 @@ const ManageInterviewsTab = () => {
       interviewId,
       interviewTitle,
     })
+  }
+
+  const copyPublicLink = (interviewId: string) => {
+    const url = `${window.location.origin}/assess/public/${interviewId}`
+    navigator.clipboard.writeText(url)
+    toast.success('Public shareable link copied to clipboard!')
   }
 
   const handleViewInterview = async (interview: Interview) => {
@@ -1065,6 +1072,18 @@ const ManageInterviewsTab = () => {
                                     {interview.questionsCount} Qs
                                   </span>
                                 )}
+                                {interview.is_public && (
+                                   <button
+                                     onClick={(e) => {
+                                       e.stopPropagation();
+                                       copyPublicLink(interview.id);
+                                     }}
+                                     className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
+                                   >
+                                     <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                     Copy Link
+                                   </button>
+                                 )}
                               </div>
                             </div>
                           </div>
@@ -1265,6 +1284,18 @@ const ManageInterviewsTab = () => {
                               <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-900/30">
                                 {interview.questionsCount} Questions
                               </span>
+                            )}
+                            {interview.is_public && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyPublicLink(interview.id);
+                                }}
+                                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
+                              >
+                                <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                Copy Link
+                              </button>
                             )}
                           </div>
                         </div>

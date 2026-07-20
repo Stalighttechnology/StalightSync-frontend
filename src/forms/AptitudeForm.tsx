@@ -56,6 +56,40 @@ const AptitudeInterviewForm = () => {
   const [dateError, setDateError] = useState<string>('')
   const [minDateTime, setMinDateTime] = useState<string>('')
 
+  // Proctoring & Mode states
+  const [isPublic, setIsPublic] = useState(false)
+  const [proctoringEnabled, setProctoringEnabled] = useState(false)
+  
+  const [availableBatches, setAvailableBatches] = useState<{ id: string; name: string }[]>([])
+  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string; email: string }[]>([])
+  const [selectedBatches, setSelectedBatches] = useState<string[]>([])
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([])
+
+  useEffect(() => {
+    // Fetch batches
+    authenticatedFetch('batches/').then(async res => {
+      if (res.ok) {
+        const json = await res.json()
+        const batchesData = Array.isArray(json) ? json : json.batches || json.results || []
+        setAvailableBatches(batchesData.map((b: any) => ({ id: String(b.id), name: b.name })))
+      }
+    }).catch(console.error)
+
+    // Fetch students
+    authenticatedFetch('admin/users-for-assignment/?page_size=500').then(async res => {
+      if (res.ok) {
+        const json = await res.json()
+        const users = json.users || []
+        const students = users.filter((u: any) => u.role === 'student').map((u: any) => ({
+          id: String(u.id),
+          name: u.name || [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || u.email,
+          email: u.email
+        }))
+        setAvailableStudents(students)
+      }
+    }).catch(console.error)
+  }, [])
+
   useEffect(() => {
     const updateMinTimeAndValidate = () => {
       const now = new Date()
@@ -403,6 +437,10 @@ const AptitudeInterviewForm = () => {
         showCountdown: showCountdown,
         shuffle_questions: shuffleQuestions,
         shuffle_aptitude_options: shuffleAptitudeOptions,
+        is_public: isPublic,
+        proctoring_enabled: proctoringEnabled,
+        assigned_student_ids: selectedStudents,
+        assigned_batch_ids: selectedBatches,
         questions: questions.map((q, index) => ({
           id: (index + 1).toString(),
           question: q.question,
@@ -439,6 +477,10 @@ const AptitudeInterviewForm = () => {
       setShowCountdown(true)
       setShuffleQuestions(true)
       setShuffleAptitudeOptions(true)
+      setIsPublic(false)
+      setProctoringEnabled(false)
+      setSelectedBatches([])
+      setSelectedStudents([])
 
     } catch (err) {
       toast.error('Error creating aptitude interview')
@@ -704,6 +746,131 @@ const AptitudeInterviewForm = () => {
               </div>
               Shuffle Option Order
             </label>
+          </div>
+        </div>
+
+        {/* ── Panel 3: Proctoring & Mode Settings ── */}
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-[#9333ea]"><Users className="w-4 h-4" /></span>
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Proctoring &amp; Mode Settings</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Configure interview accessibility and security checks</p>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            {/* Mode Select */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-2">
+                Interview Accessibility Mode
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(false)}
+                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${!isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                >
+                  <span className="text-sm font-bold text-slate-800 dark:text-white">Private Interview</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Assign only to selected students or batches.</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(true)}
+                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                >
+                  <span className="text-sm font-bold text-slate-800 dark:text-white">Public Interview</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Any registered student on the platform can view and enroll.</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Target Selectors (Private only) */}
+            {!isPublic && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in duration-200">
+                {/* Batches Selection */}
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                    Assign to Batches
+                  </label>
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
+                    {availableBatches.length === 0 ? (
+                      <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No batches found</p>
+                    ) : (
+                      availableBatches.map(batch => {
+                        const isChecked = selectedBatches.includes(batch.id)
+                        return (
+                          <label key={batch.id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => {
+                                if (isChecked) {
+                                  setSelectedBatches(selectedBatches.filter(id => id !== batch.id))
+                                } else {
+                                  setSelectedBatches([...selectedBatches, batch.id])
+                                }
+                              }}
+                              className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                            />
+                            {batch.name}
+                          </label>
+                        )
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Students Selection */}
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                    Assign to Specific Students
+                  </label>
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
+                    {availableStudents.length === 0 ? (
+                      <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No assignable students found</p>
+                    ) : (
+                      availableStudents.map(student => {
+                        const isChecked = selectedStudents.includes(student.id)
+                        return (
+                          <label key={student.id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => {
+                                if (isChecked) {
+                                  setSelectedStudents(selectedStudents.filter(id => id !== student.id))
+                                } else {
+                                  setSelectedStudents([...selectedStudents, student.id])
+                                }
+                              }}
+                              className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                            />
+                            <span className="truncate">{student.name} ({student.email})</span>
+                          </label>
+                        )
+                      })
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Proctoring Toggle */}
+            <div className="pt-2">
+              <label className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${proctoringEnabled ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+                <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${proctoringEnabled ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+                  <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${proctoringEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                  <input type="checkbox" checked={proctoringEnabled} onChange={e => setProctoringEnabled(e.target.checked)} className="sr-only" />
+                </div>
+                <div>
+                  <span className="block font-bold text-slate-800 dark:text-slate-200">Enable Basic Proctoring</span>
+                  <span className="block text-[11px] text-slate-400 dark:text-slate-500 font-normal mt-0.5">Require camera and microphone permission check before student can start.</span>
+                </div>
+              </label>
+            </div>
           </div>
         </div>
 

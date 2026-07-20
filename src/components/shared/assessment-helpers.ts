@@ -48,6 +48,11 @@ export const normalizeResult = (item: any): AssessmentResult => {
     interview_type: item?.interview_type,
     interview_id: item?.interview_id,
     shortlisted: !!item?.shortlisted,
+    address: item?.address,
+    gender: item?.gender,
+    date_of_birth: item?.date_of_birth ?? item?.dateOfBirth,
+    phone: item?.phone,
+    qualification: item?.qualification,
   }
 }
 

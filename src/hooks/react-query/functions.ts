@@ -33,6 +33,8 @@ type interviewsType = {
   assignedByEmail?: string | null;
   assignedByOrg?: string | null;
   submissions?: any;
+  is_public?: boolean;
+  proctoring_enabled?: boolean;
 }[];
 
 const normalizeScore = (value: any) => {
@@ -90,6 +92,8 @@ const normalizeInterview = (item: any) => ({
   status: item?.status ?? item?.assignmentStatus ?? item?.assignment_status ?? (item?.isCompleted ? 'completed' : 'pending'),
   interview_type: item?.interview_type ?? item?.interviewType ?? 'Interview',
   difficulty_level: item?.difficulty_level ?? item?.difficultyLevel ?? item?.difficulty ?? 'Medium',
+  is_public: typeof item?.is_public === 'boolean' ? item.is_public : (typeof item?.isPublic === 'boolean' ? item.isPublic : false),
+  proctoring_enabled: typeof item?.proctoring_enabled === 'boolean' ? item.proctoring_enabled : (typeof item?.proctoringEnabled === 'boolean' ? item.proctoringEnabled : false),
 })
 
 const fetchAllInterviews = async (query: string = ''): Promise<interviewsType> => {

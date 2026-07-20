@@ -37,6 +37,8 @@ export type MockInterviewType = {
   questions_count?: number
   companyName?: string | null
   companyLogo?: string | null
+  proctoring_enabled?: boolean
+  is_public?: boolean
 }
 
 function CountdownBadge({ targetDate }: { targetDate: Date }) {
@@ -511,6 +513,7 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
         isOpen={preCheckModal.isOpen}
         interviewId={preCheckModal.interviewId}
         interviewName={preCheckModal.interviewName}
+        proctoringEnabled={localData.find((i) => String(i.id) === String(preCheckModal.interviewId))?.proctoring_enabled}
         onClose={() => setPreCheckModal({ isOpen: false, interviewId: "", interviewName: "" })}
       />
     </div>
@@ -519,17 +522,66 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
 
 const AttendInterview = () => {
   const [globalFilter, setGlobalFilter] = useState("");
+  const [activeTab, setActiveTab] = useState<'my' | 'public'>('my');
+  const [publicInterviews, setPublicInterviews] = useState<any[]>([]);
+  const [loadingPublic, setLoadingPublic] = useState(false);
+
   const queryResult = useQuery({
     queryKey: [QueryKeys.fetch_interview],
     queryFn: FetchMockInterviews,
   });
 
+  const fetchPublicInterviews = async () => {
+    try {
+      setLoadingPublic(true);
+      const res = await apiFetch('/interview/public/');
+      if (res.ok) {
+        const data = await res.json();
+        setPublicInterviews(data);
+      }
+    } catch (e) {
+      console.error("Error fetching public interviews:", e);
+    } finally {
+      setLoadingPublic(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'public') {
+      fetchPublicInterviews();
+    }
+  }, [activeTab]);
+
+  const handleRegisterPublic = async (interviewId: string) => {
+    try {
+      const res = await apiFetch(`/interview/${interviewId}/register/`, {
+        method: 'POST',
+      });
+      if (res.ok) {
+        toast.success("Successfully registered for public interview!");
+        queryResult.refetch();
+        fetchPublicInterviews();
+      } else {
+        toast.error("Failed to register. Please try again.");
+      }
+    } catch (e) {
+      console.error("Error registering public interview:", e);
+      toast.error("An error occurred during registration.");
+    }
+  };
+
+  const filteredPublic = publicInterviews.filter(iv => 
+    iv.name.toLowerCase().includes(globalFilter.toLowerCase())
+  );
+
   return (
     <div className="w-full py-4 space-y-6 px-4 sm:px-6 lg:px-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      
+      {/* Header Panel */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)]">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Attend Interview</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Select an assigned interview to begin your session.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Select an assigned assessment or enroll in public ones.</p>
         </div>
         <div className="relative w-full sm:w-auto sm:min-w-64">
           <Input
@@ -540,7 +592,102 @@ const AttendInterview = () => {
           />
         </div>
       </div>
-      <MockInterviewTable globalFilterValue={globalFilter} query={queryResult} />
+
+      {/* Tabs Control */}
+      <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar">
+        <button
+          onClick={() => setActiveTab('my')}
+          className={`px-6 py-3 font-bold text-sm border-b-2 whitespace-nowrap transition-all duration-200 ${
+            activeTab === 'my'
+              ? 'border-purple-600 text-purple-600 dark:text-purple-400'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          My Interviews
+        </button>
+        <button
+          onClick={() => setActiveTab('public')}
+          className={`px-6 py-3 font-bold text-sm border-b-2 whitespace-nowrap transition-all duration-200 ${
+            activeTab === 'public'
+              ? 'border-purple-600 text-purple-600 dark:text-purple-400'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+          }`}
+        >
+          Available Public Assessments
+        </button>
+      </div>
+
+      {/* Tab Contents */}
+      {activeTab === 'my' ? (
+        <MockInterviewTable globalFilterValue={globalFilter} query={queryResult} />
+      ) : (
+        <div className="space-y-4 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)]">
+          {loadingPublic ? (
+            <div className="flex justify-center py-20">
+              <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : filteredPublic.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-slate-400 dark:text-slate-500 gap-3">
+              <svg className="w-12 h-12 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <p className="text-sm font-semibold">No public assessments available</p>
+              <p className="text-xs">Any open assessments on the platform will appear here.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredPublic.map((iv) => (
+                <div
+                  key={iv.id}
+                  className="bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-all duration-300 relative group overflow-hidden"
+                >
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 px-2.5 py-0.5 rounded-full border border-purple-200/30 dark:border-purple-800/30">
+                        {iv.interview_type || iv.interviewType || 'Interview'}
+                      </span>
+                      {iv.proctoring_enabled && (
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-2.5 py-0.5 rounded-full border border-amber-200/30 dark:border-amber-800/30">
+                          Proctored
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-slate-800 dark:text-white capitalize truncate">
+                        {iv.name}
+                      </h3>
+                      {iv.description && (
+                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 line-clamp-2">
+                          {iv.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Difficulty</span>
+                        <span className="text-slate-700 dark:text-slate-300">{iv.difficulty_level || iv.difficultyLevel || 'Medium'}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Duration</span>
+                        <span className="text-slate-700 dark:text-slate-300">{iv.durationMinutes || iv.duration || 30} Min</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/50">
+                    <button
+                      onClick={() => handleRegisterPublic(iv.id)}
+                      className="w-full h-9 rounded-xl text-xs font-bold text-white transition-all shadow-sm hover:scale-[1.02]"
+                      style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)' }}
+                    >
+                      ✓ Register &amp; Enroll
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

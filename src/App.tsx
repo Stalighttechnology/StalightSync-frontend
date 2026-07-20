@@ -28,6 +28,7 @@ import InterviewCoding from '@/components/student/InterviewCoding'
 import InterviewAptitude from '@/components/student/InterviewAptitude'
 import InterviewGemini from '@/components/student/InterviewGemini'
 import LiveVoiceInterview from '@/components/student/LiveVoiceInterview'
+import PublicInterviewLanding from '@/components/student/PublicInterviewLanding'
 import AdminDashboard from '@/components/admin/Dashboard'
 import AdminAssignInterview from '@/components/admin/AssignInterview'
 import AdminBatchManagement from '@/components/admin/BatchManagement'
@@ -79,6 +80,7 @@ function App(): ReactElement {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/assess/public/:interviewId" element={<PublicInterviewLanding />} />
         <Route
           element={
             <ProtectedRoute allowedRole="student">

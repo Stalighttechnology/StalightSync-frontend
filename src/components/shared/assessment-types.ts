@@ -21,6 +21,11 @@ export interface AssessmentResult {
   interview_type?: string
   interview_id?: string | number
   shortlisted?: boolean
+  address?: string
+  gender?: string
+  date_of_birth?: string | null
+  phone?: string
+  qualification?: string
 }
 
 export interface AssessmentStats {

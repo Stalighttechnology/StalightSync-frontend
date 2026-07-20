@@ -867,6 +867,46 @@ export function AssessmentResultModal({
               </div>
             ) : (
               <div>
+                {result && (result.qualification || result.address || result.phone || result.gender || result.date_of_birth) && (
+                  <div className="mb-6 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 animate-in fade-in duration-300">
+                    {result.qualification && (
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Qualification / Branch</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.qualification}</span>
+                      </div>
+                    )}
+                    {result.phone && (
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Phone</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.phone}</span>
+                      </div>
+                    )}
+                    {result.email && (
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Email</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.email}</span>
+                      </div>
+                    )}
+                    {result.gender && (
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Gender</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.gender}</span>
+                      </div>
+                    )}
+                    {result.date_of_birth && (
+                      <div>
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Date of Birth</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.date_of_birth}</span>
+                      </div>
+                    )}
+                    {result.address && (
+                      <div className="sm:col-span-2 md:col-span-3">
+                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Address</span>
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{result.address}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {isCoding ? renderCoding() : renderAptitude()}
               </div>
             )}

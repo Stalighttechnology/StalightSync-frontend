@@ -350,6 +350,7 @@ const BatchAdminAssessmentResults = () => {
                     <Th>Batch</Th>
                   )}
                   <Th className="text-right">Score</Th>
+                  <Th>Status</Th>
                   <Th>Attempt Date</Th>
                   <Th className="text-right">Actions</Th>
                 </tr>
@@ -371,6 +372,16 @@ const BatchAdminAssessmentResults = () => {
                     )}
 
                     <Td className="text-right"><ScoreCell score={r.score} /></Td>
+                    <Td>
+                      <Badge variant="outline" className={`font-bold text-xs ${
+                        r.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-800' :
+                        r.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-800' :
+                        r.status === 'Absent' ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-800' :
+                        'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                      }`}>
+                        {r.status || 'Not Started'}
+                      </Badge>
+                    </Td>
                     <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(r.date)}</Td>
                     <Td className="text-right">
                       <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
