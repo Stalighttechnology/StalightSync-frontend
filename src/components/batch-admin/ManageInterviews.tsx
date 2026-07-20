@@ -38,6 +38,7 @@ interface Interview {
   start_date?: string
   allowed_attempts?: number
   is_public?: boolean
+  public_token?: string
 }
 
 const getDifficultyBadge = (difficulty?: string) => {
@@ -193,8 +194,9 @@ const ManageInterviewsTab = () => {
     })
   }
 
-  const copyPublicLink = (interviewId: string) => {
-    const url = `${window.location.origin}/assess/public/${interviewId}`
+  const copyPublicLink = (interview: Interview) => {
+    const token = interview.public_token || interview.id
+    const url = `${window.location.origin}/assess/public/${token}`
     navigator.clipboard.writeText(url)
     toast.success('Public shareable link copied to clipboard!')
   }
@@ -1073,17 +1075,17 @@ const ManageInterviewsTab = () => {
                                   </span>
                                 )}
                                 {interview.is_public && (
-                                   <button
-                                     onClick={(e) => {
-                                       e.stopPropagation();
-                                       copyPublicLink(interview.id);
-                                     }}
-                                     className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
-                                   >
-                                     <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-                                     Copy Link
-                                   </button>
-                                 )}
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      copyPublicLink(interview);
+                                    }}
+                                    className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
+                                  >
+                                    <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                    Copy Link
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -1289,7 +1291,7 @@ const ManageInterviewsTab = () => {
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  copyPublicLink(interview.id);
+                                  copyPublicLink(interview);
                                 }}
                                 className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
                               >

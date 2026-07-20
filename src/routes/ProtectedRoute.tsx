@@ -35,6 +35,14 @@ const ProtectedRoute = ({ allowedRole, children }: ProtectedRouteProps) => {
     return <Navigate to={getDefaultRedirectPath(role)} replace />
   }
 
+  const isExternalCandidate = (user as any)?.batch_name === 'External Candidates' || (user as any)?.batch?.name === 'External Candidates' || (user as any)?.batchId === 'External Candidates';
+  if (isExternalCandidate) {
+    const isAccessingInterview = location.pathname.startsWith('/interview/');
+    if (!isAccessingInterview) {
+      return <Navigate to="/interview/completed" replace />
+    }
+  }
+
   return <>{children}</>
 }
 
