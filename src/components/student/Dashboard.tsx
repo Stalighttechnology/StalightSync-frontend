@@ -352,7 +352,7 @@ function LeaderBoard({ leaderboard, userRanking, className = "lg:col-span-2 xl:c
             if (rawImage.startsWith('http') || rawImage.startsWith('data:')) {
               imageResolved = rawImage;
             } else {
-              const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+              const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
               const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
               imageResolved = `${baseUrl}${rawImage}`;
             }

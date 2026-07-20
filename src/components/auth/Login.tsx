@@ -8,7 +8,7 @@ const AuthIllustration = lazy(() => import('./AuthIllustration'))
 
 const API_BASE =
   (import.meta as any)?.env?.VITE_API_URL ||
-  'http://localhost:8001/api'
+  'http://127.0.0.1:8001/api'
 
 const Login = () => {
   const navigate = useNavigate()

@@ -222,7 +222,7 @@ export default function InterviewPage({ interviewData: initialData }: { intervie
     const pic = userData?.profile_picture_url || userData?.profilePictureUrl || userData?.image || userData?.profile_picture;
     if (!pic) return null;
     if (pic.startsWith('http')) return pic;
-    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
     const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
     return `${baseUrl}${pic}`;
   };

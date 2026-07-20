@@ -56,7 +56,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     const pic = user?.profile_picture_url || user?.profilePictureUrl || user?.image;
     if (!pic) return null;
     if (pic.startsWith('http')) return pic;
-    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
     const baseUrl = apiBaseUrl.replace(/\/api\/?$/, '');
     return `${baseUrl}${pic}`;
   };

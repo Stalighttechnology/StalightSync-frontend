@@ -35,7 +35,7 @@ const PLANS = [
 ]
 
 const API_BASE =
-  (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api'
+  (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api'
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
