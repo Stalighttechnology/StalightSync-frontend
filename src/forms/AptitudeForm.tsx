@@ -1046,11 +1046,12 @@ const AptitudeInterviewForm = () => {
                 <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
                   Option {key} {['A','B'].includes(key) && <span className="text-red-400">*</span>}
                 </label>
-                <input
+                <textarea
                   value={val}
                   onChange={(e) => updateOption(key as any, e.target.value)}
                   placeholder={`Option ${key} text...`}
-                  className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
+                  rows={2}
+                  className="w-full py-2.5 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] resize-y min-h-[56px]"
                 />
               </div>
             ))}

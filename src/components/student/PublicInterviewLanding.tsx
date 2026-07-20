@@ -176,7 +176,7 @@ export default function PublicInterviewLanding() {
           toast.error("Could not determine interview URL. Please contact support.");
           return;
         }
-        toast.success("Registration successful! Starting assessment...");
+        toast.success("🎉 Assessment ready! Taking you to your interview...");
         setTimeout(() => {
           window.location.href = `/interview/${redirectId}`;
         }, 600);
@@ -306,7 +306,7 @@ export default function PublicInterviewLanding() {
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center p-1 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
               <img
-                src="/stalightlogo1.jpeg"
+                src="/image.png"
                 alt="Stalight Logo"
                 className="h-8 w-auto rounded-lg object-contain"
               />
@@ -336,64 +336,92 @@ export default function PublicInterviewLanding() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
           {/* ── LEFT: Assessment Info Panel ──────────────────────────────────── */}
-          <div className="lg:col-span-5 order-1">
+          <div className="lg:col-span-5 order-1 w-full">
             {/* Main card */}
             <div
-              className="rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 60%, #6366f1 100%)" }}
+              className="rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-2xl border border-white/10"
+              style={{
+                background: "linear-gradient(135deg, #4f46e5 0%, #312e81 40%, #1e1b4b 100%)",
+                boxShadow: "0 20px 40px -15px rgba(79, 70, 229, 0.3)"
+              }}
             >
-              {/* Decorative blobs */}
-              <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/5 -translate-y-12 translate-x-12 pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full bg-black/10 translate-y-10 -translate-x-8 pointer-events-none" />
+              {/* Decorative premium ambient glow circles */}
+              <div className="absolute top-0 right-0 w-52 h-52 rounded-full bg-purple-500/20 blur-3xl -translate-y-12 translate-x-12 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-44 h-44 rounded-full bg-indigo-500/20 blur-3xl translate-y-10 -translate-x-8 pointer-events-none" />
+              <div className="absolute top-1/2 left-1/3 w-32 h-32 rounded-full bg-pink-500/10 blur-2xl pointer-events-none" />
 
-              <div className="relative space-y-5">
-                <span className="inline-block text-[10px] font-black uppercase tracking-widest bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full">
-                  {typeLabel}
-                </span>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight capitalize">
-                    {interview.name}
-                  </h1>
-                  {interview.description && (
-                    <p className="mt-2 text-sm text-white/75 leading-relaxed line-clamp-3">
-                      {interview.description}
-                    </p>
-                  )}
+              <div className="relative space-y-6">
+                {/* Brand Logo Header Block */}
+                <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl p-3.5 rounded-2xl border border-white/20 shadow-lg w-full sm:w-fit">
+                  <div className="p-1.5 bg-white rounded-xl shadow-md w-11 h-11 flex items-center justify-center flex-shrink-0">
+                    <img
+                      src="/image.png"
+                      alt="Stalight Logo"
+                      className="h-8 w-auto rounded-lg object-contain"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-black tracking-wider uppercase text-white/95 leading-none">
+                      Stalight Sync
+                    </span>
+                    <span className="text-[9px] font-bold text-indigo-200/70 uppercase tracking-widest mt-1">
+                      Official Assessment
+                    </span>
+                  </div>
                 </div>
 
-                {/* Stats row */}
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
-                    <Clock className="w-4 h-4 opacity-70 mb-1" />
-                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-wider">Duration</p>
-                    <p className="text-sm font-black">{interview.duration_minutes || 30} min</p>
+                <div className="space-y-3">
+                  <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest bg-indigo-500/30 border border-indigo-400/30 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-indigo-200">
+                    {typeLabel}
+                  </span>
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight capitalize text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-indigo-100">
+                      {interview.name}
+                    </h1>
+                    {interview.description && (
+                      <p className="mt-2 text-sm text-indigo-100/80 leading-relaxed font-medium">
+                        {interview.description}
+                      </p>
+                    )}
                   </div>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
-                    <BarChart2 className="w-4 h-4 opacity-70 mb-1" />
-                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-wider">Difficulty</p>
-                    <p className="text-sm font-black capitalize">{interview.difficulty_level || 'Medium'}</p>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 gap-3 pt-3">
+                  <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 transition-all hover:bg-white/10 hover:border-white/20">
+                    <Clock className="w-5 h-5 text-indigo-300 mb-2" />
+                    <p className="text-[10px] font-bold text-indigo-200/50 uppercase tracking-wider">Duration</p>
+                    <p className="text-base font-black text-white">{interview.duration_minutes || 30} min</p>
+                  </div>
+                  <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 transition-all hover:bg-white/10 hover:border-white/20">
+                    <BarChart2 className="w-5 h-5 text-indigo-300 mb-2" />
+                    <p className="text-[10px] font-bold text-indigo-200/50 uppercase tracking-wider">Difficulty</p>
+                    <p className="text-base font-black text-white capitalize">{interview.difficulty_level || 'Medium'}</p>
                   </div>
                   {interview.questions_count ? (
-                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
-                      <BookOpen className="w-4 h-4 opacity-70 mb-1" />
-                      <p className="text-[10px] font-bold text-white/60 uppercase tracking-wider">Questions</p>
-                      <p className="text-sm font-black">{interview.questions_count}</p>
+                    <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 transition-all hover:bg-white/10 hover:border-white/20">
+                      <BookOpen className="w-5 h-5 text-indigo-300 mb-2" />
+                      <p className="text-[10px] font-bold text-indigo-200/50 uppercase tracking-wider">Questions</p>
+                      <p className="text-base font-black text-white">{interview.questions_count}</p>
                     </div>
                   ) : null}
-                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
-                    <Layers className="w-4 h-4 opacity-70 mb-1" />
-                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-wider">Attempts</p>
-                    <p className="text-sm font-black">1 only</p>
+                  <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 transition-all hover:bg-white/10 hover:border-white/20">
+                    <Layers className="w-5 h-5 text-indigo-300 mb-2" />
+                    <p className="text-[10px] font-bold text-indigo-200/50 uppercase tracking-wider">Attempts</p>
+                    <p className="text-base font-black text-white">1 Only</p>
                   </div>
                 </div>
 
-                {/* Proctoring notice */}
+                {/* Proctoring Notice */}
                 {interview.proctoring_enabled && (
-                  <div className="flex items-start gap-2.5 bg-amber-500/20 border border-amber-400/30 rounded-2xl p-3">
-                    <Shield className="w-4 h-4 text-amber-300 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-amber-100 font-semibold leading-relaxed">
-                      Proctoring enabled. Camera access is required.
-                    </p>
+                  <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4">
+                    <Shield className="w-5 h-5 text-amber-400 flex-shrink-0" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-amber-300">Secure Session Enabled</p>
+                      <p className="text-[11px] text-amber-200/80 leading-relaxed font-medium">
+                        Real-time tracking is active. Camera and microphone permissions will be requested to start.
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

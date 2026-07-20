@@ -53,6 +53,15 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         if (!res.ok) throw new Error(data.error || 'Failed to fetch interview');
         const questions = data.questions && Array.isArray(data.questions) ? data.questions : (data.questions?.questions || []);
         if (mounted) setInterviewData({ ...data, questions });
+
+        // ── If already completed, show completion screen immediately (survives refresh) ──
+        if (mounted && (data.is_completed || data.isCompleted)) {
+          const savedScore = data.totalScore ?? data.total_score ?? null;
+          setScore(savedScore !== null ? Math.round(Number(savedScore)) : 0);
+          setSubmitted(true);
+          setLoading(false);
+          return;
+        }
         
         const fetchedQuestions = data.questions && Array.isArray(data.questions) ? data.questions : (data.questions?.questions || []);
         let aptCount = fetchedQuestions.filter((q: any) => q.type === 'aptitude').length;
