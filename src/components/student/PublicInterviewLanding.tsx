@@ -55,6 +55,23 @@ export default function PublicInterviewLanding() {
   // Field-level errors
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // ── Reset all state when interview changes ────────────────────────────────────
+  useEffect(() => {
+    setInterview(null);
+    setNumericInterviewId(null);
+    setAlreadyRegistered(false);
+    setHasAttended(false);
+    setTargetInterviewId(null);
+    setName("");
+    setEmail("");
+    setPhone("");
+    setAddress("");
+    setQualification("");
+    setGender("Male");
+    setDateOfBirth("");
+    setErrors({});
+  }, [interviewId]);
+
   // ── Fetch preview ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!interviewId) return;

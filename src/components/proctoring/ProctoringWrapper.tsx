@@ -1417,7 +1417,7 @@ export const ProctoringWrapper: React.FC<ProctoringWrapperProps> = ({
     autoSubmitHandlerRef.current = handler;
   }, []);
 
-  if (isMock) {
+  if (isMock || !enablePermissionCheck) {
     return (
       <ProctoringContext.Provider value={dummyContext}>
         {children}
