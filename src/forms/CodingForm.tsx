@@ -268,7 +268,16 @@ const CodingInterviewForm = () => {
   const handleSetup = () => {
     const e: Record<string, string> = {}
     if (!assignmentName.trim()) e.name = 'Assignment name is required.'
-    if (!numQuestions) e.numQuestions = 'Number of questions is required.'
+    if (!numQuestions || numQuestions.trim() === '') {
+      e.numQuestions = 'Number of questions is required.'
+    } else {
+      const nq = parseInt(numQuestions, 10)
+      if (isNaN(nq) || nq < 1) {
+        e.numQuestions = 'Must be at least 1 question.'
+      } else if (nq > 20) {
+        e.numQuestions = 'Maximum 20 questions allowed.'
+      }
+    }
     if (!difficulty) e.difficulty = 'Difficulty is required.'
     if (!duration) e.duration = 'Duration is required.'
     if (!startDate) e.startDate = 'Start Date & Time is required.'
@@ -498,13 +507,52 @@ const CodingInterviewForm = () => {
                   max={20}
                   value={numQuestions}
                   onChange={e => {
-                    let v = parseInt(e.target.value || '1', 10)
-                    if (v > 20) { toast.error('Maximum 20 challenges allowed'); v = 20 }
-                    if (v < 1) v = 1
-                    setNumQuestions(String(v))
+                    const raw = e.target.value
+                    // Allow empty field while user is typing
+                    if (raw === '') {
+                      setNumQuestions('')
+                      setErrors(p => ({ ...p, numQuestions: 'Number of questions is required.' }))
+                      return
+                    }
+                    // Only allow digits (strip non-numeric except leading minus which we block)
+                    if (!/^\d+$/.test(raw)) return
+                    const v = parseInt(raw, 10)
+                    if (v > 20) {
+                      toast.error('Maximum 20 challenges allowed')
+                      setNumQuestions('20')
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                      return
+                    }
+                    if (v < 0) return
+                    setNumQuestions(raw)
+                    if (v >= 1 && v <= 20) {
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                    }
+                  }}
+                  onBlur={() => {
+                    // Clamp and validate on blur
+                    if (numQuestions === '' || numQuestions === '0') {
+                      setNumQuestions('1')
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                      return
+                    }
+                    const v = parseInt(numQuestions, 10)
+                    if (isNaN(v) || v < 1) {
+                      setNumQuestions('1')
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                    } else if (v > 20) {
+                      setNumQuestions('20')
+                      toast.error('Maximum 20 challenges allowed')
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                    } else {
+                      setNumQuestions(String(v)) // normalize e.g. "05" → "5"
+                      setErrors(p => { const n = { ...p }; delete n.numQuestions; return n })
+                    }
                   }}
                   placeholder="1 – 20"
+                  err={!!errors.numQuestions}
                 />
+                <FieldError msg={errors.numQuestions} />
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                   You can create up to 20 coding challenges
                 </p>
