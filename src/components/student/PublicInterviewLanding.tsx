@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import { apiFetch } from "@/lib/api";
 import { persistAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import Swal from "sweetalert2";
 import {
   User, Mail, MapPin, GraduationCap, Calendar,
   Shield, Clock, BarChart2, Loader2, ArrowRight,
@@ -133,62 +134,83 @@ export default function PublicInterviewLanding() {
     e.preventDefault();
     if (!validateAll()) return;
 
-    setSubmitting(true);
-    try {
-      const res = await apiFetch(`/interview/${interviewId}/guest-register/`, {
-        method: "POST",
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          phone: phone.replace(/\D/g, "") || null,
-          address: address.trim(),
-          qualification: qualification.trim(),
-          gender,
-          date_of_birth: dateOfBirth || null
-        })
-      });
+    Swal.fire({
+      title: "Ready to start the assessment?",
+      text: "You are about to begin your secure interview session. Once started, you must complete it. Are you ready?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Start Now",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#4f46e5",
+      cancelButtonColor: "#64748b",
+      customClass: {
+        popup: "rounded-3xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-900 shadow-2xl p-6",
+        title: "text-lg font-black text-slate-900 dark:text-white pt-2",
+        htmlContainer: "text-xs text-slate-500 dark:text-slate-400 font-medium px-2 py-4",
+        confirmButton: "rounded-xl text-xs font-black px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-650 text-white shadow-md cursor-pointer hover:opacity-90 ml-3",
+        cancelButton: "rounded-xl text-xs font-bold px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+      },
+      buttonsStyling: false
+    }).then(async (result) => {
+      if (!result.isConfirmed) return;
 
-      const data = await res.json().catch(() => ({}));
+      setSubmitting(true);
+      try {
+        const res = await apiFetch(`/interview/${interviewId}/guest-register/`, {
+          method: "POST",
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            phone: phone.replace(/\D/g, "") || null,
+            address: address.trim(),
+            qualification: qualification.trim(),
+            gender,
+            date_of_birth: dateOfBirth || null
+          })
+        });
 
-      if (res.ok) {
-        // Persist auth tokens regardless (backend always returns them)
-        if (data.access) {
-          persistAuth({
-            access: data.access,
-            refresh: data.refresh,
-            user: data.user,
-            requires_password_change: false
-          });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          // Persist auth tokens regardless (backend always returns them)
+          if (data.access) {
+            persistAuth({
+              access: data.access,
+              refresh: data.refresh,
+              user: data.user,
+              requires_password_change: false
+            });
+          }
+
+          // Get the numeric interview id from response or from preview state
+          const redirectId: number = data.interview_id || numericInterviewId;
+
+          if (data.already_registered) {
+            setHasAttended(Boolean(data.has_attended));
+            setTargetInterviewId(redirectId);
+            setAlreadyRegistered(true);
+            return;
+          }
+
+          // New registration: navigate to interview
+          if (!redirectId) {
+            toast.error("Could not determine interview URL. Please contact support.");
+            return;
+          }
+          toast.success("🎉 Assessment ready! Taking you to your interview...");
+          setTimeout(() => {
+            window.location.href = `/interview/${redirectId}`;
+          }, 600);
+        } else {
+          toast.error(data.error || "Registration failed. Please try again.");
         }
-
-        // Get the numeric interview id from response or from preview state
-        const redirectId: number = data.interview_id || numericInterviewId;
-
-        if (data.already_registered) {
-          setHasAttended(Boolean(data.has_attended));
-          setTargetInterviewId(redirectId);
-          setAlreadyRegistered(true);
-          return;
-        }
-
-        // New registration: navigate to interview
-        if (!redirectId) {
-          toast.error("Could not determine interview URL. Please contact support.");
-          return;
-        }
-        toast.success("🎉 Assessment ready! Taking you to your interview...");
-        setTimeout(() => {
-          window.location.href = `/interview/${redirectId}`;
-        }, 600);
-      } else {
-        toast.error(data.error || "Registration failed. Please try again.");
+      } catch (err) {
+        console.error(err);
+        toast.error("An unexpected error occurred.");
+      } finally {
+        setSubmitting(false);
       }
-    } catch (err) {
-      console.error(err);
-      toast.error("An unexpected error occurred.");
-    } finally {
-      setSubmitting(false);
-    }
+    });
   };
 
   const goToAssessment = () => {
@@ -197,7 +219,29 @@ export default function PublicInterviewLanding() {
       toast.error("Assessment ID not found. Please try again.");
       return;
     }
-    window.location.href = `/interview/${id}`;
+
+    Swal.fire({
+      title: "Ready to start the assessment?",
+      text: "You are about to begin your secure interview session. Once started, you must complete it. Are you ready?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Start Now",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#4f46e5",
+      cancelButtonColor: "#64748b",
+      customClass: {
+        popup: "rounded-3xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-900 shadow-2xl p-6",
+        title: "text-lg font-black text-slate-900 dark:text-white pt-2",
+        htmlContainer: "text-xs text-slate-500 dark:text-slate-400 font-medium px-2 py-4",
+        confirmButton: "rounded-xl text-xs font-black px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-650 text-white shadow-md cursor-pointer hover:opacity-90 ml-3",
+        cancelButton: "rounded-xl text-xs font-bold px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+      },
+      buttonsStyling: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = `/interview/${id}`;
+      }
+    });
   };
 
   // ── Loading ──────────────────────────────────────────────────────────────────
@@ -351,23 +395,21 @@ export default function PublicInterviewLanding() {
               <div className="absolute top-1/2 left-1/3 w-32 h-32 rounded-full bg-pink-500/10 blur-2xl pointer-events-none" />
 
               <div className="relative space-y-6">
-                {/* Brand Logo Header Block */}
-                <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl p-3.5 rounded-2xl border border-white/20 shadow-lg w-full sm:w-fit">
-                  <div className="p-1.5 bg-white rounded-xl shadow-md w-11 h-11 flex items-center justify-center flex-shrink-0">
+                {/* Centered Large Brand Logo Header Block */}
+                <div className="flex flex-col items-center text-center p-6 bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-lg w-full transition-all duration-350 hover:bg-white/10">
+                  <div className="p-3.5 bg-white rounded-2xl shadow-xl w-24 h-24 flex items-center justify-center mb-4 transition-transform hover:scale-105">
                     <img
                       src="/image.png"
                       alt="Stalight Logo"
-                      className="h-8 w-auto rounded-lg object-contain"
+                      className="h-16 w-auto rounded-lg object-contain"
                     />
                   </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-black tracking-wider uppercase text-white/95 leading-none">
-                      Stalight Sync
-                    </span>
-                    <span className="text-[9px] font-bold text-indigo-200/70 uppercase tracking-widest mt-1">
-                      Official Assessment
-                    </span>
-                  </div>
+                  <h2 className="text-xl font-black tracking-widest uppercase text-white leading-none">
+                    Stalight Sync
+                  </h2>
+                  <span className="text-[10px] font-black text-indigo-200/80 uppercase tracking-widest mt-2 px-3 py-1 bg-indigo-500/30 rounded-full border border-indigo-400/20 backdrop-blur-sm">
+                    Official Assessment Partner
+                  </span>
                 </div>
 
                 <div className="space-y-3">
