@@ -12,13 +12,15 @@ import {
   Users, Trophy, Layers, TrendingUp,
   Code2, Brain, Mic, MessageSquareText,
   ChevronLeft, ChevronRight, SearchX,
-  GraduationCap, CalendarDays,
+  GraduationCap, CalendarDays, Trash2,
 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { AssessmentResult, AssessmentStats, emptyStats } from '../shared/assessment-types'
 import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentCSV } from '../shared/assessment-export'
 import { AssessmentResultModal } from '@/components/company/AssessmentResultModal'
+import { toast } from 'sonner'
+import Swal from 'sweetalert2'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                                */
@@ -230,6 +232,51 @@ const BatchAdminAssessmentResults = () => {
     }
   }
 
+  const handleDeleteAttempt = async (id: string | number) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "This will permanently delete their result and allow them to retake the interview/assessment.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#7c3aed',
+      cancelButtonColor: '#f43f5e',
+      confirmButtonText: 'Yes, delete it!',
+      cancelButtonText: 'Cancel'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const response = await apiFetch(`/assignments/${id}/`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        Swal.fire({
+          title: 'Deleted!',
+          text: 'Attempt deleted successfully. The candidate can now retake the assessment.',
+          icon: 'success',
+          confirmButtonColor: '#7c3aed',
+        });
+        fetchResults(page);
+      } else {
+        Swal.fire({
+          title: 'Error!',
+          text: 'Failed to delete attempt. Please try again.',
+          icon: 'error',
+          confirmButtonColor: '#7c3aed',
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      Swal.fire({
+        title: 'Error!',
+        text: 'An error occurred while deleting the attempt.',
+        icon: 'error',
+        confirmButtonColor: '#7c3aed',
+      });
+    }
+  }
+
   const isCampusOrg = results.length > 0 && !!results[0].is_campus_org
 
   const clearAllFilters = () => {
@@ -383,10 +430,21 @@ const BatchAdminAssessmentResults = () => {
                       </Badge>
                     </Td>
                     <Td className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{formatDate(r.date)}</Td>
-                    <Td className="text-right">
-                      <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
-                        View Result
-                      </Button>
+                     <Td className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
+                          View Result
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteAttempt(r.id)}
+                          className="bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/20 dark:hover:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 hover:border-rose-300 transition-colors p-2 rounded-lg"
+                          title="Delete/Reset Attempt"
+                        >
+                          <Trash2 className="w-4.5 h-4.5" />
+                        </Button>
+                      </div>
                     </Td>
                   </tr>
                 ))}
