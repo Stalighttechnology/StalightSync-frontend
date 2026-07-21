@@ -182,6 +182,7 @@ const BatchAdminAssessmentResults = () => {
   const [loading, setLoading]       = useState(true)
   const [page, setPage]             = useState(1)
   const [totalPages, setTotalPages] = useState(1)
+  const [exporting, setExporting]   = useState(false)
 
   const debouncedSearch = useDebounce(searchInput.trim().toLowerCase(), 400)
 
@@ -231,6 +232,39 @@ const BatchAdminAssessmentResults = () => {
       setResults([]); setBatches([]); setStats(emptyStats)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleExportCSV = async () => {
+    try {
+      setExporting(true)
+      const params = new URLSearchParams()
+      if (batchFilter !== 'all')         params.set('batch_id',       batchFilter)
+      if (thresholdFilter !== 'all')     params.set('threshold',      thresholdFilter)
+      if (interviewNameFilter !== 'all') params.set('interview_name', interviewNameFilter)
+      if (interviewTypeFilter !== 'all') params.set('interview_type', interviewTypeFilter)
+      if (debouncedSearch)               params.set('search',         debouncedSearch)
+      params.set('all', 'true')
+
+      const query = params.toString()
+      const response = await apiFetch(`/batch-admin/assessment-results/${query ? `?${query}` : ''}`)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+      const data = await response.json()
+      const normalized = Array.isArray(data?.results) ? data.results.map(normalizeResult) : []
+
+      if (normalized.length === 0) {
+        toast.error('No results to export')
+        return
+      }
+
+      exportAssessmentCSV(normalized)
+      toast.success(`Exported ${normalized.length} results successfully`)
+    } catch (err) {
+      console.error('Error exporting CSV:', err)
+      toast.error('Failed to export CSV')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -362,11 +396,20 @@ const BatchAdminAssessmentResults = () => {
 
             {/* Export */}
             <Button
-              onClick={() => exportAssessmentCSV(results)}
+              onClick={handleExportCSV}
+              disabled={exporting}
               variant="outline"
               className="h-10 gap-2 shrink-0 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-sm w-full lg:w-auto justify-center"
             >
-              <Download className="w-4 h-4" /> Export CSV
+              {exporting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-violet-500" /> Exporting...
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" /> Export CSV
+                </>
+              )}
             </Button>
           </div>
         </div>

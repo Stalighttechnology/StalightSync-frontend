@@ -21,11 +21,9 @@ export const exportAssessmentCSV = (results: AssessmentResult[]) => {
     'Phone Number (Mobile)',
     'Gender',
     'Date of Birth',
-    'Qualification (Graduation/Branch)',
+    'Qualification / Branch',
     'Address',
     'Interview Name',
-    'Assessment Type',
-    'Batch',
     'Score %',
     'Status',
     'Attempt Date'
@@ -40,21 +38,22 @@ export const exportAssessmentCSV = (results: AssessmentResult[]) => {
     return str;
   };
 
-  const rows = results.map((result) => [
-    escapeCsv(result.student_name),
-    escapeCsv(result.email),
-    escapeCsv(result.phone),
-    escapeCsv(result.gender),
-    escapeCsv(formatCsvDate(result.date_of_birth as string | null | undefined)),
-    escapeCsv(result.qualification || result.branch),
-    escapeCsv(result.address),
-    escapeCsv(result.interview_name),
-    escapeCsv(result.type || result.interview_type),
-    escapeCsv(result.batch),
-    escapeCsv(result.score == null ? '—' : `${result.score}%`),
-    escapeCsv(result.status),
-    escapeCsv(formatCsvDate(result.date as string | null | undefined))
-  ]);
+  const rows = results.map((result) => {
+    const qualBranch = [result.qualification, result.branch].filter(Boolean).join(' / ');
+    return [
+      escapeCsv(result.student_name),
+      escapeCsv(result.email),
+      escapeCsv(result.phone),
+      escapeCsv(result.gender),
+      escapeCsv(formatCsvDate(result.date_of_birth as string | null | undefined)),
+      escapeCsv(qualBranch),
+      escapeCsv(result.address),
+      escapeCsv(result.interview_name),
+      escapeCsv(result.score == null ? '—' : `${result.score}%`),
+      escapeCsv(result.status),
+      escapeCsv(formatCsvDate(result.date as string | null | undefined))
+    ];
+  });
 
   const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
