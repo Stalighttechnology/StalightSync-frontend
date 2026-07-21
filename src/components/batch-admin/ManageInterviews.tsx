@@ -1431,10 +1431,8 @@ const ManageInterviewsTab = () => {
 
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
 
-            {/* Meta info strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[
-                { label: 'Job Title', value: (viewDialog.interview as any)?.job_title || (viewDialog.interview as any)?.job_role || viewDialog.interview?.role || 'Not specified' },
                 { label: 'Total Questions', value: String(viewDialog.interview?.questionsCount ?? (viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) ? viewDialog.interview.questions.length : 0)) },
                 { label: 'Duration', value: viewDialog.interview?.duration_minutes ? `${viewDialog.interview.duration_minutes} mins` : 'No limit' },
                 { label: 'Passing Criteria', value: (viewDialog.interview as any)?.passing_criteria ? `${(viewDialog.interview as any)?.passing_criteria}%` : 'Not set' },
@@ -1491,9 +1489,17 @@ const ManageInterviewsTab = () => {
                     </p>
                   </div>
                   <div className="rounded-xl border border-orange-100/60 dark:border-orange-900/30 bg-orange-50/60 dark:bg-orange-950/15 p-3.5">
-                    <p className="text-[9px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400 mb-2">Job Title</p>
-                    <p className="text-sm font-extrabold text-slate-800 dark:text-slate-200 truncate" title={(viewDialog.interview as any).job_title || (viewDialog.interview as any).job_role || viewDialog.interview?.role || 'Not specified'}>
-                      {(viewDialog.interview as any).job_title || (viewDialog.interview as any).job_role || viewDialog.interview?.role || 'Not specified'}
+                    <p className="text-[9px] uppercase font-black tracking-wider text-orange-500 dark:text-orange-400 mb-2">Pass Rate</p>
+                    <p className="text-2xl font-black text-slate-800 dark:text-slate-100 leading-none">
+                      {(() => {
+                        const stats = (viewDialog.interview as any).completion_statistics;
+                        const completed = stats?.completed ?? 0;
+                        const total = stats?.total_assigned ?? 0;
+                        const passing = (viewDialog.interview as any)?.passing_criteria;
+                        if (!total) return '—';
+                        if (passing == null) return `${completed}/${total}`;
+                        return `${Math.round((completed / total) * 100)}%`;
+                      })()}
                     </p>
                   </div>
                 </div>
@@ -1727,7 +1733,81 @@ const ManageInterviewsTab = () => {
           </div>
 
           {/* Footer */}
-          <div className="flex-shrink-0 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end">
+          <div className="flex-shrink-0 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-between items-center gap-3">
+            {/* Export PDF */}
+            <button
+              onClick={() => {
+                if (!viewDialog.interview) return;
+                const interview = viewDialog.interview as any;
+                const students: any[] = interview.assigned_students || [];
+                // Build PDF using jsPDF + autoTable
+                import('jspdf').then(({ default: jsPDF }) => {
+                  import('jspdf-autotable').then(({ default: autoTable }) => {
+                    const doc = new jsPDF();
+                    // Title
+                    doc.setFontSize(16);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(interview.title || interview.name || 'Interview Report', 14, 16);
+                    // Subtitle row
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(100);
+                    const subtitleParts = [
+                      interview.interview_type && `Type: ${interview.interview_type}`,
+                      interview.difficulty && `Difficulty: ${interview.difficulty}`,
+                      interview.duration_minutes && `Duration: ${interview.duration_minutes} mins`,
+                      interview.passing_criteria != null && `Pass Mark: ${interview.passing_criteria}%`,
+                    ].filter(Boolean).join('   |   ');
+                    if (subtitleParts) doc.text(subtitleParts, 14, 23);
+                    doc.setTextColor(0);
+                    // Stats summary
+                    const stats = interview.completion_statistics || {};
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'bold');
+                    const statsLine = [
+                      `Total Assigned: ${stats.total_assigned ?? 0}`,
+                      `Completed: ${stats.completed ?? 0}`,
+                      `In Progress: ${stats.in_progress ?? 0}`,
+                      `Pending: ${stats.pending ?? 0}`,
+                      interview.average_score != null && `Avg Score: ${interview.average_score}%`,
+                    ].filter(Boolean).join('   ');
+                    doc.text(statsLine, 14, 30);
+                    // Students table
+                    autoTable(doc, {
+                      startY: 36,
+                      head: [['#', 'Student Name', 'Email', 'Status', 'Score']],
+                      body: students.length > 0
+                        ? students.map((s: any, i: number) => [
+                            String(i + 1),
+                            s.name || '—',
+                            s.email || '—',
+                            (s.status || '—').replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
+                            s.percentage != null ? `${s.percentage}%` : '—',
+                          ])
+                        : [['—', 'No students assigned', '', '', '']],
+                      theme: 'grid',
+                      styles: { fontSize: 9 },
+                      headStyles: { fillColor: [109, 40, 217] },
+                      columnStyles: {
+                        0: { cellWidth: 10 },
+                        3: { cellWidth: 28 },
+                        4: { cellWidth: 20 },
+                      },
+                    });
+                    const fileName = `${(interview.title || interview.name || 'interview').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report_${new Date().toISOString().split('T')[0]}.pdf`;
+                    doc.save(fileName);
+                  });
+                });
+              }}
+              className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-colors shadow-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export PDF
+            </button>
             <Button
               variant="outline"
               onClick={() => setViewDialog({ isOpen: false, interview: null })}

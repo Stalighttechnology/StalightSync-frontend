@@ -214,8 +214,10 @@ const BatchAdminAssessmentResults = () => {
       setResults(normalized)
       setBatches(Array.isArray(data?.batches) ? data.batches : [])
       setAvailableInterviews(Array.isArray(data?.interviews) ? data.interviews : [])
-      setPage(1)
-      setTotalPages(Math.ceil(normalized.length / 10))
+      setPage(pageNumber)
+      // Use backend-provided pagination metadata
+      const backendTotalPages = data?.total_pages ?? Math.max(1, Math.ceil((data?.total_results ?? normalized.length) / 10))
+      setTotalPages(backendTotalPages)
       setStats({
         totalStudents:   Number(data?.stats?.totalStudents  ?? 0),
         totalInterviews: Number(data?.stats?.totalInterviews ?? normalized.length),
@@ -403,7 +405,7 @@ const BatchAdminAssessmentResults = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {results.slice((page - 1) * 10, page * 10).map(r => (
+                {results.map(r => (
                   <tr key={r.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors">
                     <Td><StudentCell name={r.student_name} /></Td>
                     <Td className="font-medium">{r.interview_name || '—'}</Td>
@@ -460,11 +462,56 @@ const BatchAdminAssessmentResults = () => {
                 Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{' '}
                 <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
               </p>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setPage(p => p - 1)} disabled={page <= 1 || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fetchResults(page - 1)}
+                  disabled={page <= 1 || loading}
+                  className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
+                >
                   <ChevronLeft className="w-4 h-4" /> Previous
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setPage(p => p + 1)} disabled={page >= totalPages || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
+
+                {/* Page number pills */}
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                    // Show a window of 7 pages centred on current page
+                    let pageNum: number
+                    if (totalPages <= 7) {
+                      pageNum = i + 1
+                    } else if (page <= 4) {
+                      pageNum = i + 1
+                    } else if (page >= totalPages - 3) {
+                      pageNum = totalPages - 6 + i
+                    } else {
+                      pageNum = page - 3 + i
+                    }
+                    const isActive = pageNum === page
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => fetchResults(pageNum)}
+                        disabled={loading}
+                        className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fetchResults(page + 1)}
+                  disabled={page >= totalPages || loading}
+                  className="gap-1 rounded-lg border-gray-200 dark:border-gray-700"
+                >
                   Next <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
