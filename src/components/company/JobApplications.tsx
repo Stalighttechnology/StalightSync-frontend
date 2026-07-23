@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import {
   Users, Search, Star, XCircle, CheckCircle2,
   Mail, Calendar, Send, Eye, Briefcase, Building2,
-  Loader2, GraduationCap, Award, User, Code, Database, ChevronDown, FilterX,
+  Loader2, GraduationCap, Award, User, Code, Database, ChevronDown, FilterX, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -908,31 +908,44 @@ export default function CompanyJobApplications() {
             </div>
             
             {/* Pagination Controls */}
-            {filtered.length > itemsPerPage && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB]">
-                <span className="text-sm text-[#6B7280]">
-                  Showing <span className="font-semibold text-[#1F2937]">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="font-semibold text-[#1F2937]">{Math.min(currentPage * itemsPerPage, filtered.length)}</span> of <span className="font-semibold text-[#1F2937]">{filtered.length}</span> applications
+            {filtered.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB] gap-3">
+                <span className="text-sm text-[#6B7280] font-medium">
+                  Showing <span className="font-bold text-[#1F2937]">{Math.min((currentPage - 1) * itemsPerPage + 1, filtered.length)}</span> to <span className="font-bold text-[#1F2937]">{Math.min(currentPage * itemsPerPage, filtered.length)}</span> of <span className="font-bold text-[#1F2937]">{filtered.length}</span> applications
                 </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="text-[#1F2937] border-[#E5E7EB] hover:bg-[#F5F6FA]"
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={currentPage * itemsPerPage >= filtered.length}
-                    onClick={() => setCurrentPage((p) => p + 1)}
-                    className="text-[#1F2937] border-[#E5E7EB] hover:bg-[#F5F6FA]"
-                  >
-                    Next
-                  </Button>
-                </div>
+                {Math.ceil(filtered.length / itemsPerPage) > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="h-8 px-2.5 rounded-lg border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                    >
+                      <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                    </Button>
+                    {Array.from({ length: Math.ceil(filtered.length / itemsPerPage) }, (_, i) => i + 1).map((n) => (
+                      <Button
+                        key={n}
+                        variant={n === currentPage ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(n)}
+                        className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border-transparent" : "border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+                      >
+                        {n}
+                      </Button>
+                    ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={currentPage * itemsPerPage >= filtered.length}
+                      onClick={() => setCurrentPage((p) => p + 1)}
+                      className="h-8 px-2.5 rounded-lg border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                    >
+                      Next <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
             </>

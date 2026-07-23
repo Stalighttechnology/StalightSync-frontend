@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Calendar, Clock, MapPin, MessageSquare,
-  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown,
+  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown, ChevronLeft, ChevronRight,
   Award, X, Info, CheckCircle, XCircle, AlertCircle, CalendarDays, DollarSign
 } from "lucide-react";
 import Swal from "sweetalert2";
@@ -576,45 +576,47 @@ export default function CompanyInterviews() {
             </div>
 
             {/* Pagination Controls */}
-            {totalPages > 1 && (
+            {filteredApps.length > 0 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-gray-100 bg-gray-50/50 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-sm text-gray-500 font-medium">
-                  Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, filteredApps.length)} of {filteredApps.length} candidates
+                <p className="text-sm text-gray-500 dark:text-slate-400 font-medium">
+                  Showing <span className="font-bold text-gray-900 dark:text-white">{Math.min((page - 1) * pageSize + 1, filteredApps.length)}</span> to <span className="font-bold text-gray-900 dark:text-white">{Math.min(page * pageSize, filteredApps.length)}</span> of <span className="font-bold text-gray-900 dark:text-white">{filteredApps.length}</span> candidates
                 </p>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
-                  >
-                    Previous
-                  </Button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-1.5">
                     <Button
-                      key={p}
-                      variant={p === page ? "default" : "outline"}
+                      variant="outline"
                       size="sm"
-                      onClick={() => setPage(p)}
-                      className={`h-8 w-8 p-0 rounded-lg ${p === page
-                        ? "bg-violet-600 text-white hover:bg-violet-700"
-                        : "border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
-                        }`}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      className="h-8 px-2.5 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold text-gray-700 dark:text-slate-300"
                     >
-                      {p}
+                      <ChevronLeft className="w-4 h-4 mr-1" /> Previous
                     </Button>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="h-8 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
-                  >
-                    Next
-                  </Button>
-                </div>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      <Button
+                        key={p}
+                        variant={p === page ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setPage(p)}
+                        className={`h-8 w-8 p-0 rounded-lg text-xs font-bold ${p === page
+                          ? "bg-violet-600 text-white hover:bg-violet-700 border-transparent"
+                          : "border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
+                          }`}
+                      >
+                        {p}
+                      </Button>
+                    ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                      className="h-8 px-2.5 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold text-gray-700 dark:text-slate-300"
+                    >
+                      Next <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
