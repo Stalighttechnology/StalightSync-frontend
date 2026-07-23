@@ -7,7 +7,7 @@ import {
   Code2, Briefcase, Star, CheckCircle2, Target, GraduationCap,
   BookOpen, Award, Activity, Plus, LogOut,
   UserPlus, Layers, FilePlus, CalendarCheck, ClipboardList,
-  User, BarChart, FileText, Video, Building, MonitorPlay, History, Send
+  User, BarChart, FileText, Video, Building, MonitorPlay, History, Send, Megaphone
 } from "lucide-react";
 import { SignOutButton } from "@/components/common/SignOutButton";
 
@@ -30,6 +30,7 @@ const ADMIN_NAV = [
   { value: "Jobs", to: "/admin/jobs-dashboard", icon: Briefcase },
   { value: "Assign Candidates", to: "/admin/assign-candidates", icon: UserPlus },
   { value: "Batch Management", to: "/admin/batch-management", icon: Layers },
+  { value: "Announcements", to: "/admin/announcements", icon: Megaphone },
   { value: "Create Interview", to: "/admin/create-interview", icon: FilePlus },
   { value: "Assign Interview", to: "/admin/assign-interview", icon: CalendarCheck },
   { value: "Manage Interviews", to: "/admin/manage-interviews", icon: ClipboardList },

@@ -29,6 +29,7 @@ interface Job {
   allowed_batches: BatchMin[];
 }
 interface Application {
+  resume_url?: string;
   id: number; student_name: string; student_email: string;
   student_skills: string | null; student_summary: string | null;
   student_education: string | null; student_work_experience: string | null;

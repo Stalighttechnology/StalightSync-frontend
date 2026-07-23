@@ -50,6 +50,7 @@ import CompanyDashboard from "@/components/company/Profile";
 import CompanyCandidates from "@/components/company/Candidates";
 import OnboardingRequests from "@/components/admin/OnboardingRequests";
 import AdminJobsDashboard from "@/components/admin/AdminJobsDashboard";
+import AdminAnnouncementManagement from "@/components/admin/AdminAnnouncementManagement";
 import AssignBatchesToJobs from "@/components/admin/AssignBatchesToJobs";
 import CompanyRequests from "@/components/admin/OnboardingRequests";
 import AssignCompanyCandidates from "@/components/admin/AssignBatchesToJobs";
@@ -143,6 +144,8 @@ function App(): ReactElement {
           <Route path="onboarding-requests" element={<OnboardingRequests />} />
           <Route path="jobs-dashboard" element={<AdminJobsDashboard />} />
           <Route path="assign-batches" element={<AssignBatchesToJobs />} />
+          <Route path="announcements" element={<AdminAnnouncementManagement />} />
+          <Route path="organizations" element={<CompanyOrganizations />} />
           <Route path="profile" element={<AdminProfile />} />
           <Route path="company-requests" element={<CompanyRequests />} />
           <Route path="assign-candidates" element={<AssignCompanyCandidates />} />

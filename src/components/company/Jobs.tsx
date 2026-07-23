@@ -17,7 +17,7 @@ import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
   Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2, Archive
-} from "lucide-react";
+, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription

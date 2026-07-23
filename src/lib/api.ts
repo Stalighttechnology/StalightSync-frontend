@@ -1,3 +1,4 @@
+export const API_URL = (import.meta as any)?.env?.VITE_API_URL || "http://127.0.0.1:8001/api";
 const pendingRequests = new Map<string, Promise<Response>>();
 
 export async function authenticatedFetch(url: string, options: RequestInit = {}) {
@@ -555,3 +556,47 @@ function createApiError(payload: any, status: number) {
   };
   return error;
 }
+
+// Admin Announcements
+export const fetchAdminAnnouncements = async () => {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/api/admin/announcements/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("Failed to fetch announcements");
+  return response.json();
+};
+
+export const createAdminAnnouncement = async (payload: { title: string; message: string; target_roles: string[] }) => {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/api/admin/announcements/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error("Failed to create announcement");
+  return response.json();
+};
+
+export const deleteAdminAnnouncement = async (id: number) => {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/api/admin/announcements/${id}/`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("Failed to delete announcement");
+  return response;
+};
+
+export const markAdminAnnouncementsRead = async () => {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/api/admin/announcements/mark-read/`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("Failed to mark announcements as read");
+  return response.json();
+};
