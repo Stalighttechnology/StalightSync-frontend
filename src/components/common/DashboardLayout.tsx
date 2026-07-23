@@ -38,7 +38,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         const token = localStorage.getItem("token");
         if (!token) return;
         const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
-        const response = await fetch(`${apiBaseUrl.replace(/\/api\/?$/, '')}/api/admin/announcements/`, {
+        const response = await fetch(`${apiBaseUrl.replace(/\/api\/?$/, '')}/api/admin/announcements/?type=received`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {
@@ -48,19 +48,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       } catch (e) {}
     };
 
-    if (roleTitle === 'admin') {
+    if (roleTitle === 'Admin Portal') {
       fetchUnread();
     }
 
     window.addEventListener('storage', load);
     window.addEventListener('user_data:updated', load);
     window.addEventListener('user_data_updated', load);
+    window.addEventListener('announcements_read', fetchUnread);
 
     const timer = setInterval(() => setCurrentTime(new Date()), 30000);
     return () => {
       window.removeEventListener('storage', load);
       window.removeEventListener('user_data:updated', load);
       window.removeEventListener('user_data_updated', load);
+      window.removeEventListener('announcements_read', fetchUnread);
       clearInterval(timer);
     };
   }, []);
@@ -154,7 +156,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 to="/admin/announcements"
                 className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                 title="Announcements"
-                onClick={() => setUnreadCount(0)}
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (

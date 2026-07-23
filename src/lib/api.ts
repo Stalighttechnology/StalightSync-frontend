@@ -558,18 +558,18 @@ function createApiError(payload: any, status: number) {
 }
 
 // Admin Announcements
-export const fetchAdminAnnouncements = async () => {
+export const fetchAdminAnnouncements = async (page: number = 1, type: "sent" | "received" = "sent") => {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/api/admin/announcements/`, {
+  const response = await fetch(`${API_URL}/admin/announcements/?page=${page}&type=${type}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error("Failed to fetch announcements");
   return response.json();
 };
 
-export const createAdminAnnouncement = async (payload: { title: string; message: string; target_roles: string[] }) => {
+export const createAdminAnnouncement = async (payload: { title: string; message: string; target_roles: string[]; priority: string; expires_at?: string; branch_name?: string; is_global: boolean; }) => {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/api/admin/announcements/`, {
+  const response = await fetch(`${API_URL}/admin/announcements/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -583,7 +583,7 @@ export const createAdminAnnouncement = async (payload: { title: string; message:
 
 export const deleteAdminAnnouncement = async (id: number) => {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/api/admin/announcements/${id}/`, {
+  const response = await fetch(`${API_URL}/admin/announcements/${id}/`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -591,12 +591,25 @@ export const deleteAdminAnnouncement = async (id: number) => {
   return response;
 };
 
-export const markAdminAnnouncementsRead = async () => {
+export const markAdminAnnouncementsRead = async (id?: number) => {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/api/admin/announcements/mark-read/`, {
+  const response = await fetch(`${API_URL}/admin/announcements/mark-read/`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { 
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: id ? JSON.stringify({ id }) : undefined
   });
   if (!response.ok) throw new Error("Failed to mark announcements as read");
+  return response.json();
+};
+
+export const fetchAdminBranches = async () => {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/admin/branches/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("Failed to fetch branches");
   return response.json();
 };
