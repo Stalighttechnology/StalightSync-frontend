@@ -558,81 +558,86 @@ export default function StudentMyApplications() {
                                 </div>
                               )}
                             </div>
-                            {app.offer_letter_url ? (
-                              <div className="mt-4 p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 bg-violet-100 dark:bg-violet-900/40 rounded-lg flex items-center justify-center text-[#9333ea]">
-                                    <Award className="w-5 h-5" />
+                            <div className="mt-5 p-4 sm:p-5 bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-slate-50 dark:from-emerald-950/20 dark:via-teal-950/10 dark:to-slate-900/40 border border-emerald-200/80 dark:border-emerald-900/40 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                              <div className="flex flex-col gap-2 min-w-0">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                    <CheckCircle2 className="w-4.5 h-4.5" />
                                   </div>
                                   <div>
-                                    <p className="text-xs font-bold text-[#1F2937] dark:text-gray-200">Official Offer Letter Attached</p>
-                                    <p className="text-[10px] text-[#6B7280] dark:text-gray-400 mt-0.5">Click to view/download the document</p>
+                                    <h4 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">Job Offer Received</h4>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Please review details and respond to this offer.</p>
                                   </div>
                                 </div>
-                                <a 
-                                  href={app.offer_letter_url} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer" 
-                                  onClick={() => {
-                                    API.post(`/student/job-applications/${app.id}/download-offer/`).catch((err) => console.error("Download log failed:", err));
-                                  }}
-                                  className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold text-xs transition-colors shadow-sm gap-1.5"
-                                >
-                                  <Award className="w-3.5 h-3.5" /> View Offer Letter PDF
-                                </a>
+                                
+                                {app.offer_letter_url ? (
+                                  <div className="mt-1">
+                                    <a 
+                                      href={app.offer_letter_url} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer" 
+                                      onClick={() => {
+                                        API.post(`/student/job-applications/${app.id}/download-offer/`).catch((err) => console.error("Download log failed:", err));
+                                      }}
+                                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition-colors border border-emerald-300/40 dark:border-emerald-800/40 w-fit"
+                                    >
+                                      <Award className="w-3.5 h-3.5" /> View Official Offer Letter (PDF)
+                                    </a>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
+                                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                    <span>No offer letter PDF attached by company.</span>
+                                  </div>
+                                )}
                               </div>
-                            ) : (
-                              <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800/40 border border-gray-150 dark:border-gray-700/60 rounded-xl flex items-center gap-2">
-                                <AlertCircle className="w-4 h-4 text-slate-400" />
-                                <span className="text-xs text-slate-500 font-medium">No offer letter PDF attached by company.</span>
-                              </div>
-                            )}
-                            
-                            {app.status === "offer_released" && (
-                              <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-[#E5E7EB] dark:border-gray-700/60">
-                                <Button 
-                                  onClick={() => {
-                                    Swal.fire({
-                                      title: 'Accept Offer?',
-                                      text: "Are you sure you want to ACCEPT this offer? All other active applications will be automatically closed.",
-                                      icon: 'warning',
-                                      showCancelButton: true,
-                                      confirmButtonColor: '#059669',
-                                      cancelButtonColor: '#6b7280',
-                                      confirmButtonText: 'Yes, Accept Offer!'
-                                    }).then((result) => {
-                                      if (result.isConfirmed) {
-                                        handleOfferResponse(app.id, 'accept-offer');
-                                      }
-                                    });
-                                  }} 
-                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-                                >
-                                  Accept Offer
-                                </Button>
-                                <Button 
-                                  onClick={() => {
-                                    Swal.fire({
-                                      title: 'Decline Offer?',
-                                      text: "Are you sure you want to DECLINE this offer? This action cannot be undone.",
-                                      icon: 'warning',
-                                      showCancelButton: true,
-                                      confirmButtonColor: '#e11d48',
-                                      cancelButtonColor: '#6b7280',
-                                      confirmButtonText: 'Yes, Decline Offer'
-                                    }).then((result) => {
-                                      if (result.isConfirmed) {
-                                        handleOfferResponse(app.id, 'decline-offer');
-                                      }
-                                    });
-                                  }} 
-                                  variant="outline" 
-                                  className="text-rose-600 hover:text-rose-700 border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-900/20"
-                                >
-                                  Decline Offer
-                                </Button>
-                              </div>
-                            )}
+
+                              {app.status === "offer_released" && (
+                                <div className="flex items-center gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-emerald-200/50 dark:border-emerald-900/30">
+                                  <Button 
+                                    onClick={() => {
+                                      Swal.fire({
+                                        title: 'Accept Offer?',
+                                        text: "Are you sure you want to ACCEPT this offer? All other active applications will be automatically closed.",
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#059669',
+                                        cancelButtonColor: '#6b7280',
+                                        confirmButtonText: 'Yes, Accept Offer!'
+                                      }).then((result) => {
+                                        if (result.isConfirmed) {
+                                          handleOfferResponse(app.id, 'accept-offer');
+                                        }
+                                      });
+                                    }} 
+                                    className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> Accept Offer
+                                  </Button>
+                                  <Button 
+                                    onClick={() => {
+                                      Swal.fire({
+                                        title: 'Decline Offer?',
+                                        text: "Are you sure you want to DECLINE this offer? This action cannot be undone.",
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#e11d48',
+                                        cancelButtonColor: '#6b7280',
+                                        confirmButtonText: 'Yes, Decline Offer'
+                                      }).then((result) => {
+                                        if (result.isConfirmed) {
+                                          handleOfferResponse(app.id, 'decline-offer');
+                                        }
+                                      });
+                                    }} 
+                                    variant="outline" 
+                                    className="h-10 px-4 rounded-xl border-rose-200 text-rose-600 hover:text-rose-700 hover:bg-rose-50/80 dark:border-rose-900/50 dark:hover:bg-rose-950/30 font-bold text-xs transition-all"
+                                  >
+                                    <XCircle className="w-3.5 h-3.5 mr-1.5" /> Decline Offer
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       ) : (app.status === "rejected" || app.status === "selected" || app.status === "auto_closed") && (

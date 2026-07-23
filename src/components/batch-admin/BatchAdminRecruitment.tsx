@@ -107,7 +107,59 @@ const statusMapping: Record<string, string> = {
   applied: "Applied",
   shortlisted: "Shortlisted",
   selected: "Selected",
-  rejected: "Rejected"
+  rejected: "Rejected",
+  offer_released: "Offer Released",
+  offer_accepted: "Offer Accepted",
+  offer_declined: "Offer Declined"
+};
+
+const getStatusBadge = (status: string) => {
+  const normalized = status?.toLowerCase() || '';
+  switch (normalized) {
+    case 'applied':
+      return {
+        label: "Applied",
+        color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-gray-300",
+        icon: <Clock className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    case 'shortlisted':
+      return {
+        label: "Shortlisted",
+        color: "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+        icon: <Target className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    case 'selected':
+    case 'offer_accepted':
+      return {
+        label: normalized === 'offer_accepted' ? "Offer Accepted" : "Selected",
+        color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+        icon: <CheckCircle className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    case 'rejected':
+      return {
+        label: "Rejected",
+        color: "bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-455",
+        icon: <XCircle className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    case 'offer_released':
+      return {
+        label: "Offer Released",
+        color: "bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+        icon: <TrendingUp className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    case 'offer_declined':
+      return {
+        label: "Offer Declined",
+        color: "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400",
+        icon: <XCircle className="h-3 w-3 mr-1.5 opacity-70" />
+      };
+    default:
+      return {
+        label: statusMapping[normalized] || status,
+        color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-gray-300",
+        icon: null
+      };
+  }
 };
 
 interface Stats {
@@ -533,69 +585,65 @@ const BatchAdminRecruitment: React.FC = () => {
                 <p className="text-xs text-slate-400 mt-1">Adjust your filters to see more results.</p>
               </div>
             ) : (
-              paginatedApplications.map(app => (
-                <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h4 className="font-extrabold text-slate-850 dark:text-white text-[15px] truncate tracking-tight">{app.student.student_name}</h4>
-                        <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
+              paginatedApplications.map(app => {
+                const badgeInfo = getStatusBadge(app.status);
+                return (
+                  <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h4 className="font-extrabold text-slate-850 dark:text-white text-[15px] truncate tracking-tight">{app.student.student_name}</h4>
+                          <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={`flex-shrink-0 border-transparent font-extrabold text-[9px] uppercase tracking-wider rounded-full px-2.5 py-0.5 ${badgeInfo.color}`}
+                        >
+                          {badgeInfo.icon}
+                          {badgeInfo.label}
+                        </Badge>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className={`flex-shrink-0 border-transparent font-extrabold text-[9px] uppercase tracking-wider rounded-full px-2.5 py-0.5 ${app.status === 'applied' ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-gray-300' :
-                            app.status === 'shortlisted' ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                              app.status === 'selected' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                                'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-455'
-                          }`}
-                      >
-                        {app.status === 'applied' && <Clock className="h-3 w-3 mr-1.5 opacity-70" />}
-                        {app.status === 'shortlisted' && <Target className="h-3 w-3 mr-1.5 opacity-70" />}
-                        {app.status === 'selected' && <CheckCircle className="h-3 w-3 mr-1.5 opacity-70" />}
-                        {app.status === 'rejected' && <XCircle className="h-3 w-3 mr-1.5 opacity-70" />}
-                        {statusMapping[app.status] || app.status}
-                      </Badge>
-                    </div>
 
-                    <div className="flex items-center gap-3 bg-purple-50/30 dark:bg-purple-950/10 rounded-xl p-3 border border-purple-100/10 dark:border-purple-900/10 border-l-4 border-l-[#9333ea]">
-                      {app.company_logo_url ? (
-                        <img
-                          src={app.company_logo_url}
-                          alt={app.company_name}
-                          className="w-10 h-10 rounded-lg border border-purple-100/20 object-contain flex-shrink-0 bg-white p-0.5"
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center flex-shrink-0">
-                          <Building2 className="h-4 w-4 text-[#9333ea]" />
+                      <div className="flex items-center gap-3 bg-purple-50/30 dark:bg-purple-950/10 rounded-xl p-3 border border-purple-100/10 dark:border-purple-900/10 border-l-4 border-l-[#9333ea]">
+                        {app.company_logo_url ? (
+                          <img
+                            src={app.company_logo_url}
+                            alt={app.company_name}
+                            className="w-10 h-10 rounded-lg border border-purple-100/20 object-contain flex-shrink-0 bg-white p-0.5"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center flex-shrink-0">
+                            <Building2 className="h-4 w-4 text-[#9333ea]" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-black text-[#9333ea] dark:text-purple-400 truncate">{app.job_title}</p>
+                          <p className="text-[10px] font-bold text-slate-450 dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-slate-400">
+                        <span className="font-bold text-[10px] uppercase text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-850 px-2 py-0.5 rounded-full">CGPA: {app.student.cgpa}</span>
+                        <span className="font-semibold text-[10px]">{new Date(app.applied_at).toLocaleDateString()}</span>
+                      </div>
+
+                      {app.interview_scheduled && app.interview_date && (
+                        <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl">
+                          <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {new Date(app.interview_date).toLocaleString()}
+                          </p>
+                          {app.interview_location && (
+                            <p className="text-xs font-semibold text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
+                              {app.interview_location}
+                            </p>
+                          )}
                         </div>
                       )}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-black text-[#9333ea] dark:text-purple-400 truncate">{app.job_title}</p>
-                        <p className="text-[10px] font-bold text-slate-450 dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
-                      </div>
                     </div>
-
-                    <div className="flex items-center justify-between text-xs text-slate-400">
-                      <span className="font-bold text-[10px] uppercase text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-850 px-2 py-0.5 rounded-full">CGPA: {app.student.cgpa}</span>
-                      <span className="font-semibold text-[10px]">{new Date(app.applied_at).toLocaleDateString()}</span>
-                    </div>
-
-                    {app.interview_scheduled && app.interview_date && (
-                      <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl">
-                        <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {new Date(app.interview_date).toLocaleString()}
-                        </p>
-                        {app.interview_location && (
-                          <p className="text-xs font-semibold text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
-                            {app.interview_location}
-                          </p>
-                        )}
-                      </div>
-                    )}
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
 
             <div className="mt-auto pt-2">

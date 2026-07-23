@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import {
   Briefcase, Search, MapPin, Calendar, CheckCircle2,
   Loader2, ChevronRight, Building2, Clock, Users, TrendingUp,
-  XCircle, Info, ChevronLeft, Star, ArrowRight, Bookmark, Filter
+  XCircle, Info, ChevronLeft, Star, ArrowRight, Bookmark, Filter, FileText
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -399,20 +399,45 @@ export default function StudentJobs() {
           </div>
         )}
 
-        {/* Pagination */}
-        {totalPages > 1 && !loading && (
-          <div className="flex justify-center items-center gap-1.5 pt-2">
-            <Button variant="outline" size="sm" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="h-8 w-8 p-0 rounded-lg border-slate-200 dark:border-slate-800">
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Button key={n} variant={n === currentPage ? "default" : "outline"} size="sm" onClick={() => setCurrentPage(n)} className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border-transparent" : "border-slate-200 dark:border-slate-800"}`}>
-                {n}
-              </Button>
-            ))}
-            <Button variant="outline" size="sm" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="h-8 w-8 p-0 rounded-lg border-slate-200 dark:border-slate-800">
-              <ChevronRight className="w-4 h-4" />
-            </Button>
+        {/* Pagination & Summary */}
+        {!loading && filtered.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Showing <span className="font-bold text-slate-800 dark:text-white">{Math.min((currentPage - 1) * perPage + 1, filtered.length)}</span> to <span className="font-bold text-slate-800 dark:text-white">{Math.min(currentPage * perPage, filtered.length)}</span> of <span className="font-bold text-slate-800 dark:text-white">{filtered.length}</span> jobs
+            </p>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1.5">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} 
+                  disabled={currentPage === 1} 
+                  className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                </Button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                  <Button 
+                    key={n} 
+                    variant={n === currentPage ? "default" : "outline"} 
+                    size="sm" 
+                    onClick={() => setCurrentPage(n)} 
+                    className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border-transparent" : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"}`}
+                  >
+                    {n}
+                  </Button>
+                ))}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} 
+                  disabled={currentPage === totalPages} 
+                  className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300"
+                >
+                  Next <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
@@ -466,15 +491,34 @@ export default function StudentJobs() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resume <span className="text-red-500">*</span></Label>
+                  <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Select Resume <span className="text-red-500">*</span></Label>
                   {resumes.length > 0 ? (
-                    <select value={selectedResumeId} onChange={(e) => setSelectedResumeId(e.target.value)} className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-[#7C3AED] outline-none" required>
-                      {resumes.map((r) => <option key={r.id} value={r.id}>{r.name} {r.is_default ? "(Default)" : ""}</option>)}
-                    </select>
+                    <Select value={String(selectedResumeId)} onValueChange={(val) => setSelectedResumeId(val)}>
+                      <SelectTrigger className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText className="w-4 h-4 text-[#7C3AED] shrink-0" />
+                          <SelectValue placeholder="Choose a resume..." />
+                        </div>
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
+                        {resumes.map((r) => (
+                          <SelectItem key={r.id} value={String(r.id)} className="rounded-lg text-sm font-medium">
+                            <div className="flex items-center justify-between gap-3 w-full">
+                              <span className="truncate">{r.name}</span>
+                              {r.is_default && (
+                                <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-[#7C3AED] dark:text-purple-300 text-[10px] font-bold border border-purple-100 dark:border-purple-900/40 shrink-0">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   ) : (
                     <div className="bg-[#FFF7ED] border border-[#FED7AA]/60 px-4 py-3 rounded-xl">
                       <p className="text-xs font-bold text-[#EA580C]">No resumes uploaded yet.</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Upload a resume in your Profile first.</p>
+                      <p className="text-[11px] text-[#C2410C] mt-0.5">Upload a resume in your Profile first.</p>
                     </div>
                   )}
                 </div>
