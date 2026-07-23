@@ -276,11 +276,16 @@ const AssignInterviewTab = () => {
               <button
                 type="button"
                 onClick={() => setIsInterviewDropdownOpen(!isInterviewDropdownOpen)}
-                className="flex items-center justify-between w-full h-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-sm hover:border-primary/45 focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all text-left"
+                className="flex items-center justify-between w-full h-11 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-xs hover:border-primary/45 focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all text-left"
               >
-                <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-400 dark:text-slate-500"}>
-                  {selectedInterviewObj ? selectedInterviewObj.name : "Choose an interview to assign…"}
-                </span>
+                <div className="flex items-center gap-2.5 truncate">
+                  <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+                    <Briefcase className="w-3.5 h-3.5" />
+                  </div>
+                  <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100 truncate" : "text-slate-400 dark:text-slate-500 truncate"}>
+                    {selectedInterviewObj ? selectedInterviewObj.name : "Choose an interview to assign…"}
+                  </span>
+                </div>
                 <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               </button>
 

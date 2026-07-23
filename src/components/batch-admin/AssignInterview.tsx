@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser, API } from '@/lib/api'
-import { Search, ChevronDown, CheckCircle2, Loader2 } from 'lucide-react'
+import { Search, ChevronDown, CheckCircle2, Loader2, Calendar } from 'lucide-react'
 
 interface User {
   id: string;
@@ -460,11 +460,16 @@ const AssignInterviewTab = () => {
                     handleFetchInterviews();
                   }
                 }}
-                className="flex items-center justify-between w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-sm hover:border-[#9333ea]/45 focus:outline-none focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all text-left"
+                className="flex items-center justify-between w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-xs hover:border-[#9333ea]/45 focus:outline-none focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all text-left"
               >
-                <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-400 dark:text-slate-500"}>
-                  {selectedInterviewObj ? selectedInterviewObj.name : "Choose an interview to assign…"}
-                </span>
+                <div className="flex items-center gap-2.5 truncate">
+                  <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/30 text-[#9333ea] dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900/40">
+                    <Calendar className="w-3.5 h-3.5" />
+                  </div>
+                  <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100 truncate" : "text-slate-400 dark:text-slate-500 truncate"}>
+                    {selectedInterviewObj ? selectedInterviewObj.name : "Choose an interview to assign…"}
+                  </span>
+                </div>
                 <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               </button>
 

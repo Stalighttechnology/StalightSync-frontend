@@ -273,14 +273,20 @@ const CompanyAssignInterview = () => {
                 <div className="space-y-1.5">
                   <Label htmlFor="interview" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Interview</Label>
                   <Select value={selectedInterview} onValueChange={setSelectedInterview} onOpenChange={(open) => !open && setInterviewSearch('')}>
-                    <SelectTrigger id="interview" className="w-full h-10 border-slate-200 hover:border-slate-300 focus:ring-1 focus:ring-purple-600 focus:border-purple-600 rounded-lg bg-white px-3 transition-all text-slate-800 text-sm font-normal">
-                      <SelectValue placeholder="Select an interview" />
+                    <SelectTrigger id="interview" className="w-full h-11 border-slate-200 hover:border-purple-400 focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 rounded-xl bg-white px-3.5 transition-all text-slate-800 text-sm font-semibold shadow-xs">
+                      <div className="flex items-center gap-2.5 truncate">
+                        <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900/40">
+                          <Briefcase className="w-3.5 h-3.5" />
+                        </div>
+                        <SelectValue placeholder="Choose an interview to assign…" />
+                      </div>
                     </SelectTrigger>
-                    <SelectContent>
-                      <div className="px-2 py-1.5 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800">
+                    <SelectContent className="rounded-xl border border-slate-200 shadow-xl max-h-[300px]">
+                      <div className="px-2.5 py-2 sticky top-0 bg-white dark:bg-slate-900 z-10 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <Input
                           placeholder="Search interviews..."
-                          className="h-8 text-xs focus-visible:ring-1 focus-visible:ring-purple-500"
+                          className="h-8 text-xs border-none focus-visible:ring-0 shadow-none px-0"
                           value={interviewSearch}
                           onChange={(e) => setInterviewSearch(e.target.value)}
                           onKeyDown={(e) => e.stopPropagation()}
@@ -289,12 +295,16 @@ const CompanyAssignInterview = () => {
                         />
                       </div>
                       {interviews.length === 0 ? (
-                        <SelectItem value="none" disabled>No interviews found</SelectItem>
+                        <SelectItem value="none" disabled className="text-xs text-slate-400">No interviews found</SelectItem>
                       ) : filteredInterviews.length === 0 ? (
-                        <SelectItem value="none" disabled>No matching interviews</SelectItem>
+                        <SelectItem value="none" disabled className="text-xs text-slate-400">No matching interviews</SelectItem>
                       ) : (
                         filteredInterviews.map((iv) => (
-                          <SelectItem key={iv.id} value={iv.id.toString()}>{iv.title}</SelectItem>
+                          <SelectItem key={iv.id} value={iv.id.toString()} className="rounded-lg text-sm font-medium py-2.5 cursor-pointer">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate font-semibold text-slate-800 dark:text-slate-200">{iv.title}</span>
+                            </div>
+                          </SelectItem>
                         ))
                       )}
                     </SelectContent>

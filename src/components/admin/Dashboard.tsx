@@ -2,13 +2,14 @@
 
 import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import {
   Users, TrendingUp, UserCheck, ShieldAlert,
-  ShieldCheck, GraduationCap, LayoutDashboard,
+  ShieldCheck, GraduationCap, LayoutDashboard, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 
@@ -194,6 +195,8 @@ const AdminDashboardTab = () => {
   })
   const [batches, setBatches] = useState<Batch[]>([])
   const [loading, setLoading] = useState(true)
+  const [batchPage, setBatchPage] = useState(1)
+  const batchPageSize = 6
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -498,11 +501,53 @@ const AdminDashboardTab = () => {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {batches.map(batch => (
-                <BatchCard key={batch.id} batch={batch} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {batches.slice((batchPage - 1) * batchPageSize, batchPage * batchPageSize).map(batch => (
+                  <BatchCard key={batch.id} batch={batch} />
+                ))}
+              </div>
+              {batches.length > 0 && (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    Showing <span className="font-bold text-slate-800 dark:text-white">{Math.min((batchPage - 1) * batchPageSize + 1, batches.length)}</span> to <span className="font-bold text-slate-800 dark:text-white">{Math.min(batchPage * batchPageSize, batches.length)}</span> of <span className="font-bold text-slate-800 dark:text-white">{batches.length}</span> batches
+                  </p>
+                  {Math.ceil(batches.length / batchPageSize) > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setBatchPage(p => Math.max(1, p - 1))}
+                        disabled={batchPage === 1}
+                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300"
+                      >
+                        <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                      </Button>
+                      {Array.from({ length: Math.ceil(batches.length / batchPageSize) }, (_, i) => i + 1).map(n => (
+                        <Button
+                          key={n}
+                          variant={n === batchPage ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setBatchPage(n)}
+                          className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === batchPage ? "bg-[#9333ea] text-white hover:bg-[#7e22ce] border-transparent" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"}`}
+                        >
+                          {n}
+                        </Button>
+                      ))}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setBatchPage(p => Math.min(Math.ceil(batches.length / batchPageSize), p + 1))}
+                        disabled={batchPage === Math.ceil(batches.length / batchPageSize)}
+                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300"
+                      >
+                        Next <ChevronRight className="w-4 h-4 ml-1" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

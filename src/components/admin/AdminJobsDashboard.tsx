@@ -14,7 +14,7 @@ import {
   Star, XCircle, Send, MapPin, DollarSign, Calendar,
   ArrowLeft, ChevronDown, ChevronUp, Mail, Eye,
   Loader2, RefreshCw, GraduationCap, Plus, Trash2,
-  FileText, Award, Code, MessageSquare,
+  FileText, Award, Code, MessageSquare, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -58,115 +58,228 @@ const JOB_STATUS_CLS: Record<string, string> = {
 };
 
 // ── Application Row (inside job detail) ────────────────────────────────────
+// ── Application Row (inside job detail) ────────────────────────────────────
 function AppRow({ app }: { app: Application }) {
   const [expanded, setExpanded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const cfg = STATUS_CFG[app.status] || STATUS_CFG.applied;
   const Icon = cfg.icon;
   
-  const sName = (app.student_name || app.student?.student_name || 'Unknown');
-  const sEmail = (app.student_email || app.student?.email || 'No email');
-  const sPhoto = app.student?.profile_picture_url || app.student?.image;
-  let rawSkills = app.student_skills || app.student?.skills;
+  const student = (app.student && typeof app.student === "object") ? app.student : {};
+  const sName = app.student_name || student.student_name || student.name || 'Student';
+  const sEmail = app.student_email || student.email || 'No email';
+  const sPhoto = student.profile_picture_url || student.image;
+
+  const rollNumber = student.roll_number || (app as any).roll_number;
+  const branch = student.branch || (app as any).branch;
+  const batchName = student.batch_name || (typeof student.batch === 'object' ? student.batch?.name : student.batch) || (app as any).batch_name;
+  const cgpa = student.cgpa ?? (app as any).cgpa;
+  const phone = student.phone || (app as any).phone;
+  const resumeUrl = app.resume_url || student.resume_url;
+  const tenth = student.tenth_percentage;
+  const twelfth = student.twelfth_percentage;
+
+  let rawSkills = app.student_skills || student.skills;
   const skills = Array.isArray(rawSkills) 
     ? rawSkills 
     : (typeof rawSkills === "string" ? rawSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
 
+  const formatSec = (val: any) => {
+    if (!val) return null;
+    if (typeof val === "string") return val;
+    if (Array.isArray(val)) {
+      return val.map((item: any, i: number) => {
+        if (typeof item === "string") return item;
+        if (typeof item === "object" && item !== null) {
+          const title = item.title || item.degree || item.company || item.name || `Item ${i+1}`;
+          const desc = item.description || item.field || item.institution || item.summary || JSON.stringify(item);
+          return `${title}: ${desc}`;
+        }
+        return String(item);
+      }).join("\n\n");
+    }
+    if (typeof val === "object") return JSON.stringify(val, null, 2);
+    return String(val);
+  };
+
+  const summaryVal = formatSec(app.student_summary || student.summary);
+  const eduVal = formatSec(app.student_education || student.education);
+  const expVal = formatSec(app.student_work_experience || student.work_experience);
+  const projVal = formatSec(app.student_projects || student.projects);
+  const certVal = formatSec(app.student_certifications || student.certifications);
+
   return (
-    <>
-      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-900/60 transition-all duration-300 overflow-hidden group">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between p-4 sm:p-4.5 cursor-pointer gap-4 animate-fadeIn" onClick={() => setExpanded(!expanded)}>
-          <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm bg-gradient-to-tr from-purple-500 to-indigo-600 overflow-hidden">
-              {sPhoto && !imgError ? (
-                <img src={sPhoto} alt={sName} className="w-full h-full object-cover" onError={() => setImgError(true)} />
-              ) : (
-                <span className="text-sm font-extrabold text-white">
-                  {sName?.[0]?.toUpperCase() || "?"}
+    <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-900/60 transition-all duration-300 overflow-hidden group">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between p-4 sm:p-5 cursor-pointer gap-4 animate-fadeIn" onClick={() => setExpanded(!expanded)}>
+        <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm bg-gradient-to-tr from-purple-500 to-indigo-600 overflow-hidden">
+            {sPhoto && !imgError ? (
+              <img src={sPhoto} alt={sName} className="w-full h-full object-cover" onError={() => setImgError(true)} />
+            ) : (
+              <span className="text-base font-extrabold text-white">
+                {sName?.[0]?.toUpperCase() || "?"}
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-extrabold text-zinc-900 dark:text-zinc-100 group-hover:text-purple-600 transition-colors text-base truncate">{sName}</p>
+              {rollNumber && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                  {rollNumber}
+                </span>
+              )}
+              {cgpa && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                  CGPA: {cgpa}
                 </span>
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-extrabold text-zinc-805 dark:text-zinc-100 group-hover:text-purple-655 transition-colors text-[14.5px] truncate">{sName}</p>
-                <Badge className={`border text-[9px] sm:hidden uppercase tracking-wider font-extrabold flex items-center gap-1 px-2 py-0.5 rounded-full ${cfg.cls} shadow-2xs`}>
-                  <Icon className="w-2.5 h-2.5" /><span>{cfg.label}</span>
-                </Badge>
-              </div>
-              <p className="text-xs text-zinc-400 dark:text-zinc-555 flex items-center gap-1.5 mt-0.5 font-medium truncate">
-                <Mail className="w-3.5 h-3.5 text-zinc-400" />{sEmail}
-              </p>
-              {skills.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-2.5">
-                  {skills.slice(0, 4).map((s: string) => (
-                    <Badge key={s} variant="secondary" className="text-[10px] font-semibold bg-purple-50 dark:bg-purple-950/20 text-purple-750 dark:text-purple-300 hover:bg-purple-100 border border-purple-100/50 dark:border-purple-900/40 px-2 py-0.5 rounded-lg">
-                      {s}
-                    </Badge>
-                  ))}
-                  {skills.length > 4 && (
-                    <Badge variant="secondary" className="text-[10px] font-bold bg-zinc-100 dark:bg-zinc-805 text-zinc-650 dark:text-zinc-300 border-transparent px-2 py-0.5 rounded-lg">
-                      +{skills.length - 4} more
-                    </Badge>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-          
-          <div className="flex items-center justify-end flex-wrap gap-2 sm:flex-shrink-0 sm:ml-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E5E7EB] w-full sm:w-auto">
-            <Badge className={`border text-[11px] flex items-center gap-1 px-2.5 py-1 ${cfg.cls} shadow-sm whitespace-nowrap`}>
-              <Icon className="w-3 h-3 flex-shrink-0" /><span className="font-semibold tracking-wide truncate">{cfg.label}</span>
-            </Badge>
-            <div className="p-1 rounded-full hover:bg-[#F5F6FA] transition-colors ml-1">
-              {expanded ? <ChevronUp className="w-4 h-4 text-[#6B7280]" /> : <ChevronDown className="w-4 h-4 text-[#6B7280]" />}
-            </div>
-          </div>
-        </div>
-
-        {expanded && (
-          <div className="border-t border-zinc-150 dark:border-zinc-800 p-4 sm:p-5 bg-zinc-50/40 dark:bg-zinc-950/30 space-y-4 rounded-b-2xl">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
-              {[
-                { label: "Summary",         val: app.student_summary,        icon: FileText,      color: "border-purple-500 bg-purple-500/5 text-purple-750 dark:text-purple-300" },
-                { label: "Education",       val: app.student_education,      icon: GraduationCap,  color: "border-blue-500 bg-blue-500/5 text-blue-750 dark:text-blue-300" },
-                { label: "Work Experience", val: app.student_work_experience, icon: Briefcase,     color: "border-indigo-500 bg-indigo-500/5 text-indigo-755 dark:text-indigo-300" },
-                { label: "Projects",        val: app.student_projects,       icon: Code,          color: "border-pink-500 bg-pink-500/5 text-pink-750 dark:text-pink-300" },
-                { label: "Certifications",  val: app.student_certifications, icon: Award,         color: "border-amber-500 bg-amber-500/5 text-amber-750 dark:text-amber-300" },
-              ].filter(s => s.val).map(({ label, val, icon: SecIcon, color }) => (
-                <div key={label} className={`bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 ${color}`}>
-                  <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2 opacity-90">
-                    <SecIcon className="w-4 h-4" />
-                    {label}
-                  </p>
-                  <p className="text-sm text-zinc-700 dark:text-zinc-355 whitespace-pre-line leading-relaxed font-medium">{val}</p>
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+              <span className="flex items-center gap-1.5 truncate"><Mail className="w-3.5 h-3.5 text-zinc-400" />{sEmail}</span>
+              {branch && <span className="truncate">· {branch}</span>}
+              {batchName && <span className="truncate">· {batchName}</span>}
+              {phone && <span className="truncate">· {phone}</span>}
             </div>
 
-            {Object.keys(app.custom_answers || {}).length > 0 && (
-              <div className="bg-white dark:bg-zinc-900 p-4 sm:p-4.5 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 border-emerald-500 bg-emerald-500/5 text-emerald-750 dark:text-emerald-355">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2.5 opacity-90">
-                  <MessageSquare className="w-4 h-4" />
-                  Custom Answers
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {Object.entries(app.custom_answers).map(([k, v]) => (
-                    <div key={k} className="bg-zinc-50 dark:bg-zinc-950/50 p-3 rounded-lg border border-zinc-150 dark:border-zinc-850">
-                      <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 mb-1">{k}</p>
-                      <p className="text-sm text-zinc-700 dark:text-zinc-300 font-medium leading-relaxed">{v}</p>
-                    </div>
-                  ))}
-                </div>
+            {skills.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
+                {skills.slice(0, 5).map((s: string) => (
+                  <Badge key={s} variant="secondary" className="text-[10px] font-semibold bg-purple-50 dark:bg-purple-950/20 text-purple-750 dark:text-purple-300 hover:bg-purple-100 border border-purple-100/50 dark:border-purple-900/40 px-2 py-0.5 rounded-lg">
+                    {s}
+                  </Badge>
+                ))}
+                {skills.length > 5 && (
+                  <Badge variant="secondary" className="text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-300 border-transparent px-2 py-0.5 rounded-lg">
+                    +{skills.length - 5} more
+                  </Badge>
+                )}
               </div>
             )}
-            <div className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-555 font-semibold pl-1 pt-1">
-              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Applied on {new Date(app.applied_at).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</span>
-            </div>
           </div>
-        )}
+        </div>
+        
+        <div className="flex items-center justify-end flex-wrap gap-2.5 sm:flex-shrink-0 sm:ml-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100 dark:border-zinc-800 w-full sm:w-auto">
+          {resumeUrl && (
+            <a 
+              href={resumeUrl} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 text-xs font-bold border border-purple-200 dark:border-purple-800 transition-colors shadow-2xs"
+            >
+              <FileText className="w-3.5 h-3.5" /> Resume
+            </a>
+          )}
+          <Badge className={`border text-xs flex items-center gap-1 px-3 py-1 ${cfg.cls} shadow-2xs whitespace-nowrap`}>
+            <Icon className="w-3.5 h-3.5 flex-shrink-0" /><span className="font-bold tracking-wide truncate">{cfg.label}</span>
+          </Badge>
+          <Button size="sm" variant="ghost" className="h-8 px-2 text-xs font-bold text-purple-600 dark:text-purple-400 gap-1 hover:bg-purple-50 dark:hover:bg-purple-950/30">
+            <span>{expanded ? "Hide Details" : "View Details"}</span>
+            {expanded ? <ChevronUp className="w-4 h-4 text-purple-600" /> : <ChevronDown className="w-4 h-4 text-purple-600" />}
+          </Button>
+        </div>
       </div>
-    </>
+
+      {expanded && (
+        <div className="border-t border-zinc-150 dark:border-zinc-800 p-5 bg-zinc-50/50 dark:bg-zinc-950/40 space-y-4 rounded-b-2xl">
+          
+          {/* Detailed Info Pills Header */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/70 dark:border-zinc-800 shadow-2xs">
+            {rollNumber && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Roll Number</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{rollNumber}</p>
+              </div>
+            )}
+            {branch && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Branch</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{branch}</p>
+              </div>
+            )}
+            {batchName && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Batch</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{batchName}</p>
+              </div>
+            )}
+            {cgpa && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">CGPA</p>
+                <p className="text-sm font-bold text-purple-600 dark:text-purple-400 mt-0.5">{cgpa}</p>
+              </div>
+            )}
+            {tenth && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">10th Marks</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{tenth}%</p>
+              </div>
+            )}
+            {twelfth && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">12th Marks</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{twelfth}%</p>
+              </div>
+            )}
+            {phone && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Phone</p>
+                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">{phone}</p>
+              </div>
+            )}
+            {resumeUrl && (
+              <div>
+                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Resume PDF</p>
+                <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1 mt-0.5">
+                  <FileText className="w-3.5 h-3.5" /> Download File
+                </a>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
+            {[
+              { label: "Summary",         val: summaryVal, icon: FileText,      color: "border-purple-500 bg-purple-500/5 text-purple-750 dark:text-purple-300" },
+              { label: "Education",       val: eduVal,     icon: GraduationCap, color: "border-blue-500 bg-blue-500/5 text-blue-750 dark:text-blue-300" },
+              { label: "Work Experience", val: expVal,     icon: Briefcase,     color: "border-indigo-500 bg-indigo-500/5 text-indigo-755 dark:text-indigo-300" },
+              { label: "Projects",        val: projVal,    icon: Code,          color: "border-pink-500 bg-pink-500/5 text-pink-750 dark:text-pink-300" },
+              { label: "Certifications",  val: certVal,    icon: Award,         color: "border-amber-500 bg-amber-500/5 text-amber-750 dark:text-amber-300" },
+            ].filter(s => s.val).map(({ label, val, icon: SecIcon, color }) => (
+              <div key={label} className={`bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 ${color}`}>
+                <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2 opacity-90">
+                  <SecIcon className="w-4 h-4" />
+                  {label}
+                </p>
+                <p className="text-sm text-zinc-700 dark:text-zinc-355 whitespace-pre-line leading-relaxed font-medium">{val}</p>
+              </div>
+            ))}
+          </div>
+
+          {Object.keys(app.custom_answers || {}).length > 0 && (
+            <div className="bg-white dark:bg-zinc-900 p-4 sm:p-4.5 rounded-xl border border-zinc-200/65 dark:border-zinc-800 shadow-xs border-l-4 border-emerald-500 bg-emerald-500/5 text-emerald-750 dark:text-emerald-355">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-2 mb-2.5 opacity-90">
+                <MessageSquare className="w-4 h-4" />
+                Custom Answers
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(app.custom_answers).map(([k, v]) => (
+                  <div key={k} className="bg-zinc-50 dark:bg-zinc-950/50 p-3 rounded-lg border border-zinc-150 dark:border-zinc-850">
+                    <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 mb-1">{k}</p>
+                    <p className="text-sm text-zinc-700 dark:text-zinc-300 font-medium leading-relaxed">{v}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          <div className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-500 font-semibold pl-1 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+            <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Applied on {new Date(app.applied_at).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</span>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -579,36 +692,47 @@ export default function AdminJobsDashboard() {
               </Button>
             </div>
           </div>
- 
+
           {/* App stats */}
-          {appStats && (
-            <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
-              {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
-                const Icon = cfg.icon;
-                const isActive = appStatus === key;
-                return (
-                  <Card key={key}
-                    className={`cursor-pointer transition-all duration-300 border-2 rounded-2xl overflow-hidden shadow-xs bg-white dark:bg-zinc-900 hover:shadow-md ${isActive ? "border-purple-600 dark:border-purple-500 scale-[1.01] shadow-purple-500/5" : "border-transparent border-zinc-200/50 dark:border-zinc-850 hover:border-purple-400/40"}`}
-                    onClick={() => {
-                      const ns = isActive ? "all" : key;
-                      setAppStatus(ns);
-                      setAppPage(1);
-                      loadApps(selectedJob.id, ns, appSearch);
-                    }}>
-                    <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                      <div className={`p-2 rounded-xl shadow-2xs border ${cfg.cls}`}><Icon className="w-4 h-4" /></div>
-                      <div>
-                        <p className={`text-[9.5px] font-bold uppercase tracking-widest ${isActive ? "text-purple-600 dark:text-purple-400" : "text-zinc-400 dark:text-zinc-550"}`}>{cfg.label}</p>
-                        <p className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 mt-0.5">
-                          {appStats[key as keyof AppStats] || 0}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
+          <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+            {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
+              const Icon = cfg.icon;
+              const isActive = appStatus === key;
+              const countVal = (() => {
+                const counts = { total: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
+                apps.forEach(a => {
+                  const st = (a.status || "applied").toLowerCase();
+                  if (st === "applied" || st === "pending") counts.applied++;
+                  else if (st === "shortlisted" || st === "interview_scheduled") counts.shortlisted++;
+                  else if (st === "selected" || st.startsWith("offer")) counts.selected++;
+                  else if (st === "rejected" || st === "auto_closed") counts.rejected++;
+                  else counts.applied++;
+                });
+                return counts[key as keyof typeof counts] ?? 0;
+              })();
+
+              return (
+                <Card key={key}
+                  className={`cursor-pointer transition-all duration-300 border-2 rounded-2xl overflow-hidden shadow-xs bg-white dark:bg-zinc-900 hover:shadow-md ${isActive ? "border-purple-600 dark:border-purple-500 scale-[1.01] shadow-purple-500/5" : "border-transparent border-zinc-200/50 dark:border-zinc-850 hover:border-purple-400/40"}`}
+                  onClick={() => {
+                    const ns = isActive ? "all" : key;
+                    setAppStatus(ns);
+                    setAppPage(1);
+                    loadApps(selectedJob.id, ns, appSearch);
+                  }}>
+                  <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className={`p-2 rounded-xl shadow-2xs border ${cfg.cls}`}><Icon className="w-4 h-4" /></div>
+                    <div>
+                      <p className={`text-[9.5px] font-bold uppercase tracking-widest ${isActive ? "text-purple-600 dark:text-purple-400" : "text-zinc-400 dark:text-zinc-555"}`}>{cfg.label}</p>
+                      <p className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 mt-0.5">
+                        {countVal}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
  
           {/* Allowed batches */}
           {(selectedJob.allowed_batches?.length || 0) > 0 && (
@@ -900,12 +1024,29 @@ export default function AdminJobsDashboard() {
         {totalPages >= 1 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-3.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm">
             <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Page <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{page}</span> of <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{totalPages}</span></p>
-            <div className="flex gap-2 w-full sm:w-auto">
-              <Button variant="outline" disabled={page <= 1} onClick={() => { const np = page - 1; setPage(np); fetchJobs(np); }} 
-                className="flex-1 sm:flex-none border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold hover:bg-zinc-50 dark:hover:bg-zinc-850 h-9 px-4 rounded-xl bg-transparent">Previous</Button>
-              <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} 
-                className="flex-1 sm:flex-none border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold hover:bg-zinc-50 dark:hover:bg-zinc-850 h-9 px-4 rounded-xl bg-transparent">Next</Button>
-            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1.5 w-full sm:w-auto justify-center sm:justify-end">
+                <Button variant="outline" disabled={page <= 1} onClick={() => { const np = page - 1; setPage(np); fetchJobs(np); }} 
+                  className="h-8 px-2.5 rounded-lg border-zinc-250 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-transparent">
+                  <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                </Button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+                  <Button
+                    key={n}
+                    variant={n === page ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => { setPage(n); fetchJobs(n); }}
+                    className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === page ? "bg-purple-600 text-white hover:bg-purple-700 border-transparent" : "border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 bg-transparent"}`}
+                  >
+                    {n}
+                  </Button>
+                ))}
+                <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} 
+                  className="h-8 px-2.5 rounded-lg border-zinc-250 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-transparent">
+                  Next <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>
