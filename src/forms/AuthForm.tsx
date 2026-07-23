@@ -60,7 +60,6 @@ const AuthForm = (props: AuthFormProps) => {
                 localStorage.setItem('role', data.user.role);
                 localStorage.setItem('user_id', String(data.user.id ?? ''));
                 localStorage.setItem('access_token', data.access);
-                localStorage.setItem('refresh_token', data.refresh);
                 localStorage.setItem('user_data', JSON.stringify(data.user));
 
                 const userRole = data.user.role;

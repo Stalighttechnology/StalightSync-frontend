@@ -102,14 +102,11 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
       const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`;
       console.log('[authenticatedFetch] Attempting token refresh');
 
-      const storedRefreshToken = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
-      const refreshBody = storedRefreshToken ? JSON.stringify({ refresh: storedRefreshToken }) : undefined;
-
       const refreshRes = await fetch(refreshUrl, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: refreshBody,
+        body: JSON.stringify({}),
       });
 
       if (refreshRes.ok) {
@@ -293,6 +290,15 @@ export function clearStoredAuth() {
 
   document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   document.cookie = 'user_data=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  
+  // Fire and forget logout to clear HTTP-only cookie on the backend
+  try {
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
+    fetch(`${apiBaseUrl.replace(/\/+$/, '')}/auth/logout/`, {
+      method: 'POST',
+      credentials: 'include'
+    }).catch(() => {});
+  } catch (e) {}
 }
 
 export type SupportedExecutionLanguage = 'python' | 'javascript' | 'java' | 'cpp' | 'c' | 'csharp';
