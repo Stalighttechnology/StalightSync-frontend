@@ -53,8 +53,7 @@ const AdminAnnouncementManagement = () => {
   const [submitting, setSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [viewDialog, setViewDialog] = useState(false);
-  const [viewMessage, setViewMessage] = useState({ title: "", message: "" });
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
   const [branches, setBranches] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent");
   const [sentCount, setSentCount] = useState(0);
@@ -205,6 +204,14 @@ const AdminAnnouncementManagement = () => {
     }
   };
 
+  const openAnnouncementDetails = async (a: Announcement) => {
+    setSelectedAnnouncement(a);
+    if (activeTab === 'received' && !a.is_read) {
+      await handleMarkAsRead(a.id);
+      setSelectedAnnouncement(prev => prev && prev.id === a.id ? { ...prev, is_read: true } : prev);
+    }
+  };
+
   const selectAllRoles = () => {
     if (formData.target_roles.length === ALL_ROLES.length) {
       setFormData({ ...formData, target_roles: [] });
@@ -218,7 +225,7 @@ const AdminAnnouncementManagement = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
@@ -230,7 +237,7 @@ const AdminAnnouncementManagement = () => {
         
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white shadow-sm rounded-lg px-4 py-2 h-10 font-medium transition-all duration-200">
+            <Button className="gap-2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white shadow-sm rounded-lg px-4 py-2 h-10 font-medium transition-all duration-200 w-full sm:w-auto justify-center">
               <Plus className="w-4 h-4" />
               New Announcement
             </Button>
@@ -410,8 +417,8 @@ const AdminAnnouncementManagement = () => {
 
       <Tabs defaultValue="sent" onValueChange={handleTabChange} className="w-full space-y-6">
         {/* Tabs Bar & Archive button */}
-        <div className="flex justify-between items-center bg-transparent">
-          <TabsList className="bg-[#f3f4f6] p-1 flex rounded-xl w-[280px]">
+        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-transparent">
+          <TabsList className="bg-[#f3f4f6] p-1 flex rounded-xl w-full sm:w-[280px]">
             <TabsTrigger 
               value="sent" 
               className="flex-1 rounded-lg data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-sm py-1.5 px-3 text-xs font-semibold transition-all text-muted-foreground bg-transparent border-none"
@@ -428,7 +435,7 @@ const AdminAnnouncementManagement = () => {
           
           <Button 
             variant="outline" 
-            className="text-muted-foreground border-border hover:bg-muted/50 rounded-lg text-xs px-3.5 py-1.5 font-medium h-9"
+            className="text-muted-foreground border-border hover:bg-muted/50 rounded-lg text-xs px-3.5 py-1.5 font-medium h-9 w-full sm:w-auto"
             onClick={() => {
               MySwal.fire({
                 title: "Archives",
@@ -444,7 +451,7 @@ const AdminAnnouncementManagement = () => {
         
         {/* Sent Announcements Content */}
         <TabsContent value="sent" className="focus-visible:outline-none">
-          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-8 min-h-[380px] flex flex-col justify-center">
+          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-4 sm:p-8 min-h-[380px] flex flex-col justify-center">
             {loading ? (
               <div className="py-16 flex flex-col justify-center items-center gap-3">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -463,7 +470,7 @@ const AdminAnnouncementManagement = () => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-5 bg-white p-6 rounded-2xl border border-border/40">
+              <div className="space-y-5 bg-white p-4 sm:p-6 rounded-2xl border border-border/40">
                   {announcements.map((a) => {
                     const isExpanded = !!expandedIds[a.id];
                     const shouldTruncate = a.message.length > 220;
@@ -472,7 +479,7 @@ const AdminAnnouncementManagement = () => {
                     return (
                       <div 
                         key={a.id} 
-                        className="p-5 border border-border/80 rounded-2xl flex gap-4 bg-card hover:border-primary/30 hover:shadow-sm transition-all duration-300 relative group"
+                        className="p-4 sm:p-5 border border-border/80 rounded-2xl flex gap-4 bg-card hover:border-primary/30 hover:shadow-sm transition-all duration-300 relative group"
                       >
                         {/* Megaphone indicator badge */}
                         <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary shrink-0 self-start">
@@ -515,15 +522,41 @@ const AdminAnnouncementManagement = () => {
                           </div>
                           
                           {/* Target Audience Badges */}
-                          <div className="flex items-center gap-2 flex-wrap pt-2">
+                          {/* Desktop view */}
+                          <div className="hidden sm:flex items-center gap-2 flex-wrap pt-2">
                             <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
                               <UserCheck className="w-3 h-3 text-muted-foreground/60" /> Audience:
                             </span>
                             {a.target_roles.map((r) => (
                               <span key={r} className="px-2.5 py-0.5 bg-muted border border-border/60 text-foreground/80 text-[11px] font-semibold rounded-full capitalize">
-                                {r === 'hod' ? 'HOD' : r.replace("_", " ")}
+                                {r === 'hod' ? 'HOD' : (r === 'coe' ? 'COE' : (r === 'batch_admin' ? 'Batch Admin' : r.replace("_", " ")))}
                               </span>
                             ))}
+                          </div>
+                          
+                          {/* Mobile view */}
+                          <div className="flex sm:hidden items-center gap-2 pt-1.5">
+                            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
+                              <UserCheck className="w-3 h-3 text-muted-foreground/60" /> Audience:
+                            </span>
+                            <span className="px-2 py-0.5 bg-muted border border-border/60 text-foreground/80 text-[11px] font-semibold rounded-full capitalize">
+                              {a.target_roles.length} {a.target_roles.length === 1 ? 'Role' : 'Roles'}
+                            </span>
+                          </div>
+                          
+                          {/* Sent Tab Action Row */}
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2 border-t border-border/20">
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => openAnnouncementDetails(a)} 
+                                className="h-8 px-3 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg flex items-center justify-center gap-1 border border-border/40 transition-colors w-full sm:w-auto"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                View Details & Scope
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -563,7 +596,7 @@ const AdminAnnouncementManagement = () => {
         
         {/* Received Announcements Content */}
         <TabsContent value="received" className="focus-visible:outline-none">
-          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-8 min-h-[380px] flex flex-col justify-center">
+          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-4 sm:p-8 min-h-[380px] flex flex-col justify-center">
             {loading ? (
               <div className="py-16 flex flex-col justify-center items-center gap-3">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -582,7 +615,7 @@ const AdminAnnouncementManagement = () => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-5 bg-white p-6 rounded-2xl border border-border/40">
+              <div className="space-y-5 bg-white p-4 sm:p-6 rounded-2xl border border-border/40">
                   {announcements.map((a) => {
                     const isExpanded = !!expandedIds[a.id];
                     const shouldTruncate = a.message.length > 220;
@@ -592,7 +625,7 @@ const AdminAnnouncementManagement = () => {
                       <div 
                         key={a.id} 
                         className={cn(
-                          "p-5 border rounded-2xl flex gap-4 transition-all duration-300 relative overflow-hidden",
+                          "p-4 sm:p-5 border rounded-2xl flex gap-4 transition-all duration-300 relative overflow-hidden",
                           a.is_read 
                             ? 'border-border/80 bg-card hover:border-primary/20 hover:shadow-sm' 
                             : 'border-primary/30 bg-primary/[0.02] shadow-sm hover:border-primary/40'
@@ -641,15 +674,25 @@ const AdminAnnouncementManagement = () => {
                           </div>
                           
                           {/* Action Row */}
-                          <div className="flex items-center justify-between pt-2">
-                            <div className="flex items-center gap-2">
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2 border-t border-border/20">
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => openAnnouncementDetails(a)} 
+                                className="h-8 px-3 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg flex items-center justify-center gap-1 border border-border/40 transition-colors w-full sm:w-auto"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                View Details
+                              </Button>
+                              
                               {/* Display "Mark as Read" cleanly if unread */}
                               {!a.is_read && (
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={() => handleMarkAsRead(a.id)} 
-                                  className="h-8 px-3 text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center gap-1 border border-primary/20 hover:border-primary/30 transition-colors"
+                                  className="h-8 px-3 text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center justify-center gap-1 border border-primary/20 hover:border-primary/30 transition-colors w-full sm:w-auto"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   Mark as read
@@ -694,21 +737,48 @@ const AdminAnnouncementManagement = () => {
         </TabsContent>
       </Tabs>
       
-      {/* Fallback View Dialog (Kept for compatibility, but we show inline now) */}
-      <Dialog open={viewDialog} onOpenChange={setViewDialog}>
-        <DialogContent className="sm:max-w-lg rounded-2xl border shadow-lg">
-          <DialogHeader className="border-b pb-4 bg-muted/10 p-6 rounded-t-2xl">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Megaphone className="w-5 h-5 text-primary shrink-0" />
-              {viewMessage.title}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-6">
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{viewMessage.message}</p>
-          </div>
-          <div className="flex justify-end p-6 border-t bg-muted/10 rounded-b-2xl">
-            <Button onClick={() => setViewDialog(false)} className="px-5">Close</Button>
-          </div>
+      {/* View Announcement Details Dialog */}
+      <Dialog open={!!selectedAnnouncement} onOpenChange={(open) => !open && setSelectedAnnouncement(null)}>
+        <DialogContent className="sm:max-w-xl w-[95vw] p-0 rounded-2xl border shadow-lg overflow-hidden">
+          {selectedAnnouncement && (
+            <>
+              <div className="p-6 border-b bg-muted/20">
+                <DialogTitle className="text-xl font-bold text-foreground break-words">{selectedAnnouncement.title}</DialogTitle>
+                <div className="flex items-center gap-2 mt-2 text-muted-foreground text-xs font-semibold">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{new Date(selectedAnnouncement.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                </div>
+              </div>
+              
+              <div className="p-6 space-y-6">
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Announcement Message</h4>
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border/40 max-h-[300px] overflow-y-auto">
+                    <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">
+                      {selectedAnnouncement.message}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Target Audience</h4>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {selectedAnnouncement.target_roles.map((r) => (
+                      <span key={r} className="px-2.5 py-0.5 bg-[#f3efff] border border-[#d8b4fe]/30 text-primary text-[11px] font-semibold rounded-full capitalize">
+                        {r === 'hod' ? 'HOD' : (r === 'coe' ? 'COE' : (r === 'batch_admin' ? 'Batch Admin' : r.replace("_", " ")))}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex justify-end p-6 border-t bg-muted/10">
+                <Button onClick={() => setSelectedAnnouncement(null)} className="px-6 bg-primary hover:bg-primary/90 text-white font-medium shadow-sm rounded-lg">
+                  Close
+                </Button>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
