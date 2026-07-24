@@ -28,6 +28,7 @@ export default function MockInterviewPage() {
   const [apiKeyMasked, setApiKeyMasked] = useState<string | null>(null)
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false)
   const [keyInput, setKeyInput] = useState('')
+  const [isSavingKey, setIsSavingKey] = useState(false)
 
   // History State
   const [history, setHistory] = useState<any[]>([])
@@ -78,6 +79,7 @@ export default function MockInterviewPage() {
   }
 
   const saveKey = async () => {
+    setIsSavingKey(true)
     try {
       const res = await authenticatedFetch('/profile/gemini-key/set/', {
         method: 'POST',
@@ -95,6 +97,8 @@ export default function MockInterviewPage() {
     } catch (error) {
       console.error('saveKey error', error)
       toast.error("An error occurred while saving the key.")
+    } finally {
+      setIsSavingKey(false)
     }
   }
 
@@ -621,8 +625,9 @@ export default function MockInterviewPage() {
                   Delete Key
                 </Button>
               )}
-              <Button onClick={saveKey} disabled={!keyInput} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
-                Save Key
+              <Button onClick={saveKey} disabled={!keyInput || isSavingKey} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white flex items-center gap-2">
+                {isSavingKey && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isSavingKey ? "Saving..." : "Save Key"}
               </Button>
             </div>
           </div>
