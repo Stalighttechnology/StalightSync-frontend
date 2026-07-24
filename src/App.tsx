@@ -169,6 +169,7 @@ function App(): ReactElement {
           <Route path="assessment-results" element={<BatchAdminAssessmentResults />} />
           <Route path="profile" element={<BatchAdminProfile />} />
           <Route path="recruitment" element={<BatchAdminRecruitment />} />
+          <Route path="announcements" element={<AdminAnnouncementManagement />} />
         </Route>
         <Route
           path="/company"

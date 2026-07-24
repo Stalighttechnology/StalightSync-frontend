@@ -46,6 +46,7 @@ const BATCH_ADMIN_NAV = [
   { value: "Manage Interviews", to: "/batch-admin/manage-interviews", icon: ClipboardList },
   { value: "Manage Students", to: "/batch-admin/manage-students", icon: GraduationCap },
   { value: "Recruitment", to: "/batch-admin/recruitment", icon: Briefcase },
+  { value: "Announcements", to: "/batch-admin/announcements", icon: Megaphone },
   { value: "Assessment Results", to: "/batch-admin/assessment-results", icon: BarChart },
   { value: "Profile", to: "/batch-admin/profile", icon: User },
 ];

@@ -30,7 +30,7 @@ import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2, Megaphone, Clock, UserCheck, Inbox, AlertCircle, Eye, Check } from "lucide-react";
 import { fetchAdminAnnouncements, createAdminAnnouncement, deleteAdminAnnouncement, markAdminAnnouncementsRead, fetchAdminBranches } from "@/lib/api";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
@@ -59,6 +59,7 @@ const AdminAnnouncementManagement = () => {
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent");
   const [sentCount, setSentCount] = useState(0);
   const [receivedCount, setReceivedCount] = useState(0);
+  const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const itemsPerPage = 5;
 
   const [formData, setFormData] = useState({
@@ -71,7 +72,25 @@ const AdminAnnouncementManagement = () => {
     target_roles: [] as string[]
   });
 
-  const ALL_ROLES = ["student", "hod", "faculty", "principal", "placement_officer", "org_admin", "dean", "coe"];
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  
+  useEffect(() => {
+    const raw = localStorage.getItem('user_data');
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        setCurrentUser(parsed);
+        if (parsed.role === 'batch_admin') {
+          setFormData(prev => ({ ...prev, is_global: false }));
+        }
+      } catch (e) {}
+    }
+  }, []);
+
+  const userRole = currentUser?.role;
+  const ALL_ROLES = userRole === 'batch_admin' 
+    ? ["student"] 
+    : ["student", "batch_admin", "hod", "faculty", "principal", "placement_officer", "org_admin", "dean", "coe"];
 
   const loadData = async () => {
     try {
@@ -90,7 +109,22 @@ const AdminAnnouncementManagement = () => {
       if (annData.sent_count !== undefined) setSentCount(annData.sent_count);
       if (annData.received_count !== undefined) setReceivedCount(annData.received_count);
 
-      setBranches(branchData.branches || []);
+      const fetchedBranches = branchData.branches || [];
+      setBranches(fetchedBranches);
+      
+      const rawUser = localStorage.getItem('user_data');
+      if (rawUser) {
+        try {
+          const parsed = JSON.parse(rawUser);
+          if (parsed.role === 'batch_admin' && fetchedBranches.length > 0) {
+            setFormData(prev => ({
+              ...prev,
+              is_global: false,
+              branch_name: prev.branch_name || fetchedBranches[0]
+            }));
+          }
+        } catch (e) {}
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -127,7 +161,7 @@ const AdminAnnouncementManagement = () => {
       setAnnouncements([res, ...announcements]);
       MySwal.fire("Success", "Announcement created & pushed to Campus!", "success");
       setShowCreateDialog(false);
-      setFormData({ title: "", message: "", priority: "normal", expires_at: "", is_global: true, branch_name: "", target_roles: [] });
+      setFormData({ title: "", message: "", priority: "normal", expires_at: "", is_global: userRole !== 'batch_admin' ? true : false, branch_name: userRole === 'batch_admin' && branches.length > 0 ? branches[0] : "", target_roles: [] });
     } catch (e: any) {
       MySwal.fire("Error", e.message || "Failed to create announcement", "error");
     } finally {
@@ -179,89 +213,97 @@ const AdminAnnouncementManagement = () => {
     }
   };
 
+  const toggleExpand = (id: number) => {
+    setExpandedIds(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
-    <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Announcements</h1>
-          <p className="text-muted-foreground text-sm">Create announcements that are instantly synced to Stalight Campus</p>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Announcement Management</h1>
+          <p className="text-muted-foreground text-sm">
+            Create and manage system announcements
+          </p>
         </div>
+        
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-primary hover:bg-primary/90 text-white">
+            <Button className="gap-2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white shadow-sm rounded-lg px-4 py-2 h-10 font-medium transition-all duration-200">
               <Plus className="w-4 h-4" />
               New Announcement
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6 rounded-xl">
-            <DialogHeader>
-              <DialogTitle className="text-xl">Create Announcement</DialogTitle>
-              <DialogDescription>
-                Create a new announcement visible to selected roles
+          <DialogContent className="sm:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto p-0 rounded-2xl border shadow-lg">
+            <div className="p-6 border-b bg-muted/20">
+              <DialogTitle className="text-xl font-bold text-foreground">Create Announcement</DialogTitle>
+              <DialogDescription className="text-muted-foreground text-sm mt-1">
+                Compose a new announcement and target specific student, faculty, or leadership roles.
               </DialogDescription>
-            </DialogHeader>
+            </div>
             
-            <div className="space-y-6 py-4">
+            <div className="p-6 space-y-5">
               <div className="space-y-2">
-                <div className="flex justify-between">
-                  <Label className="text-foreground font-semibold">Title <span className="text-red-500">*</span></Label>
+                <div className="flex justify-between items-center">
+                  <Label className="text-foreground font-semibold text-sm">Title <span className="text-destructive">*</span></Label>
                   <span className="text-xs text-muted-foreground">{formData.title.length}/150</span>
                 </div>
                 <Input
                   maxLength={150}
-                  placeholder="Announcement title"
+                  placeholder="e.g., Upcoming Placement Drive - Google India"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="border-foreground/20 focus-visible:ring-primary"
+                  className="border-input focus-visible:ring-primary h-11"
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="flex justify-between">
-                  <Label className="text-foreground font-semibold">Message <span className="text-red-500">*</span></Label>
+                <div className="flex justify-between items-center">
+                  <Label className="text-foreground font-semibold text-sm">Message <span className="text-destructive">*</span></Label>
                   <span className="text-xs text-muted-foreground">{formData.message.length}/1000</span>
                 </div>
                 <Textarea
                   maxLength={1000}
-                  placeholder="Announcement message"
-                  rows={4}
+                  placeholder="Write the content of your announcement here..."
+                  rows={5}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="border-foreground/20 focus-visible:ring-primary resize-none"
+                  className="border-input focus-visible:ring-primary resize-none p-3"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground font-semibold">Priority</Label>
+                  <Label className="text-foreground font-semibold text-sm">Priority Level</Label>
                   <Select 
                     value={formData.priority} 
                     onValueChange={(val) => setFormData({ ...formData, priority: val })}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-full h-11">
                       <SelectValue placeholder="Select priority" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="normal">Normal</SelectItem>
-                      <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="urgent">Urgent</SelectItem>
+                      <SelectItem value="normal">🟢 Normal</SelectItem>
+                      <SelectItem value="high">🟡 High</SelectItem>
+                      <SelectItem value="urgent">🔴 Urgent</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2 flex flex-col">
-                  <Label className="text-foreground font-semibold mt-1">Expires At <span className="text-red-500">*</span></Label>
+                  <Label className="text-foreground font-semibold text-sm mb-1.5">Expiration Date <span className="text-destructive">*</span></Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full justify-start text-left font-normal border-foreground/20",
+                          "w-full justify-start text-left font-normal border-input h-11",
                           !formData.expires_at && "text-muted-foreground"
                         )}
                       >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {formData.expires_at ? format(new Date(formData.expires_at), "PPP") : <span>Select date</span>}
+                        <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                        {formData.expires_at ? format(new Date(formData.expires_at), "PPP") : <span>Pick expiration date</span>}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -270,7 +312,6 @@ const AdminAnnouncementManagement = () => {
                         selected={formData.expires_at ? new Date(formData.expires_at) : undefined}
                         onSelect={(date) => {
                           if (date) {
-                            // Adjust for local timezone to prevent selecting previous day
                             const offset = date.getTimezoneOffset();
                             const localDate = new Date(date.getTime() - (offset * 60 * 1000));
                             setFormData({ ...formData, expires_at: localDate.toISOString().split('T')[0] });
@@ -287,7 +328,7 @@ const AdminAnnouncementManagement = () => {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-foreground font-semibold">Scope / Department</Label>
+                <Label className="text-foreground font-semibold text-sm">Scope / Department</Label>
                 <Select 
                   value={formData.is_global ? "global" : formData.branch_name} 
                   onValueChange={(val) => {
@@ -298,11 +339,13 @@ const AdminAnnouncementManagement = () => {
                     }
                   }}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full h-11">
                     <SelectValue placeholder="All Departments (Global)" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="global">All Departments (Global)</SelectItem>
+                    {userRole !== 'batch_admin' && (
+                      <SelectItem value="global">🌍 All Departments (Global)</SelectItem>
+                    )}
                     {branches.map(b => (
                       <SelectItem key={b} value={b}>{b}</SelectItem>
                     ))}
@@ -310,17 +353,17 @@ const AdminAnnouncementManagement = () => {
                 </Select>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3 pt-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-foreground font-semibold">Target Roles <span className="text-red-500">*</span></Label>
+                  <Label className="text-foreground font-semibold text-sm">Target Roles <span className="text-destructive">*</span></Label>
                   <button 
                     onClick={selectAllRoles} 
-                    className="text-sm text-primary hover:underline font-medium bg-transparent border-none p-0 cursor-pointer"
+                    className="text-xs text-primary hover:underline font-semibold bg-transparent border-none p-0 cursor-pointer"
                   >
-                    Select All
+                    {formData.target_roles.length === ALL_ROLES.length ? "Deselect All" : "Select All"}
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {ALL_ROLES.map((role) => {
                     const checked = formData.target_roles.includes(role);
                     return (
@@ -330,11 +373,22 @@ const AdminAnnouncementManagement = () => {
                           if (checked) setFormData({ ...formData, target_roles: formData.target_roles.filter(r => r !== role) });
                           else setFormData({ ...formData, target_roles: [...formData.target_roles, role] });
                         }}
-                        className={`flex items-center gap-3 p-3 border rounded-md cursor-pointer transition-colors ${checked ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                        className={cn(
+                          "flex items-center gap-2.5 p-2.5 border rounded-xl cursor-pointer transition-all duration-200 select-none",
+                          checked 
+                            ? 'border-primary bg-primary/5 ring-1 ring-primary' 
+                            : 'border-border hover:border-muted-foreground/30 hover:bg-muted/30'
+                        )}
                       >
-                        <Checkbox checked={checked} className={checked ? "data-[state=checked]:bg-white data-[state=checked]:text-primary border-primary" : ""} />
-                        <span className="capitalize text-sm font-medium">
-                          {role === 'hod' ? 'Hod' : role.replace("_", " ")}
+                        <Checkbox 
+                          checked={checked} 
+                          className={cn(
+                            "rounded-md border-muted-foreground/40",
+                            checked && "data-[state=checked]:bg-primary data-[state=checked]:text-white border-primary"
+                          )} 
+                        />
+                        <span className="capitalize text-xs font-semibold text-foreground/90 truncate">
+                          {role === 'hod' ? 'HOD' : (role === 'coe' ? 'COE' : (role === 'batch_admin' ? 'Batch Admin' : role.replace("_", " ")))}
                         </span>
                       </div>
                     );
@@ -343,9 +397,9 @@ const AdminAnnouncementManagement = () => {
               </div>
             </div>
             
-            <div className="flex justify-center sm:justify-end gap-3 mt-4 pt-4 border-t">
-              <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="w-24">Cancel</Button>
-              <Button onClick={handleCreate} disabled={submitting} className="w-40 bg-primary hover:bg-primary/90 text-white">
+            <div className="flex justify-end gap-3 p-6 border-t bg-muted/10">
+              <Button variant="outline" onClick={() => setShowCreateDialog(false)} className="px-5">Cancel</Button>
+              <Button onClick={handleCreate} disabled={submitting} className="px-6 bg-primary hover:bg-primary/90 text-white font-medium shadow-sm">
                 {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Send to Campus
               </Button>
@@ -354,65 +408,141 @@ const AdminAnnouncementManagement = () => {
         </Dialog>
       </div>
 
-      <Tabs defaultValue="sent" onValueChange={handleTabChange} className="w-full mt-4">
-        <TabsList className="bg-muted/50 p-1 w-full max-w-md mx-auto grid grid-cols-2 rounded-xl mb-6">
-          <TabsTrigger value="sent" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm py-2.5">
-            My Announcements
-            <Badge variant="secondary" className="ml-2 rounded-full px-2 py-0.5 bg-primary/10 text-primary hover:bg-primary/10">{sentCount}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="received" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm py-2.5">
-            Received
-            <Badge variant="secondary" className="ml-2 rounded-full px-2 py-0.5 bg-primary/10 text-primary hover:bg-primary/10">{receivedCount}</Badge>
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="sent" onValueChange={handleTabChange} className="w-full space-y-6">
+        {/* Tabs Bar & Archive button */}
+        <div className="flex justify-between items-center bg-transparent">
+          <TabsList className="bg-[#f3f4f6] p-1 flex rounded-xl w-[280px]">
+            <TabsTrigger 
+              value="sent" 
+              className="flex-1 rounded-lg data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-sm py-1.5 px-3 text-xs font-semibold transition-all text-muted-foreground bg-transparent border-none"
+            >
+              My Announcements
+            </TabsTrigger>
+            <TabsTrigger 
+              value="received" 
+              className="flex-1 rounded-lg data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-sm py-1.5 px-3 text-xs font-semibold transition-all text-muted-foreground bg-transparent border-none"
+            >
+              Received
+            </TabsTrigger>
+          </TabsList>
+          
+          <Button 
+            variant="outline" 
+            className="text-muted-foreground border-border hover:bg-muted/50 rounded-lg text-xs px-3.5 py-1.5 font-medium h-9"
+            onClick={() => {
+              MySwal.fire({
+                title: "Archives",
+                text: "Showing announcements older than 2 days is currently disabled on this node.",
+                icon: "info",
+                confirmButtonColor: "#8b5cf6"
+              });
+            }}
+          >
+            Show Archive
+          </Button>
+        </div>
         
-        <TabsContent value="sent">
-          <Card className="border shadow-sm">
-            <CardHeader className="border-b bg-muted/20 pb-4">
-              <CardTitle className="text-lg">Sent Announcements</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              {loading ? (
-                <div className="py-8 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
-              ) : announcements.length === 0 ? (
-                <div className="py-12 text-center text-muted-foreground border border-dashed rounded-lg">No announcements sent yet.</div>
-              ) : (
-                <div className="space-y-4">
-                  {announcements.map((a) => (
-                    <div key={a.id} className="p-5 border rounded-lg flex flex-col sm:flex-row gap-4 justify-between bg-card hover:border-primary/30 transition-colors">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg text-foreground">{a.title}</h3>
-                        <div className="flex items-center gap-3 mt-4 flex-wrap">
-                          <Button variant="outline" size="sm" onClick={() => handleViewMessage(a.title, a.message)} className="h-8 text-xs font-medium">
-                            View Message
-                          </Button>
-                          {a.target_roles.map((r) => (
-                            <span key={r} className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full capitalize">
-                              {r === 'hod' ? 'Hod' : r.replace("_", " ")}
+        {/* Sent Announcements Content */}
+        <TabsContent value="sent" className="focus-visible:outline-none">
+          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-8 min-h-[380px] flex flex-col justify-center">
+            {loading ? (
+              <div className="py-16 flex flex-col justify-center items-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <span className="text-xs text-muted-foreground font-medium">Fetching announcements...</span>
+              </div>
+            ) : announcements.length === 0 ? (
+              <div className="py-8 text-center flex flex-col items-center justify-center gap-4">
+                <div className="w-20 h-20 rounded-3xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
+                  <Megaphone className="w-9 h-9" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-lg text-foreground">No announcements created</h3>
+                  <p className="text-sm text-muted-foreground max-w-sm">
+                    You haven't created any announcements yet. Click the button above to create your first announcement!
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5 bg-white p-6 rounded-2xl border border-border/40">
+                  {announcements.map((a) => {
+                    const isExpanded = !!expandedIds[a.id];
+                    const shouldTruncate = a.message.length > 220;
+                    const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
+                    
+                    return (
+                      <div 
+                        key={a.id} 
+                        className="p-5 border border-border/80 rounded-2xl flex gap-4 bg-card hover:border-primary/30 hover:shadow-sm transition-all duration-300 relative group"
+                      >
+                        {/* Megaphone indicator badge */}
+                        <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary shrink-0 self-start">
+                          <Megaphone className="w-4.5 h-4.5" />
+                        </div>
+                        
+                        <div className="flex-1 space-y-3 min-w-0">
+                          <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                            <h3 className="font-bold text-base text-foreground tracking-tight pr-6">{a.title}</h3>
+                            <div className="flex items-center gap-3 shrink-0 sm:self-center">
+                              <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-lg">
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>{new Date(a.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                              </div>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => handleDelete(a.id)} 
+                                className="text-destructive/80 hover:text-destructive hover:bg-destructive/10 rounded-xl h-8 w-8 transition-colors shrink-0"
+                                title="Delete Announcement"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                          
+                          {/* Announcement Message Content */}
+                          <div className="space-y-2">
+                            <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap break-words pr-2">
+                              {displayMessage}
+                            </p>
+                            {shouldTruncate && (
+                              <button 
+                                onClick={() => toggleExpand(a.id)}
+                                className="text-xs text-primary hover:underline font-bold bg-transparent border-none p-0 cursor-pointer flex items-center gap-1"
+                              >
+                                {isExpanded ? "Show Less" : "Read Full Announcement"}
+                              </button>
+                            )}
+                          </div>
+                          
+                          {/* Target Audience Badges */}
+                          <div className="flex items-center gap-2 flex-wrap pt-2">
+                            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
+                              <UserCheck className="w-3 h-3 text-muted-foreground/60" /> Audience:
                             </span>
-                          ))}
-                          <span className="text-xs text-muted-foreground ml-auto">
-                            {new Date(a.created_at).toLocaleString()}
-                          </span>
+                            {a.target_roles.map((r) => (
+                              <span key={r} className="px-2.5 py-0.5 bg-muted border border-border/60 text-foreground/80 text-[11px] font-semibold rounded-full capitalize">
+                                {r === 'hod' ? 'HOD' : r.replace("_", " ")}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(a.id)} className="text-red-500/80 hover:text-red-600 hover:bg-red-50 self-start sm:self-center shrink-0 h-8 w-8">
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ))}
+                    );
+                  })}
                   
+                  {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="flex justify-between items-center mt-6 pt-4 border-t">
+                    <div className="flex justify-between items-center mt-6 pt-5 border-t border-border/60">
                       <Button 
                         variant="outline" 
                         size="sm"
                         disabled={currentPage === 1}
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        className="font-medium"
                       >
                         Previous
                       </Button>
-                      <span className="text-sm text-muted-foreground font-medium">
+                      <span className="text-xs text-muted-foreground font-semibold">
                         Page {currentPage} of {totalPages}
                       </span>
                       <Button 
@@ -420,6 +550,7 @@ const AdminAnnouncementManagement = () => {
                         size="sm"
                         disabled={currentPage === totalPages}
                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        className="font-medium"
                       >
                         Next
                       </Button>
@@ -427,58 +558,123 @@ const AdminAnnouncementManagement = () => {
                   )}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
         </TabsContent>
         
-        <TabsContent value="received">
-          <Card className="border shadow-sm">
-            <CardHeader className="border-b bg-muted/20 pb-4">
-              <CardTitle className="text-lg">Received Announcements</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              {loading ? (
-                <div className="py-8 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
-              ) : announcements.length === 0 ? (
-                <div className="py-12 text-center text-muted-foreground border border-dashed rounded-lg">No announcements received yet.</div>
-              ) : (
-                <div className="space-y-4">
-                  {announcements.map((a) => (
-                    <div key={a.id} className="p-5 border rounded-lg flex flex-col sm:flex-row gap-4 justify-between bg-card hover:border-primary/30 transition-colors relative overflow-hidden">
-                      {!a.is_read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>}
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg text-foreground flex items-center gap-2">
-                          {a.title}
-                          {!a.is_read && <Badge variant="default" className="bg-primary px-1.5 py-0 text-[10px]">New</Badge>}
-                        </h3>
-                        <div className="flex items-center gap-3 mt-4 flex-wrap">
-                          <Button variant="outline" size="sm" onClick={() => handleViewMessage(a.title, a.message)} className="h-8 text-xs font-medium">
-                            View Message
-                          </Button>
-                          {!a.is_read && (
-                            <Button variant="ghost" size="sm" onClick={() => handleMarkAsRead(a.id)} className="h-8 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10">
-                              Mark as read
-                            </Button>
-                          )}
-                          <span className="text-xs text-muted-foreground ml-auto">
-                            {new Date(a.created_at).toLocaleString()}
-                          </span>
+        {/* Received Announcements Content */}
+        <TabsContent value="received" className="focus-visible:outline-none">
+          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-8 min-h-[380px] flex flex-col justify-center">
+            {loading ? (
+              <div className="py-16 flex flex-col justify-center items-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <span className="text-xs text-muted-foreground font-medium">Fetching announcements...</span>
+              </div>
+            ) : announcements.length === 0 ? (
+              <div className="py-8 text-center flex flex-col items-center justify-center gap-4">
+                <div className="w-20 h-20 rounded-3xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
+                  <Megaphone className="w-9 h-9" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-lg text-foreground">No announcements received</h3>
+                  <p className="text-sm text-muted-foreground max-w-sm">
+                    There are no system or campus announcements directed to your account at this time.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5 bg-white p-6 rounded-2xl border border-border/40">
+                  {announcements.map((a) => {
+                    const isExpanded = !!expandedIds[a.id];
+                    const shouldTruncate = a.message.length > 220;
+                    const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
+                    
+                    return (
+                      <div 
+                        key={a.id} 
+                        className={cn(
+                          "p-5 border rounded-2xl flex gap-4 transition-all duration-300 relative overflow-hidden",
+                          a.is_read 
+                            ? 'border-border/80 bg-card hover:border-primary/20 hover:shadow-sm' 
+                            : 'border-primary/30 bg-primary/[0.02] shadow-sm hover:border-primary/40'
+                        )}
+                      >
+                        {/* Unread Indicator Bar */}
+                        {!a.is_read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>}
+                        
+                        {/* Icon Indicator */}
+                        <div className={cn(
+                          "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 self-start",
+                          a.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
+                        )}>
+                          <Megaphone className="w-4.5 h-4.5" />
+                        </div>
+                        
+                        <div className="flex-1 space-y-3 min-w-0">
+                          <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                            <h3 className="font-bold text-base text-foreground tracking-tight flex items-center gap-2">
+                              {a.title}
+                              {!a.is_read && (
+                                <Badge variant="default" className="bg-primary hover:bg-primary px-2 py-0 text-[10px] font-bold rounded-full text-white tracking-wide shrink-0">
+                                  NEW
+                                </Badge>
+                              )}
+                            </h3>
+                            <div className="flex items-center gap-1.5 shrink-0 text-muted-foreground text-xs font-semibold sm:self-center bg-muted/50 px-2.5 py-1 rounded-lg">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>{new Date(a.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                            </div>
+                          </div>
+                          
+                          {/* Announcement Message Content */}
+                          <div className="space-y-2">
+                            <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap break-words pr-2">
+                              {displayMessage}
+                            </p>
+                            {shouldTruncate && (
+                              <button 
+                                onClick={() => toggleExpand(a.id)}
+                                className="text-xs text-primary hover:underline font-bold bg-transparent border-none p-0 cursor-pointer flex items-center gap-1"
+                              >
+                                {isExpanded ? "Show Less" : "Read Full Announcement"}
+                              </button>
+                            )}
+                          </div>
+                          
+                          {/* Action Row */}
+                          <div className="flex items-center justify-between pt-2">
+                            <div className="flex items-center gap-2">
+                              {/* Display "Mark as Read" cleanly if unread */}
+                              {!a.is_read && (
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  onClick={() => handleMarkAsRead(a.id)} 
+                                  className="h-8 px-3 text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center gap-1 border border-primary/20 hover:border-primary/30 transition-colors"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  Mark as read
+                                </Button>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                   
+                  {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="flex justify-between items-center mt-6 pt-4 border-t">
+                    <div className="flex justify-between items-center mt-6 pt-5 border-t border-border/60">
                       <Button 
                         variant="outline" 
                         size="sm"
                         disabled={currentPage === 1}
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        className="font-medium"
                       >
                         Previous
                       </Button>
-                      <span className="text-sm text-muted-foreground font-medium">
+                      <span className="text-xs text-muted-foreground font-semibold">
                         Page {currentPage} of {totalPages}
                       </span>
                       <Button 
@@ -486,6 +682,7 @@ const AdminAnnouncementManagement = () => {
                         size="sm"
                         disabled={currentPage === totalPages}
                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        className="font-medium"
                       >
                         Next
                       </Button>
@@ -493,21 +690,24 @@ const AdminAnnouncementManagement = () => {
                   )}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
         </TabsContent>
       </Tabs>
       
+      {/* Fallback View Dialog (Kept for compatibility, but we show inline now) */}
       <Dialog open={viewDialog} onOpenChange={setViewDialog}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-xl border-b pb-3">{viewMessage.title}</DialogTitle>
+        <DialogContent className="sm:max-w-lg rounded-2xl border shadow-lg">
+          <DialogHeader className="border-b pb-4 bg-muted/10 p-6 rounded-t-2xl">
+            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+              <Megaphone className="w-5 h-5 text-primary shrink-0" />
+              {viewMessage.title}
+            </DialogTitle>
           </DialogHeader>
-          <div className="py-4">
+          <div className="p-6">
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{viewMessage.message}</p>
           </div>
-          <div className="flex justify-end pt-2 border-t">
-            <Button onClick={() => setViewDialog(false)}>Close</Button>
+          <div className="flex justify-end p-6 border-t bg-muted/10 rounded-b-2xl">
+            <Button onClick={() => setViewDialog(false)} className="px-5">Close</Button>
           </div>
         </DialogContent>
       </Dialog>

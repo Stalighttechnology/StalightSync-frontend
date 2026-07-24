@@ -48,7 +48,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       } catch (e) {}
     };
 
-    if (roleTitle === 'Admin Portal') {
+    if (roleTitle === 'Admin Portal' || roleTitle === 'Batch Admin') {
       fetchUnread();
     }
 
@@ -152,18 +152,20 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               <ThemeToggle />
 
               {/* Announcements Bell */}
-              <Link
-                to="/admin/announcements"
-                className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-                title="Announcements"
-              >
-                <Bell className="w-5 h-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white dark:border-slate-900 translate-x-1/4 -translate-y-1/4">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </Link>
+              {(roleTitle === 'Admin Portal' || roleTitle === 'Batch Admin') && (
+                <Link
+                  to={roleTitle === 'Batch Admin' ? '/batch-admin/announcements' : '/admin/announcements'}
+                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  title="Announcements"
+                >
+                  <Bell className="w-5 h-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white dark:border-slate-900 translate-x-1/4 -translate-y-1/4">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </Link>
+              )}
 
               {/* Profile icon button — dark purple circle, photo or human icon */}
               <Link
