@@ -189,10 +189,6 @@ const AdminAnnouncementManagement = () => {
     }
   };
 
-  const handleViewMessage = (title: string, message: string) => {
-    setViewMessage({ title, message });
-    setViewDialog(true);
-  };
 
   const handleMarkAsRead = async (id: number) => {
     try {
