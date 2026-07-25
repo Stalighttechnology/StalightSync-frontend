@@ -149,12 +149,12 @@ const Login = () => {
               {/* Email */}
               <div>
                 <label className="mb-1.5 block text-xs sm:text-sm font-semibold text-gray-700">
-                  Email Address
+                  USN or Email
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   name="email"
-                  placeholder="Enter your email"
+                  placeholder="Enter your USN or Email"
                   required
                   value={formData.email}
                   onChange={handleChange}
