@@ -141,6 +141,49 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [])
 
+  // ─── Proactive periodic refresh (every 14 min, access tokens expire at 15) ──
+  useEffect(() => {
+    if (!authState.token) return
+
+    const interval = setInterval(async () => {
+      try {
+        const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api'
+        const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`
+
+        const refreshRes = await fetch(refreshUrl, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        })
+
+        if (refreshRes.ok) {
+          const refreshPayload = await refreshRes.json().catch(() => null)
+          const newAccess = refreshPayload?.access || refreshPayload?.access_token || refreshPayload?.token || null
+          
+          if (newAccess && typeof window !== 'undefined') {
+            try {
+              localStorage.setItem('access_token', String(newAccess))
+              localStorage.setItem('token', String(newAccess))
+              refreshAuth()
+            } catch (e) {
+              console.warn('Failed to persist refreshed access token', e)
+            }
+          }
+        } else {
+          // Refresh failed (cookie expired) – log the user out silently
+          clearStoredAuth()
+          refreshAuth()
+          window.location.href = '/'
+        }
+      } catch {
+        // Ignore transient network errors during background refresh
+      }
+    }, 14 * 60 * 1000)
+
+    return () => clearInterval(interval)
+  }, [authState.token])
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user: authState.user,
