@@ -38,37 +38,44 @@ const StatCard: React.FC<StatCardProps> = ({
   label, value, subtext, icon, accentFrom, accentTo, iconBg, iconColor,
 }) => (
   <div
-    className="relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
-      shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group"
+    className="relative rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80
+      shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700/80 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden group backdrop-blur-md"
   >
-    {/* top accent bar */}
+    {/* Subtle gradient accent glow on hover */}
     <div
-      className="absolute inset-x-0 top-0 h-[3px] opacity-100 transition-opacity duration-300"
-      style={{ background: `linear-gradient(90deg, ${accentFrom}, ${accentTo})` }}
+      className="absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 pointer-events-none"
+      style={{ background: `linear-gradient(135deg, ${accentFrom}, ${accentTo})` }}
+    />
+    
+    {/* Left accent indicator bar */}
+    <div
+      className="absolute left-0 top-0 bottom-0 w-[4px] rounded-r-lg"
+      style={{ background: `linear-gradient(180deg, ${accentFrom}, ${accentTo})` }}
     />
 
-    <div className="p-5">
-      <div className="flex items-start justify-between gap-3">
-        {/* text */}
+    <div className="p-5 pl-6">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">
             {label}
           </p>
           <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
             {value}
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5 font-medium leading-snug">
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 font-semibold">
             {subtext}
           </p>
         </div>
 
-        {/* icon */}
         <div
-          className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center
-            group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shadow-sm"
-          style={{ backgroundColor: iconBg }}
+          className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center
+            group-hover:scale-105 transition-all duration-300 shadow-[0_4px_12px_rgba(0,0,0,0.01)] border border-slate-100 dark:border-slate-800"
+          style={{ 
+            background: `linear-gradient(135deg, ${accentFrom}12, ${accentTo}18)`,
+            borderColor: `${accentFrom}25`
+          }}
         >
-          <span className="flex items-center justify-center w-5 h-5" style={{ color: iconColor }}>{icon}</span>
+          <span className="flex items-center justify-center w-4.5 h-4.5" style={{ color: iconColor }}>{icon}</span>
         </div>
       </div>
     </div>
@@ -84,61 +91,61 @@ const BatchCard: React.FC<{ batch: Batch }> = ({ batch }) => {
 
   return (
     <div
-      className={`rounded-2xl border bg-white dark:bg-slate-800 p-5 transition-all duration-300 group
-        hover:-translate-y-1 hover:shadow-lg
+      className={`rounded-2xl border bg-white dark:bg-slate-905 p-5 transition-all duration-300 group
+        hover:-translate-y-0.5 hover:shadow-md backdrop-blur-md
         ${hasAdmin
-          ? 'border-slate-200 dark:border-slate-700 hover:border-[#9333ea]/40'
-          : 'border-amber-200 dark:border-amber-800/40 hover:border-amber-400'
+          ? 'border-slate-200/70 dark:border-slate-800/80 hover:border-purple-300 dark:hover:border-purple-800/80'
+          : 'border-amber-200/80 dark:border-amber-900/40 hover:border-amber-300 dark:hover:border-amber-800/80'
         }`}
     >
       {/* header */}
-      <div className="flex items-start justify-between gap-2 mb-4">
-        <h3 className="font-bold text-slate-900 dark:text-white text-base leading-snug
-          group-hover:text-[#9333ea] dark:group-hover:text-[#a855f7] transition-colors">
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug
+          group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
           {batch.name}
         </h3>
-        <span className="flex-shrink-0 text-[10px] font-bold tracking-wider px-2.5 py-1
-          bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400
-          rounded-lg border border-slate-200 dark:border-slate-600">
+        <span className="flex-shrink-0 text-[10px] font-bold tracking-wider px-2 py-0.5
+          bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400
+          rounded-md border border-slate-200/50 dark:border-slate-700/60">
           {year}
         </span>
       </div>
 
       {/* students */}
-      <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-950/30 p-3 rounded-xl
-        border border-blue-100 dark:border-blue-900/40 mb-3">
-        <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center flex-shrink-0">
-          <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+      <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 p-2.5 rounded-xl
+        border border-slate-100/80 dark:border-slate-800/60 mb-3">
+        <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/40 flex items-center justify-center flex-shrink-0 border border-purple-100/50 dark:border-purple-900/20">
+          <Users className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
         </div>
-        <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+        <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
           {batch.student_count}
-          <span className="font-normal text-slate-500 dark:text-slate-400 ml-1">Enrolled</span>
+          <span className="font-normal text-slate-400 dark:text-slate-500 ml-1">Enrolled Students</span>
         </span>
       </div>
 
       {/* admin status */}
-      <div className={`flex items-center gap-3 p-3 rounded-xl border transition-colors
+      <div className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors
         ${hasAdmin
-          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900/40'
-          : 'bg-amber-50 dark:bg-amber-950/30 border-amber-100 dark:border-amber-900/40'
+          ? 'bg-purple-50/30 dark:bg-purple-950/10 border-purple-100/40 dark:border-purple-900/10'
+          : 'bg-amber-50/30 dark:bg-amber-950/10 border-amber-100/40 dark:border-amber-900/10'
         }`}>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+        <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border
           ${hasAdmin
-            ? 'bg-emerald-100 dark:bg-emerald-900/50'
-            : 'bg-amber-100 dark:bg-amber-900/50'
+            ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-100/50 dark:border-purple-900/20'
+            : 'bg-amber-50 dark:bg-amber-950/40 border-amber-100/50 dark:border-amber-900/20'
           }`}>
           {hasAdmin
-            ? <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            : <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            ? <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+            : <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
           }
         </div>
         <div className="min-w-0">
-          <p className={`text-[9px] font-black uppercase tracking-[0.1em]
-            ${hasAdmin ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+          <p className={`text-[8px] font-black uppercase tracking-wider
+            ${hasAdmin ? 'text-purple-500 dark:text-purple-400' : 'text-amber-500 dark:text-amber-400'}`}>
             {hasAdmin ? 'Assigned Admin' : 'Action Required'}
           </p>
-          <p className={`text-sm font-semibold truncate
-            ${hasAdmin ? 'text-slate-800 dark:text-slate-100' : 'text-amber-700 dark:text-amber-300'}`}>
+          <p className={`text-xs font-bold truncate
+            ${hasAdmin ? 'text-slate-700 dark:text-slate-200' : 'text-amber-600 dark:text-amber-400'}`}>
             {hasAdmin ? batch.batch_admin_name : 'No Admin Assigned'}
           </p>
         </div>
@@ -257,11 +264,11 @@ const AdminDashboardTab = () => {
 
       {/* ── Page Title ── */}
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
-          <LayoutDashboard className="w-5 h-5 text-[#9333ea]" />
+        <div className="w-9 h-9 rounded-xl bg-purple-500/10 dark:bg-purple-500/20 flex items-center justify-center border border-purple-500/20">
+          <LayoutDashboard className="w-5 h-5 text-purple-600 dark:text-purple-400" />
         </div>
         <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
             Admin Dashboard
           </h1>
           <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
@@ -374,10 +381,9 @@ const AdminDashboardTab = () => {
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
 
         {/* Bar Chart – wider */}
-        <Card className="xl:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-700
-          bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-          <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700
-            bg-slate-50/60 dark:bg-slate-800/80">
+        <Card className="xl:col-span-3 rounded-2xl border border-slate-200/60 dark:border-slate-800/80
+          bg-white dark:bg-slate-900/60 shadow-sm overflow-hidden backdrop-blur-md">
+          <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/60">
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">
               Students per Batch
             </CardTitle>
@@ -422,10 +428,9 @@ const AdminDashboardTab = () => {
         </Card>
 
         {/* Pie Chart – narrower */}
-        <Card className="xl:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-700
-          bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-          <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700
-            bg-slate-50/60 dark:bg-slate-800/80">
+        <Card className="xl:col-span-2 rounded-2xl border border-slate-200/60 dark:border-slate-800/80
+          bg-white dark:bg-slate-900/60 shadow-sm overflow-hidden backdrop-blur-md">
+          <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/60">
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">
               Interview Completion
             </CardTitle>
@@ -468,17 +473,16 @@ const AdminDashboardTab = () => {
       </div>
 
       {/* ── Batch Overview ── */}
-      <Card className="rounded-2xl border border-slate-200 dark:border-slate-700
-        bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700
-          bg-slate-50/60 dark:bg-slate-800/80">
+      <Card className="rounded-2xl border border-slate-200/60 dark:border-slate-800/80
+        bg-white dark:bg-slate-900/60 shadow-sm overflow-hidden backdrop-blur-md">
+        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/60">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">
               Batch Overview
             </CardTitle>
-            <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
-              bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full
-              border border-[#9333ea]/20">
+            <span className="text-[10px] font-extrabold tracking-widest px-3 py-1
+              bg-purple-500/10 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 rounded-full
+              border border-purple-500/25">
               {batches.length} Active
             </span>
           </div>

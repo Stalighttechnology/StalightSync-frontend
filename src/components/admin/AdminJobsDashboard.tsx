@@ -693,7 +693,6 @@ export default function AdminJobsDashboard() {
               </Button>
             </div>
           </div>
-
           {/* App stats */}
           <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
             {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
@@ -712,29 +711,44 @@ export default function AdminJobsDashboard() {
                 return counts[key as keyof typeof counts] ?? 0;
               })();
 
+              const leftBarColor = {
+                applied: "from-amber-500 to-amber-605",
+                shortlisted: "from-purple-500 to-purple-605",
+                selected: "from-emerald-500 to-emerald-605",
+                rejected: "from-rose-500 to-rose-605",
+              }[key] || "from-purple-500 to-purple-605";
+
               return (
                 <Card key={key}
-                  className={`cursor-pointer transition-all duration-300 border-2 rounded-2xl overflow-hidden shadow-xs bg-white dark:bg-zinc-900 hover:shadow-md ${isActive ? "border-purple-600 dark:border-purple-500 scale-[1.01] shadow-purple-500/5" : "border-transparent border-zinc-200/50 dark:border-zinc-850 hover:border-purple-400/40"}`}
+                  className={`cursor-pointer transition-all duration-300 border rounded-2xl overflow-hidden shadow-sm bg-white dark:bg-zinc-900/60 hover:shadow-md hover:-translate-y-0.5 relative backdrop-blur-md ${
+                    isActive 
+                      ? "border-purple-600 dark:border-purple-500 scale-[1.01] shadow-purple-500/5 ring-1 ring-purple-600/30" 
+                      : "border-slate-200/60 dark:border-slate-800/80 hover:border-purple-400/40"
+                  }`}
                   onClick={() => {
                     const ns = isActive ? "all" : key;
                     setAppStatus(ns);
                     setAppPage(1);
                     loadApps(selectedJob.id, ns, appSearch);
                   }}>
-                  <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                    <div className={`p-2 rounded-xl shadow-2xs border ${cfg.cls}`}><Icon className="w-4 h-4" /></div>
-                    <div>
-                      <p className={`text-[9.5px] font-bold uppercase tracking-widest ${isActive ? "text-purple-600 dark:text-purple-400" : "text-zinc-400 dark:text-zinc-555"}`}>{cfg.label}</p>
-                      <p className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 mt-0.5">
+                  {/* Left accent indicator bar */}
+                  <div
+                    className={`absolute left-0 top-0 bottom-0 w-[4px] rounded-r-lg bg-gradient-to-b ${leftBarColor}`}
+                  />
+                  
+                  <CardContent className="p-4 pl-6 flex flex-row items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-[9.5px] font-extrabold uppercase tracking-widest ${isActive ? "text-purple-600 dark:text-purple-400" : "text-zinc-400 dark:text-zinc-500"}`}>{cfg.label}</p>
+                      <p className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100 mt-1 leading-none">
                         {countVal}
                       </p>
                     </div>
+                    <div className={`p-2 rounded-xl shadow-2xs border ${cfg.cls}`}><Icon className="w-4 h-4" /></div>
                   </CardContent>
                 </Card>
               );
             })}
           </div>
- 
           {/* Allowed batches */}
           {(selectedJob.allowed_batches?.length || 0) > 0 && (
             <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md p-3 px-4.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm flex flex-col sm:flex-row gap-3.5 sm:items-center">
