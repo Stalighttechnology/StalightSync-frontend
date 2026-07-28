@@ -5,8 +5,9 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from 'react'
-import { clearStoredAuth } from '@/lib/api'
+import { clearStoredAuth, refreshAccessToken } from '@/lib/api'
 
 export type AuthRole = 'student' | 'admin' | 'batch_admin' | 'company'
 
@@ -98,10 +99,7 @@ export const persistAuth = ({ access, refresh, user, requires_password_change }:
   localStorage.setItem('token', access)
   localStorage.setItem('access_token', access)
 
-  if (refresh) {
-    localStorage.setItem('refresh_token', refresh)
-  }
-
+  localStorage.removeItem('refresh_token')
   localStorage.setItem('role', String(user?.role ?? 'student'))
   localStorage.setItem('user_data', JSON.stringify(user))
   
@@ -128,8 +126,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
+  const didInit = useRef(false)
+
   useEffect(() => {
-    refreshAuth()
+    if (didInit.current) return
+    didInit.current = true
+
+    const initAuth = async () => {
+      try {
+        await refreshAccessToken()
+      } catch (e) {
+        console.warn('Silent auth on load failed', e)
+      } finally {
+        refreshAuth()
+      }
+    }
+    
+    initAuth()
 
     const handleStorageChange = () => refreshAuth()
     window.addEventListener('storage', handleStorageChange)
@@ -147,7 +160,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const interval = setInterval(async () => {
       try {
-        const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api'
+        const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api'
         const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`
 
         const refreshRes = await fetch(refreshUrl, {
