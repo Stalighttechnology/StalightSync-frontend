@@ -271,12 +271,12 @@ const AdminAnnouncementManagement = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Announcement Management</h1>
-          <p className="text-muted-foreground text-sm">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Announcement Management</h2>
+          <p className="text-gray-600 dark:text-gray-300 mt-1">
             Create and manage system announcements
           </p>
         </div>
