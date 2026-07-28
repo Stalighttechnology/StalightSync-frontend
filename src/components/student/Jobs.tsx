@@ -295,10 +295,10 @@ export default function StudentJobs() {
               return (
                 <div 
                   key={job.id} 
-                  className={`p-6 border flex flex-col justify-between transition-all duration-300 relative overflow-hidden h-full min-h-[290px] rounded-xl shadow-xs ${
+                  className={`p-6 border flex flex-col justify-between transition-all duration-300 relative overflow-hidden h-full min-h-[280px] rounded-xl shadow-2xs ${
                     ia 
-                      ? 'border-slate-100 dark:border-zinc-800/60 bg-slate-50/30 dark:bg-zinc-900/20 opacity-90' 
-                      : 'border-slate-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-900/40 hover:-translate-y-1.5 hover:shadow-md hover:border-purple-450/40 dark:hover:border-purple-900/30'
+                      ? 'border-slate-100 dark:border-zinc-800/60 bg-slate-50/30 dark:bg-zinc-900/10 opacity-90' 
+                      : 'border-slate-200/90 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/40 hover:-translate-y-1 hover:shadow-md hover:border-purple-450/40 dark:hover:border-purple-900/20'
                   }`}
                 >
                   {/* Left Accent Bar for Recommended Matches */}
@@ -306,8 +306,8 @@ export default function StudentJobs() {
 
                   <div>
                     {/* Top Row: Company Logo & Job Category Badges */}
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700/80 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs transition-transform duration-300 group-hover:scale-105">
+                    <div className="flex items-start justify-between gap-4 mb-3.5">
+                      <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-zinc-850 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs transition-transform duration-300">
                         {job.company_logo_url
                           ? <img src={job.company_logo_url} alt="" className="w-full h-full object-contain p-2" />
                           : <Building2 className="w-5 h-5 text-slate-400" strokeWidth={1.5} />}
@@ -330,24 +330,21 @@ export default function StudentJobs() {
                       </div>
                     </div>
 
-                    {/* Title & Company Row */}
-                    <div className="space-y-1 mb-3">
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white leading-snug tracking-tight truncate" title={job.title}>
+                    {/* Title & Metadata Row */}
+                    <div className="space-y-1.5 mb-3">
+                      <h3 className="text-[15px] font-black text-slate-900 dark:text-white leading-snug tracking-tight truncate" title={job.title}>
                         {job.title}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1">
-                        <Building2 className="w-3.5 h-3.5 text-purple-600/80 dark:text-purple-400/85 shrink-0" />
-                        {job.company_name}
-                      </p>
-                    </div>
-
-                    {/* Details Box: Location & Compensation */}
-                    <div className="flex items-center justify-between gap-3 mb-4 bg-slate-50/50 dark:bg-zinc-950/30 p-2.5 rounded-xl border border-slate-100/60 dark:border-zinc-800/80">
-                      <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-extrabold truncate">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">{job.location}</span>
-                      </span>
-                      <span className="text-[12px] font-black text-purple-650 dark:text-purple-400">{pkg}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="font-bold text-slate-800 dark:text-slate-200">{job.company_name}</span>
+                        <span className="text-slate-300 dark:text-zinc-700">•</span>
+                        <span className="flex items-center gap-0.5 font-medium">
+                          <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{job.location}</span>
+                        </span>
+                        <span className="text-slate-300 dark:text-zinc-700">•</span>
+                        <span className="font-extrabold text-purple-650 dark:text-purple-400">{pkg}</span>
+                      </div>
                     </div>
 
                     {/* Brief Job Description */}
@@ -363,13 +360,13 @@ export default function StudentJobs() {
                         {skills.slice(0, 3).map((sk) => {
                           const matched = job.matching_skills?.some((ms) => ms.toLowerCase() === sk.toLowerCase());
                           return (
-                            <span key={sk} className={`inline-flex items-center gap-0.5 px-2 py-0.75 text-[9px] font-extrabold rounded-lg border ${matched ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30" : "bg-slate-50 dark:bg-slate-800/40 text-slate-550 dark:text-slate-450 border-slate-205 dark:border-slate-800"}`}>
+                            <span key={sk} className={`inline-flex items-center gap-0.5 px-2 py-0.75 text-[9px] font-extrabold rounded-lg border ${matched ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-450 dark:border-emerald-900/30" : "bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-850"}`}>
                               {matched && <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" />}{sk}
                             </span>
                           );
                         })}
                         {skills.length > 3 && (
-                          <span className="px-2 py-0.75 text-[9px] font-extrabold text-slate-400 bg-slate-55 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-800">+{skills.length - 3} more</span>
+                          <span className="px-2 py-0.75 text-[9px] font-extrabold text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-850">+{skills.length - 3} more</span>
                         )}
                       </div>
                     )}
@@ -378,18 +375,20 @@ export default function StudentJobs() {
                   {/* Card Bottom: Applicants, Deadlines & Primary CTA */}
                   <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100 dark:border-zinc-800/80 mt-auto">
                     {/* Expiry Details */}
-                    <div className="flex flex-col min-w-0">
+                    <div className="flex items-center min-w-0">
                       {dl ? (
-                        <>
-                          <span className={`flex items-center gap-1 text-[10px] font-extrabold ${dl.c}`}><Calendar className="w-3.5 h-3.5" />{dl.t}</span>
-                          <span className="text-[9px] text-slate-400 dark:text-slate-500 font-semibold pl-4.5 mt-0.5">{fmtDate(job.deadline)}</span>
-                        </>
-                      ) : <span className="text-[10px] text-slate-400 font-bold">—</span>}
+                        <span className={`flex items-center gap-1.5 text-[10.5px] font-bold ${dl.c}`}>
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{dl.t === "Expired" ? "Expired" : `${dl.t} (${fmtDate(job.deadline)})`}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-slate-400 font-bold">—</span>
+                      )}
                     </div>
 
                     {/* Action Panel */}
                     <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="flex items-center gap-1 text-[9px] text-slate-400 dark:text-slate-500 font-extrabold mr-0.5">
+                      <span className="flex items-center gap-1 text-[9px] text-slate-450 dark:text-slate-500 font-extrabold mr-0.5">
                         <Users className="w-3.5 h-3.5" />{job.applicant_count || 0}
                       </span>
                       {ia ? (
