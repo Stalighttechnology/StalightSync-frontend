@@ -1035,7 +1035,7 @@ const ManageInterviewsTab = () => {
                           <div className="p-4 sm:p-5 flex items-start gap-3 sm:gap-4">
                             {/* Row number */}
                             <div className="w-9 h-9 bg-gradient-to-br from-violet-50 to-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/60">
-                              <span className="text-xs font-black text-[#9333ea]">#{rowNumber}</span>
+                              <span className="text-xs font-black text-[#9333ea]">{rowNumber}</span>
                             </div>
 
                             {/* Content */}
@@ -1248,7 +1248,7 @@ const ManageInterviewsTab = () => {
                         {/* Row Number */}
                         <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
                           <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
-                            #{rowNumber}
+                            {rowNumber}
                           </span>
                         </div>
 

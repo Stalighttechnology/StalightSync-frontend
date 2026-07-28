@@ -549,13 +549,12 @@ export default function AdminJobsDashboard() {
     });
 
     return (
-      <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-16">
-        <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="w-full space-y-6">
           
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-6 rounded-3xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-zinc-800 dark:text-zinc-100 tracking-tight">Pipeline View</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Pipeline View</h2>
               <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1.5 font-medium">Company-wise placement pipeline</p>
             </div>
             <Button variant="outline" onClick={() => setShowPipeline(false)} 
@@ -643,7 +642,6 @@ export default function AdminJobsDashboard() {
               </CardContent></Card>
             )}
           </div>
-        </div>
       </div>
     );
   }
@@ -651,11 +649,10 @@ export default function AdminJobsDashboard() {
   // ── Job detail view ────────────────────────────────────────────────────
   if (selectedJob) {
     return (
-      <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
-        <div className="w-full space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div className="w-full space-y-6">
           
           {/* Header Card */}
-          <div className="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
               <Button variant="outline" onClick={() => setSelectedJob(null)} 
                 className="h-10 px-4 gap-2 border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850 rounded-xl flex-shrink-0 w-full sm:w-auto font-bold bg-transparent hover:scale-[1.02] active:scale-[0.98] transition-all">
@@ -824,18 +821,16 @@ export default function AdminJobsDashboard() {
               )}
             </CardContent>
           </Card>
-        </div>
       </div>
     );
   }
   return (
-    <div className="w-full bg-[#f8fafc] dark:bg-zinc-950 min-h-screen pb-12">
-      <div className="w-full space-y-4 px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+    <div className="w-full space-y-6">
         
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-4 sm:p-5 rounded-2xl shadow-sm border border-zinc-200/50 dark:border-zinc-800/50">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-zinc-850 dark:text-zinc-100 tracking-tight leading-none">Jobs Dashboard</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Jobs Dashboard</h2>
             <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-xs sm:text-sm font-semibold">Monitor all listings, applications, and placement pipeline</p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
@@ -1065,6 +1060,5 @@ export default function AdminJobsDashboard() {
           </div>
         )}
       </div>
-    </div>
   );
 }
