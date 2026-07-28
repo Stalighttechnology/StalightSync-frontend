@@ -1,8 +1,40 @@
-export const API_URL = (import.meta as any)?.env?.VITE_API_URL || "http://127.0.0.1:8001/api";
+export const API_URL = (import.meta as any)?.env?.VITE_API_URL || "http://localhost:8001/api";
+
 const pendingRequests = new Map<string, Promise<Response>>();
 
+let refreshPromise: Promise<any> | null = null;
+
+export async function refreshAccessToken() {
+  if (refreshPromise) return refreshPromise;
+
+  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
+  const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`;
+
+  refreshPromise = fetch(refreshUrl, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  })
+    .then(async (res) => {
+      if (!res.ok) throw new Error('Refresh failed');
+      const data = await res.json().catch(() => null);
+      const newAccess = data?.access || data?.access_token || data?.token || null;
+      if (newAccess && typeof window !== 'undefined') {
+        localStorage.setItem('access_token', String(newAccess));
+        localStorage.setItem('token', String(newAccess));
+      }
+      return data;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
+
 export async function authenticatedFetch(url: string, options: RequestInit = {}) {
-  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
+  const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
   const storedToken =
     typeof window !== 'undefined'
       ? localStorage.getItem('token') || localStorage.getItem('access_token')
@@ -97,59 +129,35 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
   // If unauthorized, attempt a single refresh + retry (avoid infinite loops)
   if (res.status === 401 && !(options as any)?._retry) {
     try {
-      // Try to refresh tokens via the refresh endpoint. This endpoint is expected
-      // to set cookies or return new tokens. Adjust path if your backend uses
-      // a different refresh path.
-      const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`;
       console.log('[authenticatedFetch] Attempting token refresh');
+      await refreshAccessToken();
 
-      const refreshRes = await fetch(refreshUrl, {
-        method: 'POST',
+      // Retry original request with a marker to avoid recursion
+      const retryOptions = { ...(options || {}), _retry: true } as any;
+      retryOptions.headers = { ...headers };
+      // ensure Authorization header uses updated token
+      const storedTokenAfterRefresh = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || localStorage.getItem('token')) : null;
+      if (storedTokenAfterRefresh) {
+        retryOptions.headers.Authorization = `Bearer ${storedTokenAfterRefresh}`;
+      }
+
+      // If we have a cloned FormData from the original request, use it for the retry
+      if ((options as any).__originalFormData) {
+        retryOptions.body = (options as any).__originalFormData;
+      } else {
+        // ensure body is re-sent if present
+        retryOptions.body = options.body;
+      }
+
+      console.log('[authenticatedFetch] Retrying original request with new token');
+      const retryRes = await fetch(fullUrl, {
+        ...retryOptions,
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        headers: retryOptions.headers,
       });
 
-      if (refreshRes.ok) {
-        const refreshPayload = await refreshRes.json().catch(() => null);
-        console.log('[authenticatedFetch] Refresh response:', refreshPayload);
-
-        // Normalize common token response shapes and persist access token if provided
-        const newAccess = refreshPayload?.access || refreshPayload?.access_token || refreshPayload?.token || null;
-        if (newAccess && typeof window !== 'undefined') {
-          try {
-            localStorage.setItem('access_token', String(newAccess));
-            localStorage.setItem('token', String(newAccess));
-          } catch (e) {
-            console.warn('Failed to persist refreshed access token', e);
-          }
-        }
-
-        // Retry original request with a marker to avoid recursion
-        const retryOptions = { ...(options || {}), _retry: true } as any;
-        retryOptions.headers = { ...headers };
-        // ensure Authorization header uses updated token
-        const storedTokenAfterRefresh = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || localStorage.getItem('token')) : null;
-        if (storedTokenAfterRefresh) {
-          retryOptions.headers.Authorization = `Bearer ${storedTokenAfterRefresh}`;
-        }
-
-        // If we have a cloned FormData from the original request, use it for the retry
-        if ((options as any).__originalFormData) {
-          retryOptions.body = (options as any).__originalFormData;
-        } else {
-          retryOptions.body = options.body;
-        }
-
-        const retryRes = await fetch(fullUrl, {
-          ...retryOptions,
-          credentials: 'include',
-          headers: retryOptions.headers,
-        });
-
-        console.log(`[authenticatedFetch] Retry response status: ${retryRes.status} ${retryRes.statusText}`);
-        return retryRes;
-      }
+      console.log(`[authenticatedFetch] Retry response status: ${retryRes.status} ${retryRes.statusText}`);
+      return retryRes;
     } catch (e) {
       console.error('[authenticatedFetch] Token refresh failed', e);
     }
@@ -294,7 +302,7 @@ export function clearStoredAuth() {
   
   // Fire and forget logout to clear HTTP-only cookie on the backend
   try {
-    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://127.0.0.1:8001/api';
+    const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
     fetch(`${apiBaseUrl.replace(/\/+$/, '')}/auth/logout/`, {
       method: 'POST',
       credentials: 'include'

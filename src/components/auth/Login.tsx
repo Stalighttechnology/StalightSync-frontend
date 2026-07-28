@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useAuth, getDefaultRedirectPath } from '@/context/AuthContext'
@@ -8,12 +8,16 @@ const AuthIllustration = lazy(() => import('./AuthIllustration'))
 
 const API_BASE =
   (import.meta as any)?.env?.VITE_API_URL ||
-  'http://127.0.0.1:8001/api'
+  'http://localhost:8001/api'
 
 const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { signIn } = useAuth()
+  const { signIn, isAuthenticated, isReady, role } = useAuth()
+  
+  useEffect(() => {
+    console.log('[Login Render Decision]', { isReady, isAuthenticated, role })
+  }, [isReady, isAuthenticated, role])
   const [showPassword, setShowPassword] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -78,6 +82,21 @@ const Login = () => {
     } finally {
       setPending(false)
     }
+  }
+
+  if (!isReady) {
+    return (
+      <main className="relative h-[100dvh] w-full flex items-center justify-center bg-[#F7F4FF]">
+        <div className="flex flex-col items-center">
+          <div className="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+          <p className="mt-4 text-sm text-purple-600 font-medium">Authenticating...</p>
+        </div>
+      </main>
+    )
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to={getDefaultRedirectPath(role)} replace />
   }
 
   return (
