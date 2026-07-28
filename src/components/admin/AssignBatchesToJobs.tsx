@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +74,22 @@ export default function AssignBatchesToJobs() {
   const [removing, setRemoving] = useState<number | null>(null);
 
   const jobsPerPage = 10;
+
+  const jobSelectorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (jobSelectorRef.current && !jobSelectorRef.current.contains(event.target as Node)) {
+        setShowJobSelector(false);
+      }
+    }
+    if (showJobSelector) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showJobSelector]);
 
   // ── Fetch jobs ──────────────────────────────────────────────────────────────
 
@@ -359,7 +375,7 @@ export default function AssignBatchesToJobs() {
         <div className="xl:col-span-2 space-y-6">
 
           {/* Job selector */}
-          <Card>
+          <Card className="overflow-visible">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Briefcase className="w-5 h-5 text-blue-600" /> Select Job
@@ -367,145 +383,157 @@ export default function AssignBatchesToJobs() {
             </CardHeader>
             <CardContent className="relative">
               <>
-                <Button
-                  onClick={() => setShowJobSelector(!showJobSelector)}
-                  variant="outline"
-                  className="w-full justify-between"
-                >
-                  <span className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4" />
-                    {jobObj?.title || "Choose a job..."}
-                  </span>
-                  <Maximize2 className="w-4 h-4" />
-                </Button>
+                <div ref={jobSelectorRef} className="relative">
+                  <Button
+                    onClick={() => setShowJobSelector(!showJobSelector)}
+                    variant="outline"
+                    className="w-full justify-between h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold hover:border-purple-400 hover:bg-slate-50 dark:hover:bg-slate-850 transition-all shadow-sm"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Briefcase className="w-4 h-4 text-purple-500" />
+                      {jobObj?.title || "Choose a job..."}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                  </Button>
 
-                {showJobSelector && (
-                  <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800 space-y-3 mt-3">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <Input
-                        value={jobSearch}
-                        onChange={(e) => setJobSearch(e.target.value)}
-                        placeholder="Search jobs..."
-                        className="pl-9 pr-9"
-                      />
-                      {loading && (
-                        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-blue-500" />
-                      )}
-                    </div>
+                  {showJobSelector && (
+                    <div className="absolute z-50 left-0 right-0 top-full mt-2 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-white dark:bg-zinc-950 shadow-xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-850">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#7C3AED]">Select Job Listing</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setShowJobSelector(false)}
+                          className="h-6 w-6 rounded-lg text-slate-400 hover:text-slate-655 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
 
-                    <div className="max-h-64 overflow-y-auto space-y-2 pr-1 relative">
-                      {loading && jobs.length === 0 ? (
-                        <div className="flex justify-center py-8">
-                          <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-                        </div>
-                      ) : jobs.length === 0 ? (
-                        <p className="text-center text-sm text-gray-500 py-4">No matching jobs found</p>
-                      ) : jobs.map(j => {
-                        const isSel = selectedJob === String(j.id);
-                        return (
-                          <label
-                            key={j.id}
-                            className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer border-2 transition-all ${isSel
-                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                              : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                        <Input
+                          value={jobSearch}
+                          onChange={(e) => setJobSearch(e.target.value)}
+                          placeholder="Search jobs by title or company..."
+                          className="pl-9 pr-9 h-10 bg-slate-50/50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-sm font-medium shadow-2xs w-full"
+                        />
+                        {loading && (
+                          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-purple-650" />
+                        )}
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto space-y-2 pr-1 relative">
+                        {loading && jobs.length === 0 ? (
+                          <div className="flex justify-center py-8">
+                            <Loader2 className="w-6 h-6 animate-spin text-purple-650" />
+                          </div>
+                        ) : jobs.length === 0 ? (
+                          <p className="text-center text-sm text-slate-400 py-4">No matching jobs found</p>
+                        ) : jobs.map(j => {
+                          const isSel = selectedJob === String(j.id);
+                          return (
+                            <label
+                              key={j.id}
+                              className={`flex items-center gap-3 p-2.5 rounded-xl cursor-pointer border transition-all ${
+                                isSel
+                                  ? "border-purple-500 bg-purple-50/40 dark:bg-purple-950/20"
+                                  : "border-slate-200/60 dark:border-slate-800/80 hover:border-purple-400/40 bg-white dark:bg-slate-900"
                               }`}
-                          >
-                            <Checkbox
-                              checked={isSel}
-                              onCheckedChange={() => {
-                                setSelectedJob(String(j.id));
-                                setShowJobSelector(false);
-                              }}
-                            />
-                            <div className="flex-1 min-w-0">
-                              <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
-                                {j.title}
-                              </p>
-                              <p className="text-xs text-gray-600 dark:text-gray-400">
-                                {j.company_name}
-                              </p>
-                            </div>
-                            {j.batch_assignments?.length > 0 && (
-                              <Badge variant="secondary" className="text-xs flex-shrink-0">
-                                {j.batch_assignments.length}
-                              </Badge>
-                            )}
-                          </label>
-                        );
-                      })}
-                    </div>
+                            >
+                              <Checkbox
+                                checked={isSel}
+                                onCheckedChange={() => {
+                                  setSelectedJob(String(j.id));
+                                  setShowJobSelector(false);
+                                }}
+                              />
+                              <div className="flex-1 min-w-0">
+                                <p className="font-bold text-slate-800 dark:text-slate-100 text-sm truncate">
+                                  {j.title}
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                  {j.company_name}
+                                </p>
+                              </div>
+                              {j.batch_assignments?.length > 0 && (
+                                <Badge variant="secondary" className="text-[10px] font-extrabold bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100/50 dark:border-purple-900/30 rounded-lg flex-shrink-0">
+                                  {j.batch_assignments.length} assigned
+                                </Badge>
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
 
-                    {/* Job pagination */}
-                    {totalJobPages > 1 && (
-                      <div className="border-t border-gray-200 dark:border-gray-700 pt-3 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
-                            Page <span className="font-semibold">{jobPage}</span> of{" "}
-                            <span className="font-semibold">{totalJobPages}</span>
-                          </p>
-                          <div className="flex gap-1">
-                            <Button
-                              variant="outline" size="sm"
-                              onClick={() => fetchJobs(Math.max(1, jobPage - 1))}
-                              disabled={jobPage <= 1}
-                              className="h-7 w-7 p-0"
-                            >
-                              <ChevronLeft className="w-3 h-3" />
-                            </Button>
-                            {getJobPageNumbers().map(n => (
+                      {/* Job pagination */}
+                      {totalJobPages > 1 && (
+                        <div className="border-t border-slate-100 dark:border-slate-850 pt-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs text-slate-400 dark:text-slate-500">
+                              Page <span className="font-bold text-slate-800 dark:text-slate-200">{jobPage}</span> of{" "}
+                              <span className="font-bold text-slate-800 dark:text-slate-200">{totalJobPages}</span>
+                            </p>
+                            <div className="flex gap-1.5">
                               <Button
-                                key={n}
-                                variant={n === jobPage ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => fetchJobs(n)}
-                                className="h-7 w-7 p-0 text-xs"
+                                variant="outline" size="sm"
+                                onClick={() => fetchJobs(Math.max(1, jobPage - 1))}
+                                disabled={jobPage <= 1}
+                                className="h-7 w-7 p-0 rounded-lg"
                               >
-                                {n}
+                                <ChevronLeft className="w-3.5 h-3.5" />
                               </Button>
-                            ))}
-                            <Button
-                              variant="outline" size="sm"
-                              onClick={() => fetchJobs(Math.min(totalJobPages, jobPage + 1))}
-                              disabled={jobPage >= totalJobPages}
-                              className="h-7 w-7 p-0"
-                            >
-                              <ChevronRight className="w-3 h-3" />
-                            </Button>
+                              {getJobPageNumbers().map(n => (
+                                <Button
+                                  key={n}
+                                  variant={n === jobPage ? "default" : "outline"}
+                                  size="sm"
+                                  onClick={() => fetchJobs(n)}
+                                  className={`h-7 w-7 p-0 text-xs font-bold rounded-lg ${n === jobPage ? "bg-purple-600 text-white hover:bg-purple-700" : ""}`}
+                                >
+                                  {n}
+                                </Button>
+                              ))}
+                              <Button
+                                variant="outline" size="sm"
+                                onClick={() => fetchJobs(Math.min(totalJobPages, jobPage + 1))}
+                                disabled={jobPage >= totalJobPages}
+                                className="h-7 w-7 p-0 rounded-lg"
+                              >
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
                           </div>
                         </div>
-                        <p className="text-xs text-gray-500 text-center">
-                          {jobSearch ? `Showing ${totalJobs} matching jobs` : `${totalJobs} total jobs`}
-                        </p>
-                      </div>
-                    )}
+                      )}
 
-                    {totalJobPages <= 1 && (
-                      <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
-                        <p className="text-xs text-gray-500 text-center">
-                          {jobSearch ? `Showing ${totalJobs} matching jobs` : `${totalJobs} total jobs`}
-                        </p>
-                      </div>
-                    )}
-
-                    <Button
-                      variant="outline" size="sm"
-                      onClick={() => setShowJobSelector(false)}
-                      className="w-full"
-                    >
-                      <X className="w-4 h-4 mr-2" /> Close
-                    </Button>
-                  </div>
-                )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowJobSelector(false)}
+                        className="w-full h-9 rounded-xl text-xs font-bold"
+                      >
+                        <X className="w-3.5 h-3.5 mr-2" /> Close Selector
+                      </Button>
+                    </div>
+                  )}
+                </div>
 
                 {jobObj && (
-                  <div className="mt-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-3">
-                    <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                      {jobObj.title}
-                    </p>
-                    <p className="text-xs text-blue-600 dark:text-blue-400">
-                      {jobObj.company_name} · {jobObj.status}
-                    </p>
+                  <div className="mt-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30 p-3 flex items-center justify-between gap-3 shadow-xs">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                        {jobObj.title}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                        {jobObj.company_name} · <span className="capitalize text-[11px] font-extrabold">{jobObj.status}</span>
+                      </p>
+                    </div>
+                    {jobObj.batch_assignments?.length > 0 && (
+                      <Badge variant="secondary" className="bg-purple-100/60 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border border-purple-200/30 font-extrabold text-[10px] py-0.5 px-2 rounded-lg">
+                        {jobObj.batch_assignments.length} assigned
+                      </Badge>
+                    )}
                   </div>
                 )}
               </>
@@ -514,7 +542,7 @@ export default function AssignBatchesToJobs() {
 
           {/* Batch + Filter selector */}
           {selectedJob && selectedJob !== "all" && (
-            <Card>
+            <Card className="overflow-visible">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <GraduationCap className="w-5 h-5 text-purple-600" />

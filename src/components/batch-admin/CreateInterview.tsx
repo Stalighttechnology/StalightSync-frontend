@@ -60,23 +60,6 @@ const interviewTypes: InterviewType[] = [
   },
 ]
 
-/* ─── Back button shared ─── */
-const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-  <div className="flex justify-end mb-6">
-    <Button
-      onClick={onClick}
-      variant="outline"
-      className="h-10 px-5 rounded-xl text-[13px] font-bold border-purple-200 dark:border-purple-800/40
-        text-purple-700 dark:text-purple-300 bg-purple-50/50 dark:bg-purple-900/20
-        hover:bg-purple-600 dark:hover:bg-purple-500 hover:text-white dark:hover:text-white
-        hover:border-purple-600 hover:shadow-md hover:-translate-x-1 transition-all duration-300 shadow-sm gap-2"
-    >
-      <ArrowLeft className="w-4 h-4" />
-      Back to Formats
-    </Button>
-  </div>
-)
-
 /* ─── Main component ─── */
 const CreateInterviewTab = () => {
   const [selectedType, setSelectedType] = useState<string | null>(null)
@@ -85,8 +68,7 @@ const CreateInterviewTab = () => {
   if (selectedType === 'live-voice') {
     return (
       <div className="w-full max-w-5xl mx-auto">
-        <BackButton onClick={() => setSelectedType(null)} />
-        <CreateInterviewForm interviewType="Live Voice Interview" />
+        <CreateInterviewForm interviewType="Live Voice Interview" onBack={() => setSelectedType(null)} />
       </div>
     )
   }
@@ -94,8 +76,7 @@ const CreateInterviewTab = () => {
   if (selectedType === 'coding') {
     return (
       <div className="w-full max-w-5xl mx-auto">
-        <BackButton onClick={() => setSelectedType(null)} />
-        <CodingInterviewForm />
+        <CodingInterviewForm onBack={() => setSelectedType(null)} />
       </div>
     )
   }
@@ -103,8 +84,7 @@ const CreateInterviewTab = () => {
   if (selectedType === 'aptitude') {
     return (
       <div className="w-full max-w-5xl mx-auto">
-        <BackButton onClick={() => setSelectedType(null)} />
-        <AptitudeInterviewForm />
+        <AptitudeInterviewForm onBack={() => setSelectedType(null)} />
       </div>
     )
   }

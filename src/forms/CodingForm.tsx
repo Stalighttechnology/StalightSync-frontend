@@ -94,7 +94,7 @@ const selectCls = `w-full h-10 rounded-xl text-sm font-medium
 
 /** White bordered card panel */
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm ${className}`}>
+  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 shadow-sm ${className}`}>
     {children}
   </div>
 )
@@ -135,7 +135,7 @@ const ToggleChip: React.FC<{ id: string; label: string; checked: boolean; onChan
 /* ═══════════════════════════════════════════════════════════════
    MAIN COMPONENT
 ═══════════════════════════════════════════════════════════════ */
-const CodingInterviewForm = () => {
+const CodingInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const queryClient = useQueryClient()
   const [step, setStep] = useState<'setup' | 'questions'>('setup')
   const [currentIdx, setCurrentIdx] = useState(0)
@@ -478,10 +478,10 @@ const CodingInterviewForm = () => {
   ══════════════════════════════════════════════════════════ */
   if (step === 'setup') {
     return (
-      <div className="w-full space-y-5 pb-6">
+      <div className="w-full space-y-4 pb-6">
 
         {/* Page header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
           <div className="space-y-0.5">
             <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
               Assignment Setup
@@ -490,19 +490,31 @@ const CodingInterviewForm = () => {
               Configure your coding assignment details, then add questions on the next step.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setIsTemplateSelectorOpen(true);
-            }}
-            className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80"
-          >
-            <Download className="w-4 h-4 mr-2 text-indigo-500" />
-            Use Existing Assessment
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsTemplateSelectorOpen(true);
+              }}
+              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-8.5 rounded-lg text-xs font-bold"
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+              Use Existing
+            </Button>
+            {onBack && (
+              <Button
+                type="button"
+                onClick={onBack}
+                variant="outline"
+                className="h-8.5 px-3.5 rounded-lg text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-650 transition-all gap-1.5 bg-transparent"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* ── Panel 1: Assignment Config ── */}

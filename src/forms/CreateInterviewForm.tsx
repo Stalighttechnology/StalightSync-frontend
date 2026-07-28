@@ -11,9 +11,10 @@ import { QueryKeys } from '@/hooks/react-query/keys'
 import { authenticatedFetch, getCurrentUser } from '@/lib/api'
 import {
   Clock, Calendar, Layers, Cpu, BarChart2,
-  Hash, FileText, RefreshCw, Users, CheckSquare, Timer, AlertCircle, Mic
+  Hash, FileText, RefreshCw, Users, CheckSquare, Timer, AlertCircle, Mic, ArrowLeft
 } from 'lucide-react'
 
+/* ─── Field wrapper ──────────────────────────────────────────── */
 /* ─── Field wrapper ──────────────────────────────────────────── */
 const Field: React.FC<{
   label: string
@@ -23,19 +24,19 @@ const Field: React.FC<{
   required?: boolean
   children: React.ReactNode
 }> = ({ label, hint, error, icon, required, children }) => (
-  <div className="flex flex-col gap-1.5">
-    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-      {icon && <span className="text-[#9333ea]">{icon}</span>}
+  <div className="flex flex-col gap-2">
+    <label className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-450 dark:text-slate-400">
+      {icon && <span className="text-[#9333ea] dark:text-purple-400">{icon}</span>}
       {label}
-      {required && <span className="text-red-400 ml-0.5">*</span>}
+      {required && <span className="text-red-500 ml-0.5 font-bold">*</span>}
     </label>
     {children}
     {hint && !error && (
-      <p className="text-[11px] text-slate-400 dark:text-slate-500">{hint}</p>
+      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium">{hint}</p>
     )}
     {error && (
-      <p className="flex items-center gap-1 text-[11px] text-red-500 font-medium">
-        <AlertCircle className="w-3 h-3 flex-shrink-0" />
+      <p className="flex items-center gap-1.5 text-[11px] text-red-500 font-semibold mt-0.5">
+        <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
         {error}
       </p>
     )}
@@ -49,15 +50,15 @@ const StyledInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { hasE
   <input
     {...props}
     className={`
-      w-full h-10 px-3.5 rounded-xl text-sm font-medium
-      bg-white dark:bg-slate-800/80
+      w-full h-10 px-3.5 rounded-xl text-sm font-semibold
+      bg-white dark:bg-zinc-900/60
       border transition-all duration-200 outline-none
       text-slate-800 dark:text-slate-100
-      placeholder:text-slate-300 dark:placeholder:text-slate-600
-      focus:ring-2 focus:ring-[#9333ea]/30 focus:border-[#9333ea]
+      placeholder:text-slate-350 dark:placeholder:text-slate-600 shadow-2xs
+      focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea]
       ${hasError
         ? 'border-red-400 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20'
-        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+        : 'border-slate-200 dark:border-zinc-800/80 hover:border-slate-300 dark:hover:border-zinc-700'
       }
       ${className}
     `}
@@ -66,13 +67,13 @@ const StyledInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { hasE
 
 /* ─── Styled select trigger ──────────────────────────────────── */
 const selectCls = `
-  w-full h-10 px-3.5 rounded-xl text-sm font-medium
-  bg-white dark:bg-slate-800/80
-  border border-slate-200 dark:border-slate-700
-  text-slate-800 dark:text-slate-100
-  hover:border-slate-300 dark:hover:border-slate-600
-  focus:ring-2 focus:ring-[#9333ea]/30 focus:border-[#9333ea]
-  transition-all duration-200
+  w-full h-10 px-3.5 rounded-xl text-sm font-semibold text-left
+  bg-white dark:bg-zinc-900/60
+  border border-slate-200 dark:border-zinc-800/80
+  text-slate-800 dark:text-slate-200 shadow-2xs
+  hover:border-slate-300 dark:hover:border-zinc-700
+  focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea]
+  transition-all duration-200 cursor-pointer
 `
 
 /* ─── Toggle chip ────────────────────────────────────────────── */
@@ -85,24 +86,24 @@ const ToggleChip: React.FC<{
   <label
     htmlFor={id}
     className={`
-      flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer
-      text-sm font-medium transition-all duration-200 select-none
+      flex items-center gap-3 px-4.5 py-3 rounded-xl border cursor-pointer
+      text-sm font-semibold transition-all duration-250 select-none shadow-2xs
       ${checked
-        ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]'
-        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+        ? 'bg-[#9333ea]/5 dark:bg-[#9333ea]/15 border-[#9333ea]/50 text-[#9333ea] dark:text-[#a855f7]'
+        : 'bg-white dark:bg-zinc-900/40 border-slate-200/60 dark:border-zinc-800/60 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-zinc-700'
       }
     `}
   >
     <div
       className={`
         relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200
-        ${checked ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}
+        ${checked ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-700'}
       `}
     >
       <div
         className={`
-          absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200
-          ${checked ? 'translate-x-4' : 'translate-x-0.5'}
+          absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-250
+          ${checked ? 'translate-x-4.5' : 'translate-x-0.5'}
         `}
       />
       <input
@@ -121,28 +122,29 @@ const ToggleChip: React.FC<{
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({
   icon, title, subtitle,
 }) => (
-  <div className="flex items-center gap-3 mb-5">
-    <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-      <span className="text-[#9333ea]">{icon}</span>
+  <div className="flex items-center gap-3.5 mb-6 pb-4 border-b border-slate-100 dark:border-zinc-800/80">
+    <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/20 border border-purple-100/50 dark:border-purple-900/30 flex items-center justify-center flex-shrink-0">
+      <span className="text-[#9333ea] dark:text-purple-400">{icon}</span>
     </div>
     <div>
-      <h3 className="text-sm font-bold text-slate-800 dark:text-white">{title}</h3>
-      <p className="text-xs text-slate-400 dark:text-slate-500">{subtitle}</p>
+      <h3 className="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">{title}</h3>
+      <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-0.5">{subtitle}</p>
     </div>
   </div>
 )
 
 /* ─── Panel wrapper ──────────────────────────────────────────── */
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm ${className}`}>
+  <div className={`bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800/85 rounded-xl p-5 shadow-sm hover:shadow-md transition-all duration-300 ${className}`}>
     {children}
   </div>
 )
 
 /* ═══════════════════════════════════════════════════════════════
    MAIN COMPONENT
+   MAIN COMPONENT
 ═══════════════════════════════════════════════════════════════ */
-const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { interviewType?: string }) => {
+const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }: { interviewType?: string; onBack?: () => void }) => {
   const queryClient = useQueryClient()
   const [isPending, setIsPending] = useState(false)
 
@@ -333,17 +335,29 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
   const hasErrors = Object.keys(errors).length > 0
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="w-full space-y-4" noValidate>
       <input type="hidden" value={interviewType} />
 
       {/* ── Section title ── */}
-      <div className="space-y-0.5">
-        <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-          Customize your interview
-        </h2>
-        <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-          Configure the interview format, difficulty, and scheduling settings below.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
+        <div className="space-y-0.5">
+          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+            Customize your interview
+          </h2>
+          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Configure the interview format, difficulty, and scheduling settings below.
+          </p>
+        </div>
+        {onBack && (
+          <Button
+            type="button"
+            onClick={onBack}
+            variant="outline"
+            className="h-8.5 px-3.5 rounded-lg text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-650 transition-all gap-1.5 bg-transparent"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+          </Button>
+        )}
       </div>
 
       {/* ════════════════════════════════
@@ -379,14 +393,13 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
             label="Tech Stack / Focus Area"
             icon={<Cpu className="w-3 h-3" />}
             required
-            hint="e.g., React, Node.js, Python"
             error={errors.techStack}
           >
             <StyledInput
               type="text"
               value={techStack}
               onChange={e => { setTechStack(e.target.value); if (e.target.value.trim()) setErrors(p => { const n = {...p}; delete n.techStack; return n }) }}
-              placeholder="e.g., React, Node.js, Python"
+              placeholder="Enter tech stack or focus area"
               hasError={!!errors.techStack}
             />
           </Field>
@@ -702,14 +715,14 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
         <div className="space-y-6">
           {/* Mode Select */}
           <div>
-            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-2">
+            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-450 dark:text-slate-550 mb-2">
               Interview Accessibility Mode
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setIsPublic(false)}
-                className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${!isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${!isPublic ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20' : 'border-slate-200/60 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/40 hover:border-slate-300 dark:hover:border-zinc-700'}`}
               >
                 <span className="text-sm font-bold text-slate-800 dark:text-white">Private Interview</span>
                 <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Assign only to selected students or batches.</span>
@@ -717,7 +730,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
               <button
                 type="button"
                 onClick={() => setIsPublic(true)}
-                className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${isPublic ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20' : 'border-slate-200/60 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/40 hover:border-slate-300 dark:hover:border-zinc-700'}`}
               >
                 <span className="text-sm font-bold text-slate-800 dark:text-white">Public Interview</span>
                 <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Any registered student on the platform can view and enroll.</span>
@@ -730,10 +743,10 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in duration-200">
               {/* Batches Selection */}
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-450 dark:text-slate-550">
                   Assign to Batches
                 </label>
-                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="border border-slate-200/60 dark:border-zinc-805/80 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/30 dark:bg-zinc-950/20">
                   {availableBatches.length === 0 ? (
                     <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No batches found</p>
                   ) : (
@@ -751,7 +764,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
                                 setSelectedBatches([...selectedBatches, batch.id])
                               }
                             }}
-                            className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                            className="rounded border-slate-300 text-purple-600 focus:ring-purple-500/20"
                           />
                           {batch.name}
                         </label>
@@ -763,10 +776,10 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
 
               {/* Students Selection */}
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-455 dark:text-slate-555">
                   Assign to Specific Students
                 </label>
-                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="border border-slate-200/60 dark:border-zinc-800/80 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/30 dark:bg-zinc-950/20">
                   {availableStudents.length === 0 ? (
                     <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No assignable students found</p>
                   ) : (
@@ -784,7 +797,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview' }: { inter
                                 setSelectedStudents([...selectedStudents, student.id])
                               }
                             }}
-                            className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                            className="rounded border-slate-300 text-purple-600 focus:ring-purple-500/20"
                           />
                           <span className="truncate">{student.name} ({student.email})</span>
                         </label>

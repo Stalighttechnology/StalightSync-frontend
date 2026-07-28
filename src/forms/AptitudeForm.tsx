@@ -27,7 +27,7 @@ interface AptitudeQuestion {
   explanation?: string
 }
 
-const AptitudeInterviewForm = () => {
+const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const queryClient = useQueryClient()
   const [step, setStep] = useState<'setup' | 'questions'>('setup')
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -40,6 +40,7 @@ const AptitudeInterviewForm = () => {
   const [questions, setQuestions] = useState<AptitudeQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [showStartTimeModal, setShowStartTimeModal] = useState(false)
 
   // Timing & Scheduling Settings
   const [startDate, setStartDate] = useState('')
@@ -108,20 +109,18 @@ const AptitudeInterviewForm = () => {
         const selectedStart = new Date(startDate)
         now.setSeconds(0, 0)
         selectedStart.setSeconds(0, 0)
-        
         if (selectedStart < now) {
-          const isToday = selectedStart.toDateString() === now.toDateString()
-          if (isToday) {
-            setDateError('Selected time has already passed.')
-          } else {
-            setDateError('Past dates are not allowed.')
-          }
+          setDateError('Start date/time cannot be in the past.')
+          return
         }
       }
-      
-      if (endDate && startDate) {
-        if (new Date(endDate) <= new Date(startDate)) {
-          setDateError('End Date must be after Start Date.')
+
+      if (startDate && endDate) {
+        const start = new Date(startDate)
+        const end = new Date(endDate)
+        if (end <= start) {
+          setDateError('End date/time must be after start date.')
+          return
         }
       }
     }
@@ -489,13 +488,12 @@ const AptitudeInterviewForm = () => {
     }
   }
 
-  // ================= SETUP STEP =================
   if (step === 'setup') {
     return (
-      <div className="w-full space-y-5 pb-6">
+      <div className="w-full space-y-4 pb-6">
 
         {/* Page header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
           <div className="space-y-0.5">
             <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
               Assignment Setup
@@ -504,23 +502,35 @@ const AptitudeInterviewForm = () => {
               Configure your aptitude assessment details, then generate or add questions.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setIsTemplateSelectorOpen(true);
-            }}
-            className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80"
-          >
-            <List className="w-4 h-4 mr-2 text-indigo-500" />
-            Use Existing Assessment
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsTemplateSelectorOpen(true);
+              }}
+              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-8.5 rounded-lg text-xs font-bold"
+            >
+              <List className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+              Use Existing
+            </Button>
+            {onBack && (
+              <Button
+                type="button"
+                onClick={onBack}
+                variant="outline"
+                className="h-8.5 px-3.5 rounded-lg text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-650 transition-all gap-1.5 bg-transparent"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* ── Panel 1: Assignment Config ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
               <span className="text-[#9333ea]"><Layers className="w-4 h-4" /></span>
