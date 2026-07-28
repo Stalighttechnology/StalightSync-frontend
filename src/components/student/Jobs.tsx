@@ -83,7 +83,7 @@ export default function StudentJobs() {
   const [resumes, setResumes] = useState<any[]>([]);
   const [selectedResumeId, setSelectedResumeId] = useState<number | string>("");
   const [currentPage, setCurrentPage] = useState(1);
-  const perPage = 10;
+  const perPage = 3;
 
   useEffect(() => { setCurrentPage(1); }, [search, typeFilter, companyFilter, appFilter]);
 

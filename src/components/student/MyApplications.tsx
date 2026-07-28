@@ -654,9 +654,16 @@ export default function StudentMyApplications() {
                                 </p>
                               </div>
                             </div>
+                          ) : app.status === "selected" ? (
+                            <div className="rounded-xl border border-emerald-200/60 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-900/10 p-4 flex items-start gap-3">
+                              <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-450" />
+                              <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-450">
+                                {cfg.message}
+                              </p>
+                            </div>
                           ) : (
                             <div className="rounded-xl border border-rose-200/60 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-900/10 p-4 flex items-start gap-3">
-                              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                              <XCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                               <p className="text-sm font-medium text-rose-700 dark:text-rose-300">
                                 {cfg.message}
                               </p>
