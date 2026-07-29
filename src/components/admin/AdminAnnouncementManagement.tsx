@@ -137,50 +137,65 @@ const AdminAnnouncementManagement = () => {
   const userRole = currentUser?.role;
   const ALL_ROLES = userRole === 'batch_admin' 
     ? ["student"] 
-    : ["student", "batch_admin", "hod", "faculty", "principal", "placement_officer", "org_admin", "dean", "coe"];
+    : ["student", "batch_admin", "hod", "faculty", "principal", "placement_officer", "org_admin", "dean", "coe", "parents"];
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [annData, branchData] = await Promise.all([
-        fetchAdminAnnouncements(currentPage, activeTab),
-        fetchAdminBranches()
-      ]);
-      setAnnouncements(annData.results || annData);
-      if (annData.count !== undefined) {
-        setTotalPages(Math.ceil(annData.count / itemsPerPage));
-      } else {
-        setTotalPages(1); // fallback if not paginated
-      }
-      
-      if (annData.sent_count !== undefined) setSentCount(annData.sent_count);
-      if (annData.received_count !== undefined) setReceivedCount(annData.received_count);
-
-      const fetchedBranches = branchData.branches || [];
-      setBranches(fetchedBranches);
-      
-      const rawUser = localStorage.getItem('user_data');
-      if (rawUser) {
-        try {
-          const parsed = JSON.parse(rawUser);
-          if (parsed.role === 'batch_admin' && fetchedBranches.length > 0) {
-            setFormData(prev => ({
-              ...prev,
-              is_global: false,
-              branch_name: prev.branch_name || fetchedBranches[0]
-            }));
-          }
-        } catch (e) {}
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Load branches only once on mount
   useEffect(() => {
-    loadData();
+    const loadBranches = async () => {
+      try {
+        const branchData = await fetchAdminBranches();
+        const fetchedBranches = branchData.branches || [];
+        setBranches(fetchedBranches);
+        
+        const rawUser = localStorage.getItem('user_data');
+        if (rawUser) {
+          try {
+            const parsed = JSON.parse(rawUser);
+            if (parsed.role === 'batch_admin' && fetchedBranches.length > 0) {
+              setFormData(prev => ({
+                ...prev,
+                is_global: false,
+                branch_name: prev.branch_name || fetchedBranches[0]
+              }));
+            }
+          } catch (e) {}
+        }
+      } catch (e) {
+        console.error("Failed to load branches:", e);
+      }
+    };
+    loadBranches();
+  }, []);
+
+  // Load announcements when pagination or tab selection changes
+  useEffect(() => {
+    let active = true;
+    const loadAnnouncements = async () => {
+      try {
+        setLoading(true);
+        const annData = await fetchAdminAnnouncements(currentPage, activeTab);
+        if (!active) return;
+        setAnnouncements(annData.results || annData);
+        if (annData.count !== undefined) {
+          setTotalPages(Math.ceil(annData.count / itemsPerPage));
+        } else {
+          setTotalPages(1);
+        }
+        
+        if (annData.sent_count !== undefined) setSentCount(annData.sent_count);
+        if (annData.received_count !== undefined) setReceivedCount(annData.received_count);
+      } catch (e) {
+        console.error("Failed to load announcements:", e);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+    loadAnnouncements();
+    return () => {
+      active = false;
+    };
   }, [currentPage, activeTab]);
 
   const handleTabChange = (val: string) => {

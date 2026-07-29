@@ -53,20 +53,16 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
   };
 
   if (options.body instanceof FormData) {
-    // Clone FormData so it can be reused on token‑refresh retries
     const fd = options.body as FormData;
     const cloned = new FormData();
     fd.forEach((value, key) => {
       cloned.append(key, value);
     });
-    // Store on a temporary variable attached to options for later use
     (options as any).__originalFormData = cloned;
   } else {
     headers['Content-Type'] = 'application/json';
   }
 
-  // If the frontend has a stored user payload with an organization, include
-  // it as a header so backend middleware can scope the request reliably.
   try {
     if (typeof window !== 'undefined') {
       const rawUser = localStorage.getItem('user_data');
@@ -79,7 +75,6 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
       }
     }
   } catch (e) {
-    // Non-fatal: if parsing fails, don't block the request.
     console.warn('Failed to parse stored user_data for org header', e);
   }
 
@@ -90,7 +85,6 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     console.warn('[authenticatedFetch] No access token found in localStorage or cookies - request may fail with 401');
   }
 
-  // Normalize url and compute full request URL so we can deduplicate identical concurrent requests
   const isAbsolute = /^https?:\/\//i.test(url);
   let normalizedUrl = url;
   if (!isAbsolute) {
@@ -118,34 +112,27 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     headers,
   });
 
-  // Keep the original promise so other callers can clone the resolved Response
   pendingRequests.set(dedupeKey, fetchPromise);
-  // Ensure map cleanup when request settles
   fetchPromise.finally(() => pendingRequests.delete(dedupeKey));
 
   const res = await fetchPromise;
   console.log(`[authenticatedFetch] Response status: ${res.status} ${res.statusText}`);
 
-  // If unauthorized, attempt a single refresh + retry (avoid infinite loops)
   if (res.status === 401 && !(options as any)?._retry) {
     try {
       console.log('[authenticatedFetch] Attempting token refresh');
       await refreshAccessToken();
 
-      // Retry original request with a marker to avoid recursion
       const retryOptions = { ...(options || {}), _retry: true } as any;
       retryOptions.headers = { ...headers };
-      // ensure Authorization header uses updated token
       const storedTokenAfterRefresh = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || localStorage.getItem('token')) : null;
       if (storedTokenAfterRefresh) {
         retryOptions.headers.Authorization = `Bearer ${storedTokenAfterRefresh}`;
       }
 
-      // If we have a cloned FormData from the original request, use it for the retry
       if ((options as any).__originalFormData) {
         retryOptions.body = (options as any).__originalFormData;
       } else {
-        // ensure body is re-sent if present
         retryOptions.body = options.body;
       }
 
@@ -162,7 +149,6 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
       console.error('[authenticatedFetch] Token refresh failed', e);
     }
 
-    // If refresh failed, clear stored auth to force re-login
     try {
       clearStoredAuth();
     } catch (e) {}
@@ -171,7 +157,6 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
   return res;
 }
 
-// For calling API routes
 export async function apiFetch(url: string, options: RequestInit = {}) {
   return authenticatedFetch(url, options);
 }
@@ -188,14 +173,12 @@ function parseStoredUserValue(rawUser: string | null | undefined) {
       candidates.push(decoded);
     }
   } catch {
-    // The value may already be plain JSON.
   }
 
   for (const candidate of candidates) {
     try {
       return JSON.parse(candidate);
     } catch {
-      // Try the next representation.
     }
   }
 
@@ -300,7 +283,6 @@ export function clearStoredAuth() {
   document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   document.cookie = 'user_data=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   
-  // Fire and forget logout to clear HTTP-only cookie on the backend
   try {
     const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
     fetch(`${apiBaseUrl.replace(/\/+$/, '')}/auth/logout/`, {
@@ -331,8 +313,6 @@ export async function executeCode(data: { code: string; language: string; input:
     };
   }
 
-  // Backend returns { run: { stdout, stderr, exitCode } }.
-  // Normalize to the flat shape expected by coding interview pages.
   if (payload?.run) {
     return {
       stdout: String(payload.run.stdout ?? ''),
@@ -392,16 +372,13 @@ export function findLatestProblemSubmission(submissions: any[], problemId: strin
     })[0] || null;
 }
 
-// Simple in-memory cached wrapper to avoid repeated sequential network calls
-// across multiple components. Returns the same pending Promise to callers
-// when a request is in-flight, and caches results for `CACHE_TTL_MS`.
 const _problemSubmissionsCache: {
   promise?: Promise<any[]>
   data?: any[]
   ts?: number
 } = {}
 
-const CACHE_TTL_MS = 30 * 1000 // 30 seconds
+const CACHE_TTL_MS = 30 * 1000;
 
 export function fetchCurrentUserProblemSubmissionsCached(opts: { forceRefresh?: boolean } = {}) {
   const { forceRefresh = false } = opts
@@ -422,7 +399,6 @@ export function fetchCurrentUserProblemSubmissionsCached(opts: { forceRefresh?: 
       _problemSubmissionsCache.ts = Date.now()
       return data
     } finally {
-      // clear in-flight promise reference once settled
       _problemSubmissionsCache.promise = undefined
     }
   })()
@@ -482,7 +458,6 @@ export async function createProblemSubmission(data: any) {
       ? parseStoredUserValue(localStorage.getItem('user_data'))
       : null) || null;
 
-  // Ensure we have a valid token before submitting
   const token = typeof window !== 'undefined'
     ? localStorage.getItem('token') || localStorage.getItem('access_token')
     : null;
@@ -504,12 +479,6 @@ export async function createProblemSubmission(data: any) {
         }
       : data;
 
-  console.log('[createProblemSubmission] Submitting:', {
-    payload: normalizedPayload,
-    hasToken: !!token,
-    userId: currentUser?.id
-  });
-
   const res = await authenticatedFetch('/problem-submissions/', {
     method: 'POST',
     headers: {
@@ -522,20 +491,16 @@ export async function createProblemSubmission(data: any) {
 
   if (!res.ok) {
     const errorMsg = payload?.error || payload?.detail || payload?.message || 'Failed to save submission';
-    console.error('[createProblemSubmission] Error:', { status: res.status, error: errorMsg });
     throw new Error(errorMsg);
   }
 
-  // Notify any listeners (UI) that a new submission was created so they can refresh
   try {
     _problemSubmissionsCache.data = undefined;
     _problemSubmissionsCache.ts = undefined;
     if (typeof window !== 'undefined' && window?.CustomEvent) {
       window.dispatchEvent(new CustomEvent('problemSubmission:created', { detail: payload }));
     }
-  } catch (e) {
-    // non-fatal
-  }
+  } catch (e) {}
 
   return payload;
 }
@@ -567,46 +532,34 @@ function createApiError(payload: any, status: number) {
 
 // Admin Announcements
 export const fetchAdminAnnouncements = async (page: number = 1, type: "sent" | "received" = "sent") => {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/admin/announcements/?page=${page}&type=${type}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const response = await apiFetch(`/admin/announcements/?page=${page}&type=${type}`);
   if (!response.ok) throw new Error("Failed to fetch announcements");
   return response.json();
 };
 
 export const createAdminAnnouncement = async (payload: { title: string; message: string; target_roles: string[]; priority: string; expires_at?: string; branch_name?: string; is_global: boolean; }) => {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/admin/announcements/`, {
+  const response = await apiFetch('/admin/announcements/', {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) throw new Error("Failed to create announcement");
+  if (!response.ok) {
+    const errPayload = await response.json().catch(() => null);
+    throw new Error(errPayload?.error || "Failed to create announcement");
+  }
   return response.json();
 };
 
 export const deleteAdminAnnouncement = async (id: number) => {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/admin/announcements/${id}/`, {
+  const response = await apiFetch(`/admin/announcements/${id}/`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error("Failed to delete announcement");
   return response;
 };
 
 export const markAdminAnnouncementsRead = async (id?: number) => {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/admin/announcements/mark-read/`, {
+  const response = await apiFetch('/admin/announcements/mark-read/', {
     method: "POST",
-    headers: { 
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
     body: id ? JSON.stringify({ id }) : undefined
   });
   if (!response.ok) throw new Error("Failed to mark announcements as read");
@@ -614,10 +567,7 @@ export const markAdminAnnouncementsRead = async (id?: number) => {
 };
 
 export const fetchAdminBranches = async () => {
-  const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/admin/branches/`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const response = await apiFetch('/admin/branches/');
   if (!response.ok) throw new Error("Failed to fetch branches");
   return response.json();
 };
