@@ -14,10 +14,7 @@ const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { signIn, isAuthenticated, isReady, role } = useAuth()
-  
-  useEffect(() => {
-    console.log('[Login Render Decision]', { isReady, isAuthenticated, role })
-  }, [isReady, isAuthenticated, role])
+
   const [showPassword, setShowPassword] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
