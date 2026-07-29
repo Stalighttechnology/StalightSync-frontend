@@ -66,6 +66,9 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const [selectedBatches, setSelectedBatches] = useState<string[]>([])
   const [selectedStudents, setSelectedStudents] = useState<string[]>([])
 
+  const [studentSearch, setStudentSearch] = useState('')
+  const [batchSearch, setBatchSearch] = useState('')
+
   useEffect(() => {
     // Fetch batches
     authenticatedFetch('batches/').then(async res => {
@@ -490,19 +493,18 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
   if (step === 'setup') {
     return (
-      <div className="w-full space-y-4 pb-6">
-
+      <div className="w-full space-y-5 pb-6">
         {/* Page header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
-          <div className="space-y-0.5">
-            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200/60 dark:border-slate-800/60">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
               Assignment Setup
             </h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               Configure your aptitude assessment details, then generate or add questions.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Button
               type="button"
               variant="outline"
@@ -511,9 +513,9 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                 e.stopPropagation();
                 setIsTemplateSelectorOpen(true);
               }}
-              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-8.5 rounded-lg text-xs font-bold"
+              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-850 h-10 px-4 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-all"
             >
-              <List className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+              <List className="w-4 h-4 mr-2 text-purple-600" />
               Use Existing
             </Button>
             {onBack && (
@@ -521,50 +523,50 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                 type="button"
                 onClick={onBack}
                 variant="outline"
-                className="h-8.5 px-3.5 rounded-lg text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-650 transition-all gap-1.5 bg-transparent"
+                className="h-10 px-4 rounded-xl text-sm font-bold border-slate-200 dark:border-slate-850 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-600 transition-all gap-2 bg-transparent shadow-sm"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+                <ArrowLeft className="w-4 h-4" /> Back to Formats
               </Button>
             )}
           </div>
         </div>
 
         {/* ── Panel 1: Assignment Config ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-[#9333ea]"><Layers className="w-4 h-4" /></span>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center gap-3.5 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-purple-600"><Layers className="w-5 h-5" /></span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Assignment Configuration</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500">Name, question count, and difficulty</p>
+              <h3 className="text-base font-bold text-slate-800 dark:text-white">Assignment Configuration</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Name, question count, and difficulty</p>
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             {/* Assignment Name */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><FileText className="w-3 h-3" /></span>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <FileText className="w-3.5 h-3.5 text-purple-500" />
                 Assignment Name <span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
                 value={assignmentName}
                 onChange={e => setAssignmentName(e.target.value)}
-                placeholder="e.g., Logical Reasoning Test 1"
-                className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
+                placeholder="e.g., Logical Reasoning & Quantitative Aptitude Test 1"
+                className="w-full h-11 px-4 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-sm"
               />
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">
                 Displayed to students in their dashboard
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Num questions */}
               <div>
-                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                  <span className="text-[#9333ea]"><Hash className="w-3 h-3" /></span>
+                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                  <Hash className="w-3.5 h-3.5 text-purple-500" />
                   Number of Questions <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -578,22 +580,22 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                     if (v < 1) v = 1
                     setNumQuestions(String(v))
                   }}
-                  placeholder="1 – 50"
-                  className="w-full h-10 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
+                  placeholder="e.g., 5"
+                  className="w-full h-11 px-4 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-sm"
                 />
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">
                   You can create up to 50 aptitude questions
                 </p>
               </div>
 
               {/* Difficulty */}
               <div>
-                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                  <span className="text-[#9333ea]"><BarChart2 className="w-3 h-3" /></span>
+                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                  <BarChart2 className="w-3.5 h-3.5 text-purple-500" />
                   Difficulty Level <span className="text-red-400">*</span>
                 </label>
                 <Select value={difficultyLevel} onValueChange={(v: 'Easy'|'Medium'|'Hard') => setDifficultyLevel(v)}>
-                  <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                  <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -610,51 +612,51 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         </div>
 
         {/* ── Panel 2: Timing & Scheduling ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-[#9333ea]"><Clock className="w-4 h-4" /></span>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center gap-3.5 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-purple-600"><Clock className="w-5 h-5" /></span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Timing &amp; Scheduling</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500">Set the assessment window, duration, and access rules</p>
+              <h3 className="text-base font-bold text-slate-800 dark:text-white">Timing &amp; Scheduling</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Set the assessment window, duration, and access rules</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Start Date */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> Start Date &amp; Time
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <Calendar className="w-3.5 h-3.5 text-purple-500" /> Start Date &amp; Time
               </label>
               <DateTimePicker
                 value={startDate}
                 min={minDateTime}
                 onChange={setStartDate}
               />
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Leave blank for no scheduled start</p>
+              <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">Leave blank for no scheduled start</p>
             </div>
 
             {/* End Date */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><Calendar className="w-3 h-3" /></span> End Date &amp; Time
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <Calendar className="w-3.5 h-3.5 text-purple-500" /> End Date &amp; Time
               </label>
               <DateTimePicker
                 value={endDate}
                 min={startDate || minDateTime}
                 onChange={setEndDate}
               />
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Deadline by which students must finish</p>
+              <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">Deadline by which students must finish</p>
             </div>
 
             {/* Duration */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><Timer className="w-3 h-3" /></span> Interview Duration <span className="text-red-400">*</span>
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <Timer className="w-3.5 h-3.5 text-purple-500" /> Interview Duration <span className="text-red-400">*</span>
               </label>
               <Select value={duration} onValueChange={setDuration}>
-                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -670,11 +672,11 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
             {/* Late Entry */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><Users className="w-3 h-3" /></span> Late Entry Policy
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <Users className="w-3.5 h-3.5 text-purple-500" /> Late Entry Policy
               </label>
               <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
-                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -688,11 +690,11 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
             {/* Recurring */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><RefreshCw className="w-3 h-3" /></span> Recurring Schedule
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <RefreshCw className="w-3.5 h-3.5 text-purple-500" /> Recurring Schedule
               </label>
               <Select value={recurring} onValueChange={setRecurring}>
-                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -708,11 +710,11 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
             {/* Access Window */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                <span className="text-[#9333ea]"><Users className="w-3 h-3" /></span> Candidate Access Window
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                <Users className="w-3.5 h-3.5 text-purple-500" /> Candidate Access Window
               </label>
               <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
-                <SelectTrigger className="w-full h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
+                <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -727,92 +729,89 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
           </div>
 
           {/* Toggle chips */}
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap gap-3">
-            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${autoSubmit ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${autoSubmit ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${autoSubmit ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                <input type="checkbox" checked={autoSubmit} onChange={e => setAutoSubmit(e.target.checked)} className="sr-only" />
-              </div>
-              Auto-submit when time ends
-            </label>
-            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${showCountdown ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${showCountdown ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${showCountdown ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                <input type="checkbox" checked={showCountdown} onChange={e => setShowCountdown(e.target.checked)} className="sr-only" />
-              </div>
-              Show countdown before interview
-            </label>
-            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${shuffleQuestions ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${shuffleQuestions ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${shuffleQuestions ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                <input type="checkbox" checked={shuffleQuestions} onChange={e => setShuffleQuestions(e.target.checked)} className="sr-only" />
-              </div>
-              Shuffle Question Order
-            </label>
-            <label className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${shuffleAptitudeOptions ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-              <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${shuffleAptitudeOptions ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${shuffleAptitudeOptions ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                <input type="checkbox" checked={shuffleAptitudeOptions} onChange={e => setShuffleAptitudeOptions(e.target.checked)} className="sr-only" />
-              </div>
-              Shuffle Option Order
-            </label>
+          <div className="mt-6 pt-5 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap gap-3">
+            {[
+              { val: autoSubmit, set: setAutoSubmit, label: "Auto-submit when time ends" },
+              { val: showCountdown, set: setShowCountdown, label: "Show countdown before interview" },
+              { val: shuffleQuestions, set: setShuffleQuestions, label: "Shuffle Question Order" },
+              { val: shuffleAptitudeOptions, set: setShuffleAptitudeOptions, label: "Shuffle Option Order" }
+            ].map((chip, idx) => (
+              <label key={idx} className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border cursor-pointer text-sm font-semibold transition-all duration-200 select-none ${chip.val ? 'bg-purple-600/8 dark:bg-purple-500/15 border-purple-600/40 text-purple-700 dark:text-purple-300 shadow-xs' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50/50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-600'}`}>
+                <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${chip.val ? 'bg-purple-600' : 'bg-slate-200 dark:bg-slate-650'}`}>
+                  <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${chip.val ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                  <input type="checkbox" checked={chip.val} onChange={e => chip.set(e.target.checked)} className="sr-only" />
+                </div>
+                {chip.label}
+              </label>
+            ))}
           </div>
         </div>
 
         {/* ── Panel 3: Proctoring & Mode Settings ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-[#9333ea]"><Users className="w-4 h-4" /></span>
+        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center gap-3.5 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-purple-600"><Users className="w-5 h-5" /></span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Proctoring &amp; Mode Settings</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500">Configure interview accessibility and security checks</p>
+              <h3 className="text-base font-bold text-slate-800 dark:text-white">Proctoring &amp; Mode Settings</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Configure interview accessibility and security checks</p>
             </div>
           </div>
 
           <div className="space-y-6">
             {/* Mode Select */}
             <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-2">
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2.5">
                 Interview Accessibility Mode
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => setIsPublic(false)}
-                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${!isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 shadow-xs ${!isPublic ? 'border-purple-600 bg-purple-600/5 dark:bg-purple-500/10' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}`}
                 >
                   <span className="text-sm font-bold text-slate-800 dark:text-white">Private Interview</span>
-                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Assign only to selected students or batches.</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">Assign only to selected students or batches.</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsPublic(true)}
-                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 ${isPublic ? 'border-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'}`}
+                  className={`flex flex-col items-start p-4 rounded-xl border-2 text-left transition-all duration-200 shadow-xs ${isPublic ? 'border-purple-600 bg-purple-600/5 dark:bg-purple-500/10' : 'border-slate-200 dark:border-slate-750 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}`}
                 >
                   <span className="text-sm font-bold text-slate-800 dark:text-white">Public Interview</span>
-                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1">Any registered student on the platform can view and enroll.</span>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">Any registered student on the platform can view and enroll.</span>
                 </button>
               </div>
             </div>
 
             {/* Target Selectors (Private only) */}
             {!isPublic && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 animate-in fade-in duration-200">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-350">
                 {/* Batches Selection */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                <div className="flex flex-col gap-2.5">
+                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Assign to Batches
                   </label>
-                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
-                    {availableBatches.length === 0 ? (
-                      <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No batches found</p>
-                    ) : (
-                      availableBatches.map(batch => {
+                  {availableBatches.length > 0 && (
+                    <input
+                      type="text"
+                      placeholder="Search batches..."
+                      value={batchSearch}
+                      onChange={e => setBatchSearch(e.target.value)}
+                      className="w-full h-9 px-3 rounded-lg text-xs font-semibold outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-xs"
+                    />
+                  )}
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 max-h-48 overflow-y-auto space-y-2.5 bg-slate-50/30 dark:bg-slate-900/40">
+                    {(() => {
+                      const list = availableBatches.filter(b => b.name.toLowerCase().includes(batchSearch.toLowerCase()));
+                      if (list.length === 0) {
+                        return <p className="text-xs text-slate-400 dark:text-slate-500 py-3 text-center font-medium">No batches found</p>;
+                      }
+                      return list.map(batch => {
                         const isChecked = selectedBatches.includes(batch.id)
                         return (
-                          <label key={batch.id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                          <label key={batch.id} className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                             <input
                               type="checkbox"
                               checked={isChecked}
@@ -823,29 +822,43 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                                   setSelectedBatches([...selectedBatches, batch.id])
                                 }
                               }}
-                              className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                              className="rounded border-slate-300 text-purple-600 focus:ring-purple-600 w-4 h-4 transition-all"
                             />
                             {batch.name}
                           </label>
                         )
-                      })
-                    )}
+                      });
+                    })()}
                   </div>
                 </div>
 
                 {/* Students Selection */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                <div className="flex flex-col gap-2.5">
+                  <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Assign to Specific Students
                   </label>
-                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
-                    {availableStudents.length === 0 ? (
-                      <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No assignable students found</p>
-                    ) : (
-                      availableStudents.map(student => {
+                  {availableStudents.length > 0 && (
+                    <input
+                      type="text"
+                      placeholder="Search students by name or email..."
+                      value={studentSearch}
+                      onChange={e => setStudentSearch(e.target.value)}
+                      className="w-full h-9 px-3 rounded-lg text-xs font-semibold outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-xs"
+                    />
+                  )}
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 max-h-48 overflow-y-auto space-y-2.5 bg-slate-50/30 dark:bg-slate-900/40">
+                    {(() => {
+                      const list = availableStudents.filter(s =>
+                        s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+                        s.email.toLowerCase().includes(studentSearch.toLowerCase())
+                      );
+                      if (list.length === 0) {
+                        return <p className="text-xs text-slate-400 dark:text-slate-500 py-3 text-center font-medium">No assignable students found</p>;
+                      }
+                      return list.map(student => {
                         const isChecked = selectedStudents.includes(student.id)
                         return (
-                          <label key={student.id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                          <label key={student.id} className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                             <input
                               type="checkbox"
                               checked={isChecked}
@@ -856,13 +869,13 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                                   setSelectedStudents([...selectedStudents, student.id])
                                 }
                               }}
-                              className="rounded border-slate-300 text-[#9333ea] focus:ring-[#9333ea]"
+                              className="rounded border-slate-300 text-purple-600 focus:ring-purple-600 w-4 h-4 transition-all"
                             />
-                            <span className="truncate">{student.name} ({student.email})</span>
+                            <span className="truncate">{student.name} <span className="text-slate-400 font-normal">({student.email})</span></span>
                           </label>
                         )
-                      })
-                    )}
+                      });
+                    })()}
                   </div>
                 </div>
               </div>
@@ -870,14 +883,14 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
             {/* Proctoring Toggle */}
             <div className="pt-2">
-              <label className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${proctoringEnabled ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-                <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${proctoringEnabled ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
+              <label className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border cursor-pointer text-sm font-semibold transition-all duration-200 select-none shadow-xs ${proctoringEnabled ? 'bg-purple-600/8 dark:bg-purple-500/15 border-purple-600/40 text-purple-750 dark:text-purple-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-550 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-655'}`}>
+                <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${proctoringEnabled ? 'bg-purple-600' : 'bg-slate-200 dark:bg-slate-650'}`}>
                   <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${proctoringEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
                   <input type="checkbox" checked={proctoringEnabled} onChange={e => setProctoringEnabled(e.target.checked)} className="sr-only" />
                 </div>
                 <div>
-                  <span className="block font-bold text-slate-800 dark:text-slate-200">Enable Basic Proctoring</span>
-                  <span className="block text-[11px] text-slate-400 dark:text-slate-500 font-normal mt-0.5">Require camera and microphone permission check before student can start.</span>
+                  <span className="block font-bold text-slate-800 dark:text-slate-200">Enable Basic Proctoring Check</span>
+                  <span className="block text-[11px] text-slate-400 dark:text-slate-500 font-normal mt-0.5 leading-snug">Require camera and microphone permission validation before student can start the test.</span>
                 </div>
               </label>
             </div>
@@ -886,54 +899,51 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
         {/* Error banner */}
         {dateError && (
-          <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400">
-            <span className="w-4 h-4 flex-shrink-0 mt-0.5 rounded-full border-2 border-current flex items-center justify-center text-[10px] font-bold">!</span>
-            <p className="text-sm font-medium">{dateError}</p>
+          <div className="flex items-start gap-3 px-4 py-3.5 rounded-xl bg-red-550/8 dark:bg-red-950/20 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-450 shadow-xs">
+            <span className="w-5 h-5 rounded-full border-2 border-current flex items-center justify-center text-xs font-bold mt-0.5 shrink-0">!</span>
+            <p className="text-sm font-semibold leading-relaxed">{dateError}</p>
           </div>
         )}
 
-        {/* CTA */}
-        <div className="flex justify-end mt-6 border-t border-slate-200 dark:border-slate-700/60 pt-6 pb-20">
-          
-          <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={handleSetup}
-            disabled={!assignmentName.trim() || !!dateError}
-            className={`flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
-              ${!assignmentName.trim() || !!dateError
-                ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-              }`}
-          >
-            Create Manually <ChevronRight className="w-4 h-4 ml-1.5" />
-          </button>
-          
-          <button
-            type="button"
-            onClick={handleGenerateWithAI}
-            disabled={isGenerating || !assignmentName.trim() || !!dateError}
-            className={`flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
-              ${isGenerating || !assignmentName.trim() || !!dateError
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-purple-500/25 hover:shadow-purple-500/40 hover:-translate-y-px'
-              }`}
-          >
-            {isGenerating ? (
-              <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</>
-            ) : (
-              <><Sparkles className="mr-2 h-4 w-4" /> Generate with AI</>
-            )}
-          </button>
-        </div>
-
-        {isGenerating && (
-          <div className="flex justify-end">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+        {/* CTA Button Bar */}
+        <div className="flex flex-col sm:flex-row justify-end items-center gap-3.5 mt-6 border-t border-slate-200/60 dark:border-slate-700/60 pt-6 pb-12">
+          {isGenerating && (
+            <p className="text-xs text-purple-600 dark:text-purple-400 font-bold animate-pulse text-right">
               🤖 AI is generating {numQuestions} {difficultyLevel.toLowerCase()} level questions...
             </p>
+          )}
+
+          <div className="flex gap-3 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleSetup}
+              disabled={!assignmentName.trim() || !!dateError}
+              className={`flex-1 sm:flex-none flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-250 shadow-sm
+                ${!assignmentName.trim() || !!dateError
+                  ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-550 cursor-not-allowed'
+                  : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-350 dark:hover:border-slate-600'
+                }`}
+            >
+              Create Manually <ChevronRight className="w-4.5 h-4.5 ml-2" />
+            </button>
+            
+            <button
+              type="button"
+              onClick={handleGenerateWithAI}
+              disabled={isGenerating || !assignmentName.trim() || !!dateError}
+              className={`flex-1 sm:flex-none flex items-center justify-center h-11 px-6 rounded-xl text-sm font-bold transition-all duration-250 shadow-sm
+                ${isGenerating || !assignmentName.trim() || !!dateError
+                  ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-purple-500/25 hover:shadow-purple-500/40 hover:-translate-y-px'
+                }`}
+            >
+              {isGenerating ? (
+                <><Loader2 className="mr-2 h-4.5 w-4.5 animate-spin" /> Generating...</>
+              ) : (
+                <><Sparkles className="mr-2 h-4.5 w-4.5" /> Generate with AI</>
+              )}
+            </button>
           </div>
-        )}
         </div>
 
         <AssessmentTemplateSelector
@@ -960,7 +970,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
           </p>
           <button
             onClick={() => setStep('setup')}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all duration-200"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-350 hover:border-slate-350 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all duration-200"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Setup
@@ -974,118 +984,144 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100
 
   return (
-    <div className="w-full space-y-5 pb-6">
-
+    <div className="w-full space-y-6 pb-12 animate-in fade-in duration-300">
       {/* Back to setup */}
       <button
         type="button"
         onClick={() => setStep('setup')}
-        className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 dark:text-slate-500 hover:text-purple-600 dark:hover:text-purple-400 transition-colors uppercase tracking-wider"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
+        <ArrowLeft className="w-4 h-4" />
         Back to Setup
       </button>
 
       {/* Progress header */}
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-black text-slate-900 dark:text-white">{assignmentName}</h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-              Question {currentQuestionIndex + 1} of {questions.length}
-              <span className="ml-2 text-[#9333ea] font-bold">{difficultyLevel}</span>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{assignmentName}</h2>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-bold mt-1 uppercase tracking-wider flex items-center gap-2">
+              <span>Question {currentQuestionIndex + 1} of {questions.length}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
+              <span className="text-purple-600 dark:text-purple-455">{difficultyLevel} Level</span>
             </p>
           </div>
-          <span className="text-2xl font-black text-[#9333ea]">{Math.round(progress)}%</span>
+          <span className="text-3xl font-black text-purple-650 tracking-tight">{Math.round(progress)}%</span>
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
-          <div className="h-full bg-[#9333ea] rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="w-full h-2 bg-slate-100 dark:bg-slate-750 rounded-full overflow-hidden mb-5">
+          <div className="h-full bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
         </div>
 
-        {/* Dot nav */}
+        {/* Dot navigation */}
         <div className="flex items-center gap-2 flex-wrap">
-          {questions.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrentQuestionIndex(i)}
-              title={`Question ${i + 1}`}
-              className={`rounded-full transition-all duration-200 ${
-                i === currentQuestionIndex
-                  ? 'w-7 h-2.5 bg-[#9333ea]'
-                  : i < currentQuestionIndex
-                  ? 'w-2.5 h-2.5 bg-emerald-500 dark:bg-emerald-400'
-                  : 'w-2.5 h-2.5 bg-slate-200 dark:bg-slate-600'
-              }`}
-            />
-          ))}
+          {questions.map((q, i) => {
+            const isCurrent = i === currentQuestionIndex;
+            const isCompleted = q.question.trim() && Object.values(q.options).slice(0, 2).every(opt => opt.trim());
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  if (validateCurrentQuestion()) {
+                    setCurrentQuestionIndex(i);
+                  }
+                }}
+                title={`Question ${i + 1}`}
+                className={`h-7 min-w-7 px-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center border ${
+                  isCurrent
+                    ? 'bg-purple-600 border-purple-600 text-white shadow-sm shadow-purple-600/20'
+                    : isCompleted
+                    ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-250 dark:border-emerald-900/60 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 hover:border-slate-350 dark:hover:border-slate-600'
+                }`}
+              >
+                {i + 1}
+              </button>
+            )
+          })}
         </div>
       </div>
 
       {/* ── Question panel ── */}
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-            <span className="text-[#9333ea]"><List className="w-4 h-4" /></span>
+      <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+            <span className="text-purple-600"><List className="w-5 h-5" /></span>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Question {currentQuestionIndex + 1}</h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Fill in the question and options</p>
+            <h3 className="text-base font-bold text-slate-800 dark:text-white">Question Details</h3>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Input question prompt and define multiple choices</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* Question Text */}
           <div>
-            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-              <span className="text-[#9333ea]"><FileText className="w-3 h-3" /></span> Question Text <span className="text-red-400">*</span>
+            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2.5">
+              <FileText className="w-3.5 h-3.5 text-purple-500" /> Question Text <span className="text-red-400">*</span>
             </label>
             <textarea
               value={currentQuestion.question}
               onChange={(e) => updateQuestion('question', e.target.value)}
               placeholder="Enter the aptitude question here..."
               rows={4}
-              className="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium outline-none resize-y min-h-[100px] transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]"
+              className="w-full px-4 py-3 rounded-xl text-sm font-medium outline-none resize-y min-h-[100px] transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-650/20 focus:border-purple-600 shadow-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
-            {Object.entries(currentQuestion.options).map(([key, val]) => (
-              <div key={key}>
-                <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-                  Option {key} {['A','B'].includes(key) && <span className="text-red-400">*</span>}
-                </label>
-                <textarea
-                  value={val}
-                  onChange={(e) => updateOption(key as any, e.target.value)}
-                  placeholder={`Option ${key} text...`}
-                  rows={2}
-                  className="w-full py-2.5 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] resize-y min-h-[56px]"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2">
-            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">
-              <span className="text-[#9333ea]"><CheckCircle2 className="w-3 h-3" /></span> Correct Answer <span className="text-red-400">*</span>
+          <div>
+            <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-3.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-purple-500" /> Options &amp; Correct Answer Selection <span className="text-red-400">*</span>
             </label>
-            <Select
-              value={currentQuestion.correctAnswer}
-              onValueChange={(val) => updateQuestion('correctAnswer', val)}
-            >
-              <SelectTrigger className="w-full md:w-1/2 h-10 rounded-xl text-sm font-medium bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea] transition-all duration-200">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {['A', 'B', 'C', 'D'].map(opt => (
-                    <SelectItem key={opt} value={opt}>Option {opt}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            
+            <p className="text-xs text-slate-450 dark:text-slate-500 mb-4 ml-0.5 font-medium leading-relaxed">
+              Fill in each option. Click the option letter badge (e.g., <span className="font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/25 px-1.5 py-0.5 rounded">Option A</span>) to set it as the correct answer. The selected correct option is highlighted in green.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {Object.entries(currentQuestion.options).map(([key, val]) => {
+                const isCorrect = currentQuestion.correctAnswer === key;
+                return (
+                  <div
+                    key={key}
+                    className={`relative flex flex-col p-4 rounded-xl border-2 transition-all duration-250 ${
+                      isCorrect
+                        ? 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-sm'
+                        : 'border-slate-200/80 dark:border-slate-700/60 bg-slate-50/30 dark:bg-slate-900/10'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2.5">
+                      <button
+                        type="button"
+                        onClick={() => updateQuestion('correctAnswer', key)}
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all duration-200 select-none ${
+                          isCorrect
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-350 hover:bg-slate-50 hover:border-slate-300 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <span>Option {key}</span>
+                        {isCorrect && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+                      </button>
+                      
+                      <span className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                        {['A','B'].includes(key) ? 'Required *' : 'Optional'}
+                      </span>
+                    </div>
+
+                    <textarea
+                      value={val}
+                      onChange={(e) => updateOption(key as any, e.target.value)}
+                      placeholder={`Enter text for option ${key}...`}
+                      rows={2}
+                      className="w-full py-2.5 px-3.5 rounded-xl text-sm font-medium outline-none transition-all duration-200 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-650/25 focus:border-purple-600 resize-y min-h-[56px] shadow-xs"
+                    />
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -1096,27 +1132,27 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
           type="button"
           onClick={handlePrevious}
           disabled={currentQuestionIndex === 0}
-          className={`flex items-center gap-1.5 h-10 px-5 rounded-xl text-sm font-semibold border transition-all duration-200
+          className={`flex items-center gap-1.5 h-11 px-5 rounded-xl text-sm font-bold border transition-all duration-200 shadow-xs
             ${currentQuestionIndex === 0
-              ? 'border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-600 cursor-not-allowed'
-              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800'
+              ? 'border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-650 cursor-not-allowed bg-slate-50/50 dark:bg-slate-850'
+              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-350 bg-white dark:bg-slate-800'
             }`}
         >
-          <ChevronLeft className="w-4 h-4" /> Previous
+          <ChevronLeft className="w-4.5 h-4.5" /> Previous
         </button>
 
         {currentQuestionIndex < questions.length - 1 ? (
           <button
             type="button"
             onClick={handleNext}
-            className="flex items-center gap-1.5 h-10 px-6 rounded-xl text-sm font-bold bg-[#9333ea] hover:bg-[#7e22ce] text-white shadow-sm shadow-[#9333ea]/25 hover:shadow-[#9333ea]/40 hover:-translate-y-px transition-all duration-200"
+            className="flex items-center gap-1.5 h-11 px-6 rounded-xl text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-sm shadow-purple-600/25 hover:-translate-y-px transition-all duration-200"
           >
-            Next Question <ChevronRight className="w-4 h-4" />
+            Next Question <ChevronRight className="w-4.5 h-4.5" />
           </button>
         ) : (
           <div className="flex flex-col items-end">
             {dateError && (
-              <div className="text-red-500 text-xs font-bold mb-2 uppercase tracking-wide">
+              <div className="text-red-500 text-xs font-bold mb-2.5 uppercase tracking-wider">
                 {dateError}
               </div>
             )}
@@ -1124,16 +1160,16 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || !!dateError}
-              className={`flex items-center gap-2 h-10 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
+              className={`flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm
                 ${isSubmitting || !!dateError
                   ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed'
                   : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:-translate-y-px'
                 }`}
             >
               {isSubmitting ? (
-                <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creating…</>
+                <><Loader2 className="w-4.5 h-4.5 animate-spin" /> Creating…</>
               ) : (
-                <><CheckCircle2 className="w-4 h-4" /> Submit Assignment</>
+                <><CheckCircle2 className="w-4.5 h-4.5" /> Submit Assignment</>
               )}
             </button>
           </div>
@@ -1143,8 +1179,8 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       {/* Modals & Overlays */}
       {isSubmitting && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-16 h-16 border-4 border-[#9333ea] border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300 animate-pulse">
+          <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+          <p className="mt-4 text-sm font-bold text-slate-700 dark:text-slate-200 animate-pulse">
             Creating Assessment...
           </p>
         </div>
@@ -1152,8 +1188,8 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
       {isFetchingTemplate && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300 animate-pulse">
+          <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+          <p className="mt-4 text-sm font-bold text-slate-700 dark:text-slate-200 animate-pulse">
             Loading Template...
           </p>
         </div>
