@@ -612,6 +612,7 @@ export default function CompanyJobApplications() {
     all: apps.length, 
     applied: 0, 
     shortlisted: 0, 
+    interview_scheduled: 0,
     selected: 0, 
     rejected: 0,
     offer_released: 0,
@@ -651,16 +652,14 @@ export default function CompanyJobApplications() {
           <h2 className="text-2xl font-bold text-gray-900">Job Applications</h2>
           <p className="text-gray-500 text-sm mt-0.5">All applicants across your job postings</p>
         </div>
-        <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg">
-          {apps.length} total
-        </span>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {([
           { key: "applied", label: "Applied", iconBg: "bg-gray-100", icon: Send, color: "text-gray-600" },
           { key: "shortlisted", label: "Shortlisted", iconBg: "bg-amber-100", icon: Star, color: "text-amber-600" },
+          { key: "interview_scheduled", label: "Interviews Scheduled", iconBg: "bg-purple-100", icon: Calendar, color: "text-purple-600" },
           { key: "selected", label: "Selected", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
           { key: "rejected", label: "Rejected", iconBg: "bg-red-100", icon: XCircle, color: "text-red-500" },
           { key: "offer_released", label: "Offers Released", iconBg: "bg-blue-100", icon: Mail, color: "text-blue-600" },
