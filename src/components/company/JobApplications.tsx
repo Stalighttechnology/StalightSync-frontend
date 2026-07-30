@@ -252,9 +252,9 @@ function JobFilterDropdown({ jobs, value, onChange, alignRight }: { jobs: Job[],
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
-        <span className="truncate mr-2 font-medium">
+        <span className="truncate mr-1.5 font-medium">
           {value === "all" ? "All Jobs" : selectedJob?.title || "Unknown Job"}
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -343,9 +343,9 @@ function OrganizationFilterDropdown({ organizations, value, onChange, alignRight
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
+        className="h-10 w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-left"
       >
-        <span className="truncate mr-2 font-medium">
+        <span className="truncate mr-1.5 font-medium">
           {value === "all" ? "All Organizations" : value}
         </span>
         <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -655,7 +655,7 @@ export default function CompanyJobApplications() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="flex flex-wrap gap-4 justify-center w-full">
         {([
           { key: "applied", label: "Applied", iconBg: "bg-gray-100", icon: Send, color: "text-gray-600" },
           { key: "shortlisted", label: "Shortlisted", iconBg: "bg-amber-100", icon: Star, color: "text-amber-600" },
@@ -669,19 +669,17 @@ export default function CompanyJobApplications() {
         ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
           <div
             key={key}
-            className={`bg-white rounded-xl border-2 transition-all duration-300 ease-in-out cursor-pointer p-4 sm:p-5 hover:shadow-xl hover:-translate-y-1 ${statusFilter === key ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200"
+            className={`bg-white rounded-xl border border-gray-200 transition-all duration-300 ease-in-out cursor-pointer p-4 hover:shadow-md hover:border-violet-300 hover:-translate-y-0.5 flex flex-col items-center justify-between text-center h-32 w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] min-w-[160px] flex-grow-0 flex-shrink-0 ${statusFilter === key ? "border-violet-500 ring-2 ring-violet-100 shadow-sm" : "shadow-sm"
               }`}
             onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
           >
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className={`p-3 ${iconBg} rounded-xl shrink-0`}>
-                <Icon className={`w-5 h-5 ${color}`} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs sm:text-sm text-gray-500 font-medium truncate">{label}</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900">{counts[key]}</p>
-              </div>
+            <div className={`p-2 ${iconBg} rounded-lg flex items-center justify-center shrink-0`}>
+              <Icon className={`w-4 h-4 ${color}`} />
             </div>
+            <div className="w-full min-w-0 py-1 shrink-0">
+              <p className="text-[11px] sm:text-xs text-gray-500 font-semibold tracking-tight truncate w-full leading-normal">{label}</p>
+            </div>
+            <p className="text-lg sm:text-xl font-bold text-gray-900 shrink-0 leading-none">{counts[key]}</p>
           </div>
         ))}
       </div>
@@ -697,10 +695,9 @@ export default function CompanyJobApplications() {
             className="pl-10 h-10 w-full bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
           />
         </div>
-        
         <div className="w-full">
           <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
-            <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
+            <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -738,7 +735,7 @@ export default function CompanyJobApplications() {
         <div className="w-full flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
-              <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
+              <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
                 <SelectValue placeholder="Sort By" />
               </SelectTrigger>
               <SelectContent>
@@ -805,9 +802,9 @@ export default function CompanyJobApplications() {
                     key={app.id}
                     className="px-5 py-4 hover:bg-gray-50 transition-colors duration-150"
                   >
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       {/* Left */}
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
                         {nested?.profile_picture_url ? (
                           <img src={nested.profile_picture_url} alt={studentName} className="w-9 h-9 rounded-xl object-cover flex-shrink-0 shadow-sm border border-gray-100" />
                         ) : (
@@ -817,20 +814,21 @@ export default function CompanyJobApplications() {
                             </span>
                           </div>
                         )}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
                           <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                            <Building2 className="w-3 h-3" />{organizationName}
+                            <Building2 className="w-3 h-3 text-gray-400" />
+                            <span className="truncate">{organizationName}</span>
                           </p>
                           <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                            <Calendar className="w-3 h-3" /> Applied on {new Date(app.applied_at || 0).toLocaleDateString()}
+                            <Calendar className="w-3 h-3 text-gray-400" /> Applied on {new Date(app.applied_at || 0).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
 
                       {/* Right */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <div className="flex flex-col items-end gap-0.5 mr-2">
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
+                        <div className="flex flex-col items-start sm:items-end gap-0.5 sm:mr-2">
                           <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
                         </div>
 
