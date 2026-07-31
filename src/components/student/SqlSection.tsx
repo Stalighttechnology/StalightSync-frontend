@@ -6,7 +6,7 @@ import { sqlSections } from '@/lib/sql-data'
 import { executeQuery } from '@/lib/sql-engine'
 import { datasets } from '@/lib/sql-datasets'
 import { authenticatedFetch, createProblemSubmission, fetchProblemSubmissions, findLatestProblemSubmission, getProblemSubmissionKey } from '@/lib/api'
-import { Check } from 'lucide-react'
+import { Check, ArrowRight } from 'lucide-react'
 const tableSchemas: Record<string, Record<string, string>> = {
   customers: {
     customer_id: 'INT',
@@ -1023,36 +1023,36 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
             onClick={() => setShowSuccessPopup(false)}
           />
 
-          <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-w-[320px] w-full p-6 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+          <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-w-[340px] w-full p-8 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
             
             {/* Floating Cute Checkmark Icon */}
-            <div className="mb-4 relative">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+            <div className="mb-4.5 relative">
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 ${
                 showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
-              } bg-[#f5f3ff] dark:bg-purple-950/40 border-2 border-[#e9d5ff] dark:border-purple-800/80`}>
-                <Check className="w-5 h-5 text-[#7c3aed] dark:text-[#a855f7] font-black" strokeWidth={3.5} />
+              } bg-purple-50 dark:bg-purple-950/40 border-2 border-purple-100 dark:border-purple-800/80`}>
+                <Check className="w-6 h-6 text-[#9333ea] dark:text-purple-400 font-black" strokeWidth={3.5} />
               </div>
               {/* Subtle surrounding decorative ring */}
-              <div className="absolute -inset-1 border border-purple-400/20 rounded-full animate-ping pointer-events-none" />
+              <div className="absolute -inset-1 border border-purple-400/20 rounded-2xl animate-ping pointer-events-none" />
             </div>
 
             {/* Content Section */}
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">SQL Query Solved!</h3>
+            <h3 className="text-base font-black text-slate-900 dark:text-white mb-2 tracking-tight">SQL Query Solved!</h3>
             
             {/* Subtle Status Pill */}
-            <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 text-[10px] font-bold mb-3">
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/30 text-[10px] font-bold mb-3.5">
               Query Executed Successfully
             </div>
 
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4 px-1">
+            <p className="text-xs text-slate-500 dark:text-slate-405 leading-relaxed mb-5.5 px-1 font-medium">
               Your SQL query has been saved and marked as completed. Great job on mastering SQL!
             </p>
 
             {/* Action Button Container */}
-            <div className="w-full space-y-2">
+            <div className="w-full space-y-2.5">
               <button
                 onClick={() => setShowSuccessPopup(false)}
-                className="w-full h-9 bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs rounded-xl hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                className="w-full h-10 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 Continue
               </button>
@@ -1067,14 +1067,14 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
                       setShowSuccessPopup(false)
                       navigate(`/learn-practice/sql/${sectionId}?problem=${next.id}`)
                     }}
-                    className="flex items-center justify-center w-full h-9 bg-white dark:bg-slate-800 text-[#7c3aed] dark:text-purple-400 font-bold text-xs rounded-xl border border-[#e9d5ff] dark:border-slate-700 hover:bg-[#f5f3ff] dark:hover:bg-slate-700/50 transition-all duration-200 cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-purple-400 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-purple-950/20 transition-all duration-200 cursor-pointer"
                   >
-                    Next Question →
+                    Next Question <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )
               })()}
 
-              <p className="text-[9px] text-slate-400 dark:text-slate-500 font-medium pt-1">
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold pt-1">
                 You can run and submit again if you want to improve your solution
               </p>
             </div>
