@@ -842,23 +842,74 @@ export default function AdminJobsDashboard() {
         </div>
 
         {/* Global Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   bg: "bg-purple-50 dark:bg-purple-950/20",  color: "text-purple-650 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30"  },
-            { label: "Applications",   value: computedStats.totalApplications, icon: Users,       bg: "bg-amber-50 dark:bg-amber-950/20",     color: "text-amber-600 dark:text-amber-400",  border: "border-amber-100/50 dark:border-amber-900/30"  },
-            { label: "Active Jobs",    value: computedStats.activeJobs,        icon: CheckCircle2,bg: "bg-emerald-50 dark:bg-emerald-950/20",   color: "text-emerald-650 dark:text-emerald-400", border: "border-emerald-100/50 dark:border-emerald-900/30"},
-            { label: "Shortlisted",    value: computedStats.shortlisted,       icon: Star,        bg: "bg-purple-50 dark:bg-purple-950/20",    color: "text-purple-600 dark:text-purple-400", border: "border-purple-100/50 dark:border-purple-900/30" },
-          ].map(({ label, value, icon: Icon, bg, color, border }) => (
-            <Card key={label} className="border border-zinc-200/50 dark:border-zinc-800/50 shadow-xs rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/90 hover:shadow-md hover:border-purple-300/60 dark:hover:border-purple-900/50 hover:-translate-y-0.5 transition-all duration-300">
-              <CardContent className="p-4 sm:p-5 flex flex-row items-center gap-3.5">
-                <div className={`p-3 ${bg} ${border} border rounded-xl`}><Icon className={`w-5 h-5 ${color}`} /></div>
-                <div>
-                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-555 uppercase tracking-widest leading-none">{label}</p>
-                  <p className="text-2xl sm:text-3xl font-black text-zinc-855 dark:text-zinc-100 mt-1.5 leading-none">{value}</p>
+            { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   theme: "purple" as const, subtext: "Listed opportunities" },
+            { label: "Applications",   value: computedStats.totalApplications, icon: Users,       theme: "blue" as const,   subtext: "Total submissions" },
+            { label: "Active Jobs",    value: computedStats.activeJobs,        icon: CheckCircle2,theme: "emerald" as const,subtext: "Live openings" },
+            { label: "Shortlisted",    value: computedStats.shortlisted,       icon: Star,        theme: "orange" as const, subtext: "Selected candidates" },
+          ].map(({ label, value, icon: Icon, theme, subtext }) => {
+            const themeClasses = {
+              blue: {
+                bg: "bg-blue-50/40 dark:bg-blue-950/10",
+                border: "border-blue-100 dark:border-blue-900/30",
+                text: "text-blue-600 dark:text-blue-400",
+                iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+                iconColor: "text-blue-600 dark:text-blue-400"
+              },
+              orange: {
+                bg: "bg-orange-50/40 dark:bg-orange-950/10",
+                border: "border-orange-100 dark:border-orange-900/30",
+                text: "text-orange-600 dark:text-orange-400",
+                iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+                iconColor: "text-orange-600 dark:text-orange-400"
+              },
+              emerald: {
+                bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+                border: "border-emerald-100 dark:border-emerald-900/30",
+                text: "text-emerald-600 dark:text-emerald-400",
+                iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+                iconColor: "text-emerald-600 dark:text-emerald-400"
+              },
+              purple: {
+                bg: "bg-purple-50/40 dark:bg-purple-950/10",
+                border: "border-purple-100 dark:border-purple-900/30",
+                text: "text-purple-600 dark:text-purple-400",
+                iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+                iconColor: "text-purple-600 dark:text-purple-400"
+              }
+            };
+            const cfg = themeClasses[theme] || themeClasses.blue;
+            return (
+              <div
+                key={label}
+                className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
+                  shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+              >
+                <div className="p-5 pl-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        {label}
+                      </p>
+                      <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                        {value}
+                      </div>
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                        {subtext}
+                      </p>
+                    </div>
+
+                    <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                      <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                        <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            );
+          })}
         </div>
 
         {/* Filters Panel */}

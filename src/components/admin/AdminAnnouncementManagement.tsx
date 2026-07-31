@@ -44,6 +44,7 @@ interface Announcement {
   target_roles: string[];
   created_at: string;
   is_read?: boolean;
+  priority?: string;
 }
 
 const AnnouncementSkeleton = () => (
@@ -515,301 +516,316 @@ const AdminAnnouncementManagement = () => {
         </div>
         
         {/* Sent Announcements Content */}
-        <TabsContent value="sent" className="focus-visible:outline-none">
-          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-4 sm:p-8 min-h-[380px] flex flex-col justify-center">
-            {loading ? (
+        <TabsContent value="sent" className="focus-visible:outline-none space-y-4">
+          {loading ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl p-6 shadow-xs">
               <AnnouncementSkeleton />
-            ) : announcements.length === 0 ? (
-              <div className="py-8 text-center flex flex-col items-center justify-center gap-4">
-                <div className="w-20 h-20 rounded-3xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
-                  <Megaphone className="w-9 h-9" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-lg text-foreground">No announcements created</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm">
-                    You haven't created any announcements yet. Click the button above to create your first announcement!
-                  </p>
-                </div>
+            </div>
+          ) : announcements.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl py-16 text-center flex flex-col items-center justify-center gap-4 shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/20 flex items-center justify-center text-purple-600">
+                <Megaphone className="w-7 h-7" />
               </div>
-            ) : (
-              <div className="space-y-5 bg-white p-4 sm:p-6 rounded-2xl border border-border/40">
-                  {announcements.map((a) => {
-                    const isExpanded = !!expandedIds[a.id];
-                    const shouldTruncate = a.message.length > 220;
-                    const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
+              <div className="space-y-1">
+                <h3 className="font-bold text-slate-800 dark:text-white text-base">No announcements created</h3>
+                <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs">
+                  You haven't created any announcements yet. Click the button above to create your first announcement!
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {announcements.map((a) => {
+                const isExpanded = !!expandedIds[a.id];
+                const shouldTruncate = a.message.length > 220;
+                const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
+                
+                // Priority color setup
+                const priority = (a.priority || 'normal').toLowerCase();
+                const priorityStyles = priority === 'urgent'
+                  ? 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-950/20 dark:text-rose-450 dark:border-rose-900/30'
+                  : priority === 'high'
+                  ? 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/20 dark:text-amber-450 dark:border-amber-900/30'
+                  : 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-450 dark:border-emerald-900/30';
+
+                return (
+                  <div 
+                    key={a.id} 
+                    className="p-5 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl flex gap-4 bg-white dark:bg-slate-900/60 shadow-xs hover:shadow-md hover:border-purple-250 transition-all duration-300 relative group"
+                  >
+                    {/* Megaphone indicator badge */}
+                    <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/20 border border-purple-100/30 flex items-center justify-center text-purple-600 shrink-0 self-start">
+                      <Megaphone className="w-4.5 h-4.5" />
+                    </div>
                     
-                    return (
-                      <div 
-                        key={a.id} 
-                        className="p-4 sm:p-5 border border-border/80 rounded-2xl flex gap-4 bg-card hover:border-primary/30 hover:shadow-sm transition-all duration-300 relative group"
-                      >
-                        {/* Megaphone indicator badge */}
-                        <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary shrink-0 self-start">
-                          <Megaphone className="w-4.5 h-4.5" />
+                    <div className="flex-1 space-y-3 min-w-0">
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-bold text-base text-slate-800 dark:text-white tracking-tight">{a.title}</h3>
+                            <span className={`px-2 py-0.5 border text-[10px] font-bold rounded-md uppercase tracking-wider ${priorityStyles}`}>
+                              {priority}
+                            </span>
+                          </div>
                         </div>
-                        
-                        <div className="flex-1 space-y-3 min-w-0">
-                          <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
-                            <h3 className="font-bold text-base text-foreground tracking-tight pr-6">{a.title}</h3>
-                            <div className="flex items-center gap-3 shrink-0 sm:self-center">
-                              <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold bg-muted/50 px-2.5 py-1 rounded-lg">
-                                <Clock className="w-3.5 h-3.5" />
-                                <span>{new Date(a.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                              </div>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={() => handleDelete(a.id)} 
-                                className="text-destructive/80 hover:text-destructive hover:bg-destructive/10 rounded-xl h-8 w-8 transition-colors shrink-0"
-                                title="Delete Announcement"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
+                        <div className="flex items-center gap-3 shrink-0 sm:self-center">
+                          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 text-xs font-semibold bg-slate-50 dark:bg-slate-800/50 px-2.5 py-1 rounded-lg border border-slate-100 dark:border-slate-800/40">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>{new Date(a.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
                           </div>
-                          
-                          {/* Announcement Message Content */}
-                          <div className="space-y-2">
-                            <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap break-words pr-2">
-                              {displayMessage}
-                            </p>
-                            {shouldTruncate && (
-                              <button 
-                                onClick={() => toggleExpand(a.id)}
-                                className="text-xs text-primary hover:underline font-bold bg-transparent border-none p-0 cursor-pointer flex items-center gap-1"
-                              >
-                                {isExpanded ? "Show Less" : "Read Full Announcement"}
-                              </button>
-                            )}
-                          </div>
-                          
-                          {/* Target Audience Badges */}
-                          {/* Desktop view */}
-                          <div className="hidden sm:flex items-center gap-2 flex-wrap pt-2">
-                            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
-                              <UserCheck className="w-3 h-3 text-muted-foreground/60" /> Audience:
-                            </span>
-                            {a.target_roles.map((r) => (
-                              <span key={r} className="px-2.5 py-0.5 bg-muted border border-border/60 text-foreground/80 text-[11px] font-semibold rounded-full capitalize">
-                                {r === 'hod' ? 'HOD' : (r === 'coe' ? 'COE' : (r === 'batch_admin' ? 'Batch Admin' : r.replace("_", " ")))}
-                              </span>
-                            ))}
-                          </div>
-                          
-                          {/* Mobile view */}
-                          <div className="flex sm:hidden items-center gap-2 pt-1.5">
-                            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
-                              <UserCheck className="w-3 h-3 text-muted-foreground/60" /> Audience:
-                            </span>
-                            <span className="px-2 py-0.5 bg-muted border border-border/60 text-foreground/80 text-[11px] font-semibold rounded-full capitalize">
-                              {a.target_roles.length} {a.target_roles.length === 1 ? 'Role' : 'Roles'}
-                            </span>
-                          </div>
-                          
-                          {/* Sent Tab Action Row */}
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2 border-t border-border/20">
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => openAnnouncementDetails(a)} 
-                                className="h-8 px-3 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg flex items-center justify-center gap-1 border border-border/40 transition-colors w-full sm:w-auto"
-                              >
-                                <Eye className="w-3.5 h-3.5" />
-                                View Details & Scope
-                              </Button>
-                            </div>
-                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={() => handleDelete(a.id)} 
+                            className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/25 rounded-xl h-8 w-8 transition-colors shrink-0"
+                            title="Delete Announcement"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
                       </div>
-                    );
-                  })}
-                  
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="flex justify-between items-center mt-6 pt-5 border-t border-border/60">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        disabled={currentPage === 1}
-                        onClick={() => {
-                          setAnnouncements([]);
-                          setLoading(true);
-                          setCurrentPage(p => Math.max(1, p - 1));
-                        }}
-                        className="font-medium"
-                      >
-                        Previous
-                      </Button>
-                      <span className="text-xs text-muted-foreground font-semibold">
-                        Page {currentPage} of {totalPages}
-                      </span>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        disabled={currentPage === totalPages}
-                        onClick={() => {
-                          setAnnouncements([]);
-                          setLoading(true);
-                          setCurrentPage(p => Math.min(totalPages, p + 1));
-                        }}
-                        className="font-medium"
-                      >
-                        Next
-                      </Button>
+                      
+                      {/* Announcement Message Content */}
+                      <div className="space-y-2">
+                        <p className="text-slate-650 dark:text-slate-350 text-sm leading-relaxed whitespace-pre-wrap break-words pr-2">
+                          {displayMessage}
+                        </p>
+                        {shouldTruncate && (
+                          <button 
+                            onClick={() => toggleExpand(a.id)}
+                            className="text-xs text-purple-600 hover:text-purple-700 hover:underline font-bold bg-transparent border-none p-0 cursor-pointer flex items-center gap-1"
+                          >
+                            {isExpanded ? "Show Less" : "Read Full Announcement"}
+                          </button>
+                        )}
+                      </div>
+                      
+                      {/* Target Audience Badges */}
+                      <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100/50 dark:border-slate-800/30">
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                          <UserCheck className="w-3 h-3 text-slate-450" /> Audience:
+                        </span>
+                        {a.target_roles.map((r) => (
+                          <span key={r} className="px-2.5 py-0.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800/50 text-slate-600 dark:text-slate-300 text-[11px] font-semibold rounded-full capitalize">
+                            {r === 'hod' ? 'HOD' : (r === 'coe' ? 'COE' : (r === 'batch_admin' ? 'Batch Admin' : r.replace("_", " ")))}
+                          </span>
+                        ))}
+                      </div>
+                      
+                      {/* Sent Tab Action Row */}
+                      <div className="flex items-center justify-start gap-2 pt-2 border-t border-slate-100/50 dark:border-slate-800/30">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => openAnnouncementDetails(a)} 
+                          className="h-8 px-3 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg flex items-center justify-center gap-1 border border-slate-200/60 transition-colors w-full sm:w-auto"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          View Details & Scope
+                        </Button>
+                      </div>
                     </div>
-                  )}
+                  </div>
+                );
+              })}
+              
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex justify-between items-center mt-6 pt-5 border-t border-slate-200/60 dark:border-slate-850">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setAnnouncements([]);
+                      setLoading(true);
+                      setCurrentPage(p => Math.max(1, p - 1));
+                    }}
+                    className="font-medium rounded-xl h-9"
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={currentPage === totalPages}
+                    onClick={() => {
+                      setAnnouncements([]);
+                      setLoading(true);
+                      setCurrentPage(p => Math.min(totalPages, p + 1));
+                    }}
+                    className="font-medium rounded-xl h-9"
+                  >
+                    Next
+                  </Button>
                 </div>
               )}
             </div>
+          )}
         </TabsContent>
         
         {/* Received Announcements Content */}
-        <TabsContent value="received" className="focus-visible:outline-none">
-          <div className="border border-border/60 bg-[#fafafb] shadow-sm rounded-3xl p-4 sm:p-8 min-h-[380px] flex flex-col justify-center">
-            {loading ? (
-              <GridAnnouncementSkeleton />
-            ) : announcements.length === 0 ? (
-              <div className="py-8 text-center flex flex-col items-center justify-center gap-4">
-                <div className="w-20 h-20 rounded-3xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
-                  <Megaphone className="w-9 h-9" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-lg text-foreground">No announcements received</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm">
-                    There are no system or campus announcements directed to your account at this time.
-                  </p>
-                </div>
+        <TabsContent value="received" className="focus-visible:outline-none space-y-4">
+          {loading ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl p-6 shadow-xs">
+              <AnnouncementSkeleton />
+            </div>
+          ) : announcements.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl py-16 text-center flex flex-col items-center justify-center gap-4 shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
+                <Megaphone className="w-7 h-7" />
               </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {announcements.map((a) => {
-                    const isExpanded = !!expandedIds[a.id];
-                    const shouldTruncate = a.message.length > 220;
-                    const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
-                    
-                    return (
-                      <div 
-                        key={a.id} 
-                        className={cn(
-                          "p-5 border rounded-2xl flex flex-col justify-between transition-all duration-300 relative overflow-hidden h-full min-h-[220px]",
-                          a.is_read 
-                            ? 'border-border/80 bg-card hover:border-primary/20 hover:shadow-md' 
-                            : 'border-primary/30 bg-primary/[0.02] shadow-sm hover:border-primary/40'
-                        )}
-                      >
-                        {/* Unread Indicator Bar */}
-                        {!a.is_read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>}
-                        
-                        <div>
-                          {/* Top Info section */}
-                          <div className="flex items-start justify-between gap-2 mb-3">
-                            <div className={cn(
-                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                              a.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
-                            )}>
-                              <Megaphone className="w-4 h-4" />
-                            </div>
-                            <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] font-semibold bg-muted/50 px-2 py-0.5 rounded-md">
-                              <Clock className="w-3.5 h-3.5" />
-                              <span>{new Date(a.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                            </div>
-                          </div>
+              <div className="space-y-1">
+                <h3 className="font-bold text-slate-800 dark:text-white text-base">No announcements received</h3>
+                <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs">
+                  There are no system or campus announcements directed to your account at this time.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {announcements.map((a) => {
+                const isExpanded = !!expandedIds[a.id];
+                const shouldTruncate = a.message.length > 220;
+                const displayMessage = isExpanded ? a.message : (shouldTruncate ? `${a.message.slice(0, 220)}...` : a.message);
+                
+                // Priority color setup
+                const priority = (a.priority || 'normal').toLowerCase();
+                const priorityStyles = priority === 'urgent'
+                  ? 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-950/20 dark:text-rose-450 dark:border-rose-900/30'
+                  : priority === 'high'
+                  ? 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/20 dark:text-amber-450 dark:border-amber-900/30'
+                  : 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-450 dark:border-emerald-900/30';
 
-                          {/* Title section */}
-                          <div className="space-y-1 mb-2">
-                            <h3 className="font-bold text-sm text-foreground tracking-tight flex items-center gap-1.5 flex-wrap">
+                return (
+                  <div 
+                    key={a.id} 
+                    className={cn(
+                      "p-5 border rounded-2xl flex gap-4 transition-all duration-300 relative overflow-hidden bg-white dark:bg-slate-900/60 shadow-xs hover:shadow-md",
+                      a.is_read 
+                        ? 'border-slate-200/60 dark:border-slate-800/80 hover:border-purple-255' 
+                        : 'border-purple-300 bg-purple-50/10 dark:bg-purple-950/10 shadow-xs hover:border-purple-400'
+                    )}
+                  >
+                    {/* Unread Indicator Bar */}
+                    {!a.is_read && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#8b5cf6]"></div>}
+                    
+                    {/* Megaphone indicator badge */}
+                    <div className={cn(
+                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 self-start border border-purple-100/30",
+                      a.is_read ? "bg-slate-50 text-slate-400" : "bg-purple-50 text-purple-600"
+                    )}>
+                      <Megaphone className="w-4.5 h-4.5" />
+                    </div>
+                    
+                    <div className="flex-1 space-y-3 min-w-0">
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-bold text-base text-slate-800 dark:text-white tracking-tight flex items-center gap-1.5">
                               {a.title}
                               {!a.is_read && (
-                                <Badge variant="default" className="bg-primary hover:bg-primary px-1.5 py-0 text-[9px] font-extrabold rounded-full text-white tracking-wide shrink-0">
+                                <Badge className="bg-[#8b5cf6] hover:bg-[#7c3aed] px-1.5 py-0 text-[9px] font-extrabold rounded-full text-white tracking-wide shrink-0">
                                   NEW
                                 </Badge>
                               )}
                             </h3>
-                          </div>
-
-                          {/* Announcement Message Content */}
-                          <div className="text-muted-foreground text-xs leading-relaxed whitespace-pre-wrap break-words mb-4">
-                            {displayMessage}
-                            {shouldTruncate && (
-                              <button 
-                                onClick={() => toggleExpand(a.id)}
-                                className="text-[11px] text-primary hover:underline font-bold bg-transparent border-none p-0 cursor-pointer block mt-1"
-                              >
-                                {isExpanded ? "Show Less" : "Read Full"}
-                              </button>
-                            )}
+                            <span className={`px-2 py-0.5 border text-[10px] font-bold rounded-md uppercase tracking-wider ${priorityStyles}`}>
+                              {priority}
+                            </span>
                           </div>
                         </div>
-
-                        {/* Action Row */}
-                        <div className="flex items-center gap-2 pt-3 border-t border-border/15 mt-auto">
+                        <div className="flex items-center gap-3 shrink-0 sm:self-center">
+                          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 text-xs font-semibold bg-slate-50 dark:bg-slate-800/50 px-2.5 py-1 rounded-lg border border-slate-100 dark:border-slate-800/40">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>{new Date(a.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Announcement Message Content */}
+                      <div className="space-y-2">
+                        <p className="text-slate-650 dark:text-slate-350 text-sm leading-relaxed whitespace-pre-wrap break-words pr-2">
+                          {displayMessage}
+                        </p>
+                        {shouldTruncate && (
+                          <button 
+                            onClick={() => toggleExpand(a.id)}
+                            className="text-xs text-purple-600 hover:text-purple-700 hover:underline font-bold bg-transparent border-none p-0 cursor-pointer flex items-center gap-1"
+                          >
+                            {isExpanded ? "Show Less" : "Read Full Announcement"}
+                          </button>
+                        )}
+                      </div>
+                      
+                      {/* Action Row */}
+                      <div className="flex items-center gap-2 pt-2 border-t border-slate-100/50 dark:border-slate-800/30">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => openAnnouncementDetails(a)} 
+                          className="h-8 px-3 text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg flex items-center justify-center gap-1 border border-slate-200/60 transition-colors w-full sm:w-auto"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          View Details
+                        </Button>
+                        
+                        {!a.is_read && (
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            onClick={() => openAnnouncementDetails(a)} 
-                            className="h-8 px-2 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg flex items-center justify-center gap-1 border border-border/40 transition-colors flex-1"
+                            onClick={() => handleMarkAsRead(a.id)} 
+                            className="h-8 px-3 text-xs font-bold text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg flex items-center justify-center gap-1 border border-purple-200/60 transition-colors w-full sm:w-auto"
                           >
-                            <Eye className="w-3 h-3" />
-                            View Details
+                            <Check className="w-3.5 h-3.5" />
+                            Mark as read
                           </Button>
-                          
-                          {/* Display "Mark as Read" cleanly if unread */}
-                          {!a.is_read && (
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              onClick={() => handleMarkAsRead(a.id)} 
-                              className="h-8 px-2 text-xs font-bold text-primary hover:text-primary hover:bg-primary/10 rounded-lg flex items-center justify-center gap-1 border border-primary/20 hover:border-primary/30 transition-colors flex-1"
-                            >
-                              <Check className="w-3 h-3" />
-                              Mark as read
-                            </Button>
-                          )}
-                        </div>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="flex justify-between items-center mt-6 pt-5 border-t border-border/60">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      disabled={currentPage === 1} 
-                      onClick={() => {
-                        setAnnouncements([]);
-                        setLoading(true);
-                        setCurrentPage(p => Math.max(1, p - 1));
-                      }} 
-                      className="font-medium"
-                    >
-                      Previous
-                    </Button>
-                    <span className="text-xs text-muted-foreground font-semibold">
-                      Page {currentPage} of {totalPages}
-                    </span>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      disabled={currentPage === totalPages} 
-                      onClick={() => {
-                        setAnnouncements([]);
-                        setLoading(true);
-                        setCurrentPage(p => Math.min(totalPages, p + 1));
-                      }} 
-                      className="font-medium"
-                    >
-                      Next
-                    </Button>
+                    </div>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                );
+              })}
+              
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex justify-between items-center mt-6 pt-5 border-t border-slate-200/60 dark:border-slate-850">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setAnnouncements([]);
+                      setLoading(true);
+                      setCurrentPage(p => Math.max(1, p - 1));
+                    }}
+                    className="font-medium rounded-xl h-9"
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={currentPage === totalPages}
+                    onClick={() => {
+                      setAnnouncements([]);
+                      setLoading(true);
+                      setCurrentPage(p => Math.min(totalPages, p + 1));
+                    }}
+                    className="font-medium rounded-xl h-9"
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
       

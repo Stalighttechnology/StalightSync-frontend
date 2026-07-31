@@ -23,64 +23,113 @@ interface Batch {
 }
 
 /* ─────────────────────── Stat Card ─────────────────────────── */
+type CardTheme = 'blue' | 'indigo' | 'orange' | 'amber' | 'green' | 'emerald' | 'purple' | 'violet' | 'rose'
+
+const themeClasses: Record<CardTheme, { bg: string, border: string, text: string, iconBg: string, iconColor: string }> = {
+  blue: {
+    bg: "bg-blue-50/40 dark:bg-blue-950/10",
+    border: "border-blue-100 dark:border-blue-900/30",
+    text: "text-blue-600 dark:text-blue-400",
+    iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+    iconColor: "text-blue-600 dark:text-blue-400"
+  },
+  indigo: {
+    bg: "bg-indigo-50/40 dark:bg-indigo-950/10",
+    border: "border-indigo-100 dark:border-indigo-900/30",
+    text: "text-indigo-600 dark:text-indigo-400",
+    iconBg: "bg-indigo-100/60 dark:bg-indigo-900/30",
+    iconColor: "text-indigo-600 dark:text-indigo-400"
+  },
+  orange: {
+    bg: "bg-orange-50/40 dark:bg-orange-950/10",
+    border: "border-orange-100 dark:border-orange-900/30",
+    text: "text-orange-600 dark:text-orange-400",
+    iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+    iconColor: "text-orange-600 dark:text-orange-400"
+  },
+  amber: {
+    bg: "bg-amber-50/40 dark:bg-amber-950/10",
+    border: "border-amber-100 dark:border-amber-900/30",
+    text: "text-amber-600 dark:text-amber-400",
+    iconBg: "bg-amber-100/60 dark:bg-amber-900/30",
+    iconColor: "text-amber-600 dark:text-amber-400"
+  },
+  green: {
+    bg: "bg-green-50/40 dark:bg-green-950/10",
+    border: "border-green-100 dark:border-green-900/30",
+    text: "text-green-600 dark:text-green-400",
+    iconBg: "bg-green-100/60 dark:bg-green-900/30",
+    iconColor: "text-green-600 dark:text-green-400"
+  },
+  emerald: {
+    bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+    border: "border-emerald-100 dark:border-emerald-900/30",
+    text: "text-emerald-600 dark:text-emerald-400",
+    iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+    iconColor: "text-emerald-600 dark:text-emerald-400"
+  },
+  purple: {
+    bg: "bg-purple-50/40 dark:bg-purple-950/10",
+    border: "border-purple-100 dark:border-purple-900/30",
+    text: "text-purple-600 dark:text-purple-400",
+    iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+    iconColor: "text-purple-600 dark:text-purple-400"
+  },
+  violet: {
+    bg: "bg-violet-50/40 dark:bg-violet-950/10",
+    border: "border-violet-100 dark:border-violet-900/30",
+    text: "text-violet-600 dark:text-violet-400",
+    iconBg: "bg-violet-100/60 dark:bg-violet-900/30",
+    iconColor: "text-violet-600 dark:text-violet-400"
+  },
+  rose: {
+    bg: "bg-rose-50/40 dark:bg-rose-950/10",
+    border: "border-rose-100 dark:border-rose-900/30",
+    text: "text-rose-600 dark:text-rose-400",
+    iconBg: "bg-rose-100/60 dark:bg-rose-900/30",
+    iconColor: "text-rose-600 dark:text-rose-400"
+  }
+}
+
 interface StatCardProps {
   label: string
   value: React.ReactNode
   subtext: React.ReactNode
   icon: React.ReactNode
-  accentFrom: string
-  accentTo: string
-  iconBg: string
-  iconColor: string
+  theme?: CardTheme
 }
 
 const StatCard: React.FC<StatCardProps> = ({
-  label, value, subtext, icon, accentFrom, accentTo, iconBg, iconColor,
-}) => (
-  <div
-    className="relative rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80
-      shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700/80 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden group backdrop-blur-md"
-  >
-    {/* Subtle gradient accent glow on hover */}
+  label, value, subtext, icon, theme = 'blue',
+}) => {
+  const cfg = themeClasses[theme] || themeClasses.blue;
+  return (
     <div
-      className="absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 pointer-events-none"
-      style={{ background: `linear-gradient(135deg, ${accentFrom}, ${accentTo})` }}
-    />
-    
-    {/* Left accent indicator bar */}
-    <div
-      className="absolute left-0 top-0 bottom-0 w-[4px] rounded-r-lg"
-      style={{ background: `linear-gradient(180deg, ${accentFrom}, ${accentTo})` }}
-    />
-
-    <div className="p-5 pl-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">
-            {label}
-          </p>
-          <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
-            {value}
+      className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
+        shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+    >
+      <div className="p-5 pl-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              {label}
+            </p>
+            <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+              {value}
+            </div>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+              {subtext}
+            </p>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 font-semibold">
-            {subtext}
-          </p>
-        </div>
 
-        <div
-          className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center
-            group-hover:scale-105 transition-all duration-300 shadow-[0_4px_12px_rgba(0,0,0,0.01)] border border-slate-100 dark:border-slate-800"
-          style={{ 
-            background: `linear-gradient(135deg, ${accentFrom}12, ${accentTo}18)`,
-            borderColor: `${accentFrom}25`
-          }}
-        >
-          <span className="flex items-center justify-center w-4.5 h-4.5" style={{ color: iconColor }}>{icon}</span>
+          <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+            <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>{icon}</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 /* ─────────────────────── Batch Card ─────────────────────────── */
 const BatchCard: React.FC<{ batch: Batch }> = ({ batch }) => {
@@ -285,10 +334,7 @@ const AdminDashboardTab = () => {
           value={stats.totalInterviews}
           subtext="Assigned candidates"
           icon={<Users className="w-5 h-5" />}
-          accentFrom="#7c3aed"
-          accentTo="#8b5cf6"
-          iconBg="rgba(124,58,237,0.10)"
-          iconColor="#7c3aed"
+          theme="blue"
         />
 
         <StatCard
@@ -296,10 +342,7 @@ const AdminDashboardTab = () => {
           value={stats.completedInterviews}
           subtext="Submitted results"
           icon={<UserCheck className="w-5 h-5" />}
-          accentFrom="#9333ea"
-          accentTo="#a855f7"
-          iconBg="rgba(147,51,234,0.10)"
-          iconColor="#9333ea"
+          theme="emerald"
         />
 
         <StatCard
@@ -307,16 +350,13 @@ const AdminDashboardTab = () => {
           value={batches.length}
           subtext={
             <span>
-              <span className="text-[#9333ea] dark:text-purple-400 font-bold">{batchesWithAdmins} with admin</span>
+              <span className="text-purple-600 dark:text-purple-400 font-bold">{batchesWithAdmins} with admin</span>
               <span className="text-slate-300 dark:text-slate-600 mx-1">·</span>
               <span className="text-amber-500 font-bold">{batchesWithout} pending</span>
             </span>
           }
           icon={<GraduationCap className="w-5 h-5" />}
-          accentFrom="#4f46e5"
-          accentTo="#6366f1"
-          iconBg="rgba(79,70,229,0.10)"
-          iconColor="#4f46e5"
+          theme="orange"
         />
 
         <StatCard
@@ -329,10 +369,7 @@ const AdminDashboardTab = () => {
           }
           subtext="Interviews completed"
           icon={<TrendingUp className="w-5 h-5" />}
-          accentFrom="#6d28d9"
-          accentTo="#7c3aed"
-          iconBg="rgba(109,40,217,0.10)"
-          iconColor="#6d28d9"
+          theme="purple"
         />
       </div>
 
@@ -343,10 +380,7 @@ const AdminDashboardTab = () => {
           value={stats.totalAiInterviews}
           subtext="Assigned voice assessments"
           icon={<LayoutDashboard className="w-5 h-5" />}
-          accentFrom="#7c3aed"
-          accentTo="#8b5cf6"
-          iconBg="rgba(124,58,237,0.10)"
-          iconColor="#7c3aed"
+          theme="indigo"
         />
 
         <StatCard
@@ -354,10 +388,7 @@ const AdminDashboardTab = () => {
           value={stats.completedAiInterviews}
           subtext="Processed by Gemini"
           icon={<ShieldCheck className="w-5 h-5" />}
-          accentFrom="#9333ea"
-          accentTo="#a855f7"
-          iconBg="rgba(147,51,234,0.10)"
-          iconColor="#9333ea"
+          theme="emerald"
         />
 
         <StatCard
@@ -370,10 +401,7 @@ const AdminDashboardTab = () => {
           }
           subtext="Overall AI performance"
           icon={<TrendingUp className="w-5 h-5" />}
-          accentFrom="#4f46e5"
-          accentTo="#6366f1"
-          iconBg="rgba(79,70,229,0.10)"
-          iconColor="#4f46e5"
+          theme="purple"
         />
       </div>
 

@@ -293,59 +293,73 @@ export default function StudentMyApplications() {
 
         {/* Dashboard Grid - Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
-          {/* Total Applications */}
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
-            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-              <div className="p-3 rounded-xl flex-shrink-0 bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                <Briefcase className="w-5 h-5" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Total Applications</p>
-                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{apps.length}</p>
-              </div>
-            </CardContent>
-          </Card>
+          {[
+            { label: "Total Applications", value: apps.length, icon: Briefcase, theme: "blue" as const, subtext: "Submitted applications" },
+            { label: "In Progress", value: counts.applied + counts.shortlisted, icon: TrendingUp, theme: "orange" as const, subtext: "Active evaluations" },
+            { label: "Selected", value: counts.selected, icon: CheckCircle2, theme: "emerald" as const, subtext: "Shortlisted by company" },
+            { label: "Offers", value: counts.offer_released + counts.offer_accepted + counts.offer_declined + counts.offer_expired, icon: Award, theme: "purple" as const, subtext: "Released offers" },
+          ].map(({ label, value, icon: Icon, theme, subtext }) => {
+            const themeClasses = {
+              blue: {
+                bg: "bg-blue-50/40 dark:bg-blue-950/10",
+                border: "border-blue-100 dark:border-blue-900/30",
+                text: "text-blue-600 dark:text-blue-400",
+                iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+                iconColor: "text-blue-600 dark:text-blue-400"
+              },
+              orange: {
+                bg: "bg-orange-50/40 dark:bg-orange-950/10",
+                border: "border-orange-100 dark:border-orange-900/30",
+                text: "text-orange-600 dark:text-orange-400",
+                iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+                iconColor: "text-orange-600 dark:text-orange-400"
+              },
+              emerald: {
+                bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+                border: "border-emerald-100 dark:border-emerald-900/30",
+                text: "text-emerald-600 dark:text-emerald-400",
+                iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+                iconColor: "text-emerald-600 dark:text-emerald-400"
+              },
+              purple: {
+                bg: "bg-purple-50/40 dark:bg-purple-950/10",
+                border: "border-purple-100 dark:border-purple-900/30",
+                text: "text-purple-600 dark:text-purple-400",
+                iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+                iconColor: "text-purple-600 dark:text-purple-400"
+              }
+            };
+            const cfg = themeClasses[theme] || themeClasses.blue;
+            return (
+              <div
+                key={label}
+                className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
+                  shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+              >
+                <div className="p-5 pl-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        {label}
+                      </p>
+                      <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                        {value}
+                      </div>
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                        {subtext}
+                      </p>
+                    </div>
 
-          {/* In Progress */}
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
-            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-              <div className="p-3 rounded-xl flex-shrink-0 bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
-                <TrendingUp className="w-5 h-5" strokeWidth={2.5} />
+                    <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                      <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                        <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">In Progress</p>
-                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts.applied + counts.shortlisted}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Selected */}
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
-            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-              <div className="p-3 rounded-xl flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-                <CheckCircle2 className="w-5 h-5" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Selected</p>
-                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">{counts.selected}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Offers */}
-          <Card className="bg-white dark:bg-gray-900 border border-[#E5E7EB] dark:border-gray-800 shadow-sm rounded-xl hover:shadow transition-all duration-300">
-            <CardContent className="p-4 sm:p-5 flex items-center gap-4">
-              <div className="p-3 rounded-xl flex-shrink-0 bg-[#f3e8ff] text-[#9333ea] dark:bg-purple-900/30 dark:text-purple-400">
-                <Award className="w-5 h-5" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">Offers</p>
-                <p className="text-2xl font-bold text-[#1F2937] dark:text-white mt-0.5 leading-none">
-                  {counts.offer_released + counts.offer_accepted + counts.offer_declined + counts.offer_expired}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+            );
+          })}
         </div>
 
         {/* Applications List */}

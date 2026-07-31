@@ -399,24 +399,72 @@ const BatchAdminRecruitment: React.FC = () => {
       {/* Stats Cards */}
       <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
         {[
-          { title: "Total Students", value: displayedStats.total_students, icon: Users },
-          { title: "Available Jobs", value: displayedStats.total_jobs, icon: Briefcase },
-          { title: "Applications", value: displayedStats.total_applications, icon: FileText },
-          { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, icon: TrendingUp },
-        ].map((stat, idx) => (
-          <Card key={idx} className="group relative overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:border-purple-500/30">
-            <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#9333ea] opacity-100" />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{stat.title}</p>
-                <h3 className="text-2xl font-black text-slate-850 dark:text-white mt-1.5">{stat.value}</h3>
-              </div>
-              <div className="w-11 h-11 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center text-[#9333ea]">
-                <stat.icon className="w-5.5 h-5.5" />
+          { title: "Total Students", value: displayedStats.total_students, icon: Users, theme: "blue" as const, subtext: "Enrolled candidates" },
+          { title: "Available Jobs", value: displayedStats.total_jobs, icon: Briefcase, theme: "purple" as const, subtext: "Listed openings" },
+          { title: "Applications", value: displayedStats.total_applications, icon: FileText, theme: "orange" as const, subtext: "Total submissions" },
+          { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, icon: TrendingUp, theme: "emerald" as const, subtext: "Selected candidates" },
+        ].map(({ title, value, icon: Icon, theme, subtext }) => {
+          const themeClasses = {
+            blue: {
+              bg: "bg-blue-50/40 dark:bg-blue-950/10",
+              border: "border-blue-100 dark:border-blue-900/30",
+              text: "text-blue-600 dark:text-blue-400",
+              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+              iconColor: "text-blue-600 dark:text-blue-400"
+            },
+            orange: {
+              bg: "bg-orange-50/40 dark:bg-orange-950/10",
+              border: "border-orange-100 dark:border-orange-900/30",
+              text: "text-orange-600 dark:text-orange-400",
+              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+              iconColor: "text-orange-600 dark:text-orange-400"
+            },
+            emerald: {
+              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+              border: "border-emerald-100 dark:border-emerald-900/30",
+              text: "text-emerald-600 dark:text-emerald-400",
+              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+              iconColor: "text-emerald-600 dark:text-emerald-400"
+            },
+            purple: {
+              bg: "bg-purple-50/40 dark:bg-purple-950/10",
+              border: "border-purple-100 dark:border-purple-900/30",
+              text: "text-purple-600 dark:text-purple-400",
+              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+              iconColor: "text-purple-600 dark:text-purple-400"
+            }
+          };
+          const cfg = themeClasses[theme] || themeClasses.blue;
+          return (
+            <div
+              key={title}
+              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
+                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+            >
+              <div className="p-5 pl-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      {title}
+                    </p>
+                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                      {value}
+                    </div>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                      {subtext}
+                    </p>
+                  </div>
+
+                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </Card>
-        ))}
+          );
+        })}
       </div>
 
       {/* Controls Bar */}

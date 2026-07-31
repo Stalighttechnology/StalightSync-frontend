@@ -331,42 +331,64 @@ export default function AssignBatchesToJobs() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          {
-            label: "Total Jobs",
-            value: totalJobs,
-            icon: Briefcase,
-            bg: "bg-blue-100 dark:bg-blue-900",
-            color: "text-blue-600",
-          },
-          {
-            label: "Total Batches",
-            value: batches.length,
-            icon: GraduationCap,
-            bg: "bg-purple-100 dark:bg-purple-900",
-            color: "text-purple-600",
-          },
-          {
-            label: "Assignments",
-            value: assigned.length,
-            icon: CheckCircle2,
-            bg: "bg-green-100 dark:bg-green-900",
-            color: "text-green-600",
-          },
-        ].map(({ label, value, icon: Icon, bg, color }) => (
-          <Card key={label}>
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className={`p-3 ${bg} rounded-lg`}>
-                <Icon className={`w-6 h-6 ${color}`} />
+          { label: "Total Jobs", value: totalJobs, icon: Briefcase, theme: "blue" as const, subtext: "Listed opportunities" },
+          { label: "Total Batches", value: batches.length, icon: GraduationCap, theme: "purple" as const, subtext: "Created batches" },
+          { label: "Assignments", value: assigned.length, icon: CheckCircle2, theme: "emerald" as const, subtext: "Active mappings" },
+        ].map(({ label, value, icon: Icon, theme, subtext }) => {
+          const themeClasses = {
+            blue: {
+              bg: "bg-blue-50/40 dark:bg-blue-950/10",
+              border: "border-blue-100 dark:border-blue-900/30",
+              text: "text-blue-600 dark:text-blue-400",
+              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+              iconColor: "text-blue-600 dark:text-blue-400"
+            },
+            emerald: {
+              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+              border: "border-emerald-100 dark:border-emerald-900/30",
+              text: "text-emerald-600 dark:text-emerald-400",
+              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+              iconColor: "text-emerald-600 dark:text-emerald-400"
+            },
+            purple: {
+              bg: "bg-purple-50/40 dark:bg-purple-950/10",
+              border: "border-purple-100 dark:border-purple-900/30",
+              text: "text-purple-600 dark:text-purple-400",
+              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+              iconColor: "text-purple-600 dark:text-purple-400"
+            }
+          };
+          const cfg = themeClasses[theme] || themeClasses.blue;
+          return (
+            <div
+              key={label}
+              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
+                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+            >
+              <div className="p-5 pl-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      {label}
+                    </p>
+                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                      {loading ? "–" : value}
+                    </div>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                      {subtext}
+                    </p>
+                  </div>
+
+                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-500">{label}</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {loading ? "–" : value}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

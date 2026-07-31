@@ -549,30 +549,64 @@ const fetchBatches = async (pageNumber: number = 1) => {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
-          { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, from: '#9333ea', to: '#7e22ce', bg: 'rgba(147,51,234,0.10)', text: '#9333ea' },
-          { label: 'Total Students', value: totalStudents, icon: Users, from: '#3b82f6', to: '#6366f1', bg: 'rgba(59,130,246,0.10)', text: '#3b82f6' },
-          { label: 'Batches with Admin', value: assignedBatchCount, icon: UserCheck, from: '#22c55e', to: '#16a34a', bg: 'rgba(34,197,94,0.10)', text: '#22c55e' },
-        ].map(({ label, value, icon: Icon, from, to, bg, text }) => (
-          <div key={label}
-            className="relative rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
-              shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
-            <div className="absolute inset-x-0 top-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{ background: `linear-gradient(90deg, ${from}, ${to})` }} />
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5">{label}</p>
-                  <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">{value}</div>
-                </div>
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center
-                  group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 shadow-sm"
-                  style={{ backgroundColor: bg }}>
-                  <Icon className="w-5 h-5" style={{ color: text }} />
+          { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, theme: 'purple' as const, subtext: "Assigned batches" },
+          { label: 'Total Students', value: totalStudents, icon: Users, theme: 'blue' as const, subtext: "Enrolled candidates" },
+          { label: 'Batches with Admin', value: assignedBatchCount, icon: UserCheck, theme: 'emerald' as const, subtext: "Active administrators" },
+        ].map(({ label, value, icon: Icon, theme, subtext }) => {
+          const themeClasses = {
+            blue: {
+              bg: "bg-blue-50/40 dark:bg-blue-950/10",
+              border: "border-blue-100 dark:border-blue-900/30",
+              text: "text-blue-600 dark:text-blue-400",
+              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+              iconColor: "text-blue-600 dark:text-blue-400"
+            },
+            emerald: {
+              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+              border: "border-emerald-100 dark:border-emerald-900/30",
+              text: "text-emerald-600 dark:text-emerald-400",
+              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+              iconColor: "text-emerald-600 dark:text-emerald-400"
+            },
+            purple: {
+              bg: "bg-purple-50/40 dark:bg-purple-950/10",
+              border: "border-purple-100 dark:border-purple-900/30",
+              text: "text-purple-600 dark:text-purple-400",
+              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+              iconColor: "text-purple-600 dark:text-purple-400"
+            }
+          };
+          const cfg = themeClasses[theme] || themeClasses.blue;
+          return (
+            <div
+              key={label}
+              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
+                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+            >
+              <div className="p-5 pl-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      {label}
+                    </p>
+                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                      {value}
+                    </div>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                      {subtext}
+                    </p>
+                  </div>
+
+                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ── Batches List ── */}
