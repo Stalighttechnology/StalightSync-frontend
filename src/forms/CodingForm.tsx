@@ -246,6 +246,7 @@ const CodingInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string; email: string }[]>([])
   const [selectedBatches, setSelectedBatches] = useState<string[]>([])
   const [selectedStudents, setSelectedStudents] = useState<string[]>([])
+  const [studentSearch, setStudentSearch] = useState('')
 
   useEffect(() => {
     // Fetch batches
@@ -810,11 +811,29 @@ const CodingInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                   <label className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
                     Assign to Specific Students
                   </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search students by name or email..."
+                      value={studentSearch}
+                      onChange={e => setStudentSearch(e.target.value)}
+                      className="w-full h-9 px-3 mb-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 outline-none text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:border-[#9333ea]"
+                    />
+                  </div>
                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-slate-50/50 dark:bg-slate-900/50">
-                    {availableStudents.length === 0 ? (
-                      <p className="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">No assignable students found</p>
-                    ) : (
-                      availableStudents.map(student => {
+                    {(() => {
+                      const filtered = availableStudents.filter(s =>
+                        s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+                        s.email.toLowerCase().includes(studentSearch.toLowerCase())
+                      );
+                      if (filtered.length === 0) {
+                        return (
+                          <p className="text-xs text-slate-450 dark:text-slate-500 py-2 text-center">
+                            {availableStudents.length === 0 ? "No assignable students found" : "No matching students found"}
+                          </p>
+                        );
+                      }
+                      return filtered.map(student => {
                         const isChecked = selectedStudents.includes(student.id)
                         return (
                           <label key={student.id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
@@ -833,8 +852,8 @@ const CodingInterviewForm = ({ onBack }: { onBack?: () => void }) => {
                             <span className="truncate">{student.name} ({student.email})</span>
                           </label>
                         )
-                      })
-                    )}
+                      });
+                    })()}
                   </div>
                 </div>
               </div>
