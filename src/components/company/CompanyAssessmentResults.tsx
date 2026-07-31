@@ -352,29 +352,72 @@ const CompanyAssessmentResults = () => {
       {/* Stats row */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 md:gap-5 xl:gap-6">
         {[
-          { label: 'Total Candidates', value: stats.totalStudents, icon: Users, bg: 'bg-violet-100 dark:bg-violet-900/40', color: 'text-violet-600 dark:text-violet-400', shadow: 'shadow-violet-100 dark:shadow-violet-900/20' },
-          { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, bg: 'bg-blue-100 dark:bg-blue-900/40', color: 'text-blue-600 dark:text-blue-400', shadow: 'shadow-blue-100 dark:shadow-blue-900/20' },
-          { label: 'Avg. Score', value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, bg: 'bg-emerald-100 dark:bg-emerald-900/40', color: 'text-emerald-600 dark:text-emerald-400', shadow: 'shadow-emerald-100 dark:shadow-emerald-900/20' },
-          { label: 'Top Performers', value: stats.topPerformers, icon: Trophy, bg: 'bg-amber-100 dark:bg-amber-900/40', color: 'text-amber-600 dark:text-amber-400', shadow: 'shadow-amber-100 dark:shadow-amber-900/20' },
-        ].map(({ label, value, icon: Icon, bg, color, shadow }) => (
-          <div
-            key={label}
-            className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 lg:p-5 xl:p-6 group relative overflow-hidden"
-          >
-            <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-white/0 to-white/0 dark:from-white/0 dark:to-white/0 ${bg.replace('100', '50/50')} rounded-bl-full -z-0 opacity-50 group-hover:scale-110 transition-transform duration-500`} />
-            <div className="relative z-10 flex items-center gap-3 lg:gap-4">
-              <div className={`p-3 lg:p-3.5 ${bg} ${shadow} shadow-md rounded-2xl shrink-0 group-hover:scale-110 transition-transform duration-300`}>
-                <Icon className={`w-5 h-5 xl:w-6 xl:h-6 ${color}`} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] lg:text-[11px] xl:text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider leading-tight mb-1">
-                  {label}
-                </p>
-                <p className="text-xl lg:text-2xl xl:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-none">{value}</p>
+          { label: 'Total Candidates', value: stats.totalStudents, icon: Users, theme: 'purple' as const, subtext: "Enrolled candidates" },
+          { label: 'Total Interviews', value: stats.totalInterviews, icon: Layers, theme: 'blue' as const, subtext: "Assigned assessments" },
+          { label: 'Avg. Score', value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, theme: 'emerald' as const, subtext: "Overall performance" },
+          { label: 'Top Performers', value: stats.topPerformers, icon: Trophy, theme: 'orange' as const, subtext: "Scored > 80%" },
+        ].map(({ label, value, icon: Icon, theme, subtext }) => {
+          const themeClasses = {
+            blue: {
+              bg: "bg-blue-50/40 dark:bg-blue-950/10",
+              border: "border-blue-100 dark:border-blue-900/30",
+              text: "text-blue-600 dark:text-blue-400",
+              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+              iconColor: "text-blue-600 dark:text-blue-400"
+            },
+            orange: {
+              bg: "bg-orange-50/40 dark:bg-orange-950/10",
+              border: "border-orange-100 dark:border-orange-900/30",
+              text: "text-orange-600 dark:text-orange-400",
+              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+              iconColor: "text-orange-600 dark:text-orange-400"
+            },
+            emerald: {
+              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+              border: "border-emerald-100 dark:border-emerald-900/30",
+              text: "text-emerald-600 dark:text-emerald-400",
+              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+              iconColor: "text-emerald-600 dark:text-emerald-400"
+            },
+            purple: {
+              bg: "bg-purple-50/40 dark:bg-purple-950/10",
+              border: "border-purple-100 dark:border-purple-900/30",
+              text: "text-purple-600 dark:text-purple-400",
+              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+              iconColor: "text-purple-600 dark:text-purple-400"
+            }
+          };
+          const cfg = themeClasses[theme] || themeClasses.blue;
+          return (
+            <div
+              key={label}
+              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
+                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
+            >
+              <div className="p-5 pl-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      {label}
+                    </p>
+                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
+                      {value}
+                    </div>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
+                      {subtext}
+                    </p>
+                  </div>
+
+                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
+                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
+                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Main card */}

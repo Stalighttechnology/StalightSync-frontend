@@ -657,31 +657,88 @@ export default function CompanyJobApplications() {
       {/* Stats Cards */}
       <div className="flex flex-wrap gap-4 justify-center w-full">
         {([
-          { key: "applied", label: "Applied", iconBg: "bg-gray-100", icon: Send, color: "text-gray-600" },
-          { key: "shortlisted", label: "Shortlisted", iconBg: "bg-amber-100", icon: Star, color: "text-amber-600" },
-          { key: "interview_scheduled", label: "Interviews Scheduled", iconBg: "bg-purple-100", icon: Calendar, color: "text-purple-600" },
-          { key: "selected", label: "Selected", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
-          { key: "rejected", label: "Rejected", iconBg: "bg-red-100", icon: XCircle, color: "text-red-500" },
-          { key: "offer_released", label: "Offers Released", iconBg: "bg-blue-100", icon: Mail, color: "text-blue-600" },
-          { key: "offer_accepted", label: "Offers Accepted", iconBg: "bg-emerald-100", icon: CheckCircle2, color: "text-emerald-600" },
-          { key: "offer_declined", label: "Offers Declined", iconBg: "bg-red-100", icon: XCircle, color: "text-red-600" },
-          { key: "offer_expired", label: "Offers Expired", iconBg: "bg-amber-100", icon: Calendar, color: "text-amber-600" },
-        ] as const).map(({ key, label, iconBg, icon: Icon, color }) => (
-          <div
-            key={key}
-            className={`bg-white rounded-xl border border-gray-200 transition-all duration-300 ease-in-out cursor-pointer p-4 hover:shadow-md hover:border-violet-300 hover:-translate-y-0.5 flex flex-col items-center justify-between text-center h-32 w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] min-w-[160px] flex-grow-0 flex-shrink-0 ${statusFilter === key ? "border-violet-500 ring-2 ring-violet-100 shadow-sm" : "shadow-sm"
-              }`}
-            onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
-          >
-            <div className={`p-2 ${iconBg} rounded-lg flex items-center justify-center shrink-0`}>
-              <Icon className={`w-4 h-4 ${color}`} />
+          { key: "applied", label: "Applied", icon: Send, theme: "blue" as const },
+          { key: "shortlisted", label: "Shortlisted", icon: Star, theme: "orange" as const },
+          { key: "interview_scheduled", label: "Interviews Scheduled", icon: Calendar, theme: "purple" as const },
+          { key: "selected", label: "Selected", icon: CheckCircle2, theme: "emerald" as const },
+          { key: "rejected", label: "Rejected", icon: XCircle, theme: "red" as const },
+          { key: "offer_released", label: "Offers Released", icon: Mail, theme: "indigo" as const },
+          { key: "offer_accepted", label: "Offers Accepted", icon: CheckCircle2, theme: "emerald" as const },
+          { key: "offer_declined", label: "Offers Declined", icon: XCircle, theme: "red" as const },
+          { key: "offer_expired", label: "Offers Expired", icon: Calendar, theme: "orange" as const },
+        ] as const).map(({ key, label, icon: Icon, theme }) => {
+          const themeClasses = {
+            blue: {
+              bg: "bg-blue-50/40 dark:bg-blue-950/10",
+              border: "border-blue-100 dark:border-blue-900/30",
+              text: "text-blue-600 dark:text-blue-400",
+              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
+              iconColor: "text-blue-600 dark:text-blue-400"
+            },
+            orange: {
+              bg: "bg-orange-50/40 dark:bg-orange-950/10",
+              border: "border-orange-100 dark:border-orange-900/30",
+              text: "text-orange-600 dark:text-orange-400",
+              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
+              iconColor: "text-orange-600 dark:text-orange-400"
+            },
+            purple: {
+              bg: "bg-purple-50/40 dark:bg-purple-950/10",
+              border: "border-purple-100 dark:border-purple-900/30",
+              text: "text-purple-600 dark:text-purple-400",
+              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
+              iconColor: "text-purple-600 dark:text-purple-400"
+            },
+            emerald: {
+              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
+              border: "border-emerald-100 dark:border-emerald-900/30",
+              text: "text-emerald-600 dark:text-emerald-400",
+              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
+              iconColor: "text-emerald-600 dark:text-emerald-400"
+            },
+            red: {
+              bg: "bg-rose-50/40 dark:bg-rose-950/10",
+              border: "border-rose-100 dark:border-rose-900/30",
+              text: "text-rose-600 dark:text-rose-400",
+              iconBg: "bg-rose-100/60 dark:bg-rose-900/30",
+              iconColor: "text-rose-600 dark:text-rose-400"
+            },
+            indigo: {
+              bg: "bg-indigo-50/40 dark:bg-indigo-950/10",
+              border: "border-indigo-100 dark:border-indigo-900/30",
+              text: "text-indigo-600 dark:text-indigo-400",
+              iconBg: "bg-indigo-100/60 dark:bg-indigo-900/30",
+              iconColor: "text-indigo-600 dark:text-indigo-400"
+            }
+          };
+          const cfg = themeClasses[theme] || themeClasses.blue;
+          return (
+            <div
+              key={key}
+              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
+                transition-all duration-300 overflow-hidden group cursor-pointer hover:shadow-md
+                h-28 w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] min-w-[160px] flex-grow-0 flex-shrink-0
+                ${statusFilter === key ? "ring-2 ring-violet-500/30 border-violet-500 shadow-sm" : "shadow-sm"}`}
+              onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
+            >
+              <div className="p-4 w-full h-full flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-1 w-full">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-left line-clamp-1">
+                    {label}
+                  </p>
+                  <div className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center ${cfg.iconBg}`}>
+                    <span className="flex items-center justify-center w-3.5 h-3.5" style={{ color: "currentColor" }}>
+                      <Icon className={`w-3.5 h-3.5 ${cfg.iconColor}`} />
+                    </span>
+                  </div>
+                </div>
+                <div className={`text-2xl font-black ${cfg.text} tracking-tight leading-none text-left`}>
+                  {counts[key] || 0}
+                </div>
+              </div>
             </div>
-            <div className="w-full min-w-0 py-1 shrink-0">
-              <p className="text-[11px] sm:text-xs text-gray-500 font-semibold tracking-tight truncate w-full leading-normal">{label}</p>
-            </div>
-            <p className="text-lg sm:text-xl font-bold text-gray-900 shrink-0 leading-none">{counts[key]}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Filters */}
