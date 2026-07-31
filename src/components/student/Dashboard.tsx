@@ -8,7 +8,7 @@ import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 import Loader from "@/components/ui/loader";
 import Streak from '@/components/student/Streak'
-import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote, RotateCw, Mountain, Sparkles, Trophy, Flag } from "lucide-react";
+import { Clock, AlertCircle, TrendingUp, CheckCircle, Quote, RotateCw, Mountain, Sparkles, Trophy, Flag, Monitor } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES

@@ -3,7 +3,7 @@ import { Outlet, Link } from 'react-router-dom';
 import Loader from "@/components/ui/loader";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { User, Menu, Bell } from 'lucide-react';
+import { User, Menu, Bell, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface DashboardLayoutProps {
@@ -21,7 +21,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const sidebarWidth = 256;
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
   const [user, setUser] = useState<any>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [unreadCount, setUnreadCount] = useState(0);
