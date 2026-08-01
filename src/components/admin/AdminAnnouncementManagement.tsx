@@ -194,8 +194,11 @@ const AdminAnnouncementManagement = () => {
       }
     };
     loadAnnouncements();
+    
+    window.addEventListener('announcement_refresh', loadAnnouncements);
     return () => {
       active = false;
+      window.removeEventListener('announcement_refresh', loadAnnouncements);
     };
   }, [currentPage, activeTab]);
 

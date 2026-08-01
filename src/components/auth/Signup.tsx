@@ -35,7 +35,7 @@ const PLANS = [
 ]
 
 const API_BASE =
-  (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api'
+  ((import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api').replace(/\/+$/, '')
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -69,6 +69,14 @@ const Signup = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    if (errors[name] || errors.general) {
+      setErrors((prev) => {
+        const copy = { ...prev }
+        delete copy[name]
+        delete copy.general
+        return copy
+      })
+    }
   }
 
   const handleStep1 = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -97,6 +105,7 @@ const Signup = () => {
         if (!res.ok || !data.success) {
           throw new Error(data.message || 'Failed to send OTP')
         }
+        setErrors({})
         setShowOtpInput(true)
       } catch (err: any) {
         setErrors({ general: err.message })
