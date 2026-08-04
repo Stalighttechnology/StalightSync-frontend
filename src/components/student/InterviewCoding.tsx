@@ -273,28 +273,16 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
             // Persist an absolute end timestamp so refresh/resume keeps remaining time
             try {
-              if (typeof window !== 'undefined') {
-                const timerKey = `interview_timer_${id}`;
-                const stored = window.localStorage.getItem(timerKey);
-                if (stored) {
-                  const endAt = parseInt(stored, 10) || 0;
-                  const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-                  if (remaining > 0) {
-                    setTimeLeft(remaining);
-                    setTotalTime(totalTimeSec);
-                  } else {
-                    const newEnd = Date.now() + totalTimeSec * 1000;
-                    window.localStorage.setItem(timerKey, String(newEnd));
-                    setTimeLeft(totalTimeSec);
-                    setTotalTime(totalTimeSec);
-                  }
-                } else {
-                  const newEnd = Date.now() + totalTimeSec * 1000;
-                  window.localStorage.setItem(timerKey, String(newEnd));
-                  setTimeLeft(totalTimeSec);
-                  setTotalTime(totalTimeSec);
-                }
+              const timerKey = `interview_timer_${id}`;
+              const stored = typeof window !== 'undefined' ? window.localStorage.getItem(timerKey) : null;
+              if (stored) {
+                const endAt = parseInt(stored, 10) || 0;
+                const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+                setTimeLeft(remaining);
+                setTotalTime(totalTimeSec);
               } else {
+                const newEnd = Date.now() + totalTimeSec * 1000;
+                if (typeof window !== 'undefined') window.localStorage.setItem(timerKey, String(newEnd));
                 setTimeLeft(totalTimeSec);
                 setTotalTime(totalTimeSec);
               }
@@ -302,7 +290,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               setTimeLeft(totalTimeSec);
               setTotalTime(totalTimeSec);
             }
-            // start server session and store sessionId
+            // start server session and sync endAt ground truth
             try {
               const startRes = await apiFetch('/interview/session/start/', {
                 method: 'POST',
@@ -311,9 +299,16 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
               if (startRes.ok) {
                 const startData = await startRes.json();
                 if (startData && startData.sessionId) setSessionId(String(startData.sessionId));
+                if (startData && startData.endAt) {
+                  const serverEndMs = new Date(startData.endAt).getTime();
+                  const serverRemaining = Math.max(0, Math.round((serverEndMs - Date.now()) / 1000));
+                  setTimeLeft(serverRemaining);
+                  const timerKey = `interview_timer_${id}`;
+                  if (typeof window !== 'undefined') window.localStorage.setItem(timerKey, String(serverEndMs));
+                }
               }
             } catch (e) {
-              // ignore start failures for now
+              // ignore start failures
             }
           } catch (e) {
             // ignore timer calc errors

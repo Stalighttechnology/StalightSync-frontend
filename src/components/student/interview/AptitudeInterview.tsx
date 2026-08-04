@@ -69,6 +69,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
           aptCount = fetchedQuestions.length;
         }
 
+        let serverEndMs: number | null = null;
         try {
           const startRes = await apiFetch('/interview/session/start/', {
             method: 'POST',
@@ -78,6 +79,9 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
             const startData = await startRes.json();
             if (startData && startData.sessionId) {
               setSessionId(String(startData.sessionId));
+            }
+            if (startData && startData.endAt) {
+              serverEndMs = new Date(startData.endAt).getTime();
             }
           }
           setInterviewId(String(id));
@@ -90,19 +94,17 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         if (mounted) {
           setTotalTime(totalSec);
           try {
-            if (typeof window !== 'undefined') {
-              const timerKey = `aptitude_timer_${id}`;
+            const timerKey = `aptitude_timer_${id}`;
+            if (serverEndMs) {
+              const remaining = Math.max(0, Math.round((serverEndMs - Date.now()) / 1000));
+              setTimeLeft(remaining);
+              if (typeof window !== 'undefined') window.localStorage.setItem(timerKey, String(serverEndMs));
+            } else if (typeof window !== 'undefined') {
               const stored = window.localStorage.getItem(timerKey);
               if (stored) {
                 const endAt = parseInt(stored, 10) || 0;
                 const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-                if (remaining > 0) {
-                  setTimeLeft(remaining);
-                } else {
-                  const newEnd = Date.now() + totalSec * 1000;
-                  window.localStorage.setItem(timerKey, String(newEnd));
-                  setTimeLeft(totalSec);
-                }
+                setTimeLeft(remaining);
               } else {
                 const newEnd = Date.now() + totalSec * 1000;
                 window.localStorage.setItem(timerKey, String(newEnd));
