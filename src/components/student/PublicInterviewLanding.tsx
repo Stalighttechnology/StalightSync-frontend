@@ -346,7 +346,7 @@ export default function PublicInterviewLanding() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-purple-950/10">
       {/* Header Banner / Navbar */}
       <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center p-1 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
               <img
@@ -492,7 +492,7 @@ export default function PublicInterviewLanding() {
           <div className="lg:col-span-7 order-2">
             <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden">
               {/* Form header */}
-              <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-5 border-b border-slate-100 dark:border-slate-800">
+              <div className="px-4 sm:px-8 pt-5 sm:pt-8 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <h2 className="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">
                   Candidate Registration
                 </h2>
@@ -501,7 +501,7 @@ export default function PublicInterviewLanding() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="px-6 sm:px-8 py-6 space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="px-4 sm:px-8 py-5 sm:py-6 space-y-4" noValidate>
 
                 {/* Row 1: Name + Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -876,7 +876,7 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
           })}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-12rem)]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-auto lg:h-[calc(100vh-12rem)]">
           {/* Left Panel - Challenge Description */}
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col overflow-y-auto">
             <div className="flex items-center justify-between">
