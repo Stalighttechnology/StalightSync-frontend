@@ -68,8 +68,11 @@ import AdminJobs from "@/components/admin/AdminJobsDashboard";
 import AdminApplications from "@/components/admin/AdminApplications";
 import AdminPipeline from "@/components/admin/AdminPipeline";
 import BatchAdminRecruitment from "@/components/batch-admin/BatchAdminRecruitment";
+import { useWebSocketNotifications } from '@/hooks/useWebSocketNotifications';
 
 function App(): ReactElement {
+  useWebSocketNotifications();
+
   return (
     <>
       <Routes>
