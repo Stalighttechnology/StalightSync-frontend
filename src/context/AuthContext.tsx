@@ -95,11 +95,13 @@ export const getDefaultRedirectPath = (role: string | null | undefined) => {
   return '/dashboard'   // optional (better than generic /dashboard)
 }
 
-export const persistAuth = ({ access, refresh, user, requires_password_change }: LoginResponse) => {
+export const persistAuth = ({ access, user, requires_password_change }: LoginResponse) => {
   localStorage.setItem('token', access)
   localStorage.setItem('access_token', access)
 
   localStorage.removeItem('refresh_token')
+  localStorage.removeItem('refresh')
+
   localStorage.setItem('role', String(user?.role ?? 'student'))
   localStorage.setItem('user_data', JSON.stringify(user))
   
@@ -160,37 +162,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const interval = setInterval(async () => {
       try {
-        const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api'
-        const refreshUrl = `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh/`
-
-        const refreshRes = await fetch(refreshUrl, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
-        })
-
-        if (refreshRes.ok) {
-          const refreshPayload = await refreshRes.json().catch(() => null)
-          const newAccess = refreshPayload?.access || refreshPayload?.access_token || refreshPayload?.token || null
-          
-          if (newAccess && typeof window !== 'undefined') {
-            try {
-              localStorage.setItem('access_token', String(newAccess))
-              localStorage.setItem('token', String(newAccess))
-              refreshAuth()
-            } catch (e) {
-              console.warn('Failed to persist refreshed access token', e)
-            }
-          }
-        } else {
-          // Refresh failed (cookie expired) – log the user out silently
-          clearStoredAuth()
-          refreshAuth()
-          window.location.href = '/'
-        }
-      } catch {
-        // Ignore transient network errors during background refresh
+        await refreshAccessToken()
+        refreshAuth()
+      } catch (e) {
+        console.warn('Proactive token refresh failed', e)
+        clearStoredAuth()
+        refreshAuth()
+        window.location.href = '/'
       }
     }, 14 * 60 * 1000)
 

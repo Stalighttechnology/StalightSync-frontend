@@ -20,6 +20,7 @@ export async function refreshAccessToken() {
       if (!res.ok) throw new Error('Refresh failed');
       const data = await res.json().catch(() => null);
       const newAccess = data?.access || data?.access_token || data?.token || null;
+
       if (newAccess && typeof window !== 'undefined') {
         localStorage.setItem('access_token', String(newAccess));
         localStorage.setItem('token', String(newAccess));
@@ -33,9 +34,29 @@ export async function refreshAccessToken() {
   return refreshPromise;
 }
 
+export function isTokenExpired(token: string | null): boolean {
+  if (!token) return true;
+  try {
+    const base64Url = token.split('.')[1];
+    if (!base64Url) return true;
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const { exp } = JSON.parse(jsonPayload);
+    // Expiring within 60 seconds
+    return Date.now() >= exp * 1000 - 60000;
+  } catch {
+    return true;
+  }
+}
+
 export async function authenticatedFetch(url: string, options: RequestInit = {}) {
   const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
-  const storedToken =
+  let storedToken =
     typeof window !== 'undefined'
       ? localStorage.getItem('token') || localStorage.getItem('access_token')
       : null;
@@ -46,7 +67,19 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
           .find((row) => row.startsWith('access_token='))
           ?.split('=')[1]
       : null;
-  const accessToken = storedToken || cookieToken;
+  let accessToken = storedToken || cookieToken;
+
+  if (accessToken && isTokenExpired(accessToken) && !(options as any)?._retry) {
+    try {
+      console.log('[authenticatedFetch] Access token expired or expiring soon, refreshing before request...');
+      await refreshAccessToken();
+      accessToken = typeof window !== 'undefined'
+        ? localStorage.getItem('token') || localStorage.getItem('access_token')
+        : accessToken;
+    } catch (e) {
+      console.warn('[authenticatedFetch] Pre-request token refresh failed', e);
+    }
+  }
 
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string>),
