@@ -33,19 +33,19 @@ export const problemsData: Record<string, Problem[]> = {
       },
       "testCases": [
         {
-          "input": "15\n0\n7",
-          "expectedOutput": "Valid input",
-          "description": "User enters invalid numbers before entering a valid number"
+          "input": "5 10",
+          "expectedOutput": "10 5",
+          "description": "Swap two positive integers"
         },
         {
-          "input": "5",
-          "expectedOutput": "Valid input",
-          "description": "User enters a valid number on the first attempt"
+          "input": "15 0",
+          "expectedOutput": "0 15",
+          "description": "Swap integer with zero"
         },
         {
-          "input": "20\n-3\n10",
-          "expectedOutput": "Valid input",
-          "description": "User enters numbers outside range before valid input"
+          "input": "-3 20",
+          "expectedOutput": "20 -3",
+          "description": "Swap negative and positive integer"
         }
       ]
     },
@@ -874,7 +874,23 @@ export const problemsData: Record<string, Problem[]> = {
         "sampleInput": "15\n0\n7",
         "sampleOutput": "Valid input"
       },
-      "testCases": undefined
+      "testCases": [
+        {
+          "input": "15\n0\n7",
+          "expectedOutput": "Valid input",
+          "description": "User enters invalid numbers before entering a valid number"
+        },
+        {
+          "input": "5",
+          "expectedOutput": "Valid input",
+          "description": "User enters a valid number on the first attempt"
+        },
+        {
+          "input": "20\n-3\n10",
+          "expectedOutput": "Valid input",
+          "description": "User enters numbers outside range before valid input"
+        }
+      ]
     }
   ],
   "arrays": [
