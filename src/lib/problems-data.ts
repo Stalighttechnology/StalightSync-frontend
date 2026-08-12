@@ -1812,7 +1812,7 @@ export const problemsData: Record<string, Problem[]> = {
         },
         {
           "input": "Python",
-          "expectedOutput": "y h o",
+          "expectedOutput": "y h n",
           "description": "Longer string"
         },
         {
