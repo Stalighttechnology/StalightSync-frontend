@@ -405,8 +405,7 @@ export const problemsData: Record<string, Problem[]> = {
         "outputFormat": "Print the month name.",
         "sampleInput": "3",
         "sampleOutput": "March"
-      },
-      "testCases": undefined
+      }
     },
     {
       "id": 13,
@@ -419,8 +418,7 @@ export const problemsData: Record<string, Problem[]> = {
         "outputFormat": "For choices 1–4 print \"Result: X\". For choice 5 print \"Exiting the program.\". For invalid choice print \"Invalid choice. Please try again.\".",
         "sampleInput": "3\n5\n4",
         "sampleOutput": "Result: 20"
-      },
-      "testCases": undefined
+      }
     },
     {
       "id": 14,
@@ -891,6 +889,36 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "User enters numbers outside range before valid input"
         }
       ]
+    },
+    {
+      "id": 30,
+      "title": "Write a program to print a right triangle pattern of stars.",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Write a program that reads an integer N and prints a right triangle pattern of stars with N rows. The first row has 1 star, the second has 2, ..., and the N-th row has N stars.",
+        "inputFormat": "A single integer N.",
+        "outputFormat": "Print N lines representing the right-angled triangle. Each line i (1-indexed) contains i stars (*) without spaces.",
+        "sampleInput": "3",
+        "sampleOutput": "*\n**\n***"
+      },
+      "testCases": [
+        {
+          "input": "3",
+          "expectedOutput": "*\n**\n***",
+          "description": "Triangle of size 3"
+        },
+        {
+          "input": "1",
+          "expectedOutput": "*",
+          "description": "Triangle of size 1"
+        },
+        {
+          "input": "5",
+          "expectedOutput": "*\n**\n***\n****\n*****",
+          "description": "Triangle of size 5"
+        }
+      ]
     }
   ],
   "arrays": [
@@ -1333,9 +1361,7 @@ export const problemsData: Record<string, Problem[]> = {
       "id": 17,
       "title": "Write a program to reverse an array using an extra array.",
       "difficulty": "Medium",
-      "solved": false,
-      "details": undefined,
-      "testCases": undefined
+      "solved": false
     },
     {
       "id": 18,
@@ -1398,8 +1424,7 @@ export const problemsData: Record<string, Problem[]> = {
         "outputFormat": "Print the reversed array elements separated by spaces.",
         "sampleInput": "5\n1 2 3 4 5",
         "sampleOutput": "5 4 3 2 1"
-      },
-      "testCases": undefined
+      }
     },
     {
       "id": 21,
@@ -7319,17 +7344,13 @@ export const problemsData: Record<string, Problem[]> = {
       "id": 14,
       "title": "Sort an Array Using Merge Sort.",
       "difficulty": "Easy",
-      "solved": false,
-      "details": undefined,
-      "testCases": undefined
+      "solved": false
     },
     {
       "id": 15,
       "title": "Implement Merge Sort Using Recursion.",
       "difficulty": "Easy",
-      "solved": false,
-      "details": undefined,
-      "testCases": undefined
+      "solved": false
     },
     {
       "id": 16,
@@ -11316,6 +11337,793 @@ export const problemsData: Record<string, Problem[]> = {
           "input": "3\n1 2 3\n6",
           "expectedOutput": "0 2",
           "description": "Entire array sums to target"
+        }
+      ]
+    }
+  ],
+  "heap": [
+    {
+      "id": 1,
+      "title": "Check if Array Represents Min-Heap",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array of N integers, check if it satisfies the properties of a min-heap. A min-heap is a complete binary tree where the value of each node is greater than or equal to the value of its parent node. The root is at index 0, and for any node at index i, its left child is at 2*i + 1 and right child is at 2*i + 2.",
+        "inputFormat": "The first line contains N (size of the array). The second line contains N space-separated integers representing the array.",
+        "outputFormat": "Print 'True' if the array represents a min-heap, otherwise print 'False'.",
+        "sampleInput": "5\n1 3 5 4 6",
+        "sampleOutput": "True"
+      },
+      "testCases": [
+        {
+          "input": "5\n1 3 5 4 6",
+          "expectedOutput": "True",
+          "description": "Valid min-heap"
+        },
+        {
+          "input": "5\n5 3 1 4 6",
+          "expectedOutput": "False",
+          "description": "Invalid min-heap"
+        },
+        {
+          "input": "1\n10",
+          "expectedOutput": "True",
+          "description": "Single element heap"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "K-th Largest Element in an Array",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Find the K-th largest element in an unsorted array of N integers. Note that it is the K-th largest element in the sorted order, not the K-th distinct element.",
+        "inputFormat": "The first line contains N and K separated by a space. The second line contains N space-separated integers representing the array.",
+        "outputFormat": "Print the K-th largest element of the array.",
+        "sampleInput": "6 2\n3 2 1 5 6 4",
+        "sampleOutput": "5"
+      },
+      "testCases": [
+        {
+          "input": "6 2\n3 2 1 5 6 4",
+          "expectedOutput": "5",
+          "description": "Standard case with distinct elements"
+        },
+        {
+          "input": "9 4\n3 2 3 1 2 4 5 5 6",
+          "expectedOutput": "4",
+          "description": "Array with duplicate elements"
+        },
+        {
+          "input": "1 1\n100",
+          "expectedOutput": "100",
+          "description": "Single element array"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "K-th Smallest Element in an Array",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array of N integers and a number K, find the K-th smallest element in the array.",
+        "inputFormat": "The first line contains N and K separated by a space. The second line contains N space-separated integers.",
+        "outputFormat": "Print the K-th smallest element.",
+        "sampleInput": "6 3\n7 10 4 3 20 15",
+        "sampleOutput": "7"
+      },
+      "testCases": [
+        {
+          "input": "6 3\n7 10 4 3 20 15",
+          "expectedOutput": "7",
+          "description": "Standard unsorted array"
+        },
+        {
+          "input": "5 1\n9 3 2 7 6",
+          "expectedOutput": "2",
+          "description": "Find minimum element"
+        },
+        {
+          "input": "5 5\n9 3 2 7 6",
+          "expectedOutput": "9",
+          "description": "Find maximum element"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Last Stone Weight",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "You are given an array of integers representing stone weights. Each turn, you choose the two heaviest stones and smash them together. If their weights x and y (x <= y) are equal, both are destroyed. Otherwise, the stone of weight x is destroyed, and the stone of weight y has new weight y - x. At the end of the game, there is at most one stone left. Return the weight of the last remaining stone, or 0 if no stones are left.",
+        "inputFormat": "The first line contains N (number of stones). The second line contains N space-separated integers representing the stone weights.",
+        "outputFormat": "Print the weight of the last stone, or 0 if no stones remain.",
+        "sampleInput": "6\n2 7 4 1 8 1",
+        "sampleOutput": "1"
+      },
+      "testCases": [
+        {
+          "input": "6\n2 7 4 1 8 1",
+          "expectedOutput": "1",
+          "description": "Standard stones smashing"
+        },
+        {
+          "input": "1\n5",
+          "expectedOutput": "5",
+          "description": "Single stone"
+        },
+        {
+          "input": "2\n2 2",
+          "expectedOutput": "0",
+          "description": "Equal weight stones"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Height of a Heap",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given a complete binary tree (heap) represented as an array of size N, calculate its height (number of levels or maximum edges from root to leaf). The height of a single node tree is 0.",
+        "inputFormat": "A single integer N.",
+        "outputFormat": "Print the height of the heap.",
+        "sampleInput": "7",
+        "sampleOutput": "2"
+      },
+      "testCases": [
+        {
+          "input": "7",
+          "expectedOutput": "2",
+          "description": "Fully complete binary tree"
+        },
+        {
+          "input": "1",
+          "expectedOutput": "0",
+          "description": "Single node tree"
+        },
+        {
+          "input": "15",
+          "expectedOutput": "3",
+          "description": "4 levels complete tree"
+        },
+        {
+          "input": "8",
+          "expectedOutput": "3",
+          "description": "Partially filled last level"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Find K Largest Elements",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array of N integers, find the K largest elements and output them in sorted descending order.",
+        "inputFormat": "The first line contains N and K separated by a space. The second line contains N space-separated integers representing the array.",
+        "outputFormat": "Print K space-separated integers representing the largest elements in descending order.",
+        "sampleInput": "5 2\n12 5 787 1 23",
+        "sampleOutput": "787 23"
+      },
+      "testCases": [
+        {
+          "input": "5 2\n12 5 787 1 23",
+          "expectedOutput": "787 23",
+          "description": "Standard array elements"
+        },
+        {
+          "input": "7 3\n1 23 12 9 30 2 50",
+          "expectedOutput": "50 30 23",
+          "description": "Descending order validation"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Nearly Sorted Array",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array of N elements, where each element is at most K places away from its sorted position, sort the array efficiently using a min-heap.",
+        "inputFormat": "The first line contains N and K separated by a space. The second line contains N space-separated integers representing the K-sorted array.",
+        "outputFormat": "Print the sorted array as N space-separated integers.",
+        "sampleInput": "6 3\n2 6 3 12 56 8",
+        "sampleOutput": "2 3 6 8 12 56"
+      },
+      "testCases": [
+        {
+          "input": "6 3\n2 6 3 12 56 8",
+          "expectedOutput": "2 3 6 8 12 56",
+          "description": "6 elements nearly sorted"
+        },
+        {
+          "input": "5 2\n3 1 4 2 5",
+          "expectedOutput": "1 2 3 4 5",
+          "description": "5 elements nearly sorted"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Construct a Max-Heap",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an unsorted array of N elements, perform heapify operations to build a max-heap and print the array representation of the max-heap.",
+        "inputFormat": "The first line contains N. The second line contains N space-separated integers.",
+        "outputFormat": "Print N space-separated integers representing the max-heap.",
+        "sampleInput": "6\n1 3 5 4 6 13",
+        "sampleOutput": "13 6 5 4 3 1"
+      },
+      "testCases": [
+        {
+          "input": "6\n1 3 5 4 6 13",
+          "expectedOutput": "13 6 5 4 3 1",
+          "description": "Convert to max heap"
+        },
+        {
+          "input": "5\n4 10 3 5 1",
+          "expectedOutput": "10 5 3 4 1",
+          "description": "Another unsorted array"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Extract Max from Max-Heap",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given a max-heap of N elements, extract the maximum element, reconstruct the max-heap, and output the maximum element followed by the new heap. If the heap becomes empty, output -1 on the second line.",
+        "inputFormat": "The first line contains N. The second line contains N space-separated integers representing a valid max-heap.",
+        "outputFormat": "The first line should contain the extracted maximum value. The second line should contain the remaining elements of the max-heap, space-separated. If the heap becomes empty, output -1 on the second line.",
+        "sampleInput": "5\n10 8 5 4 6",
+        "sampleOutput": "10\n8 6 5 4"
+      },
+      "testCases": [
+        {
+          "input": "5\n10 8 5 4 6",
+          "expectedOutput": "10\n8 6 5 4",
+          "description": "Standard max heap extract"
+        },
+        {
+          "input": "1\n20",
+          "expectedOutput": "20\n-1",
+          "description": "Single element heap extract"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "K-th Largest in Stream",
+      "difficulty": "Easy",
+      "solved": false,
+      "details": {
+        "explanation": "Given an integer K and a stream of N integers, find the K-th largest element after each insertion. If there are fewer than K elements in the stream, output -1.",
+        "inputFormat": "The first line contains K and N separated by a space. The second line contains N space-separated integers representing the stream.",
+        "outputFormat": "Print N space-separated integers representing the K-th largest element after each insertion.",
+        "sampleInput": "3 6\n10 20 11 70 50 40",
+        "sampleOutput": "-1 -1 10 11 20 40"
+      },
+      "testCases": [
+        {
+          "input": "3 6\n10 20 11 70 50 40",
+          "expectedOutput": "-1 -1 10 11 20 40",
+          "description": "Stream processing"
+        },
+        {
+          "input": "4 4\n4 3 2 1",
+          "expectedOutput": "-1 -1 -1 1",
+          "description": "Reverse sorted stream"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Merge K Sorted Arrays",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given K sorted arrays of size N each, merge them into a single sorted array of size K*N.",
+        "inputFormat": "The first line contains K and N. The next K lines each contain N space-separated integers.",
+        "outputFormat": "Print the merged sorted array as space-separated integers.",
+        "sampleInput": "3 4\n1 5 6 8\n2 4 10 12\n3 7 9 11",
+        "sampleOutput": "1 2 3 4 5 6 7 8 9 10 11 12"
+      },
+      "testCases": [
+        {
+          "input": "3 4\n1 5 6 8\n2 4 10 12\n3 7 9 11",
+          "expectedOutput": "1 2 3 4 5 6 7 8 9 10 11 12",
+          "description": "Three sorted arrays"
+        },
+        {
+          "input": "2 2\n1 3\n2 4",
+          "expectedOutput": "1 2 3 4",
+          "description": "Two small sorted arrays"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Top K Frequent Elements",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given an integer array of size N, return the K most frequent elements. Output the elements in descending order of frequency. If two elements have the same frequency, the smaller element should come first.",
+        "inputFormat": "The first line contains N and K. The second line contains N space-separated integers.",
+        "outputFormat": "Print K space-separated integers representing the top K frequent elements.",
+        "sampleInput": "6 2\n1 1 1 2 2 3",
+        "sampleOutput": "1 2"
+      },
+      "testCases": [
+        {
+          "input": "6 2\n1 1 1 2 2 3",
+          "expectedOutput": "1 2",
+          "description": "Standard frequency check"
+        },
+        {
+          "input": "5 2\n4 4 5 5 6",
+          "expectedOutput": "4 5",
+          "description": "Equal frequency tie-breaker check"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Sort Characters By Frequency",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given a string, sort it in decreasing order based on the frequency of characters. If frequencies are equal, keep alphabetical order.",
+        "inputFormat": "A single line containing the string.",
+        "outputFormat": "Print the sorted string.",
+        "sampleInput": "tree",
+        "sampleOutput": "eert"
+      },
+      "testCases": [
+        {
+          "input": "tree",
+          "expectedOutput": "eert",
+          "description": "Standard string"
+        },
+        {
+          "input": "cccaaa",
+          "expectedOutput": "aaaccc",
+          "description": "Equal frequency alphabetically sorted"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "K Closest Points to Origin",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given coordinates of N points on a 2D plane, find the K closest points to the origin (0, 0) using Euclidean distance. Output the points sorted by distance. If two points have the same distance, sort by X coordinate, then Y coordinate.",
+        "inputFormat": "The first line contains N and K. The next N lines each contain two integers x and y representing coordinates of a point.",
+        "outputFormat": "Print K lines, each containing the x and y coordinates of a point separated by a space.",
+        "sampleInput": "3 2\n3 3\n5 -1\n-2 4",
+        "sampleOutput": "3 3\n-2 4"
+      },
+      "testCases": [
+        {
+          "input": "3 2\n3 3\n5 -1\n-2 4",
+          "expectedOutput": "3 3\n-2 4",
+          "description": "Standard coordinate points"
+        },
+        {
+          "input": "2 1\n1 3\n-2 2",
+          "expectedOutput": "-2 2",
+          "description": "Closer point selection"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Reorganize String",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given a string S, rearrange the characters of S so that any two adjacent characters are not the same. If it is not possible, return 'Not Possible'.",
+        "inputFormat": "A single line containing the string S.",
+        "outputFormat": "Print the reorganized string, or 'Not Possible'.",
+        "sampleInput": "aab",
+        "sampleOutput": "aba"
+      },
+      "testCases": [
+        {
+          "input": "aab",
+          "expectedOutput": "aba",
+          "description": "Possible rearrangement"
+        },
+        {
+          "input": "aaab",
+          "expectedOutput": "Not Possible",
+          "description": "Impossible rearrangement"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Minimum Cost to Connect Ropes",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given N ropes of different lengths, connect them into a single rope. The cost to connect two ropes is equal to the sum of their lengths. Find the minimum cost to connect all ropes.",
+        "inputFormat": "The first line contains N. The second line contains N space-separated integers representing the lengths of ropes.",
+        "outputFormat": "Print the minimum cost.",
+        "sampleInput": "4\n4 3 2 6",
+        "sampleOutput": "29"
+      },
+      "testCases": [
+        {
+          "input": "4\n4 3 2 6",
+          "expectedOutput": "29",
+          "description": "Standard ropes connection"
+        },
+        {
+          "input": "5\n4 2 7 6 9",
+          "expectedOutput": "62",
+          "description": "Five ropes connection"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "K-th Smallest Element in a Sorted Matrix",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given an N x N matrix where each of the rows and columns are sorted in ascending order, find the K-th smallest element in the matrix.",
+        "inputFormat": "The first line contains N and K separated by a space. The next N lines each contain N space-separated integers.",
+        "outputFormat": "Print the K-th smallest element.",
+        "sampleInput": "3 8\n1 5 9\n10 11 13\n12 13 15",
+        "sampleOutput": "13"
+      },
+      "testCases": [
+        {
+          "input": "3 8\n1 5 9\n10 11 13\n12 13 15",
+          "expectedOutput": "13",
+          "description": "Standard 3x3 matrix"
+        },
+        {
+          "input": "1 1\n-5",
+          "expectedOutput": "-5",
+          "description": "Single element matrix"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Find K Closest Elements",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given a sorted integer array, an integer K, and a target value X, find the K closest elements to X in the array. Return the result in sorted ascending order.",
+        "inputFormat": "The first line contains N, K, and X separated by space. The second line contains N space-separated integers representing the sorted array.",
+        "outputFormat": "Print K space-separated integers in sorted ascending order.",
+        "sampleInput": "5 4 3\n1 2 3 4 5",
+        "sampleOutput": "1 2 3 4"
+      },
+      "testCases": [
+        {
+          "input": "5 4 3\n1 2 3 4 5",
+          "expectedOutput": "1 2 3 4",
+          "description": "Target in matrix range"
+        },
+        {
+          "input": "5 4 -1\n1 2 3 4 5",
+          "expectedOutput": "1 2 3 4",
+          "description": "Target outside matrix range"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Task Scheduler",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given a char array of tasks representing tasks a CPU needs to do, and a cooling interval n. Find the least number of units of times that the CPU will take to finish all the given tasks.",
+        "inputFormat": "The first line contains N and n. The second line contains N space-separated task characters.",
+        "outputFormat": "Print the minimum units of time required.",
+        "sampleInput": "6 2\nA A A B B B",
+        "sampleOutput": "8"
+      },
+      "testCases": [
+        {
+          "input": "6 2\nA A A B B B",
+          "expectedOutput": "8",
+          "description": "Cooling period with idle times"
+        },
+        {
+          "input": "6 0\nA A A B B B",
+          "expectedOutput": "6",
+          "description": "No cooling period"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Furthest Building You Can Reach",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "You are given an integer array heights representing the heights of buildings, some bricks, and some ladders. You start at building 0 and move to building i+1. If the next building's height is less than or equal to the current building's height, you do not need bricks or ladders. If it is greater, you can use either one ladder or (h[i+1] - h[i]) bricks. Return the furthest building index (0-indexed) you can reach.",
+        "inputFormat": "The first line contains N, bricks, and ladders. The second line contains N space-separated integers.",
+        "outputFormat": "Print the furthest building index reachable.",
+        "sampleInput": "7 4 1\n4 2 7 6 9 14 12",
+        "sampleOutput": "4"
+      },
+      "testCases": [
+        {
+          "input": "7 4 1\n4 2 7 6 9 14 12",
+          "expectedOutput": "4",
+          "description": "Multiple steps with bricks and ladders"
+        },
+        {
+          "input": "4 10 1\n4 12 2 73",
+          "expectedOutput": "2",
+          "description": "Limited bricks and ladders"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Find Median from Data Stream",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Design a data structure that supports adding numbers from a data stream and finding the median. Find the running median after each of the N integers in the stream. Format all medians to one decimal place.",
+        "inputFormat": "The first line contains N. The next N lines each contain a single integer.",
+        "outputFormat": "Print N lines, each representing the running median formatted with one decimal place.",
+        "sampleInput": "3\n2\n3\n4",
+        "sampleOutput": "2.0\n2.5\n3.0"
+      },
+      "testCases": [
+        {
+          "input": "3\n2\n3\n4",
+          "expectedOutput": "2.0\n2.5\n3.0",
+          "description": "3 elements stream"
+        },
+        {
+          "input": "2\n10\n1",
+          "expectedOutput": "10.0\n5.5",
+          "description": "2 elements stream"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Sliding Window Median",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array of size N and window size K, return the median of each sliding window of size K. Format medians with one decimal place.",
+        "inputFormat": "The first line contains N and K. The second line contains N space-separated integers.",
+        "outputFormat": "Print space-separated medians formatted with one decimal place.",
+        "sampleInput": "8 3\n1 3 -1 -3 5 3 6 7",
+        "sampleOutput": "1.0 -1.0 -1.0 3.0 5.0 6.0"
+      },
+      "testCases": [
+        {
+          "input": "8 3\n1 3 -1 -3 5 3 6 7",
+          "expectedOutput": "1.0 -1.0 -1.0 3.0 5.0 6.0",
+          "description": "Standard sliding window"
+        },
+        {
+          "input": "4 2\n1 2 3 4",
+          "expectedOutput": "1.5 2.5 3.5",
+          "description": "Even window size"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Merge K Sorted Lists",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given K sorted lists of varying sizes, merge them into a single sorted list.",
+        "inputFormat": "The first line contains K. The next K lines each start with M (size of the list) followed by M space-separated sorted integers.",
+        "outputFormat": "Print the merged sorted list as space-separated integers.",
+        "sampleInput": "3\n3 1 4 5\n3 1 3 4\n2 2 6",
+        "sampleOutput": "1 1 2 3 4 4 5 6"
+      },
+      "testCases": [
+        {
+          "input": "3\n3 1 4 5\n3 1 3 4\n2 2 6",
+          "expectedOutput": "1 1 2 3 4 4 5 6",
+          "description": "Three sorted lists"
+        },
+        {
+          "input": "2\n0\n1 5",
+          "expectedOutput": "5",
+          "description": "Empty list merged with active list"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Rearrange String K Distance Apart",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given a string S and an integer K, rearrange S such that the same characters are at least distance K from each other. If it is not possible, return 'Not Possible'.",
+        "inputFormat": "The first line contains the string S. The second line contains integer K.",
+        "outputFormat": "Print the rearranged string or 'Not Possible'.",
+        "sampleInput": "aabbcc\n3",
+        "sampleOutput": "abcabc"
+      },
+      "testCases": [
+        {
+          "input": "aabbcc\n3",
+          "expectedOutput": "abcabc",
+          "description": "Rearrange possible"
+        },
+        {
+          "input": "aaadbbcc\n2",
+          "expectedOutput": "abacadcb",
+          "description": "Rearrange other possible"
+        },
+        {
+          "input": "aaabc\n3",
+          "expectedOutput": "Not Possible",
+          "description": "Rearrange impossible"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Smallest Range Covering Elements from K Lists",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given K sorted lists of integers, find the smallest range [a, b] that includes at least one number from each of the K lists. If there are multiple ranges of the same size, choose the one with the smaller starting value.",
+        "inputFormat": "The first line contains K. The next K lines each start with M (size of the list) followed by M space-separated integers.",
+        "outputFormat": "Print the start and end of the range separated by a space.",
+        "sampleInput": "3\n5 4 10 15 24 26\n5 0 9 12 20 20\n4 5 18 22 30",
+        "sampleOutput": "20 24"
+      },
+      "testCases": [
+        {
+          "input": "3\n5 4 10 15 24 26\n5 0 9 12 20 20\n4 5 18 22 30",
+          "expectedOutput": "20 24",
+          "description": "Standard distinct lists"
+        },
+        {
+          "input": "3\n3 1 2 3\n3 1 2 3\n3 1 2 3",
+          "expectedOutput": "1 1",
+          "description": "Identical elements lists"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "K-th Smallest Sum of a Matrix with Sorted Rows",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given an M x N matrix with sorted rows and an integer K, return the K-th smallest sum of a matrix.",
+        "inputFormat": "The first line contains M, N, and K. The next M lines each contain N sorted integers.",
+        "outputFormat": "Print the K-th smallest sum.",
+        "sampleInput": "3 3 7\n1 3 11\n2 4 6\n5 6 7",
+        "sampleOutput": "17"
+      },
+      "testCases": [
+        {
+          "input": "3 3 7\n1 3 11\n2 4 6\n5 6 7",
+          "expectedOutput": "17",
+          "description": "Find 7th smallest sum"
+        },
+        {
+          "input": "2 2 1\n1 2\n3 4",
+          "expectedOutput": "4",
+          "description": "Find minimum sum"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Swim in Rising Water",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given an N x N grid where each cell represents elevation. You start at (0,0) and swim to (N-1, N-1). At time t, you can swim anywhere in the grid if the elevation of the cells is at most t. Return the least time to swim.",
+        "inputFormat": "The first line contains N. The next N lines each contain N integers.",
+        "outputFormat": "Print the least time.",
+        "sampleInput": "2\n0 2\n1 3",
+        "sampleOutput": "3"
+      },
+      "testCases": [
+        {
+          "input": "2\n0 2\n1 3",
+          "expectedOutput": "3",
+          "description": "2x2 grid path"
+        },
+        {
+          "input": "5\n0 1 2 3 4\n24 23 22 21 5\n12 13 14 15 16\n11 17 18 19 20\n10 9 8 7 6",
+          "expectedOutput": "16",
+          "description": "5x5 grid path"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Minimum Number of Refueling Stops",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "A car travels from 0 to target. It starts with startFuel. There are N gas stations, each at a certain position with a certain capacity. Return the minimum number of refueling stops to reach target. If unreachable, return -1.",
+        "inputFormat": "The first line contains target and startFuel. The second line contains N. The next N lines each contain position and capacity.",
+        "outputFormat": "Print the minimum refueling stops.",
+        "sampleInput": "100 10\n4\n10 60\n20 30\n30 30\n60 40",
+        "sampleOutput": "2"
+      },
+      "testCases": [
+        {
+          "input": "100 10\n4\n10 60\n20 30\n30 30\n60 40",
+          "expectedOutput": "2",
+          "description": "Reachable with stops"
+        },
+        {
+          "input": "100 1\n0",
+          "expectedOutput": "-1",
+          "description": "Unreachable case"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Trapping Rain Water II",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given a 2D elevation map of size M x N, find the volume of water it can trap after raining.",
+        "inputFormat": "The first line contains M and N. The next M lines each contain N integers.",
+        "outputFormat": "Print the volume of water trapped.",
+        "sampleInput": "3 6\n12 13 1 12 13 14\n13 4 13 12 1 13\n14 13 13 13 13 14",
+        "sampleOutput": "14"
+      },
+      "testCases": [
+        {
+          "input": "3 6\n12 13 1 12 13 14\n13 4 13 12 1 13\n14 13 13 13 13 14",
+          "expectedOutput": "14",
+          "description": "Trapped water in matrix elevations"
+        },
+        {
+          "input": "3 3\n3 3 3\n3 1 3\n3 3 3",
+          "expectedOutput": "2",
+          "description": "Simple pit of water"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Maximum Performance of a Team",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given N engineers' speed and efficiency, choose at most K engineers to maximize team performance (sum of speeds * minimum efficiency). Output the maximum performance modulo 10^9 + 7.",
+        "inputFormat": "The first line contains N and K. The second line contains N speeds. The third line contains N efficiencies.",
+        "outputFormat": "Print the maximum performance modulo 10^9 + 7.",
+        "sampleInput": "6 2\n2 10 3 1 5 8\n5 4 3 9 7 2",
+        "sampleOutput": "60"
+      },
+      "testCases": [
+        {
+          "input": "6 2\n2 10 3 1 5 8\n5 4 3 9 7 2",
+          "expectedOutput": "60",
+          "description": "Max performance team"
+        },
+        {
+          "input": "6 3\n2 10 3 1 5 8\n5 4 3 9 7 2",
+          "expectedOutput": "68",
+          "description": "Max performance larger team"
         }
       ]
     }
