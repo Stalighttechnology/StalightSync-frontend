@@ -1218,27 +1218,27 @@ export const problemsData: Record<string, Problem[]> = {
       "difficulty": "Medium",
       "solved": false,
       "details": {
-        "explanation": "Write a program to insert an element at a specific position in an array.",
-        "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: element to insert and position separated by space.",
+        "explanation": "Write a program to insert an element at a specific index (0-based) in an array.",
+        "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: element to insert and index (0-based) separated by space.",
         "outputFormat": "Print the array after insertion with elements separated by spaces.",
         "sampleInput": "5\n1 2 3 4 5\n99 2",
-        "sampleOutput": "1 99 2 3 4 5"
+        "sampleOutput": "1 2 99 3 4 5"
       },
       "testCases": [
         {
           "input": "5\n1 2 3 4 5\n99 2",
-          "expectedOutput": "1 99 2 3 4 5",
-          "description": "Insert at position 2 (1-based)"
+          "expectedOutput": "1 2 99 3 4 5",
+          "description": "Insert at index 2 (0-based)"
         },
         {
           "input": "3\n10 20 30\n15 0",
           "expectedOutput": "15 10 20 30",
-          "description": "Insert at beginning"
+          "description": "Insert at beginning (index 0)"
         },
         {
           "input": "4\n1 2 3 4\n5 4",
           "expectedOutput": "1 2 3 4 5",
-          "description": "Insert at end"
+          "description": "Insert at end (index 4)"
         }
       ]
     },
@@ -1361,7 +1361,31 @@ export const problemsData: Record<string, Problem[]> = {
       "id": 17,
       "title": "Write a program to reverse an array using an extra array.",
       "difficulty": "Medium",
-      "solved": false
+      "solved": false,
+      "details": {
+        "explanation": "Write a program to reverse an array by copying its elements to a new (extra) array in reverse order.",
+        "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
+        "outputFormat": "Print the reversed array elements separated by spaces.",
+        "sampleInput": "5\n1 2 3 4 5",
+        "sampleOutput": "5 4 3 2 1"
+      },
+      "testCases": [
+        {
+          "input": "5\n1 2 3 4 5",
+          "expectedOutput": "5 4 3 2 1",
+          "description": "Standard array reversal"
+        },
+        {
+          "input": "4\n10 -20 30 0",
+          "expectedOutput": "0 30 -20 10",
+          "description": "Reversal with negative values and zero"
+        },
+        {
+          "input": "1\n9",
+          "expectedOutput": "9",
+          "description": "Single element array"
+        }
+      ]
     },
     {
       "id": 18,
