@@ -186,6 +186,7 @@ const handleSubmit = async () => {
         .replace(/\b(deterministic|reads sql data|no sql|modifies sql data|not deterministic)\b/gi, '')
         .replace(/\bbegin\b|\bend\b/gi, '')
         .replace(/\b(o\.|orders\.)?order_date\s*,\s*/gi, '')
+        .replace(/coalesce\s*\(\s*(sum\([^)]+\))\s*,\s*0\s*\)/gi, '$1')
         .replace(/price\s*\*\s*\(\s*1\s*\+\s*([a-z0-9_]+)\s*\/\s*100\s*\)/gi, 'price + (price * $1 / 100)')
         .replace(/insert into ([a-z0-9_]+)\s*\([^)]+\)/gi, 'insert into $1')
         .replace(/\(\s+/g, '(')
