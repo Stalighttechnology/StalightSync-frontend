@@ -7619,17 +7619,17 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
         "outputFormat": "Print the array representation of the max heap, space-separated.",
         "sampleInput": "5\n4 10 3 5 1",
-        "sampleOutput": "10 5 3 1 4"
+        "sampleOutput": "10 5 3 4 1"
       },
       "testCases": [
         {
           "input": "5\n4 10 3 5 1",
-          "expectedOutput": "10 5 3 1 4",
+          "expectedOutput": "10 5 3 4 1",
           "description": "Random array"
         },
         {
           "input": "5\n1 2 3 4 5",
-          "expectedOutput": "5 4 3 2 1",
+          "expectedOutput": "5 4 3 1 2",
           "description": "Already sorted"
         },
         {
@@ -7654,12 +7654,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
         "outputFormat": "Print the array representation of the min heap, space-separated.",
         "sampleInput": "5\n4 10 3 5 1",
-        "sampleOutput": "1 3 4 10 5"
+        "sampleOutput": "1 4 3 5 10"
       },
       "testCases": [
         {
           "input": "5\n4 10 3 5 1",
-          "expectedOutput": "1 3 4 10 5",
+          "expectedOutput": "1 4 3 5 10",
           "description": "Random array"
         },
         {
@@ -9652,6 +9652,71 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Push, pop, and getMin operations"
         }
       ]
+    },
+    {
+      "id": 29,
+      "title": "Write a program to find the Next Greater Element for every element in an array.",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Given an array, print the Next Greater Element (NGE) for every element. The Next Greater Element for an element x is the first greater element on the right side of x in the array. Elements for which no greater element exist, consider the next greater element as -1.",
+        "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
+        "outputFormat": "Print the Next Greater Element for each element, space-separated.",
+        "sampleInput": "4\n4 5 2 25",
+        "sampleOutput": "5 25 25 -1"
+      },
+      "testCases": [
+        {
+          "input": "4\n4 5 2 25",
+          "expectedOutput": "5 25 25 -1",
+          "description": "Basic monotonic stack"
+        },
+        {
+          "input": "4\n13 7 6 12",
+          "expectedOutput": "-1 12 12 -1",
+          "description": "Random order elements"
+        },
+        {
+          "input": "4\n1 2 3 4",
+          "expectedOutput": "2 3 4 -1",
+          "description": "Sorted ascending"
+        },
+        {
+          "input": "4\n4 3 2 1",
+          "expectedOutput": "-1 -1 -1 -1",
+          "description": "Sorted descending"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Write a program to find the celebrity in a party.",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "In a party of N people, only one person is a celebrity. A celebrity is a person who is known to everyone but does not know anyone at the party. You are given a square matrix M of size N x N where M[i][j] = 1 means ith person knows jth person and M[i][j] = 0 means ith person does not know jth person. Find the celebrity. If no celebrity exists, print -1.",
+        "inputFormat": "First line: N (number of people). Next N lines: N space-separated integers representing the matrix M.",
+        "outputFormat": "Print the index of the celebrity (0-indexed) or -1 if no celebrity is present.",
+        "sampleInput": "3\n0 1 0\n0 0 0\n0 1 0",
+        "sampleOutput": "1"
+      },
+      "testCases": [
+        {
+          "input": "3\n0 1 0\n0 0 0\n0 1 0",
+          "expectedOutput": "1",
+          "description": "Celebrity is person 1"
+        },
+        {
+          "input": "3\n0 1 0\n0 0 1\n1 0 0",
+          "expectedOutput": "-1",
+          "description": "No celebrity"
+        },
+        {
+          "input": "2\n0 1\n0 0",
+          "expectedOutput": "1",
+          "description": "Simple two-person case"
+        }
+      ]
     }
   ],
   "queue": [
@@ -10470,12 +10535,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: k (window size).",
         "outputFormat": "Print the first negative number for each window, or 0 if none exists, space-separated.",
         "sampleInput": "8\n-2 -9 3 8 -1 7 12 -6\n3",
-        "sampleOutput": "-2 -9 -1 -1 0 -6"
+        "sampleOutput": "-2 -9 -1 -1 -1 -6"
       },
       "testCases": [
         {
           "input": "8\n-2 -9 3 8 -1 7 12 -6\n3",
-          "expectedOutput": "-2 -9 -1 -1 0 -6",
+          "expectedOutput": "-2 -9 -1 -1 -1 -6",
           "description": "Standard case with negatives"
         },
         {
