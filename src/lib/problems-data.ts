@@ -2719,12 +2719,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "A single integer n (0 ≤ n ≤ 10)",
         "outputFormat": "Print the count of repeated calculations for each Fibonacci number",
         "sampleInput": "5",
-        "sampleOutput": "fib(0): 3\nfib(1): 5\nfib(2): 2\nfib(3): 1\nfib(4): 1"
+        "sampleOutput": "fib(0): 3\nfib(1): 5\nfib(2): 3\nfib(3): 2\nfib(4): 1"
       },
       "testCases": [
         {
           "input": "5",
-          "expectedOutput": "fib(0): 3\nfib(1): 5\nfib(2): 2\nfib(3): 1\nfib(4): 1",
+          "expectedOutput": "fib(0): 3\nfib(1): 5\nfib(2): 3\nfib(3): 2\nfib(4): 1",
           "description": "Repeated computations for fib(5)"
         },
         {
@@ -2744,12 +2744,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "A single integer n (0 ≤ n ≤ 15)",
         "outputFormat": "Print the count of repeated computations for each Fibonacci number up to n",
         "sampleInput": "5",
-        "sampleOutput": "fib(0): 3\nfib(1): 5\nfib(2): 2\nfib(3): 1\nfib(4): 1"
+        "sampleOutput": "fib(0): 3\nfib(1): 5\nfib(2): 3\nfib(3): 2\nfib(4): 1"
       },
       "testCases": [
         {
           "input": "5",
-          "expectedOutput": "fib(0): 3\nfib(1): 5\nfib(2): 2\nfib(3): 1\nfib(4): 1",
+          "expectedOutput": "fib(0): 3\nfib(1): 5\nfib(2): 3\nfib(3): 2\nfib(4): 1",
           "description": "Repeated computations for fib(5)"
         },
         {
@@ -3155,7 +3155,7 @@ export const problemsData: Record<string, Problem[]> = {
       "difficulty": "Hard",
       "solved": false,
       "details": {
-        "explanation": "Optimize space for the stair climbing problem using dynamic programming.",
+        "explanation": "Optimize space for the stair climbing problem using dynamic programming, where you can take 1, 2, or 3 steps at a time.",
         "inputFormat": "A single integer n (0 ≤ n ≤ 50)",
         "outputFormat": "Print the number of ways to climb the stairs",
         "sampleInput": "5",
@@ -3308,12 +3308,12 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Check if a subset with a given sum exists in an array using dynamic programming.",
         "inputFormat": "First line: n (size of array) and sum. Second line: n space-separated integers.",
         "outputFormat": "Print \"Yes\" if such a subset exists, otherwise print \"No\"",
-        "sampleInput": "5 9\n3 34 4 12 5",
+        "sampleInput": "5 9\n3 34 4 2 5",
         "sampleOutput": "Yes"
       },
       "testCases": [
         {
-          "input": "5 9\n3 34 4 12 5",
+          "input": "5 9\n3 34 4 2 5",
           "expectedOutput": "Yes",
           "description": "Subset exists"
         },
@@ -3333,12 +3333,12 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Count the number of subsets with a given sum in an array using dynamic programming.",
         "inputFormat": "First line: n (size of array) and sum. Second line: n space-separated integers.",
         "outputFormat": "Print the count of subsets with the given sum",
-        "sampleInput": "5 9\n3 34 4 12 5",
+        "sampleInput": "5 9\n3 34 4 2 5",
         "sampleOutput": "2"
       },
       "testCases": [
         {
-          "input": "5 9\n3 34 4 12 5",
+          "input": "5 9\n3 34 4 2 5",
           "expectedOutput": "2",
           "description": "Two subsets sum to 9"
         },
@@ -3358,13 +3358,13 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Print all subsets with a given sum in an array using dynamic programming.",
         "inputFormat": "First line: n (size of array) and sum. Second line: n space-separated integers.",
         "outputFormat": "Print all subsets with the given sum, one per line, with elements separated by spaces",
-        "sampleInput": "5 9\n3 34 4 12 5",
-        "sampleOutput": "4 5\n12 3 4"
+        "sampleInput": "5 9\n3 34 4 2 5",
+        "sampleOutput": "4 5\n2 3 4"
       },
       "testCases": [
         {
-          "input": "5 9\n3 34 4 12 5",
-          "expectedOutput": "4 5\n12 3 4",
+          "input": "5 9\n3 34 4 2 5",
+          "expectedOutput": "4 5\n2 3 4",
           "description": "All subsets that sum to 9"
         },
         {
@@ -3386,12 +3386,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E (vertices and edges). Next E lines: u v (edge from u to v).",
         "outputFormat": "Print adjacency list representation.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0: 1 2\n1: 0 2\n2: 0 1 3\n3: 2 0"
+        "sampleOutput": "0: 1 2 3\n1: 0 2\n2: 0 1 3\n3: 2 0"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0: 1 2\n1: 0 2\n2: 0 1 3\n3: 2 0",
+          "expectedOutput": "0: 1 2 3\n1: 0 2\n2: 0 1 3\n3: 2 0",
           "description": "Basic undirected graph"
         },
         {
@@ -3486,12 +3486,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E. Next E lines: u v.",
         "outputFormat": "Print adjacency list.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0: 1 2\n1: 0 2\n2: 0 1 3\n3: 2 0"
+        "sampleOutput": "0: 1 2 3\n1: 0 2\n2: 0 1 3\n3: 2 0"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0: 1 2\n1: 0 2\n2: 0 1 3\n3: 2 0",
+          "expectedOutput": "0: 1 2 3\n1: 0 2\n2: 0 1 3\n3: 2 0",
           "description": "Basic undirected graph"
         },
         {
@@ -3536,12 +3536,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E. Next E lines: u v.",
         "outputFormat": "Print adjacency matrix.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0 1 1 0\n1 0 1 0\n1 1 0 1\n0 0 1 0"
+        "sampleOutput": "0 1 1 1\n1 0 1 0\n1 1 0 1\n1 0 1 0"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0 1 1 0\n1 0 1 0\n1 1 0 1\n0 0 1 0",
+          "expectedOutput": "0 1 1 1\n1 0 1 0\n1 1 0 1\n1 0 1 0",
           "description": "Basic undirected graph"
         },
         {
@@ -3561,12 +3561,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E. Next E lines: u v.",
         "outputFormat": "Print formatted adjacency list.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0 -> 1 -> 2\n1 -> 0 -> 2\n2 -> 0 -> 1 -> 3\n3 -> 2 -> 0"
+        "sampleOutput": "0 -> 1 -> 2 -> 3\n1 -> 0 -> 2\n2 -> 0 -> 1 -> 3\n3 -> 2 -> 0"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0 -> 1 -> 2\n1 -> 0 -> 2\n2 -> 0 -> 1 -> 3\n3 -> 2 -> 0",
+          "expectedOutput": "0 -> 1 -> 2 -> 3\n1 -> 0 -> 2\n2 -> 0 -> 1 -> 3\n3 -> 2 -> 0",
           "description": "Basic undirected graph"
         },
         {
@@ -3586,12 +3586,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E. Next E lines: u v.",
         "outputFormat": "Print adjacency matrix.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0 1 1 0\n1 0 1 0\n1 1 0 1\n0 0 1 0"
+        "sampleOutput": "0 1 1 1\n1 0 1 0\n1 1 0 1\n1 0 1 0"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0 1 1 0\n1 0 1 0\n1 1 0 1\n0 0 1 0",
+          "expectedOutput": "0 1 1 1\n1 0 1 0\n1 1 0 1\n1 0 1 0",
           "description": "Basic undirected graph"
         },
         {
@@ -3786,12 +3786,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: V E. Next E lines: u v.",
         "outputFormat": "Print DFS traversal order.",
         "sampleInput": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-        "sampleOutput": "0 2 3 1"
+        "sampleOutput": "0 3 2 1"
       },
       "testCases": [
         {
           "input": "4 5\n0 1\n0 2\n1 2\n2 3\n3 0",
-          "expectedOutput": "0 2 3 1",
+          "expectedOutput": "0 3 2 1",
           "description": "Stack-based DFS traversal"
         },
         {
