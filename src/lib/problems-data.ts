@@ -7368,13 +7368,71 @@ export const problemsData: Record<string, Problem[]> = {
       "id": 14,
       "title": "Sort an Array Using Merge Sort.",
       "difficulty": "Easy",
-      "solved": false
+      "solved": false,
+      "details": {
+        "explanation": "Implement the Merge Sort algorithm to sort an array of integers in ascending order.",
+        "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
+        "outputFormat": "Print the sorted array, space-separated.",
+        "sampleInput": "5\n29 10 14 37 13",
+        "sampleOutput": "10 13 14 29 37"
+      },
+      "testCases": [
+        {
+          "input": "5\n29 10 14 37 13",
+          "expectedOutput": "10 13 14 29 37",
+          "description": "Random array"
+        },
+        {
+          "input": "5\n1 2 3 4 5",
+          "expectedOutput": "1 2 3 4 5",
+          "description": "Already sorted"
+        },
+        {
+          "input": "5\n5 4 3 2 1",
+          "expectedOutput": "1 2 3 4 5",
+          "description": "Reverse sorted"
+        },
+        {
+          "input": "1\n5",
+          "expectedOutput": "5",
+          "description": "Single element"
+        }
+      ]
     },
     {
       "id": 15,
       "title": "Implement Merge Sort Using Recursion.",
       "difficulty": "Easy",
-      "solved": false
+      "solved": false,
+      "details": {
+        "explanation": "Implement the Merge Sort algorithm using recursion to sort an array in ascending order.",
+        "inputFormat": "First line: n (size of array). Second line: n space-separated integers.",
+        "outputFormat": "Print the sorted array, space-separated.",
+        "sampleInput": "6\n12 11 13 5 6 7",
+        "sampleOutput": "5 6 7 11 12 13"
+      },
+      "testCases": [
+        {
+          "input": "6\n12 11 13 5 6 7",
+          "expectedOutput": "5 6 7 11 12 13",
+          "description": "Random array"
+        },
+        {
+          "input": "5\n1 2 3 4 5",
+          "expectedOutput": "1 2 3 4 5",
+          "description": "Already sorted"
+        },
+        {
+          "input": "5\n5 4 3 2 1",
+          "expectedOutput": "1 2 3 4 5",
+          "description": "Reverse sorted"
+        },
+        {
+          "input": "1\n9",
+          "expectedOutput": "9",
+          "description": "Single element"
+        }
+      ]
     },
     {
       "id": 16,
