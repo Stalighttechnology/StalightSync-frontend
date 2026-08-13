@@ -4204,21 +4204,21 @@ export const problemsData: Record<string, Problem[]> = {
       "difficulty": "Easy",
       "solved": false,
       "details": {
-        "explanation": "Write a program to display a simple binary tree structure.",
+        "explanation": "Write a program to display a binary tree by printing each node and its left and right children (use 'null' if a child does not exist).",
         "inputFormat": "First line: root value. Next lines: parentValue direction childValue.",
-        "outputFormat": "Print a simple ASCII representation of the tree.",
+        "outputFormat": "Print each node and its children in the format: 'nodeValue -> leftChildValue, rightChildValue'.",
         "sampleInput": "1\n1 left 2\n1 right 3",
-        "sampleOutput": "    1\n   / \\\n  2   3"
+        "sampleOutput": "1 -> 2, 3\n2 -> null, null\n3 -> null, null"
       },
       "testCases": [
         {
           "input": "1\n1 left 2\n1 right 3",
-          "expectedOutput": "    1\n   / \\\n  2   3",
+          "expectedOutput": "1 -> 2, 3\n2 -> null, null\n3 -> null, null",
           "description": "Simple 3-node tree"
         },
         {
           "input": "1\n1 left 2\n1 right 3\n2 left 4",
-          "expectedOutput": "      1\n     / \\\n    2   3\n   /\n  4",
+          "expectedOutput": "1 -> 2, 3\n2 -> 4, null\n3 -> null, null\n4 -> null, null",
           "description": "4-node tree"
         }
       ]
@@ -4242,7 +4242,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "3-node tree"
         },
         {
-          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 2 5\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "5-node tree"
         }
@@ -10582,6 +10582,36 @@ export const problemsData: Record<string, Problem[]> = {
           "input": "5\n4 3 2 1 5\n2",
           "expectedOutput": "4 3 2 5",
           "description": "Decreasing then increasing"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Write a program to find the first non-repeating character in a stream.",
+      "difficulty": "Hard",
+      "solved": false,
+      "details": {
+        "explanation": "Given an input stream of characters, find the first non-repeating character each time a new character is inserted into the stream. If at any point there is no non-repeating character, print '#' instead.",
+        "inputFormat": "A single string representing the stream of characters.",
+        "outputFormat": "Print the first non-repeating character after each insertion, as a single concatenated string.",
+        "sampleInput": "aabc",
+        "sampleOutput": "a#bb"
+      },
+      "testCases": [
+        {
+          "input": "aabc",
+          "expectedOutput": "a#bb",
+          "description": "Stream with duplicates"
+        },
+        {
+          "input": "aac",
+          "expectedOutput": "a#c",
+          "description": "Short stream with duplicate"
+        },
+        {
+          "input": "abcd",
+          "expectedOutput": "abbb",
+          "description": "All distinct stream"
         }
       ]
     }
