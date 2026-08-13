@@ -474,7 +474,8 @@ export default function SqlSectionPage() {
     if (sectionId === 'security-users') {
       const normalizeUser = (q: string) =>
         normalizeQuery(q)
-          .replace(/@\s*('%'|"%")/g, '')
+          .replace(/@\s*'[^']+'/g, '')
+          .replace(/@\s*"[^"]+"/g, '')
           .replace(/identified by\s*'[^']+'/gi, '')
           .replace(/identified by\s*"[^"]+"/gi, '')
           .replace(/\s+/g, ' ')
@@ -492,6 +493,54 @@ export default function SqlSectionPage() {
         setResult({
           columns: ['status'],
           values: [['Incorrect security/privilege syntax ✖']]
+        })
+      }
+
+      setLoading(false)
+      return
+    }
+
+    // =====================================================
+    // 🔥 TRANSACTIONS (syntax & structure validation)
+    // =====================================================
+
+    if (sectionId === 'transactions') {
+      const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+      let isTxCorrect = false
+
+      if (selectedProblem.id === 1) {
+        isTxCorrect = u.includes('begin') || u.includes('start transaction')
+      } else if (selectedProblem.id === 2) {
+        isTxCorrect = u.includes('commit')
+      } else if (selectedProblem.id === 3) {
+        isTxCorrect = u.includes('rollback')
+      } else if (selectedProblem.id === 4) {
+        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+      } else if (selectedProblem.id === 5) {
+        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+      } else if (selectedProblem.id === 6) {
+        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+      } else if (selectedProblem.id === 7) {
+        isTxCorrect = u.includes('savepoint') && u.includes('sp1')
+      } else if (selectedProblem.id === 8) {
+        isTxCorrect = u.includes('rollback to') && u.includes('sp1')
+      } else if (selectedProblem.id === 9) {
+        isTxCorrect = u.includes('release') && u.includes('sp1')
+      } else if (selectedProblem.id === 10) {
+        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
+      } else {
+        isTxCorrect = normalizeQuery(query) === normalizeQuery(selectedProblem.expectedQuery || '')
+      }
+
+      if (isTxCorrect) {
+        setResult({
+          columns: ['status'],
+          values: [['Transaction syntax is correct ✔']]
+        })
+      } else {
+        setResult({
+          columns: ['status'],
+          values: [['Incorrect transaction command syntax ✖']]
         })
       }
 
@@ -583,13 +632,14 @@ export default function SqlSectionPage() {
         .replace(/\s*,\s*/g, ', ')
         .replace(/;$/, '')
 
-    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
     const normalizeUser = (q: string) =>
       normalizeQuery(q)
-        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/@\s*'[^']+'/g, '')
+        .replace(/@\s*"[^"]+"/g, '')
         .replace(/identified by\s*'[^']+'/gi, '')
         .replace(/identified by\s*"[^"]+"/gi, '')
         .replace(/\s+/g, ' ')
@@ -605,6 +655,19 @@ export default function SqlSectionPage() {
         normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery)
       if (isCommandSyntax) {
         isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(selectedProblem.expectedQuery))
+      }
+      if (sectionId === 'transactions') {
+        const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+        if (selectedProblem.id === 1) isCorrect = u.includes('begin') || u.includes('start transaction')
+        else if (selectedProblem.id === 2) isCorrect = u.includes('commit')
+        else if (selectedProblem.id === 3) isCorrect = u.includes('rollback')
+        else if (selectedProblem.id === 4) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+        else if (selectedProblem.id === 5) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+        else if (selectedProblem.id === 6) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+        else if (selectedProblem.id === 7) isCorrect = u.includes('savepoint') && u.includes('sp1')
+        else if (selectedProblem.id === 8) isCorrect = u.includes('rollback to') && u.includes('sp1')
+        else if (selectedProblem.id === 9) isCorrect = u.includes('release') && u.includes('sp1')
+        else if (selectedProblem.id === 10) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
       }
 
       if (isCorrect) {
@@ -668,6 +731,35 @@ export default function SqlSectionPage() {
 
       let actual = normalize(studentResult.values || [])
       let expected = normalize(expectedResult.values || [])
+
+      if (query.trim().toUpperCase().startsWith('EXPLAIN')) {
+        const normExplain = (str: string) =>
+          str
+            .toLowerCase()
+            .replace(/\b(departments|employees|customers|orders|products|categories|order_details)\b/gi, 'tbl')
+            .replace(/\b[a-z]{1,3}\b/gi, 'tbl')
+            .replace(/\s+/g, ' ')
+            .trim()
+
+        let actualDetails = (studentResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+        let expectedDetails = (expectedResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+        if (selectedProblem.ignoreOrder) {
+          actualDetails.sort()
+          expectedDetails.sort()
+        }
+        if (JSON.stringify(actualDetails) === JSON.stringify(expectedDetails)) {
+          await markSolved()
+          setSubmissionModal({
+            open: true,
+            status: 'passed',
+            title: 'Accepted',
+            message: 'Query plan matches expected execution plan.'
+          })
+          setShowSuccessPopup(true)
+          setLoading(false)
+          return
+        }
+      }
 
       if (selectedProblem.ignoreOrder) {
         actual = [...actual].sort((a, b) =>

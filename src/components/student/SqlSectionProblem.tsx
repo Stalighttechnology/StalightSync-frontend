@@ -169,13 +169,14 @@ const handleSubmit = async () => {
 
     const normalizeUser = (q: string) =>
       normalizeQuery(q)
-        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/@\s*'[^']+'/g, '')
+        .replace(/@\s*"[^"]+"/g, '')
         .replace(/identified by\s*'[^']+'/gi, '')
         .replace(/identified by\s*"[^"]+"/gi, '')
         .replace(/\s+/g, ' ')
         .trim()
 
-    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(problem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
@@ -189,6 +190,19 @@ const handleSubmit = async () => {
         normalizeUser(query) === normalizeUser(problem.expectedQuery)
       if (isCommandSyntax) {
         isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(problem.expectedQuery))
+      }
+      if (sectionId === 'transactions') {
+        const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+        if (problem.id === 1) isCorrect = u.includes('begin') || u.includes('start transaction')
+        else if (problem.id === 2) isCorrect = u.includes('commit')
+        else if (problem.id === 3) isCorrect = u.includes('rollback')
+        else if (problem.id === 4) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+        else if (problem.id === 5) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+        else if (problem.id === 6) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+        else if (problem.id === 7) isCorrect = u.includes('savepoint') && u.includes('sp1')
+        else if (problem.id === 8) isCorrect = u.includes('rollback to') && u.includes('sp1')
+        else if (problem.id === 9) isCorrect = u.includes('release') && u.includes('sp1')
+        else if (problem.id === 10) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
       }
 
       if (isCorrect) {
@@ -258,6 +272,42 @@ const handleSubmit = async () => {
 
       let actual = normalize(studentResult.values || [])
       let expected = normalize(expectedResult.values || [])
+
+      if (query.trim().toUpperCase().startsWith('EXPLAIN')) {
+        const normExplain = (str: string) =>
+          str
+            .toLowerCase()
+            .replace(/\b(departments|employees|customers|orders|products|categories|order_details)\b/gi, 'tbl')
+            .replace(/\b[a-z]{1,3}\b/gi, 'tbl')
+            .replace(/\s+/g, ' ')
+            .trim()
+
+        let actualDetails = (studentResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+        let expectedDetails = (expectedResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+        if (problem.ignoreOrder) {
+          actualDetails.sort()
+          expectedDetails.sort()
+        }
+        if (JSON.stringify(actualDetails) === JSON.stringify(expectedDetails)) {
+          await createProblemSubmission({
+            problemType: 'sql',
+            topic: sectionId,
+            problemId: String(problem.id),
+            language: 'sql',
+            code: query,
+            status: 'passed',
+            difficulty: problem.difficulty,
+          })
+          setSubmissionModal({
+            open: true,
+            status: 'passed',
+            title: 'Accepted',
+            message: 'Query plan matches expected execution plan.'
+          })
+          setLoading(false)
+          return
+        }
+      }
 
       if (problem.ignoreOrder) {
         actual = [...actual].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
