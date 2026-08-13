@@ -671,6 +671,35 @@ export default function SqlSectionPage() {
       let actual = normalize(studentResult.values || [])
       let expected = normalize(expectedResult.values || [])
 
+      if (query.trim().toUpperCase().startsWith('EXPLAIN')) {
+        const normExplain = (str: string) =>
+          str
+            .toLowerCase()
+            .replace(/\b(departments|employees|customers|orders|products|categories|order_details)\b/gi, 'tbl')
+            .replace(/\b[a-z]{1,3}\b/gi, 'tbl')
+            .replace(/\s+/g, ' ')
+            .trim()
+
+        let actualDetails = (studentResult.values || []).map(r => normExplain(String(r[r.length - 1])))
+        let expectedDetails = (expectedResult.values || []).map(r => normExplain(String(r[r.length - 1])))
+        if (selectedProblem.ignoreOrder) {
+          actualDetails.sort()
+          expectedDetails.sort()
+        }
+        if (JSON.stringify(actualDetails) === JSON.stringify(expectedDetails)) {
+          await markSolved()
+          setSubmissionModal({
+            open: true,
+            status: 'passed',
+            title: 'Accepted',
+            message: 'Query plan matches expected execution plan.'
+          })
+          setShowSuccessPopup(true)
+          setLoading(false)
+          return
+        }
+      }
+
       if (selectedProblem.ignoreOrder) {
         actual = [...actual].sort((a, b) =>
           JSON.stringify(a).localeCompare(JSON.stringify(b))

@@ -941,7 +941,6 @@ indexes: [
   (3,'Pen',20,2),
   (4,'Desk',300,3);
   `,
-  'CREATE INDEX idx_product_name ON products(product_name)',
   // ================= ORDERS =================
   `
   CREATE TABLE orders (
