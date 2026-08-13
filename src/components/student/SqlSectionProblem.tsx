@@ -176,7 +176,7 @@ const handleSubmit = async () => {
         .replace(/\s+/g, ' ')
         .trim()
 
-    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(problem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
@@ -190,6 +190,19 @@ const handleSubmit = async () => {
         normalizeUser(query) === normalizeUser(problem.expectedQuery)
       if (isCommandSyntax) {
         isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(problem.expectedQuery))
+      }
+      if (sectionId === 'transactions') {
+        const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+        if (problem.id === 1) isCorrect = u.includes('begin') || u.includes('start transaction')
+        else if (problem.id === 2) isCorrect = u.includes('commit')
+        else if (problem.id === 3) isCorrect = u.includes('rollback')
+        else if (problem.id === 4) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+        else if (problem.id === 5) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+        else if (problem.id === 6) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+        else if (problem.id === 7) isCorrect = u.includes('savepoint') && u.includes('sp1')
+        else if (problem.id === 8) isCorrect = u.includes('rollback to') && u.includes('sp1')
+        else if (problem.id === 9) isCorrect = u.includes('release') && u.includes('sp1')
+        else if (problem.id === 10) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
       }
 
       if (isCorrect) {
