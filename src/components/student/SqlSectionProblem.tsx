@@ -155,11 +155,17 @@ const handleSubmit = async () => {
       .replace(/;$/, '')
 
   try {
-    const normalizeDDL = (q: string) =>
-      q
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, ' ')
+    const normalizeDDL = (q: string) => {
+      let str = q.trim().toLowerCase().replace(/\s+/g, ' ')
+      const paramMatch = str.match(/(?:procedure|function)\s+[a-z0-9_]+\s*\(\s*(?:in\s+)?([a-z0-9_]+)\s+/i)
+      if (paramMatch && paramMatch[1]) {
+        const paramName = paramMatch[1].toLowerCase()
+        if (!['int', 'integer', 'varchar', 'text', 'real', 'float', 'double', 'boolean'].includes(paramName)) {
+          const paramRegex = new RegExp(`\\b${paramName}\\b`, 'gi')
+          str = str.replace(paramRegex, 'p1')
+        }
+      }
+      return str
         .replace(/\b(integer|bigint|smallint)\b/g, 'int')
         .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
         .replace(/procedure\s+[a-z0-9_]+/gi, 'procedure proc')
@@ -169,6 +175,7 @@ const handleSubmit = async () => {
         .replace(/\s*\)\s*/g, ')')
         .replace(/\s*,\s*/g, ', ')
         .replace(/;$/, '')
+    }
 
     const normalizeUser = (q: string) =>
       normalizeQuery(q)
