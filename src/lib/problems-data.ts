@@ -10610,7 +10610,7 @@ export const problemsData: Record<string, Problem[]> = {
         },
         {
           "input": "abcd",
-          "expectedOutput": "abbb",
+          "expectedOutput": "aaaa",
           "description": "All distinct stream"
         }
       ]
@@ -11241,7 +11241,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "No pairs exist"
         },
         {
-          "input": "6\n10 20 10 30 20 40\n50",
+          "input": "6\n10 20 10 30 20 40\n40",
           "expectedOutput": "0 3\n1 4\n2 3",
           "description": "Multiple pairs including duplicates"
         }
@@ -11376,12 +11376,12 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Find all contiguous subarrays that sum to a given value K using hashing to store prefix sums.",
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: target sum K.",
         "outputFormat": "Print all subarrays (start and end indices, 0-based), one per line. If no subarrays exist, print \"No subarrays\".",
-        "sampleInput": "5\n10 2 -2 -20 10\n-10",
+        "sampleInput": "5\n10 -10 2 8 10\n10",
         "sampleOutput": "0 3\n2 3\n4 4"
       },
       "testCases": [
         {
-          "input": "5\n10 2 -2 -20 10\n-10",
+          "input": "5\n10 -10 2 8 10\n10",
           "expectedOutput": "0 3\n2 3\n4 4",
           "description": "Multiple subarrays found"
         },
@@ -11467,12 +11467,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: target sum K.",
         "outputFormat": "Print the length of the longest subarray that sums to K. If no subarray exists, print 0.",
         "sampleInput": "8\n10 5 2 7 1 9 4 3\n15",
-        "sampleOutput": "5"
+        "sampleOutput": "4"
       },
       "testCases": [
         {
           "input": "8\n10 5 2 7 1 9 4 3\n15",
-          "expectedOutput": "5",
+          "expectedOutput": "4",
           "description": "Length of longest subarray"
         },
         {
