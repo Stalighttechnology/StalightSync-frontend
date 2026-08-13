@@ -110,7 +110,7 @@ export default function SqlSectionPage() {
       // ignore
     }
 
-    ;(async () => {
+    ; (async () => {
       try {
         const subs = await fetchProblemSubmissions()
         const merged = new Set<number>(initial)
@@ -167,19 +167,19 @@ export default function SqlSectionPage() {
     if (!selectedProblem) return
 
     let cancelled = false
-    ;(async () => {
-      try {
-        const submissions = await fetchProblemSubmissions()
-        const fullProblemId = getProblemSubmissionKey('sql', sectionId, selectedProblem.id)
-        const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
+      ; (async () => {
+        try {
+          const submissions = await fetchProblemSubmissions()
+          const fullProblemId = getProblemSubmissionKey('sql', sectionId, selectedProblem.id)
+          const savedSubmission = findLatestProblemSubmission(submissions, fullProblemId)
 
-        if (!cancelled && savedSubmission) {
-          setQuery(String(savedSubmission.code ?? ''))
+          if (!cancelled && savedSubmission) {
+            setQuery(String(savedSubmission.code ?? ''))
+          }
+        } catch {
+          // Keep the editor empty if the saved review payload is unavailable.
         }
-      } catch {
-        // Keep the editor empty if the saved review payload is unavailable.
-      }
-    })()
+      })()
 
     return () => {
       cancelled = true
@@ -198,60 +198,60 @@ export default function SqlSectionPage() {
     if (!selectedProblem) return
 
     let cancelled = false
-    ;(async () => {
-      try {
-        const setupStatements =
-          datasets[(selectedProblem.dataset as string) || 'basic'] || []
-        const customersRes = await executeQuery(
-          'SELECT customer_id, customer_name, city, country, contact_name FROM customers;',
-          setupStatements
-        )
-        const ordersRes = await executeQuery(
-          'SELECT order_id, customer_id, order_date, employee_id FROM orders;',
-          setupStatements
-        )
-        const productsRes = await executeQuery(
-          'SELECT product_id, product_name, price, category_id FROM products;',
-          setupStatements
-        )
-        const employeesRes = await executeQuery(
-          'SELECT employee_id, employee_name, salary, department_id, manager_id FROM employees;',
-          setupStatements
-        )
-        const departmentsRes = await executeQuery(
-          'SELECT department_id, department_name FROM departments;',
-          setupStatements
-        )
-        const categoriesRes = await executeQuery(
-          'SELECT category_id, category_name FROM categories;',
-          setupStatements
-        )
-        const orderDetailsRes = await executeQuery(
-          'SELECT order_id, product_id, quantity FROM order_details;',
-          setupStatements
-        )
+      ; (async () => {
+        try {
+          const setupStatements =
+            datasets[(selectedProblem.dataset as string) || 'basic'] || []
+          const customersRes = await executeQuery(
+            'SELECT customer_id, customer_name, city, country, contact_name FROM customers;',
+            setupStatements
+          )
+          const ordersRes = await executeQuery(
+            'SELECT order_id, customer_id, order_date, employee_id FROM orders;',
+            setupStatements
+          )
+          const productsRes = await executeQuery(
+            'SELECT product_id, product_name, price, category_id FROM products;',
+            setupStatements
+          )
+          const employeesRes = await executeQuery(
+            'SELECT employee_id, employee_name, salary, department_id, manager_id FROM employees;',
+            setupStatements
+          )
+          const departmentsRes = await executeQuery(
+            'SELECT department_id, department_name FROM departments;',
+            setupStatements
+          )
+          const categoriesRes = await executeQuery(
+            'SELECT category_id, category_name FROM categories;',
+            setupStatements
+          )
+          const orderDetailsRes = await executeQuery(
+            'SELECT order_id, product_id, quantity FROM order_details;',
+            setupStatements
+          )
 
-        if (cancelled) return
-        setSampleCustomers(customersRes)
-        setSampleOrders(ordersRes)
-        setSampleProducts(productsRes)
-        setSampleEmployees(employeesRes)
-        setSampleDepartments(departmentsRes)
-        setSampleCategories(categoriesRes)
-        setSampleOrderDetails(orderDetailsRes)
-        setSampleError(null)
-      } catch (err: any) {
-        if (cancelled) return
-        setSampleError(err?.message || 'Failed to load sample data.')
-        setSampleCustomers(null)
-        setSampleOrders(null)
-        setSampleProducts(null)
-        setSampleEmployees(null)
-        setSampleDepartments(null)
-        setSampleCategories(null)
-        setSampleOrderDetails(null)
-      }
-    })()
+          if (cancelled) return
+          setSampleCustomers(customersRes)
+          setSampleOrders(ordersRes)
+          setSampleProducts(productsRes)
+          setSampleEmployees(employeesRes)
+          setSampleDepartments(departmentsRes)
+          setSampleCategories(categoriesRes)
+          setSampleOrderDetails(orderDetailsRes)
+          setSampleError(null)
+        } catch (err: any) {
+          if (cancelled) return
+          setSampleError(err?.message || 'Failed to load sample data.')
+          setSampleCustomers(null)
+          setSampleOrders(null)
+          setSampleProducts(null)
+          setSampleEmployees(null)
+          setSampleDepartments(null)
+          setSampleCategories(null)
+          setSampleOrderDetails(null)
+        }
+      })()
 
     return () => {
       cancelled = true
@@ -343,26 +343,282 @@ export default function SqlSectionPage() {
   }
 
   const handleRun = async () => {
-  if (!selectedProblem) return
+    if (!selectedProblem) return
 
-  setError(null)
-  setLoading(true)
-  setRanOnce(true)
+    setError(null)
+    setLoading(true)
+    setRanOnce(true)
 
-  const normalizeQuery = (q: string) =>
-  q
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/\s*;\s*$/, '')
+    const normalizeQuery = (q: string) =>
+      q
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*;\s*$/, '')
 
-  try {
+    try {
 
-    // =====================================================
-    // 🔥 TABLE CONSTRAINTS (syntax validation only)
-    // =====================================================
+      // =====================================================
+      // 🔥 TABLE CONSTRAINTS (syntax validation only)
+      // =====================================================
 
-    if (sectionId === 'table-constraints') {
+      if (sectionId === 'table-constraints') {
+
+        const normalizeDDL = (q: string) =>
+          q
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, ' ')
+            .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+            .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+            .replace(/\s*\(\s*/g, ' (')
+            .replace(/\s*\)\s*/g, ')')
+            .replace(/\s*,\s*/g, ', ')
+            .replace(/;$/, '')
+
+        const userQuery = normalizeQuery(query)
+        const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+
+        if (userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery || '')) {
+          setResult({
+            columns: ['status'],
+            values: [[
+              selectedProblem.successMessage ||
+              'Constraint syntax is correct ✔'
+            ]]
+          })
+        } else {
+          setResult({
+            columns: ['status'],
+            values: [[
+              selectedProblem.errorMessage ||
+              'Query syntax is incorrect ✖'
+            ]]
+          })
+        }
+
+        setLoading(false)
+        return
+      }
+
+
+      // =====================================================
+      // 🔥 COMMAND CATEGORIES (some commands unsupported)
+      // =====================================================
+
+      if (sectionId === 'command-categories') {
+
+        const syntaxOnlyIds = [
+          9, 13, 14, 15, 18, 19, 20
+        ]
+
+        if (syntaxOnlyIds.includes(selectedProblem.id)) {
+
+          const userQuery = normalizeQuery(query)
+          const expected = normalizeQuery(selectedProblem.expectedQuery || '')
+
+          const isValid = userQuery.includes(expected)
+
+          if (isValid) {
+            setResult({
+              columns: ['status'],
+              values: [[
+                selectedProblem.successMessage ||
+                'Command syntax looks correct ✔'
+              ]]
+            })
+          } else {
+            setResult({
+              columns: ['status'],
+              values: [[
+                selectedProblem.errorMessage ||
+                'Command syntax does not match expected pattern ✖'
+              ]]
+            })
+          }
+
+          setLoading(false)
+          return
+        }
+      }
+
+
+      // =====================================================
+      // 🔥 STORED PROCEDURES (syntax only)
+      // =====================================================
+
+      if (sectionId === 'stored-procedures') {
+        const userQuery = normalizeQuery(query)
+        const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+
+        if (userQuery === expectedQuery) {
+          setResult({
+            columns: ['status'],
+            values: [['Procedure / Function syntax is correct ✔']]
+          })
+        } else {
+          setResult({
+            columns: ['status'],
+            values: [['Incorrect procedure syntax ✖']]
+          })
+        }
+
+        setLoading(false)
+        return
+      }
+
+      // =====================================================
+      // 🔥 SECURITY & USERS (syntax only)
+      // =====================================================
+
+      if (sectionId === 'security-users') {
+        const normalizeUser = (q: string) =>
+          normalizeQuery(q)
+            .replace(/@\s*'[^']+'/g, '')
+            .replace(/@\s*"[^"]+"/g, '')
+            .replace(/identified by\s*'[^']+'/gi, '')
+            .replace(/identified by\s*"[^"]+"/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+
+        const userQuery = normalizeQuery(query)
+        const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+
+        if (userQuery === expectedQuery || normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery || '')) {
+          setResult({
+            columns: ['status'],
+            values: [['Security command syntax is correct ✔']]
+          })
+        } else {
+          setResult({
+            columns: ['status'],
+            values: [['Incorrect security/privilege syntax ✖']]
+          })
+        }
+
+        setLoading(false)
+        return
+      }
+
+      // =====================================================
+      // 🔥 TRANSACTIONS (syntax & structure validation)
+      // =====================================================
+
+      if (sectionId === 'transactions') {
+        const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+        let isTxCorrect = false
+
+        if (selectedProblem.id === 1) {
+          isTxCorrect = u.includes('begin') || u.includes('start transaction')
+        } else if (selectedProblem.id === 2) {
+          isTxCorrect = u.includes('commit')
+        } else if (selectedProblem.id === 3) {
+          isTxCorrect = u.includes('rollback')
+        } else if (selectedProblem.id === 4) {
+          isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+        } else if (selectedProblem.id === 5) {
+          isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+        } else if (selectedProblem.id === 6) {
+          isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+        } else if (selectedProblem.id === 7) {
+          isTxCorrect = u.includes('savepoint') && u.includes('sp1')
+        } else if (selectedProblem.id === 8) {
+          isTxCorrect = u.includes('rollback to') && u.includes('sp1')
+        } else if (selectedProblem.id === 9) {
+          isTxCorrect = u.includes('release') && u.includes('sp1')
+        } else if (selectedProblem.id === 10) {
+          isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
+        } else {
+          isTxCorrect = normalizeQuery(query) === normalizeQuery(selectedProblem.expectedQuery || '')
+        }
+
+        if (isTxCorrect) {
+          setResult({
+            columns: ['status'],
+            values: [['Transaction syntax is correct ✔']]
+          })
+        } else {
+          setResult({
+            columns: ['status'],
+            values: [['Incorrect transaction command syntax ✖']]
+          })
+        }
+
+        setLoading(false)
+        return
+      }
+
+
+      // =====================================================
+      // 🔥 NORMAL SQL EXECUTION (SQLite)
+      // =====================================================
+
+      const setupStatements =
+        datasets[(selectedProblem.dataset as string) || 'basic'] || []
+
+      const res = await executeQuery(query, setupStatements)
+
+      setResult(res)
+
+    } catch (err: any) {
+
+      setError(err.message)
+
+      setResult({
+        columns: ['error'],
+        values: [[err.message]]
+      })
+
+    }
+
+    setLoading(false)
+  }
+
+  const handleSubmit = async () => {
+    if (!selectedProblem) return
+
+    setError(null)
+    setLoading(true)
+    setSubmissionModal(prev => ({ ...prev, open: false }))
+
+    const normalizeQuery = (q: string) =>
+      q
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*=\s*/g, '=')
+        .replace(/;$/, '')
+
+    const normalize = (rows: any[][]) =>
+      rows.map(row => row.map(cell => String(cell)))
+
+    try {
+
+      const markSolved = async () => {
+        if (!completedIds.includes(selectedProblem.id)) {
+          const updated = [...completedIds, selectedProblem.id]
+          setCompletedIds(updated)
+          persistCompleted(updated)
+        }
+
+        try {
+          await createProblemSubmission({
+            problemType: 'sql',
+            topic: sectionId,
+            problemId: selectedProblem.id.toString(),
+            language: 'sql',
+            code: query,
+            status: 'passed',
+            difficulty: selectedProblem.difficulty,
+          })
+        } catch (submitErr) {
+          console.error('Error submitting SQL problem progress:', submitErr)
+        }
+      }
+
+      // =====================================================
+      // 🔥 SYNTAX MATCHING SECTIONS
+      // =====================================================
 
       const normalizeDDL = (q: string) =>
         q
@@ -376,102 +632,10 @@ export default function SqlSectionPage() {
           .replace(/\s*,\s*/g, ', ')
           .replace(/;$/, '')
 
-      const userQuery = normalizeQuery(query)
-      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+      const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
+      const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
+      const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
-      if (userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery || '')) {
-        setResult({
-          columns: ['status'],
-          values: [[
-            selectedProblem.successMessage ||
-            'Constraint syntax is correct ✔'
-          ]]
-        })
-      } else {
-        setResult({
-          columns: ['status'],
-          values: [[
-            selectedProblem.errorMessage ||
-            'Query syntax is incorrect ✖'
-          ]]
-        })
-      }
-
-      setLoading(false)
-      return
-    }
-
-
-    // =====================================================
-    // 🔥 COMMAND CATEGORIES (some commands unsupported)
-    // =====================================================
-
-    if (sectionId === 'command-categories') {
-
-  const syntaxOnlyIds = [
-    9, 13, 14, 15, 18,19, 20
-  ]
-
-  if (syntaxOnlyIds.includes(selectedProblem.id)) {
-
-    const userQuery = normalizeQuery(query)
-    const expected = normalizeQuery(selectedProblem.expectedQuery || '')
-
-    const isValid = userQuery.includes(expected)
-
-    if (isValid) {
-      setResult({
-        columns: ['status'],
-        values: [[
-          selectedProblem.successMessage ||
-          'Command syntax looks correct ✔'
-        ]]
-      })
-    } else {
-      setResult({
-        columns: ['status'],
-        values: [[
-          selectedProblem.errorMessage ||
-          'Command syntax does not match expected pattern ✖'
-        ]]
-      })
-    }
-
-    setLoading(false)
-    return
-  }
-}
-
-
-    // =====================================================
-    // 🔥 STORED PROCEDURES (syntax only)
-    // =====================================================
-
-    if (sectionId === 'stored-procedures') {
-      const userQuery = normalizeQuery(query)
-      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
-
-      if (userQuery === expectedQuery) {
-        setResult({
-          columns: ['status'],
-          values: [['Procedure / Function syntax is correct ✔']]
-        })
-      } else {
-        setResult({
-          columns: ['status'],
-          values: [['Incorrect procedure syntax ✖']]
-        })
-      }
-
-      setLoading(false)
-      return
-    }
-
-    // =====================================================
-    // 🔥 SECURITY & USERS (syntax only)
-    // =====================================================
-
-    if (sectionId === 'security-users') {
       const normalizeUser = (q: string) =>
         normalizeQuery(q)
           .replace(/@\s*'[^']+'/g, '')
@@ -481,279 +645,77 @@ export default function SqlSectionPage() {
           .replace(/\s+/g, ' ')
           .trim()
 
-      const userQuery = normalizeQuery(query)
-      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+      if (isSyntaxOnly && selectedProblem.expectedQuery) {
+        const userQuery = normalizeQuery(query)
+        const expectedQuery = normalizeQuery(selectedProblem.expectedQuery)
 
-      if (userQuery === expectedQuery || normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery || '')) {
-        setResult({
-          columns: ['status'],
-          values: [['Security command syntax is correct ✔']]
-        })
-      } else {
-        setResult({
-          columns: ['status'],
-          values: [['Incorrect security/privilege syntax ✖']]
-        })
-      }
-
-      setLoading(false)
-      return
-    }
-
-    // =====================================================
-    // 🔥 TRANSACTIONS (syntax & structure validation)
-    // =====================================================
-
-    if (sectionId === 'transactions') {
-      const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
-      let isTxCorrect = false
-
-      if (selectedProblem.id === 1) {
-        isTxCorrect = u.includes('begin') || u.includes('start transaction')
-      } else if (selectedProblem.id === 2) {
-        isTxCorrect = u.includes('commit')
-      } else if (selectedProblem.id === 3) {
-        isTxCorrect = u.includes('rollback')
-      } else if (selectedProblem.id === 4) {
-        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
-      } else if (selectedProblem.id === 5) {
-        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
-      } else if (selectedProblem.id === 6) {
-        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
-      } else if (selectedProblem.id === 7) {
-        isTxCorrect = u.includes('savepoint') && u.includes('sp1')
-      } else if (selectedProblem.id === 8) {
-        isTxCorrect = u.includes('rollback to') && u.includes('sp1')
-      } else if (selectedProblem.id === 9) {
-        isTxCorrect = u.includes('release') && u.includes('sp1')
-      } else if (selectedProblem.id === 10) {
-        isTxCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
-      } else {
-        isTxCorrect = normalizeQuery(query) === normalizeQuery(selectedProblem.expectedQuery || '')
-      }
-
-      if (isTxCorrect) {
-        setResult({
-          columns: ['status'],
-          values: [['Transaction syntax is correct ✔']]
-        })
-      } else {
-        setResult({
-          columns: ['status'],
-          values: [['Incorrect transaction command syntax ✖']]
-        })
-      }
-
-      setLoading(false)
-      return
-    }
-
-
-    // =====================================================
-    // 🔥 NORMAL SQL EXECUTION (SQLite)
-    // =====================================================
-
-    const setupStatements =
-      datasets[(selectedProblem.dataset as string) || 'basic'] || []
-
-    const res = await executeQuery(query, setupStatements)
-
-    setResult(res)
-
-  } catch (err: any) {
-
-    setError(err.message)
-
-    setResult({
-      columns: ['error'],
-      values: [[err.message]]
-    })
-
-  }
-
-  setLoading(false)
-}
-
- const handleSubmit = async () => {
-  if (!selectedProblem) return
-
-  setError(null)
-  setLoading(true)
-  setSubmissionModal(prev => ({ ...prev, open: false }))
-
-  const normalizeQuery = (q: string) =>
-  q
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/\s*=\s*/g, '=')
-    .replace(/;$/, '')
-
-  const normalize = (rows: any[][]) =>
-    rows.map(row => row.map(cell => String(cell)))
-
-  try {
-
-    const markSolved = async () => {
-      if (!completedIds.includes(selectedProblem.id)) {
-        const updated = [...completedIds, selectedProblem.id]
-        setCompletedIds(updated)
-        persistCompleted(updated)
-      }
-
-      try {
-        await createProblemSubmission({
-          problemType: 'sql',
-          topic: sectionId,
-          problemId: selectedProblem.id.toString(),
-          language: 'sql',
-          code: query,
-          status: 'passed',
-          difficulty: selectedProblem.difficulty,
-        })
-      } catch (submitErr) {
-        console.error('Error submitting SQL problem progress:', submitErr)
-      }
-    }
-
-    // =====================================================
-    // 🔥 SYNTAX MATCHING SECTIONS
-    // =====================================================
-
-    const normalizeDDL = (q: string) =>
-      q
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, ' ')
-        .replace(/\b(integer|bigint|smallint)\b/g, 'int')
-        .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
-        .replace(/\s*\(\s*/g, ' (')
-        .replace(/\s*\)\s*/g, ')')
-        .replace(/\s*,\s*/g, ', ')
-        .replace(/;$/, '')
-
-    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
-    const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
-    const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
-
-    const normalizeUser = (q: string) =>
-      normalizeQuery(q)
-        .replace(/@\s*'[^']+'/g, '')
-        .replace(/@\s*"[^"]+"/g, '')
-        .replace(/identified by\s*'[^']+'/gi, '')
-        .replace(/identified by\s*"[^"]+"/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-
-    if (isSyntaxOnly && selectedProblem.expectedQuery) {
-      const userQuery = normalizeQuery(query)
-      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery)
-      
-      let isCorrect =
-        userQuery === expectedQuery ||
-        normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery) ||
-        normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery)
-      if (isCommandSyntax) {
-        isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(selectedProblem.expectedQuery))
-      }
-      if (sectionId === 'transactions') {
-        const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
-        if (selectedProblem.id === 1) isCorrect = u.includes('begin') || u.includes('start transaction')
-        else if (selectedProblem.id === 2) isCorrect = u.includes('commit')
-        else if (selectedProblem.id === 3) isCorrect = u.includes('rollback')
-        else if (selectedProblem.id === 4) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
-        else if (selectedProblem.id === 5) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
-        else if (selectedProblem.id === 6) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
-        else if (selectedProblem.id === 7) isCorrect = u.includes('savepoint') && u.includes('sp1')
-        else if (selectedProblem.id === 8) isCorrect = u.includes('rollback to') && u.includes('sp1')
-        else if (selectedProblem.id === 9) isCorrect = u.includes('release') && u.includes('sp1')
-        else if (selectedProblem.id === 10) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
-      }
-
-      if (isCorrect) {
-        await markSolved()
-        setSubmissionModal({
-          open: true,
-          status: 'passed',
-          title: 'Accepted',
-          message: sectionId === 'table-constraints' ? 'Constraint syntax is correct.' : 'Query matches expected syntax.'
-        })
-        setShowSuccessPopup(true)
-      } else {
-        setSubmissionModal({
-          open: true,
-          status: 'failed',
-          title: 'Wrong Answer',
-          message: sectionId === 'table-constraints' ? 'Query does not match expected constraint syntax.' : 'Query does not match expected syntax.'
-        })
-      }
-
-      setLoading(false)
-      return
-    }
-
-    // =====================================================
-    // 🔥 NORMAL SQL JUDGE (SQLite sections)
-    // =====================================================
-
-    const setupStatements =
-      datasets[(selectedProblem.dataset as string) || 'basic'] || []
-
-    // =====================================================
-    // 🔥 DYNAMIC DATE/TIME PROBLEMS (Problems 60 & 61)
-    // =====================================================
-    if (selectedProblem.id === 60 || selectedProblem.id === 61) {
-      const studentResult = await executeQuery(query, setupStatements)
-      setResult(studentResult)
-      const val = studentResult.values?.[0]?.[0] ? String(studentResult.values[0][0]) : ''
-      const isDate60 = selectedProblem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === 'YYYY-MM-DD' || val === '2023-01-01')
-      const isTime61 = selectedProblem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === 'HH:MM:SS' || val === '00:00:00')
-
-      if (isDate60 || isTime61) {
-        await markSolved()
-        setSubmissionModal({
-          open: true,
-          status: 'passed',
-          title: 'Accepted',
-          message: 'Output matches expected result.'
-        })
-        setShowSuccessPopup(true)
-        setLoading(false)
-        return
-      }
-    }
-
-    if (selectedProblem.expectedQuery) {
-      const studentResult = await executeQuery(query, setupStatements)
-      const expectedResult = await executeQuery(selectedProblem.expectedQuery, setupStatements)
-
-      setResult(studentResult)
-
-      let actual = normalize(studentResult.values || [])
-      let expected = normalize(expectedResult.values || [])
-
-      if (query.trim().toUpperCase().startsWith('EXPLAIN')) {
-        const normExplain = (str: string) =>
-          str
-            .toLowerCase()
-            .replace(/\b(departments|employees|customers|orders|products|categories|order_details)\b/gi, 'tbl')
-            .replace(/\b[a-z]{1,3}\b/gi, 'tbl')
-            .replace(/\s+/g, ' ')
-            .trim()
-
-        let actualDetails = (studentResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
-        let expectedDetails = (expectedResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
-        if (selectedProblem.ignoreOrder) {
-          actualDetails.sort()
-          expectedDetails.sort()
+        let isCorrect =
+          userQuery === expectedQuery ||
+          normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery) ||
+          normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery)
+        if (isCommandSyntax) {
+          isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(selectedProblem.expectedQuery))
         }
-        if (JSON.stringify(actualDetails) === JSON.stringify(expectedDetails)) {
+        if (sectionId === 'transactions') {
+          const u = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/;/g, '')
+          if (selectedProblem.id === 1) isCorrect = u.includes('begin') || u.includes('start transaction')
+          else if (selectedProblem.id === 2) isCorrect = u.includes('commit')
+          else if (selectedProblem.id === 3) isCorrect = u.includes('rollback')
+          else if (selectedProblem.id === 4) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into customers')
+          else if (selectedProblem.id === 5) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('update employees')
+          else if (selectedProblem.id === 6) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('delete from products')
+          else if (selectedProblem.id === 7) isCorrect = u.includes('savepoint') && u.includes('sp1')
+          else if (selectedProblem.id === 8) isCorrect = u.includes('rollback to') && u.includes('sp1')
+          else if (selectedProblem.id === 9) isCorrect = u.includes('release') && u.includes('sp1')
+          else if (selectedProblem.id === 10) isCorrect = (u.includes('begin') || u.includes('start')) && u.includes('insert into products') && u.includes('commit')
+        }
+
+        if (isCorrect) {
           await markSolved()
           setSubmissionModal({
             open: true,
             status: 'passed',
             title: 'Accepted',
-            message: 'Query plan matches expected execution plan.'
+            message: sectionId === 'table-constraints' ? 'Constraint syntax is correct.' : 'Query matches expected syntax.'
+          })
+          setShowSuccessPopup(true)
+        } else {
+          setSubmissionModal({
+            open: true,
+            status: 'failed',
+            title: 'Wrong Answer',
+            message: sectionId === 'table-constraints' ? 'Query does not match expected constraint syntax.' : 'Query does not match expected syntax.'
+          })
+        }
+
+        setLoading(false)
+        return
+      }
+
+      // =====================================================
+      // 🔥 NORMAL SQL JUDGE (SQLite sections)
+      // =====================================================
+
+      const setupStatements =
+        datasets[(selectedProblem.dataset as string) || 'basic'] || []
+
+      // =====================================================
+      // 🔥 DYNAMIC DATE/TIME PROBLEMS (Problems 60 & 61)
+      // =====================================================
+      if (selectedProblem.id === 60 || selectedProblem.id === 61) {
+        const studentResult = await executeQuery(query, setupStatements)
+        setResult(studentResult)
+        const val = studentResult.values?.[0]?.[0] ? String(studentResult.values[0][0]) : ''
+        const isDate60 = selectedProblem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === 'YYYY-MM-DD' || val === '2023-01-01')
+        const isTime61 = selectedProblem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === 'HH:MM:SS' || val === '00:00:00')
+
+        if (isDate60 || isTime61) {
+          await markSolved()
+          setSubmissionModal({
+            open: true,
+            status: 'passed',
+            title: 'Accepted',
+            message: 'Output matches expected result.'
           })
           setShowSuccessPopup(true)
           setLoading(false)
@@ -761,535 +723,575 @@ export default function SqlSectionPage() {
         }
       }
 
-      if (selectedProblem.ignoreOrder) {
-        actual = [...actual].sort((a, b) =>
-          JSON.stringify(a).localeCompare(JSON.stringify(b))
-        )
-        expected = [...expected].sort((a, b) =>
-          JSON.stringify(a).localeCompare(JSON.stringify(b))
-        )
+      if (selectedProblem.expectedQuery) {
+        const studentResult = await executeQuery(query, setupStatements)
+        const expectedResult = await executeQuery(selectedProblem.expectedQuery, setupStatements)
+
+        setResult(studentResult)
+
+        let actual = normalize(studentResult.values || [])
+        let expected = normalize(expectedResult.values || [])
+
+        if (query.trim().toUpperCase().startsWith('EXPLAIN')) {
+          const normExplain = (str: string) =>
+            str
+              .toLowerCase()
+              .replace(/\b(departments|employees|customers|orders|products|categories|order_details)\b/gi, 'tbl')
+              .replace(/\b[a-z]{1,3}\b/gi, 'tbl')
+              .replace(/\s+/g, ' ')
+              .trim()
+
+          let actualDetails = (studentResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+          let expectedDetails = (expectedResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+          if (selectedProblem.ignoreOrder) {
+            actualDetails.sort()
+            expectedDetails.sort()
+          }
+          if (JSON.stringify(actualDetails) === JSON.stringify(expectedDetails)) {
+            await markSolved()
+            setSubmissionModal({
+              open: true,
+              status: 'passed',
+              title: 'Accepted',
+              message: 'Query plan matches expected execution plan.'
+            })
+            setShowSuccessPopup(true)
+            setLoading(false)
+            return
+          }
+        }
+
+        if (selectedProblem.ignoreOrder) {
+          actual = [...actual].sort((a, b) =>
+            JSON.stringify(a).localeCompare(JSON.stringify(b))
+          )
+          expected = [...expected].sort((a, b) =>
+            JSON.stringify(a).localeCompare(JSON.stringify(b))
+          )
+        }
+
+        if (JSON.stringify(actual) === JSON.stringify(expected)) {
+          await markSolved()
+          setSubmissionModal({
+            open: true,
+            status: 'passed',
+            title: 'Accepted',
+            message: 'Output matches expected result.'
+          })
+          setShowSuccessPopup(true)
+        } else {
+          setSubmissionModal({
+            open: true,
+            status: 'failed',
+            title: 'Wrong Answer',
+            message: 'Output does not match expected result.'
+          })
+        }
+
+        setLoading(false)
+        return
       }
 
-      if (JSON.stringify(actual) === JSON.stringify(expected)) {
+      if (!selectedProblem.testCases || selectedProblem.testCases.length === 0) {
+
+        setSubmissionModal({
+          open: true,
+          status: 'no_tests',
+          title: 'No test cases configured',
+          message: 'This problem does not have judge test cases yet.'
+        })
+
+        setLoading(false)
+        return
+      }
+
+      const res = await executeQuery(query, setupStatements)
+
+      setResult(res)
+
+      let allPassed = true
+
+      for (const test of selectedProblem.testCases) {
+
+        let actual = normalize(res.values || [])
+        let expected = normalize(test.expectedResult || [])
+        if (selectedProblem.ignoreOrder) {
+
+          actual = [...actual].sort((a, b) =>
+            JSON.stringify(a).localeCompare(JSON.stringify(b))
+          )
+
+          expected = [...expected].sort((a, b) =>
+            JSON.stringify(a).localeCompare(JSON.stringify(b))
+          )
+        }
+
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          allPassed = false
+          break
+        }
+      }
+
+      if (allPassed) {
+
         await markSolved()
+
         setSubmissionModal({
           open: true,
           status: 'passed',
           title: 'Accepted',
-          message: 'Output matches expected result.'
+          message: 'All test cases passed.'
         })
+
         setShowSuccessPopup(true)
+
       } else {
+
         setSubmissionModal({
           open: true,
           status: 'failed',
           title: 'Wrong Answer',
-          message: 'Output does not match expected result.'
+          message: 'Some test cases failed.'
         })
+
       }
 
-      setLoading(false)
-      return
-    }
+    } catch (err: any) {
 
-    if (!selectedProblem.testCases || selectedProblem.testCases.length === 0) {
+      setError(err.message)
 
       setSubmissionModal({
         open: true,
-        status: 'no_tests',
-        title: 'No test cases configured',
-        message: 'This problem does not have judge test cases yet.'
+        status: 'error',
+        title: 'Execution Error',
+        message: err?.message || 'Something went wrong while executing your query.'
       })
-
-      setLoading(false)
-      return
     }
 
-    const res = await executeQuery(query, setupStatements)
-
-    setResult(res)
-
-    let allPassed = true
-
-    for (const test of selectedProblem.testCases) {
-
-let actual = normalize(res.values || [])
-let expected = normalize(test.expectedResult || [])
-      if (selectedProblem.ignoreOrder) {
-
-        actual = [...actual].sort((a, b) =>
-          JSON.stringify(a).localeCompare(JSON.stringify(b))
-        )
-
-        expected = [...expected].sort((a, b) =>
-          JSON.stringify(a).localeCompare(JSON.stringify(b))
-        )
-      }
-
-      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        allPassed = false
-        break
-      }
-    }
-
-    if (allPassed) {
-
-      await markSolved()
-
-      setSubmissionModal({
-        open: true,
-        status: 'passed',
-        title: 'Accepted',
-        message: 'All test cases passed.'
-      })
-
-      setShowSuccessPopup(true)
-
-    } else {
-
-      setSubmissionModal({
-        open: true,
-        status: 'failed',
-        title: 'Wrong Answer',
-        message: 'Some test cases failed.'
-      })
-
-    }
-
-  } catch (err: any) {
-
-    setError(err.message)
-
-    setSubmissionModal({
-      open: true,
-      status: 'error',
-      title: 'Execution Error',
-      message: err?.message || 'Something went wrong while executing your query.'
-    })
+    setLoading(false)
   }
-
-  setLoading(false)
-}
 
   /* ==========================================================
      🔥 SOLVING PAGE (Split Layout)
   ========================================================== */
   if (selectedProblem) {
     return (
-<div className="h-screen flex flex-col lg:flex-row bg-gray-100 overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row bg-gray-100 overflow-y-auto lg:overflow-hidden p-3 sm:p-4 lg:p-0 gap-4 lg:gap-0">
         {/* LEFT PANEL */}
-<div className="w-full lg:w-2/5 bg-white border-r border-gray-200 p-6 space-y-6 overflow-y-auto">        {/* Title */}
-        <div className="flex justify-between items-start">
-        <h1 className="text-2xl font-bold text-gray-900">
-  Q{selectedProblem.id}. {selectedProblem.title}
-</h1>
+        <div className="w-full lg:w-2/5 bg-white border border-gray-200 lg:border-none rounded-2xl lg:rounded-none p-4 sm:p-6 space-y-6 lg:h-full lg:overflow-y-auto shadow-sm lg:shadow-none">
+          {/* Title */}
+          <div className="flex justify-between items-start gap-3">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex-1 min-w-0 break-words">
+              Q{selectedProblem.id}. {selectedProblem.title}
+            </h1>
 
-          <span
-            className={`px-3 py-1 text-xs rounded-full ${
-              selectedProblem.difficulty === 'Easy'
-                ? 'bg-green-100 text-green-800'
-                : selectedProblem.difficulty === 'Medium'
-                ? 'bg-yellow-100 text-yellow-800'
-                : 'bg-red-100 text-red-800'
-            }`}
-          >
-            {selectedProblem.difficulty}
-          </span>
-          {completedIds.includes(selectedProblem.id) && (
-            <span className="ml-2 px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-              Completed
-            </span>
-          )}
-        </div>
-
-        {/* Description */}
-        <div className="text-gray-600 text-sm leading-relaxed">
-          Write an SQL query to solve this problem using the available tables.
-        </div>
-
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowHint(!showHint)}
-            className="mt-3 bg-yellow-50 border-yellow-200 text-yellow-800 hover:bg-yellow-100"
-          >
-            {showHint ? 'Hide Hint' : 'Show Hint'}
-          </Button>
-        </div>
-        {showHint && (
-          <div className="mt-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-            💡 {selectedProblem.hint || buildAutoHint(selectedProblem.title)}
-          </div>
-        )}
-
-        {/* Allowed Tables / Context */}
-        <div>
-          <h3 className="font-semibold text-gray-800 mb-2">
-            Available Tables
-          </h3>
-
-          {selectedProblem.tables && selectedProblem.tables.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {selectedProblem.tables.map(table => (
-                <span
-                  key={table}
-                  className="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-md"
-                >
-                  {table}
+            <div className="flex flex-col sm:flex-row gap-1.5 items-end sm:items-center flex-shrink-0">
+              <span
+                className={`px-3 py-1 text-xs rounded-full ${selectedProblem.difficulty === 'Easy'
+                    ? 'bg-green-100 text-green-800'
+                    : selectedProblem.difficulty === 'Medium'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}
+              >
+                {selectedProblem.difficulty}
+              </span>
+              {completedIds.includes(selectedProblem.id) && (
+                <span className="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                  Completed
                 </span>
-              ))}
+              )}
             </div>
-          ) : (
-            <div className="text-xs text-gray-500">
-              {selectedProblem.expectedQuery
-                ? 'This is a syntax-focused question. Use the description and hint to write the correct SQL command.'
-                : 'No specific tables are required for this question.'}
+          </div>
+
+          {/* Description */}
+          <div className="text-gray-600 text-sm leading-relaxed">
+            Write an SQL query to solve this problem using the available tables.
+          </div>
+
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHint(!showHint)}
+              className="mt-3 bg-yellow-50 border-yellow-200 text-yellow-800 hover:bg-yellow-100"
+            >
+              {showHint ? 'Hide Hint' : 'Show Hint'}
+            </Button>
+          </div>
+          {showHint && (
+            <div className="mt-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+              💡 {selectedProblem.hint || buildAutoHint(selectedProblem.title)}
             </div>
           )}
-        </div>
 
-        {/* Table Structure + Sample Data */}
-        {selectedProblem.tables && selectedProblem.tables.length > 0 && (
+          {/* Allowed Tables / Context */}
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">
-              Table Structure
+            <h3 className="font-semibold text-gray-800 mb-2">
+              Available Tables
             </h3>
 
-            {selectedProblem.tables
-              .filter(table => tableSchemas[table])
-              .map(table => (
-                <div
-                  key={table}
-                  className="border rounded-lg overflow-hidden text-sm mb-4"
-                >
-                  <div className="bg-gray-50 px-4 py-2 font-medium border-b">
+            {selectedProblem.tables && selectedProblem.tables.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {selectedProblem.tables.map(table => (
+                  <span
+                    key={table}
+                    className="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-md"
+                  >
                     {table}
-                  </div>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs text-gray-500">
+                {selectedProblem.expectedQuery
+                  ? 'This is a syntax-focused question. Use the description and hint to write the correct SQL command.'
+                  : 'No specific tables are required for this question.'}
+              </div>
+            )}
+          </div>
 
+          {/* Table Structure + Sample Data */}
+          {selectedProblem.tables && selectedProblem.tables.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-gray-800 mb-3">
+                Table Structure
+              </h3>
+
+              {selectedProblem.tables
+                .filter(table => tableSchemas[table])
+                .map(table => (
+                  <div
+                    key={table}
+                    className="border rounded-lg overflow-hidden text-sm mb-4"
+                  >
+                    <div className="bg-gray-50 px-4 py-2 font-medium border-b">
+                      {table}
+                    </div>
+
+                    <table className="w-full text-left">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th className="p-2">Column</th>
+                          <th className="p-2">Type</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(tableSchemas[table]).map(
+                          ([column, type], index) => (
+                            <tr key={index} className="border-t">
+                              <td className="p-2">{column}</td>
+                              <td className="p-2 text-gray-500">{type}</td>
+                            </tr>
+                          )
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          {/* Expected Output Sample / Syntax Info */}
+          {selectedProblem.testCases &&
+            selectedProblem.testCases[0]?.expectedResult ? (
+            <div className="mt-6">
+              <h3 className="font-semibold text-gray-800 mb-3">
+                Expected Output (Sample)
+              </h3>
+              {selectedProblem.testCases[0].expectedResult.length === 0 ? (
+                <div className="border rounded-lg p-3 text-sm bg-gray-50 text-gray-700">
+                  This query is expected to return no rows (empty result set).
+                </div>
+              ) : (
+                <div className="border rounded-lg overflow-hidden text-sm">
                   <table className="w-full text-left">
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="p-2">Column</th>
-                        <th className="p-2">Type</th>
+                        {selectedProblem.testCases[0].expectedResult[0].map(
+                          (_: any, idx: number) => (
+                            <th key={idx} className="p-2">
+                              {`col${idx + 1}`}
+                            </th>
+                          )
+                        )}
                       </tr>
                     </thead>
                     <tbody>
-                      {Object.entries(tableSchemas[table]).map(
-                        ([column, type], index) => (
-                          <tr key={index} className="border-t">
-                            <td className="p-2">{column}</td>
-                            <td className="p-2 text-gray-500">{type}</td>
+                      {selectedProblem.testCases[0].expectedResult.map(
+                        (row: any[], i: number) => (
+                          <tr key={i} className="border-t">
+                            {row.map((cell: any, j: number) => (
+                              <td key={j} className="p-2">
+                                {String(cell)}
+                              </td>
+                            ))}
                           </tr>
                         )
                       )}
                     </tbody>
                   </table>
                 </div>
-              ))}
+              )}
+            </div>
+          ) : selectedProblem.expectedQuery ? (
+            <div className="mt-6 text-xs text-gray-500">
+              This problem is validated by matching your SQL against an expected query,
+              so there is no separate sample result set to display.
+            </div>
+          ) : null}
+
+        </div>
+
+
+        {/* RIGHT PANEL */}
+        <div className="w-full lg:w-3/5 flex flex-col h-auto lg:h-full bg-white border border-gray-200 lg:border-none rounded-2xl lg:rounded-none overflow-hidden shadow-sm lg:shadow-none">
+          {/* Editor Header */}
+          <div className="px-4 sm:px-6 py-4 bg-white border-b border-gray-200 flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between items-start sm:items-center">
+            <h3 className="font-semibold text-gray-800">SQL Editor</h3>
+
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <Button
+                type="button"
+                size="sm"
+                className="!bg-blue-50 !text-blue-700 !border !border-blue-200 hover:!bg-blue-100 text-xs"
+                onClick={() => navigate(`/learn-practice/sql/${sectionId}`)}
+              >
+                ← Back to Problems
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="!bg-white hover:!bg-gray-100 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700 text-xs"
+                onClick={handleFormat}
+                disabled={!query.trim() || loading}
+              >
+                Format
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="!bg-white hover:!bg-gray-100 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700 text-xs"
+                onClick={handleClear}
+                disabled={loading && !query}
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+
+          {/* Editor Area */}
+          <div className="flex-none lg:flex-1 bg-white p-4 sm:p-6">
+            <textarea
+              placeholder="SELECT * FROM customers;"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full min-h-[320px] lg:h-full border border-gray-300 rounded-lg p-3 sm:p-4 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
+            />
+          </div>
+
+          {/* Controls */}
+          <div className="px-4 sm:px-6 py-4 bg-white border-t border-gray-200 flex justify-between items-center">
+            <div className="flex gap-3">
+              <Button
+                onClick={handleRun}
+                disabled={loading}
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white text-xs sm:text-sm"
+              >
+                Run Query
+              </Button>
+
+              <Button
+                onClick={handleSubmit}
+                disabled={loading}
+                className="!bg-green-600 hover:!bg-green-700 !text-white text-xs sm:text-sm"
+              >
+                Submit
+              </Button>
+            </div>
+
+            <span className="text-sm text-gray-500">
+              MySQL 8.0
+            </span>
+          </div>
+
+          {/* Result Grid */}
+          <div className="h-64 bg-white border-t border-gray-200 p-4 sm:p-6 overflow-auto">
+            <h4 className="text-sm font-semibold text-gray-700 mb-3">
+              Query Result
+            </h4>
+
+            {error && (
+              <div className="text-sm text-red-600">
+                {error}
+              </div>
+            )}
+
+            {ranOnce &&
+              !loading &&
+              !error &&
+              (!result ||
+                ((result.columns?.length ?? 0) === 0 &&
+                  (result.values?.length ?? 0) === 0)) && (
+                <div className="border rounded-lg p-3 text-sm bg-gray-50 text-gray-700">
+                  Query executed. No results to display.
+                </div>
+              )}
+
+            {result &&
+              ((result.columns?.length ?? 0) > 0 || (result.values?.length ?? 0) > 0) && (
+                <div className="border rounded-lg overflow-hidden text-sm">
+                  <table className="w-full text-left">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        {(result.columns?.length
+                          ? result.columns
+                          : Array.from(
+                            {
+                              length: Math.max(
+                                0,
+                                ...(result.values || []).map((r: any[]) => r.length)
+                              )
+                            },
+                            (_, i) => `col${i + 1}`
+                          )
+                        ).map((col: string) => (
+                          <th key={col} className="p-2">{col}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.values.map((row: any[], i: number) => (
+                        <tr key={i} className="border-t">
+                          {row.map((cell: any, j: number) => (
+                            <td key={j} className="p-2">{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+          </div>
+
+        </div>
+
+        {/* SUBMISSION RESULT MODAL (matches coding success UI) */}
+        {showSuccessPopup && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div
+              className="absolute inset-0"
+              onClick={() => setShowSuccessPopup(false)}
+            />
+
+            <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-w-[340px] w-full p-8 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+
+              {/* Floating Cute Checkmark Icon */}
+              <div className="mb-4.5 relative">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 ${showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
+                  } bg-purple-50 dark:bg-purple-950/40 border-2 border-purple-100 dark:border-purple-800/80`}>
+                  <Check className="w-6 h-6 text-[#9333ea] dark:text-purple-400 font-black" strokeWidth={3.5} />
+                </div>
+                {/* Subtle surrounding decorative ring */}
+                <div className="absolute -inset-1 border border-purple-400/20 rounded-2xl animate-ping pointer-events-none" />
+              </div>
+
+              {/* Content Section */}
+              <h3 className="text-base font-black text-slate-900 dark:text-white mb-2 tracking-tight">SQL Query Solved!</h3>
+
+              {/* Subtle Status Pill */}
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/30 text-[10px] font-bold mb-3.5">
+                Query Executed Successfully
+              </div>
+
+              <p className="text-xs text-slate-500 dark:text-slate-405 leading-relaxed mb-5.5 px-1 font-medium">
+                Your SQL query has been saved and marked as completed. Great job on mastering SQL!
+              </p>
+
+              {/* Action Button Container */}
+              <div className="w-full space-y-2.5">
+                <button
+                  onClick={() => setShowSuccessPopup(false)}
+                  className="w-full h-10 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                >
+                  Continue
+                </button>
+
+                {(() => {
+                  const idx = section.problems.findIndex(p => p.id === selectedProblem.id)
+                  const next = idx >= 0 ? section.problems[idx + 1] : null
+                  if (!next) return null
+                  return (
+                    <button
+                      onClick={() => {
+                        setShowSuccessPopup(false)
+                        navigate(`/learn-practice/sql/${sectionId}?problem=${next.id}`)
+                      }}
+                      className="flex items-center justify-center gap-1.5 w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-purple-400 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-purple-950/20 transition-all duration-200 cursor-pointer"
+                    >
+                      Next Question <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )
+                })()}
+
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold pt-1">
+                  You can run and submit again if you want to improve your solution
+                </p>
+              </div>
+
+            </div>
           </div>
         )}
 
-        {/* Expected Output Sample / Syntax Info */}
-        {selectedProblem.testCases &&
-        selectedProblem.testCases[0]?.expectedResult ? (
-          <div className="mt-6">
-            <h3 className="font-semibold text-gray-800 mb-3">
-              Expected Output (Sample)
-            </h3>
-            {selectedProblem.testCases[0].expectedResult.length === 0 ? (
-              <div className="border rounded-lg p-3 text-sm bg-gray-50 text-gray-700">
-                This query is expected to return no rows (empty result set).
-              </div>
-            ) : (
-              <div className="border rounded-lg overflow-hidden text-sm">
-                <table className="w-full text-left">
-                  <thead className="bg-gray-100">
-                    <tr>
-                      {selectedProblem.testCases[0].expectedResult[0].map(
-                        (_: any, idx: number) => (
-                          <th key={idx} className="p-2">
-                            {`col${idx + 1}`}
-                          </th>
-                        )
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedProblem.testCases[0].expectedResult.map(
-                      (row: any[], i: number) => (
-                        <tr key={i} className="border-t">
-                          {row.map((cell: any, j: number) => (
-                            <td key={j} className="p-2">
-                              {String(cell)}
-                            </td>
-                          ))}
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        ) : selectedProblem.expectedQuery ? (
-          <div className="mt-6 text-xs text-gray-500">
-            This problem is validated by matching your SQL against an expected query,
-            so there is no separate sample result set to display.
-          </div>
-        ) : null}
-
-      </div>
-
-
-      {/* RIGHT PANEL */}
-<div className="w-full lg:w-3/5 flex flex-col h-full">
-        {/* Editor Header */}
-        <div className="px-6 py-4 bg-white border-b border-gray-200 flex justify-between items-center">
-          <h3 className="font-semibold text-gray-800">SQL Editor</h3>
-
-          <div className="flex gap-3">
-            <Button
-              type="button"
-              size="sm"
-              className="!bg-blue-50 !text-blue-700 !border !border-blue-200 hover:!bg-blue-100"
-              onClick={() => navigate(`/learn-practice/sql/${sectionId}`)}
-            >
-              ← Back to Problems
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="!bg-white hover:!bg-gray-100 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700"
-              onClick={handleFormat}
-              disabled={!query.trim() || loading}
-            >
-              Format
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="!bg-white hover:!bg-gray-100 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700"
-              onClick={handleClear}
-              disabled={loading && !query}
-            >
-              Clear
-            </Button>
-          </div>
-        </div>
-
-        {/* Editor Area */}
-<div className="flex-1 bg-white p-6 overflow-y-auto">          <textarea
-            placeholder="SELECT * FROM customers;"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"          />
-        </div>
-
-        {/* Controls */}
-        <div className="px-6 py-4 bg-white border-t border-gray-200 flex justify-between items-center">
-          <div className="flex gap-3">
-            <Button
-              onClick={handleRun}
-              disabled={loading}
-              className="!bg-blue-600 hover:!bg-blue-700 !text-white"
-            >
-              Run Query
-            </Button>
-
-            <Button
-              onClick={handleSubmit}
-              disabled={loading}
-              className="!bg-green-600 hover:!bg-green-700 !text-white"
-            >
-              Submit
-            </Button>
-          </div>
-
-          <span className="text-sm text-gray-500">
-            MySQL 8.0
-          </span>
-        </div>
-
-        {/* Result Grid */}
-        <div className="h-64 bg-white border-t border-gray-200 p-6 overflow-auto">
-          <h4 className="text-sm font-semibold text-gray-700 mb-3">
-            Query Result
-          </h4>
-
-          {error && (
-            <div className="text-sm text-red-600">
-              {error}
-            </div>
-          )}
-
-          {ranOnce &&
-            !loading &&
-            !error &&
-            (!result ||
-              ((result.columns?.length ?? 0) === 0 &&
-                (result.values?.length ?? 0) === 0)) && (
-              <div className="border rounded-lg p-3 text-sm bg-gray-50 text-gray-700">
-                Query executed. No results to display.
-              </div>
-            )}
-
-          {result &&
-            ((result.columns?.length ?? 0) > 0 || (result.values?.length ?? 0) > 0) && (
-            <div className="border rounded-lg overflow-hidden text-sm">
-              <table className="w-full text-left">
-                <thead className="bg-gray-100">
-                  <tr>
-                    {(result.columns?.length
-                      ? result.columns
-                      : Array.from(
-                          {
-                            length: Math.max(
-                              0,
-                              ...(result.values || []).map((r: any[]) => r.length)
-                            )
-                          },
-                          (_, i) => `col${i + 1}`
-                        )
-                    ).map((col: string) => (
-                      <th key={col} className="p-2">{col}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.values.map((row: any[], i: number) => (
-                    <tr key={i} className="border-t">
-                      {row.map((cell: any, j: number) => (
-                        <td key={j} className="p-2">{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-      </div>
-
-      {/* SUBMISSION RESULT MODAL (matches coding success UI) */}
-      {showSuccessPopup && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div
-            className="absolute inset-0"
-            onClick={() => setShowSuccessPopup(false)}
-          />
-
-          <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-w-[340px] w-full p-8 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
-            
-            {/* Floating Cute Checkmark Icon */}
-            <div className="mb-4.5 relative">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 ${
-                showCheckmark ? 'scale-100 rotate-0' : 'scale-50 rotate-12'
-              } bg-purple-50 dark:bg-purple-950/40 border-2 border-purple-100 dark:border-purple-800/80`}>
-                <Check className="w-6 h-6 text-[#9333ea] dark:text-purple-400 font-black" strokeWidth={3.5} />
-              </div>
-              {/* Subtle surrounding decorative ring */}
-              <div className="absolute -inset-1 border border-purple-400/20 rounded-2xl animate-ping pointer-events-none" />
-            </div>
-
-            {/* Content Section */}
-            <h3 className="text-base font-black text-slate-900 dark:text-white mb-2 tracking-tight">SQL Query Solved!</h3>
-            
-            {/* Subtle Status Pill */}
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/30 text-[10px] font-bold mb-3.5">
-              Query Executed Successfully
-            </div>
-
-            <p className="text-xs text-slate-500 dark:text-slate-405 leading-relaxed mb-5.5 px-1 font-medium">
-              Your SQL query has been saved and marked as completed. Great job on mastering SQL!
-            </p>
-
-            {/* Action Button Container */}
-            <div className="w-full space-y-2.5">
-              <button
-                onClick={() => setShowSuccessPopup(false)}
-                className="w-full h-10 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-200 active:scale-[0.98] cursor-pointer"
-              >
-                Continue
-              </button>
-              
-              {(() => {
-                const idx = section.problems.findIndex(p => p.id === selectedProblem.id)
-                const next = idx >= 0 ? section.problems[idx + 1] : null
-                if (!next) return null
-                return (
-                  <button
-                    onClick={() => {
-                      setShowSuccessPopup(false)
-                      navigate(`/learn-practice/sql/${sectionId}?problem=${next.id}`)
-                    }}
-                    className="flex items-center justify-center gap-1.5 w-full h-10 bg-white dark:bg-slate-800 text-[#9333ea] dark:text-purple-400 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-purple-950/20 transition-all duration-200 cursor-pointer"
+        {/* SUBMIT FEEDBACK (Wrong Answer / No tests / Error) */}
+        {submissionModal.open && submissionModal.status !== 'passed' && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+            <div
+              className="absolute inset-0"
+              onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))}
+            />
+            <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl border p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${submissionModal.status === 'failed'
+                        ? 'bg-red-100 text-red-700'
+                        : submissionModal.status === 'error'
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-gray-100 text-gray-700'
+                      }`}
                   >
-                    Next Question <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )
-              })()}
-
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold pt-1">
-                You can run and submit again if you want to improve your solution
-              </p>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* SUBMIT FEEDBACK (Wrong Answer / No tests / Error) */}
-      {submissionModal.open && submissionModal.status !== 'passed' && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-40">
-          <div
-            className="absolute inset-0"
-            onClick={() => setSubmissionModal(prev => ({ ...prev, open: false }))}
-          />
-          <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl border p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${
-                    submissionModal.status === 'failed'
-                      ? 'bg-red-100 text-red-700'
+                    {submissionModal.status === 'failed'
+                      ? '❌'
                       : submissionModal.status === 'error'
-                      ? 'bg-orange-100 text-orange-700'
-                      : 'bg-gray-100 text-gray-700'
-                  }`}
-                >
-                  {submissionModal.status === 'failed'
-                    ? '❌'
-                    : submissionModal.status === 'error'
-                    ? '⚠️'
-                    : 'ℹ️'}{' '}
-                  {submissionModal.title}
-                </div>
-                {submissionModal.message && (
-                  <div className="mt-3 text-sm text-gray-700">
-                    {submissionModal.message}
+                        ? '⚠️'
+                        : 'ℹ️'}{' '}
+                    {submissionModal.title}
                   </div>
-                )}
+                  {submissionModal.message && (
+                    <div className="mt-3 text-sm text-gray-700">
+                      {submissionModal.message}
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSubmissionModal(prev => ({ ...prev, open: false }))
+                  }
+                  className="text-gray-500 hover:text-gray-800 text-sm"
+                >
+                  Close
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setSubmissionModal(prev => ({ ...prev, open: false }))
-                }
-                className="text-gray-500 hover:text-gray-800 text-sm"
-              >
-                Close
-              </button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  )
-}
+        )}
+      </div>
+    )
+  }
 
   /* ==========================================================
      🔥 SECTION PROBLEM LIST PAGE
@@ -1353,13 +1355,12 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
                 </p>
 
                 <span
-                  className={`inline-block mt-2 px-3 py-1 text-xs rounded-full ${
-                    problem.difficulty === 'Easy'
+                  className={`inline-block mt-2 px-3 py-1 text-xs rounded-full ${problem.difficulty === 'Easy'
                       ? 'bg-green-100 text-green-800'
                       : problem.difficulty === 'Medium'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}
                 >
                   {problem.difficulty}
                 </span>
@@ -1372,19 +1373,18 @@ className="w-full min-h-[320px] border border-gray-300 rounded-lg p-4 font-mono 
             </div>
 
             <Button
-  onClick={() =>
-    navigate(
-      `/learn-practice/sql/${sectionId}?problem=${problem.id}`
-    )
-  }
-  className={`px-6 !text-white ${
-    completedIds.includes(problem.id)
-      ? '!bg-green-600 hover:!bg-green-700'
-      : '!bg-blue-600 hover:!bg-blue-700'
-  }`}
->
-  {completedIds.includes(problem.id) ? 'Review Query →' : 'Solve →'}
-</Button>
+              onClick={() =>
+                navigate(
+                  `/learn-practice/sql/${sectionId}?problem=${problem.id}`
+                )
+              }
+              className={`px-6 !text-white ${completedIds.includes(problem.id)
+                  ? '!bg-green-600 hover:!bg-green-700'
+                  : '!bg-blue-600 hover:!bg-blue-700'
+                }`}
+            >
+              {completedIds.includes(problem.id) ? 'Review Query →' : 'Solve →'}
+            </Button>
           </div>
         ))}
       </div>
