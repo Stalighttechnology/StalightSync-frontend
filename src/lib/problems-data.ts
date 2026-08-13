@@ -3359,12 +3359,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array) and sum. Second line: n space-separated integers.",
         "outputFormat": "Print all subsets with the given sum, one per line, with elements separated by spaces",
         "sampleInput": "5 9\n3 34 4 2 5",
-        "sampleOutput": "4 5\n2 3 4"
+        "sampleOutput": "3 4 2\n4 5"
       },
       "testCases": [
         {
           "input": "5 9\n3 34 4 2 5",
-          "expectedOutput": "4 5\n2 3 4",
+          "expectedOutput": "3 4 2\n4 5",
           "description": "All subsets that sum to 9"
         },
         {
