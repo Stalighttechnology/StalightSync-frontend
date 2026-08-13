@@ -203,8 +203,8 @@ const handleSubmit = async () => {
       const studentResult = await executeQuery(query, setupStatements)
       setResult(studentResult)
       const val = studentResult.values?.[0]?.[0] ? String(studentResult.values[0][0]) : ''
-      const isDate60 = problem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === '2023-01-01')
-      const isTime61 = problem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === '00:00:00')
+      const isDate60 = problem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === 'YYYY-MM-DD' || val === '2023-01-01')
+      const isTime61 = problem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === 'HH:MM:SS' || val === '00:00:00')
 
       if (isDate60 || isTime61) {
         await createProblemSubmission({

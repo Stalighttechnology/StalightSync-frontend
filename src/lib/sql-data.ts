@@ -1068,7 +1068,7 @@ export const sqlSections: SqlSection[] = [
     expectedQuery: 'SELECT CURRENT_DATE',
     testCases: [
       {
-        expectedResult: [['2023-01-01']]
+        expectedResult: [['YYYY-MM-DD']]
       }
     ]
   },
@@ -1084,7 +1084,7 @@ export const sqlSections: SqlSection[] = [
     expectedQuery: 'SELECT CURRENT_TIME',
     testCases: [
       {
-        expectedResult: [['00:00:00']]
+        expectedResult: [['HH:MM:SS']]
       }
     ]
   },
