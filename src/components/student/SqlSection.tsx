@@ -593,6 +593,30 @@ export default function SqlSectionPage() {
     const setupStatements =
       datasets[(selectedProblem.dataset as string) || 'basic'] || []
 
+    // =====================================================
+    // 🔥 DYNAMIC DATE/TIME PROBLEMS (Problems 60 & 61)
+    // =====================================================
+    if (selectedProblem.id === 60 || selectedProblem.id === 61) {
+      const studentResult = await executeQuery(query, setupStatements)
+      setResult(studentResult)
+      const val = studentResult.values?.[0]?.[0] ? String(studentResult.values[0][0]) : ''
+      const isDate60 = selectedProblem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === '2023-01-01')
+      const isTime61 = selectedProblem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === '00:00:00')
+
+      if (isDate60 || isTime61) {
+        await markSolved()
+        setSubmissionModal({
+          open: true,
+          status: 'passed',
+          title: 'Accepted',
+          message: 'Output matches expected result.'
+        })
+        setShowSuccessPopup(true)
+        setLoading(false)
+        return
+      }
+    }
+
     if (selectedProblem.expectedQuery) {
       const studentResult = await executeQuery(query, setupStatements)
       const expectedResult = await executeQuery(selectedProblem.expectedQuery, setupStatements)

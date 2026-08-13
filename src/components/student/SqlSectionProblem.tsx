@@ -199,6 +199,34 @@ const handleSubmit = async () => {
 
     const setupStatements = datasets[problem.dataset as string] || []
 
+    if (problem.id === 60 || problem.id === 61) {
+      const studentResult = await executeQuery(query, setupStatements)
+      setResult(studentResult)
+      const val = studentResult.values?.[0]?.[0] ? String(studentResult.values[0][0]) : ''
+      const isDate60 = problem.id === 60 && (/^\d{4}-\d{2}-\d{2}$/.test(val) || val === '2023-01-01')
+      const isTime61 = problem.id === 61 && (/^\d{2}:\d{2}:\d{2}$/.test(val) || val === '00:00:00')
+
+      if (isDate60 || isTime61) {
+        await createProblemSubmission({
+          problemType: 'sql',
+          topic: sectionId,
+          problemId: String(problem.id),
+          language: 'sql',
+          code: query,
+          status: 'passed',
+          difficulty: problem.difficulty,
+        })
+        setSubmissionModal({
+          open: true,
+          status: 'passed',
+          title: 'Accepted',
+          message: 'Output matches expected result.'
+        })
+        setLoading(false)
+        return
+      }
+    }
+
     if (problem.expectedQuery) {
       const studentResult = await executeQuery(query, setupStatements)
       const expectedResult = await executeQuery(problem.expectedQuery, setupStatements)
