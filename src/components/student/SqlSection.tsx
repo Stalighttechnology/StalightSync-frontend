@@ -472,10 +472,18 @@ export default function SqlSectionPage() {
     // =====================================================
 
     if (sectionId === 'security-users') {
+      const normalizeUser = (q: string) =>
+        normalizeQuery(q)
+          .replace(/@\s*('%'|"%")/g, '')
+          .replace(/identified by\s*'[^']+'/gi, '')
+          .replace(/identified by\s*"[^"]+"/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
 
-      if (userQuery === expectedQuery) {
+      if (userQuery === expectedQuery || normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery || '')) {
         setResult({
           columns: ['status'],
           values: [['Security command syntax is correct ✔']]
@@ -579,11 +587,22 @@ export default function SqlSectionPage() {
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
+    const normalizeUser = (q: string) =>
+      normalizeQuery(q)
+        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/identified by\s*'[^']+'/gi, '')
+        .replace(/identified by\s*"[^"]+"/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+
     if (isSyntaxOnly && selectedProblem.expectedQuery) {
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(selectedProblem.expectedQuery)
       
-      let isCorrect = userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery)
+      let isCorrect =
+        userQuery === expectedQuery ||
+        normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery) ||
+        normalizeUser(query) === normalizeUser(selectedProblem.expectedQuery)
       if (isCommandSyntax) {
         isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(selectedProblem.expectedQuery))
       }

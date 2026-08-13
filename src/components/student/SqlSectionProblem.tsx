@@ -167,6 +167,14 @@ const handleSubmit = async () => {
         .replace(/\s*,\s*/g, ', ')
         .replace(/;$/, '')
 
+    const normalizeUser = (q: string) =>
+      normalizeQuery(q)
+        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/identified by\s*'[^']+'/gi, '')
+        .replace(/identified by\s*"[^"]+"/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+
     const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(problem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
@@ -175,7 +183,10 @@ const handleSubmit = async () => {
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(problem.expectedQuery)
       
-      let isCorrect = userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(problem.expectedQuery)
+      let isCorrect =
+        userQuery === expectedQuery ||
+        normalizeDDL(query) === normalizeDDL(problem.expectedQuery) ||
+        normalizeUser(query) === normalizeUser(problem.expectedQuery)
       if (isCommandSyntax) {
         isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(problem.expectedQuery))
       }
