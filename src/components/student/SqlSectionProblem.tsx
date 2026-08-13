@@ -162,6 +162,9 @@ const handleSubmit = async () => {
         .replace(/\s+/g, ' ')
         .replace(/\b(integer|bigint|smallint)\b/g, 'int')
         .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+        .replace(/procedure\s+[a-z0-9_]+/gi, 'procedure proc')
+        .replace(/function\s+[a-z0-9_]+/gi, 'function func')
+        .replace(/view\s+[a-z0-9_]+/gi, 'view vw')
         .replace(/\s*\(\s*/g, ' (')
         .replace(/\s*\)\s*/g, ')')
         .replace(/\s*,\s*/g, ', ')
@@ -176,7 +179,7 @@ const handleSubmit = async () => {
         .replace(/\s+/g, ' ')
         .trim()
 
-    const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'views', 'security-users', 'transactions']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(problem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
