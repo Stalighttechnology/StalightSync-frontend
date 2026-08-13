@@ -443,25 +443,47 @@ export default function SqlSectionPage() {
       }
 
 
-      // =====================================================
-      // 🔥 STORED PROCEDURES (syntax only)
-      // =====================================================
+    // =====================================================
+    // 🔥 STORED PROCEDURES & VIEWS (syntax only)
+    // =====================================================
 
-      if (sectionId === 'stored-procedures') {
-        const userQuery = normalizeQuery(query)
-        const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
-
-        if (userQuery === expectedQuery) {
-          setResult({
-            columns: ['status'],
-            values: [['Procedure / Function syntax is correct ✔']]
-          })
-        } else {
-          setResult({
-            columns: ['status'],
-            values: [['Incorrect procedure syntax ✖']]
-          })
+    if (sectionId === 'stored-procedures' || sectionId === 'views') {
+      const normalizeDDL = (q: string) => {
+        let str = q.trim().toLowerCase().replace(/\s+/g, ' ')
+        const paramMatch = str.match(/(?:procedure|function)\s+[a-z0-9_]+\s*\(\s*(?:in\s+)?([a-z0-9_]+)\s+/i)
+        if (paramMatch && paramMatch[1]) {
+          const paramName = paramMatch[1].toLowerCase()
+          if (!['int', 'integer', 'varchar', 'text', 'real', 'float', 'double', 'boolean'].includes(paramName)) {
+            const paramRegex = new RegExp(`\\b${paramName}\\b`, 'gi')
+            str = str.replace(paramRegex, 'p1')
+          }
         }
+        return str
+          .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+          .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+          .replace(/procedure\s+[a-z0-9_]+/gi, 'procedure proc')
+          .replace(/function\s+[a-z0-9_]+/gi, 'function func')
+          .replace(/view\s+[a-z0-9_]+/gi, 'view vw')
+          .replace(/\s*\(\s*/g, ' (')
+          .replace(/\s*\)\s*/g, ')')
+          .replace(/\s*,\s*/g, ', ')
+          .replace(/;$/, '')
+      }
+
+      const userQuery = normalizeQuery(query)
+      const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
+
+      if (userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery || '')) {
+        setResult({
+          columns: ['status'],
+          values: [['Procedure / Function / View syntax is correct ✔']]
+        })
+      } else {
+        setResult({
+          columns: ['status'],
+          values: [['Incorrect procedure/view syntax ✖']]
+        })
+      }
 
         setLoading(false)
         return
@@ -620,21 +642,31 @@ export default function SqlSectionPage() {
       // 🔥 SYNTAX MATCHING SECTIONS
       // =====================================================
 
-      const normalizeDDL = (q: string) =>
-        q
-          .trim()
-          .toLowerCase()
-          .replace(/\s+/g, ' ')
-          .replace(/\b(integer|bigint|smallint)\b/g, 'int')
-          .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
-          .replace(/\s*\(\s*/g, ' (')
-          .replace(/\s*\)\s*/g, ')')
-          .replace(/\s*,\s*/g, ', ')
-          .replace(/;$/, '')
+    const normalizeDDL = (q: string) => {
+      let str = q.trim().toLowerCase().replace(/\s+/g, ' ')
+      const paramMatch = str.match(/(?:procedure|function)\s+[a-z0-9_]+\s*\(\s*(?:in\s+)?([a-z0-9_]+)\s+/i)
+      if (paramMatch && paramMatch[1]) {
+        const paramName = paramMatch[1].toLowerCase()
+        if (!['int', 'integer', 'varchar', 'text', 'real', 'float', 'double', 'boolean'].includes(paramName)) {
+          const paramRegex = new RegExp(`\\b${paramName}\\b`, 'gi')
+          str = str.replace(paramRegex, 'p1')
+        }
+      }
+      return str
+        .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+        .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+        .replace(/procedure\s+[a-z0-9_]+/gi, 'procedure proc')
+        .replace(/function\s+[a-z0-9_]+/gi, 'function func')
+        .replace(/view\s+[a-z0-9_]+/gi, 'view vw')
+        .replace(/\s*\(\s*/g, ' (')
+        .replace(/\s*\)\s*/g, ')')
+        .replace(/\s*,\s*/g, ', ')
+        .replace(/;$/, '')
+    }
 
-      const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users', 'transactions']
-      const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
-      const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
+    const syntaxSections = ['table-constraints', 'stored-procedures', 'views', 'security-users', 'transactions']
+    const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
+    const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
 
       const normalizeUser = (q: string) =>
         normalizeQuery(q)
