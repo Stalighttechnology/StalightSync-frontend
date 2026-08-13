@@ -6269,10 +6269,10 @@ expectedQuery:
 },
 {
 id: 9,
-title: "Create user 'auditor' with read-only access to all tables in shop_db.",
+title: "Create user 'auditor' with password 'audit2026' and read-only access to all tables in shop_db.",
 difficulty: 'Hard',
 dataset: 'security',
-hint: "Create the user first, then grant only SELECT privilege on shop_db.* for read-only access.",
+hint: "Create the user first using IDENTIFIED BY 'audit2026', then grant only SELECT privilege on shop_db.* for read-only access.",
 expectedQuery:
 "CREATE USER 'auditor'@'%' IDENTIFIED BY 'audit2026'; GRANT SELECT ON shop_db.* TO 'auditor'@'%';"
 },
@@ -6323,10 +6323,10 @@ expectedQuery:
 },
 {
 id: 15,
-title: "Create user 'temp_user' restricted to connect only from localhost.",
+title: "Create user 'temp_user' with password 'temp123' restricted to connect only from localhost.",
 difficulty: 'Easy',
 dataset: 'security',
-hint: "Specify host 'localhost' in CREATE USER so the user can connect only from the local machine.",
+hint: "Specify host 'localhost' in CREATE USER and use IDENTIFIED BY 'temp123'.",
 expectedQuery:
 "CREATE USER 'temp_user'@'localhost' IDENTIFIED BY 'temp123';"
 },
