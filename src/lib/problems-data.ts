@@ -4192,7 +4192,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Tree with 3 nodes"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "Tree with 5 nodes"
         }
@@ -4242,7 +4242,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "5-node tree"
         }
@@ -4267,7 +4267,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Tree with 3 nodes"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "5",
           "description": "Tree with 5 nodes"
         }
@@ -4342,8 +4342,8 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Delete node with value 2"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1\n1",
-          "expectedOutput": "3 5 4 2",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1\n1",
+          "expectedOutput": "3 2 4 5",
           "description": "Delete root node"
         }
       ]
@@ -4492,7 +4492,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Inorder traversal of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "Inorder traversal of 5-node tree"
         }
@@ -4517,7 +4517,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Recursive inorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "Recursive inorder traversal of larger tree"
         }
@@ -4542,7 +4542,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Iterative inorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 2 4 1 5",
           "description": "Iterative inorder traversal of larger tree"
         }
@@ -4567,7 +4567,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Preorder traversal of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1 2 3 4 5",
           "description": "Preorder traversal of 5-node tree"
         }
@@ -4592,7 +4592,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Recursive preorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1 2 3 4 5",
           "description": "Recursive preorder traversal of larger tree"
         }
@@ -4617,7 +4617,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Iterative preorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1 2 3 4 5",
           "description": "Iterative preorder traversal of larger tree"
         }
@@ -4642,7 +4642,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Postorder traversal of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 4 2 5 1",
           "description": "Postorder traversal of 5-node tree"
         }
@@ -4667,7 +4667,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Recursive postorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 4 2 5 1",
           "description": "Recursive postorder traversal of larger tree"
         }
@@ -4692,7 +4692,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Iterative postorder traversal"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3 4 2 5 1",
           "description": "Iterative postorder traversal of larger tree"
         }
@@ -4717,7 +4717,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Level order traversal of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1 2 5 3 4",
           "description": "Level order traversal of 5-node tree"
         }
@@ -4732,7 +4732,7 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Write a program to print a binary tree level by level (each level on a new line).",
         "inputFormat": "First line: n (number of nodes). Next n lines: value leftIndex rightIndex (-1 for null).",
         "outputFormat": "Print each level on a separate line.",
-        "sampleInput": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+        "sampleInput": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
         "sampleOutput": "1\n2 5\n3 4"
       },
       "testCases": [
@@ -4742,7 +4742,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Level by level printing of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1\n2 5\n3 4",
           "description": "Level by level printing of 5-node tree"
         }
@@ -4757,7 +4757,7 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Write a program to find the height of a binary tree using level order traversal.",
         "inputFormat": "First line: n (number of nodes). Next n lines: value leftIndex rightIndex (-1 for null).",
         "outputFormat": "Print the height of the tree.",
-        "sampleInput": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+        "sampleInput": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
         "sampleOutput": "3"
       },
       "testCases": [
@@ -4767,7 +4767,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Height of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3",
           "description": "Height of 5-node tree"
         }
@@ -4782,7 +4782,7 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Write a program to print nodes in zigzag level order traversal (first level left to right, next right to left, etc.).",
         "inputFormat": "First line: n (number of nodes). Next n lines: value leftIndex rightIndex (-1 for null).",
         "outputFormat": "Print the zigzag level order traversal.",
-        "sampleInput": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+        "sampleInput": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
         "sampleOutput": "1 5 2 3 4"
       },
       "testCases": [
@@ -4792,7 +4792,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Zigzag traversal of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "1 5 2 3 4",
           "description": "Zigzag traversal of 5-node tree"
         }
@@ -4807,7 +4807,7 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Write a program to find the height of a binary tree using recursion.",
         "inputFormat": "First line: n (number of nodes). Next n lines: value leftIndex rightIndex (-1 for null).",
         "outputFormat": "Print the height of the tree.",
-        "sampleInput": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+        "sampleInput": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
         "sampleOutput": "3"
       },
       "testCases": [
@@ -4817,7 +4817,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Recursive height of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3",
           "description": "Recursive height of 5-node tree"
         }
@@ -4832,7 +4832,7 @@ export const problemsData: Record<string, Problem[]> = {
         "explanation": "Write a program to find the height of a binary tree using an iterative approach (without recursion).",
         "inputFormat": "First line: n (number of nodes). Next n lines: value leftIndex rightIndex (-1 for null).",
         "outputFormat": "Print the height of the tree.",
-        "sampleInput": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+        "sampleInput": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
         "sampleOutput": "3"
       },
       "testCases": [
@@ -4842,7 +4842,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Iterative height of 3-node tree"
         },
         {
-          "input": "5\n1 1 2\n2 3 4\n3 -1 -1\n4 -1 -1\n5 -1 -1",
+          "input": "5\n1 1 4\n2 2 3\n3 -1 -1\n4 -1 -1\n5 -1 -1",
           "expectedOutput": "3",
           "description": "Iterative height of 5-node tree"
         }
