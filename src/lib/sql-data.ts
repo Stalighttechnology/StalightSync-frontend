@@ -1062,9 +1062,10 @@ export const sqlSections: SqlSection[] = [
     title: 'Get the current date using a date function.',
     difficulty: 'Easy',
     dataset: 'basic',
-    hint: "For judging, assume a fixed current date and return it using a date function or literal.",
+    hint: "Use CURRENT_DATE, CURDATE(), or DATE('now').",
     tables: [],
     ignoreOrder: true,
+    expectedQuery: 'SELECT CURRENT_DATE',
     testCases: [
       {
         expectedResult: [['2023-01-01']]
@@ -1077,9 +1078,10 @@ export const sqlSections: SqlSection[] = [
     title: 'Get the current time using a date function.',
     difficulty: 'Easy',
     dataset: 'basic',
-    hint: "For judging, assume a fixed current time and return it using a time function or literal.",
+    hint: "Use CURRENT_TIME, CURTIME(), or TIME('now').",
     ignoreOrder: true,
     tables: [],
+    expectedQuery: 'SELECT CURRENT_TIME',
     testCases: [
       {
         expectedResult: [['00:00:00']]

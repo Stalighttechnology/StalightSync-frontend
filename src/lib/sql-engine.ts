@@ -59,6 +59,13 @@ export const initSQL = async () => {
 export const createDatabase = async () => {
   const SQL = await initSQL()
   const db = new SQL.Database()
+  try {
+    db.create_function('curdate', () => new Date().toISOString().split('T')[0])
+    db.create_function('curtime', () => new Date().toTimeString().split(' ')[0])
+    db.create_function('now', () => new Date().toISOString().replace('T', ' ').substring(0, 19))
+  } catch (e) {
+    // Ignore if already defined
+  }
   return db
 }
 
