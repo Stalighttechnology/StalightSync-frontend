@@ -474,7 +474,8 @@ export default function SqlSectionPage() {
     if (sectionId === 'security-users') {
       const normalizeUser = (q: string) =>
         normalizeQuery(q)
-          .replace(/@\s*('%'|"%")/g, '')
+          .replace(/@\s*'[^']+'/g, '')
+          .replace(/@\s*"[^"]+"/g, '')
           .replace(/identified by\s*'[^']+'/gi, '')
           .replace(/identified by\s*"[^"]+"/gi, '')
           .replace(/\s+/g, ' ')
@@ -589,7 +590,8 @@ export default function SqlSectionPage() {
 
     const normalizeUser = (q: string) =>
       normalizeQuery(q)
-        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/@\s*'[^']+'/g, '')
+        .replace(/@\s*"[^"]+"/g, '')
         .replace(/identified by\s*'[^']+'/gi, '')
         .replace(/identified by\s*"[^"]+"/gi, '')
         .replace(/\s+/g, ' ')

@@ -169,7 +169,8 @@ const handleSubmit = async () => {
 
     const normalizeUser = (q: string) =>
       normalizeQuery(q)
-        .replace(/@\s*('%'|"%")/g, '')
+        .replace(/@\s*'[^']+'/g, '')
+        .replace(/@\s*"[^"]+"/g, '')
         .replace(/identified by\s*'[^']+'/gi, '')
         .replace(/identified by\s*"[^"]+"/gi, '')
         .replace(/\s+/g, ' ')
