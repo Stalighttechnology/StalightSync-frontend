@@ -4761,9 +4761,13 @@ export const sqlSections: SqlSection[] = [
   difficulty: "Hard",
   dataset: "subqueries",
   tables: ['employees','orders'],
+  expectedQuery: "SELECT e.employee_id, e.employee_name FROM employees e LEFT JOIN orders o ON e.employee_id = o.employee_id GROUP BY e.employee_id, e.employee_name, e.department_id HAVING COUNT(o.order_id) > (SELECT AVG(order_count) FROM (SELECT e2.employee_id, COUNT(o2.order_id) AS order_count FROM employees e2 LEFT JOIN orders o2 ON e2.employee_id = o2.employee_id WHERE e2.department_id != e.department_id GROUP BY e2.employee_id));",
   testCases: [
     {
-      expectedResult: []
+      expectedResult: [
+        [4, 'Ravi'],
+        [5, 'Sven']
+      ]
     }
   ]
 }

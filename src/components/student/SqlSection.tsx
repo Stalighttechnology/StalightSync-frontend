@@ -364,10 +364,22 @@ export default function SqlSectionPage() {
 
     if (sectionId === 'table-constraints') {
 
+      const normalizeDDL = (q: string) =>
+        q
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+          .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+          .replace(/\s*\(\s*/g, ' (')
+          .replace(/\s*\)\s*/g, ')')
+          .replace(/\s*,\s*/g, ', ')
+          .replace(/;$/, '')
+
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(selectedProblem.expectedQuery || '')
 
-      if (userQuery === expectedQuery) {
+      if (userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery || '')) {
         setResult({
           columns: ['status'],
           values: [[
@@ -551,6 +563,18 @@ export default function SqlSectionPage() {
     // 🔥 SYNTAX MATCHING SECTIONS
     // =====================================================
 
+    const normalizeDDL = (q: string) =>
+      q
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+        .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+        .replace(/\s*\(\s*/g, ' (')
+        .replace(/\s*\)\s*/g, ')')
+        .replace(/\s*,\s*/g, ', ')
+        .replace(/;$/, '')
+
     const syntaxSections = ['table-constraints', 'stored-procedures', 'security-users']
     const isCommandSyntax = sectionId === 'command-categories' && [9, 13, 14, 15, 18, 19, 20].includes(selectedProblem.id)
     const isSyntaxOnly = syntaxSections.includes(sectionId) || isCommandSyntax
@@ -559,9 +583,9 @@ export default function SqlSectionPage() {
       const userQuery = normalizeQuery(query)
       const expectedQuery = normalizeQuery(selectedProblem.expectedQuery)
       
-      let isCorrect = userQuery === expectedQuery
+      let isCorrect = userQuery === expectedQuery || normalizeDDL(query) === normalizeDDL(selectedProblem.expectedQuery)
       if (isCommandSyntax) {
-        isCorrect = userQuery.includes(expectedQuery)
+        isCorrect = userQuery.includes(expectedQuery) || normalizeDDL(query).includes(normalizeDDL(selectedProblem.expectedQuery))
       }
 
       if (isCorrect) {
