@@ -680,8 +680,8 @@ export default function SqlSectionPage() {
             .replace(/\s+/g, ' ')
             .trim()
 
-        let actualDetails = (studentResult.values || []).map(r => normExplain(String(r[r.length - 1])))
-        let expectedDetails = (expectedResult.values || []).map(r => normExplain(String(r[r.length - 1])))
+        let actualDetails = (studentResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
+        let expectedDetails = (expectedResult.values || []).map((r: any) => normExplain(String(r[r.length - 1])))
         if (selectedProblem.ignoreOrder) {
           actualDetails.sort()
           expectedDetails.sort()
