@@ -157,24 +157,43 @@ const handleSubmit = async () => {
   try {
     const normalizeDDL = (q: string) => {
       let str = q.trim().toLowerCase().replace(/\s+/g, ' ')
-      const paramMatch = str.match(/(?:procedure|function)\s+[a-z0-9_]+\s*\(\s*(?:in\s+)?([a-z0-9_]+)\s+/i)
-      if (paramMatch && paramMatch[1]) {
-        const paramName = paramMatch[1].toLowerCase()
-        if (!['int', 'integer', 'varchar', 'text', 'real', 'float', 'double', 'boolean'].includes(paramName)) {
-          const paramRegex = new RegExp(`\\b${paramName}\\b`, 'gi')
-          str = str.replace(paramRegex, 'p1')
-        }
+      str = str
+        .replace(/\b(integer|bigint|smallint)\b/g, 'int')
+        .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
+        .replace(/strftime\s*\(\s*['"]%m['"]\s*,\s*order_date\s*\)\s*=\s*(?:printf\s*\(\s*['"]%02d['"]\s*,\s*)?([a-z0-9_]+)\s*\)?/gi, 'month(order_date) = $1')
+        .replace(/strftime\s*\(\s*['"]%y['"]\s*,\s*order_date\s*\)\s*=\s*(?:cast\s*\(\s*)?([a-z0-9_]+)(?:\s+as\s+[a-z0-9_]+\s*\))?/gi, 'year(order_date) = $1')
+
+      const headerMatch = str.match(/(?:procedure|function)\s+[a-z0-9_]+\s*\(([^)]+)\)/i)
+      if (headerMatch && headerMatch[1]) {
+        const paramsList = headerMatch[1].split(',')
+        paramsList.forEach((paramStr, idx) => {
+          const match = paramStr.trim().match(/(?:in\s+|out\s+|inout\s+)?([a-z0-9_]+)\s+/i)
+          if (match && match[1]) {
+            const paramName = match[1].toLowerCase()
+            if (!['int', 'integer', 'varchar', 'text', 'real', 'float', 'double', 'boolean'].includes(paramName)) {
+              const paramRegex = new RegExp(`\\b${paramName}\\b`, 'gi')
+              str = str.replace(paramRegex, `p${idx + 1}`)
+            }
+          }
+        })
       }
       return str
         .replace(/\b(integer|bigint|smallint)\b/g, 'int')
         .replace(/\bvarchar\(\d+\)|\bvarchar\b|\btext\b|\bstring\b/g, 'varchar')
-        .replace(/procedure\s+[a-z0-9_]+/gi, 'procedure proc')
-        .replace(/function\s+[a-z0-9_]+/gi, 'function func')
-        .replace(/view\s+[a-z0-9_]+/gi, 'view vw')
-        .replace(/\s*\(\s*/g, ' (')
-        .replace(/\s*\)\s*/g, ')')
-        .replace(/\s*,\s*/g, ', ')
-        .replace(/;$/, '')
+        .replace(/\bprocedure\s+[a-z0-9_]+/gi, 'procedure proc')
+        .replace(/\bfunction\s+[a-z0-9_]+/gi, 'function func')
+        .replace(/\bview\s+[a-z0-9_]+/gi, 'view vw')
+        .replace(/\b(deterministic|reads sql data|no sql|modifies sql data|not deterministic)\b/gi, '')
+        .replace(/\bbegin\b|\bend\b/gi, '')
+        .replace(/\b(o\.|orders\.)?order_date\s*,\s*/gi, '')
+        .replace(/price\s*\*\s*\(\s*1\s*\+\s*([a-z0-9_]+)\s*\/\s*100\s*\)/gi, 'price + (price * $1 / 100)')
+        .replace(/insert into ([a-z0-9_]+)\s*\([^)]+\)/gi, 'insert into $1')
+        .replace(/\(\s+/g, '(')
+        .replace(/\s+\)/g, ')')
+        .replace(/\s*=\s*/g, '=')
+        .replace(/;/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
     }
 
     const normalizeUser = (q: string) =>

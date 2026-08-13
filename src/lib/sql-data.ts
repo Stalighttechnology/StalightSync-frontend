@@ -5553,12 +5553,14 @@ id: 9,
 title: "Create a stored procedure to display products with their category names.",
 difficulty: "Medium",
 dataset: "stored_procedures",
-tables: ['products'],
-hint: "Select product_name and category_id from the products table inside a stored procedure.",
+tables: ['products', 'categories'],
+hint: "Join products and categories table to display product_name and category_name.",
 expectedQuery:
 `CREATE PROCEDURE get_products_with_category()
 BEGIN
-  SELECT product_name, category_id FROM products;
+  SELECT p.product_id, p.product_name, p.price, c.category_name
+  FROM products p
+  JOIN categories c ON p.category_id = c.category_id;
 END;`
 },
 
@@ -5583,11 +5585,11 @@ title: "Create a stored procedure to insert a new customer record using input pa
 difficulty: "Hard",
 dataset: "stored_procedures",
 tables: ['customers'],
-hint: "Use INSERT INTO customers inside a procedure with parameters for id, name, city, and country.",
+hint: "Use INSERT INTO customers inside a procedure with parameters for id, name, city, country, and contact_name.",
 expectedQuery:
-`CREATE PROCEDURE add_customer(IN cid INT, IN cname TEXT, IN city_name TEXT, IN country_name TEXT)
+`CREATE PROCEDURE add_customer(IN cid INT, IN cname TEXT, IN city_name TEXT, IN country_name TEXT, IN contact_name TEXT)
 BEGIN
-  INSERT INTO customers VALUES (cid, cname, city_name, country_name);
+  INSERT INTO customers VALUES (cid, cname, city_name, country_name, contact_name);
 END;`
 },
 
@@ -5883,12 +5885,14 @@ END;`
   title: "Create a stored procedure to display products with their category names.",
   difficulty: "Medium",
   dataset: "stored_procedures",
-  tables: ['products'],
-  hint: "Create a procedure that selects product_name and category_id from the products table.",
+  tables: ['products', 'categories'],
+  hint: "Join products and categories table to display product_name and category_name.",
   expectedQuery:
 `CREATE PROCEDURE get_products_with_category()
 BEGIN
-  SELECT product_name, category_id FROM products;
+  SELECT p.product_id, p.product_name, p.price, c.category_name
+  FROM products p
+  JOIN categories c ON p.category_id = c.category_id;
 END;`
 },
 
@@ -5913,11 +5917,11 @@ END;`
   difficulty: "Hard",
   dataset: "stored_procedures",
   tables: ['customers'],
-  hint: "Use INSERT INTO customers inside a procedure with parameters for id, name, city, and country.",
+  hint: "Use INSERT INTO customers inside a procedure with parameters for id, name, city, country, and contact_name.",
   expectedQuery:
-`CREATE PROCEDURE add_customer(IN cid INT, IN cname TEXT, IN city_name TEXT, IN country_name TEXT)
+`CREATE PROCEDURE add_customer(IN cid INT, IN cname TEXT, IN city_name TEXT, IN country_name TEXT, IN contact_name TEXT)
 BEGIN
-  INSERT INTO customers VALUES (cid, cname, city_name, country_name);
+  INSERT INTO customers VALUES (cid, cname, city_name, country_name, contact_name);
 END;`
 },
 
