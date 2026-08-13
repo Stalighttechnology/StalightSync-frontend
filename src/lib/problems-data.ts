@@ -11407,12 +11407,12 @@ export const problemsData: Record<string, Problem[]> = {
         "inputFormat": "First line: n (size of array). Second line: n space-separated integers. Third line: target sum K.",
         "outputFormat": "Print all subarrays (start and end indices, 0-based), one per line. If no subarrays exist, print \"No subarrays\".",
         "sampleInput": "5\n10 -10 2 8 10\n10",
-        "sampleOutput": "0 3\n2 3\n4 4"
+        "sampleOutput": "0 0\n0 3\n2 3\n1 4\n4 4"
       },
       "testCases": [
         {
           "input": "5\n10 -10 2 8 10\n10",
-          "expectedOutput": "0 3\n2 3\n4 4",
+          "expectedOutput": "0 0\n0 3\n2 3\n1 4\n4 4",
           "description": "Multiple subarrays found"
         },
         {
