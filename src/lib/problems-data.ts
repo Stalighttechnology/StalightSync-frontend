@@ -3193,7 +3193,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Basic knapsack problem"
         },
         {
-          "input": "2 3\n4 5\n5 6",
+          "input": "2 5\n4 5\n5 6",
           "expectedOutput": "6",
           "description": "Smaller knapsack problem"
         }
@@ -3218,7 +3218,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Knapsack with memoization"
         },
         {
-          "input": "2 3\n4 5\n5 6",
+          "input": "2 5\n4 5\n5 6",
           "expectedOutput": "6",
           "description": "Smaller knapsack with memoization"
         }
@@ -3243,7 +3243,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Knapsack with tabulation"
         },
         {
-          "input": "2 3\n4 5\n5 6",
+          "input": "2 5\n4 5\n5 6",
           "expectedOutput": "6",
           "description": "Smaller knapsack with tabulation"
         }
@@ -3293,7 +3293,7 @@ export const problemsData: Record<string, Problem[]> = {
           "description": "Selected items for maximum value"
         },
         {
-          "input": "2 3\n4 5\n5 6",
+          "input": "2 5\n4 5\n5 6",
           "expectedOutput": "6\n2",
           "description": "Selected items for smaller case"
         }
@@ -4098,6 +4098,36 @@ export const problemsData: Record<string, Problem[]> = {
           "input": "4 3\n0 1\n1 2\n2 3\n0 3",
           "expectedOutput": "0 1 2 3",
           "description": "Shortest path in a linear graph"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Write a program to detect a cycle in a directed graph using DFS.",
+      "difficulty": "Medium",
+      "solved": false,
+      "details": {
+        "explanation": "Detect if there is a cycle in a given directed graph using Depth First Search (DFS).",
+        "inputFormat": "First line: V E (number of vertices and edges). Next E lines: u v (directed edge from u to v).",
+        "outputFormat": "Print \"Cycle Detected\" if there is a cycle, otherwise print \"No Cycle\".",
+        "sampleInput": "4 4\n0 1\n1 2\n2 3\n3 1",
+        "sampleOutput": "Cycle Detected"
+      },
+      "testCases": [
+        {
+          "input": "4 4\n0 1\n1 2\n2 3\n3 1",
+          "expectedOutput": "Cycle Detected",
+          "description": "Graph with a directed cycle"
+        },
+        {
+          "input": "3 2\n0 1\n1 2",
+          "expectedOutput": "No Cycle",
+          "description": "Acyclic directed graph"
+        },
+        {
+          "input": "4 3\n0 1\n0 2\n2 3",
+          "expectedOutput": "No Cycle",
+          "description": "Another acyclic directed graph"
         }
       ]
     }
