@@ -66,6 +66,22 @@ const Login = () => {
       const data = await res.json()
 
       if (!res.ok) {
+        if (
+          res.status === 403 &&
+          (data.requires_password_change ||
+            (typeof data.error === 'string' &&
+              data.error.toLowerCase().includes('password change required')))
+        ) {
+          navigate('/verify-otp', {
+            state: {
+              email: data.email || formData.email.trim(),
+              isForced: true,
+              otpAlreadySent: true,
+              message: data.error,
+            },
+          })
+          return
+        }
         throw new Error(data.error || 'Invalid email or password')
       }
 

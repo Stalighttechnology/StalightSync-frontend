@@ -13,14 +13,15 @@ const VerifyOTP = () => {
   const [resendPending, setResendPending] = useState(false)
 
   const isForced = location.state?.isForced || false
+  const otpAlreadySent = location.state?.otpAlreadySent || false
   const forcedMessage = location.state?.message || ''
 
   useEffect(() => {
     const stateEmail = location.state?.email
     if (stateEmail) {
       setEmail(stateEmail)
-      if (isForced) {
-        // Automatically request OTP for forced reset if we have the email
+      if (isForced && !otpAlreadySent) {
+        // Automatically request OTP for forced reset if login didn't already send one
         handleResendOTP(stateEmail)
       }
     } else if (!isForced) {
