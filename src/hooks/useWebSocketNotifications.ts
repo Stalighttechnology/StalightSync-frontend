@@ -10,6 +10,9 @@ export const useWebSocketNotifications = () => {
     const wsRef = useRef<WebSocket | null>(null);
 
     useEffect(() => {
+        if (import.meta.env.VITE_WS_ENABLED === 'false') {
+            return;
+        }
         if (!isAuthenticated) {
             if (wsRef.current) {
                 wsRef.current.close();
