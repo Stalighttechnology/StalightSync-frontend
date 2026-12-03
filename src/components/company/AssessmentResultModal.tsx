@@ -17,6 +17,7 @@ interface Question {
   candidate_answer: string
   correct_answer: string
   result: 'correct' | 'wrong' | 'unanswered'
+  marks_awarded?: number
   selected_option_label?: string
   selected_option_text?: string
   correct_option_label?: string
@@ -38,6 +39,13 @@ interface DetailsData {
   job?: { id: number; title: string }
   interview?: { id: number; name: string; type: string }
   score?: number
+  raw_score?: number | null
+  max_score?: number | null
+  marking_scheme?: {
+    positive_marks: number
+    negative_marks: number
+    unanswered_marks: number
+  }
   percentage?: number
   correct_answers?: number
   wrong_answers?: number
@@ -290,6 +298,15 @@ function buildPdfHtml(
             <p style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 3px;">Wrong</p>
             <p style="font-size:20px;font-weight:900;color:#dc2626;margin:0;">${data.wrong_answers ?? '—'}</p>
           </span>
+          <span style="display:inline-block;text-align:center;margin-right:24px;">
+            <p style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 3px;">Skipped</p>
+            <p style="font-size:20px;font-weight:900;color:#6b7280;margin:0;">${data.unanswered_questions ?? 0}</p>
+          </span>
+          ${data.raw_score != null && data.max_score != null ? `
+          <span style="display:inline-block;text-align:center;margin-right:24px;">
+            <p style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 3px;">Marks</p>
+            <p style="font-size:20px;font-weight:900;color:#4f46e5;margin:0;">${data.raw_score} / ${data.max_score}</p>
+          </span>` : ''}
           <span style="display:inline-block;border-left:2px solid #ddd6fe;padding-left:20px;text-align:center;">` : `<span style="display:inline-block;text-align:center;">`}
             <p style="font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 3px;">Total Score</p>
             <p style="font-size:38px;font-weight:900;color:${scoreColor};margin:0;">${scoreVal != null ? `${scoreVal}%` : '—'}</p>
@@ -497,6 +514,7 @@ export function AssessmentResultModal({
                     candidate_answer: candidateAnswer,
                     correct_answer: sub.correct_answer || '',
                     result: resultStatus,
+                    marks_awarded: typeof sub.marks_awarded === 'number' ? sub.marks_awarded : undefined,
                     selected_option_label: sub.selected_option_label,
                     selected_option_text: sub.selected_option_text,
                     correct_option_label: sub.correct_option_label,
@@ -537,6 +555,7 @@ export function AssessmentResultModal({
                       candidate_answer: candidateAnswer,
                       correct_answer: correctAnswer,
                       result: resultStatus,
+                      marks_awarded: typeof sub.marks_awarded === 'number' ? sub.marks_awarded : undefined,
                       selected_option_label: sub.selected_option_label,
                       selected_option_text: sub.selected_option_text,
                       correct_option_label: sub.correct_option_label,
@@ -549,6 +568,9 @@ export function AssessmentResultModal({
               job: json.job,
               interview: json.interview,
               score: json.scorePercentage != null ? json.scorePercentage : (json.totalScore != null ? json.totalScore : result.score || 0),
+              raw_score: json.totalScore != null ? Number(json.totalScore) : null,
+              max_score: json.max_score != null ? Number(json.max_score) : null,
+              marking_scheme: json.marking_scheme,
               percentage: json.scorePercentage != null ? json.scorePercentage : (json.totalScore != null ? json.totalScore : result.score || 0),
               correct_answers: correct,
               wrong_answers: wrong,
@@ -602,9 +624,31 @@ export function AssessmentResultModal({
               </p>
             </div>
             <div className="shrink-0 ml-4">
-              <span className="inline-flex px-3 py-1.5 rounded-lg bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xs font-bold">
-                1 Marks
-              </span>
+              {(() => {
+                const pos = data?.marking_scheme?.positive_marks ?? 1
+                const neg = data?.marking_scheme?.negative_marks ?? 0
+                const unans = data?.marking_scheme?.unanswered_marks ?? 0
+                const awarded =
+                  q.marks_awarded !== undefined
+                    ? q.marks_awarded
+                    : q.result === 'correct'
+                      ? pos
+                      : q.result === 'wrong'
+                        ? (neg > 0 ? -neg : 0)
+                        : unans
+                const formatted = awarded > 0 ? `+${awarded}` : `${awarded}`
+                const badgeStyle =
+                  awarded > 0
+                    ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+                    : awarded < 0
+                      ? 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                return (
+                  <span className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-bold ${badgeStyle}`}>
+                    {formatted} Marks
+                  </span>
+                )
+              })()}
             </div>
           </div>
 
@@ -841,12 +885,19 @@ export function AssessmentResultModal({
                   {totalQuestions === 0 ? '—' : scoreVal != null ? `${scoreVal}%` : '—'}
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className={`text-[28px] font-bold leading-none tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>Score</span>
-                {totalQuestions > 0 && scoreVal === 100 && (
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
-                    <span className="text-lg leading-none">🏆</span>
-                  </div>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-3">
+                  <span className={`text-[28px] font-bold leading-none tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>Score</span>
+                  {totalQuestions > 0 && scoreVal === 100 && (
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
+                      <span className="text-lg leading-none">🏆</span>
+                    </div>
+                  )}
+                </div>
+                {!isCoding && data?.raw_score != null && data?.max_score != null && (
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    {data.raw_score} / {data.max_score} Marks
+                  </span>
                 )}
               </div>
             </div>

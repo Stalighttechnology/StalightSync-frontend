@@ -588,6 +588,12 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                         }`}>
                                         {Math.round(selectedInterview.totalScore)}%
                                       </span>
+                                      {((selectedInterview as any).score != null || selectedInterview.feedbackDetail?.score != null) &&
+                                        ((selectedInterview as any).max_score != null || (selectedInterview as any).maxScore != null || selectedInterview.feedbackDetail?.max_score != null) && (
+                                          <span className="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1">
+                                            {(selectedInterview as any).score ?? selectedInterview.feedbackDetail?.score} / {(selectedInterview as any).max_score ?? (selectedInterview as any).maxScore ?? selectedInterview.feedbackDetail?.max_score} Marks
+                                          </span>
+                                        )}
                                       <span className={`text-xs font-bold uppercase tracking-wider mt-2 px-3 py-1 rounded-full ${
                                         selectedInterview.totalScore >= 70 
                                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" 
@@ -721,7 +727,18 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                         <h4 className="text-sm font-bold text-slate-850 dark:text-slate-200 capitalize max-w-[80%] leading-snug">
                                           {index + 1}. {title}
                                         </h4>
-                                        <div className="flex gap-1.5 shrink-0">
+                                        <div className="flex gap-1.5 shrink-0 flex-wrap">
+                                          {isAptitude && submission?.marks_awarded != null && (
+                                            <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                                              Number(submission.marks_awarded) > 0
+                                                ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400"
+                                                : Number(submission.marks_awarded) < 0
+                                                  ? "bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400"
+                                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                                            }`}>
+                                              {Number(submission.marks_awarded) > 0 ? `+${submission.marks_awarded}` : submission.marks_awarded} Marks
+                                            </span>
+                                          )}
                                           <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full">
                                             {type}
                                           </span>

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
-import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle, Sparkles, Loader2, Clock, Layers, FileText, Hash, BarChart2, Calendar, Timer, Users, RefreshCw, ArrowLeft, CheckCircle2, List, Trash2, Award, MinusCircle, PlusCircle, Save } from 'lucide-react'
 import { authenticatedFetch } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { QueryKeys } from '@/hooks/react-query/keys'
@@ -27,6 +27,28 @@ interface AptitudeQuestion {
   explanation?: string
 }
 
+const MARKING_STORAGE_KEY = 'aptitude_marking_scheme_draft'
+
+const readSavedMarkingDraft = () => {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(MARKING_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object') {
+      return {
+        positiveMarks: parsed.positiveMarks != null ? String(parsed.positiveMarks) : '1',
+        enableNegativeMarking: Boolean(parsed.enableNegativeMarking),
+        negativeMarks: parsed.negativeMarks != null ? String(parsed.negativeMarks) : '0',
+        unansweredMarks: parsed.unansweredMarks != null ? String(parsed.unansweredMarks) : '0',
+      }
+    }
+  } catch (e) {
+    // ignore storage errors
+  }
+  return null
+}
+
 const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const queryClient = useQueryClient()
   const [step, setStep] = useState<'setup' | 'questions'>('setup')
@@ -36,6 +58,14 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   const [assignmentName, setAssignmentName] = useState('')
   const [numQuestions, setNumQuestions] = useState('5')
   const [difficultyLevel, setDifficultyLevel] = useState<'Easy' | 'Medium' | 'Hard'>('Medium')
+
+  // NEET-style configurable marking options (restored across refresh if saved)
+  const [savedMarkingInit] = useState(() => readSavedMarkingDraft())
+  const [positiveMarks, setPositiveMarks] = useState(savedMarkingInit?.positiveMarks ?? '1')
+  const [enableNegativeMarking, setEnableNegativeMarking] = useState(savedMarkingInit?.enableNegativeMarking ?? false)
+  const [negativeMarks, setNegativeMarks] = useState(savedMarkingInit?.negativeMarks ?? '0')
+  const [unansweredMarks, setUnansweredMarks] = useState(savedMarkingInit?.unansweredMarks ?? '0')
+  const [marksSaved, setMarksSaved] = useState(Boolean(savedMarkingInit))
 
   const [questions, setQuestions] = useState<AptitudeQuestion[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -160,11 +190,20 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       let config: any = {}
       try { config = data.config ? JSON.parse(data.config) : {} } catch (e) {}
       
-      setDifficultyLevel(data.difficulty || 'Medium')
-      setDuration(config.duration?.toString() || data.duration?.toString() || '30')
-      setAutoSubmit(config.auto_submit ?? true)
-      setShuffleQuestions(config.shuffle_questions ?? true)
-      setShuffleAptitudeOptions(config.shuffle_aptitude_options ?? true)
+      setDifficultyLevel(data.difficulty || data.difficulty_level || 'Medium')
+      setDuration(config.duration?.toString() || data.duration?.toString() || data.duration_minutes?.toString() || '30')
+      setAutoSubmit(config.auto_submit ?? data.auto_submit ?? true)
+      setShuffleQuestions(config.shuffle_questions ?? data.shuffle_questions ?? true)
+      setShuffleAptitudeOptions(config.shuffle_aptitude_options ?? data.shuffle_aptitude_options ?? true)
+
+      const loadedPos = data.positive_marks ?? data.positiveMarks ?? config.positive_marks ?? 1
+      const loadedNeg = Math.abs(Number(data.negative_marks ?? data.negativeMarks ?? config.negative_marks ?? 0)) || 0
+      const loadedUnans = data.unanswered_marks ?? data.unansweredMarks ?? config.unanswered_marks ?? 0
+      setPositiveMarks(String(Number(loadedPos) > 0 ? loadedPos : 1))
+      setEnableNegativeMarking(loadedNeg > 0)
+      setNegativeMarks(String(loadedNeg))
+      setUnansweredMarks(String(loadedUnans))
+      setMarksSaved(false)
       
       // Load questions
       let loadedQuestions = []
@@ -214,6 +253,53 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
   }
 
 
+  const getParsedMarking = () => {
+    const pos = parseFloat(positiveMarks)
+    const neg = enableNegativeMarking ? Math.abs(parseFloat(negativeMarks || '0')) : 0
+    const unans = parseFloat(unansweredMarks || '0')
+    return { pos, neg, unans }
+  }
+
+  const validateMarking = () => {
+    const { pos, neg, unans } = getParsedMarking()
+    if (!Number.isFinite(pos) || pos <= 0) {
+      toast.error('Positive marks must be greater than 0.')
+      return false
+    }
+    if (enableNegativeMarking && (!Number.isFinite(neg) || neg < 0)) {
+      toast.error('Negative marks must be a valid number.')
+      return false
+    }
+    if (!Number.isFinite(unans)) {
+      toast.error('Unanswered marks must be a valid number.')
+      return false
+    }
+    return true
+  }
+
+  const handleSaveMarks = () => {
+    if (!validateMarking()) return
+    const { pos, neg, unans } = getParsedMarking()
+    const normalized = {
+      positiveMarks: String(pos),
+      enableNegativeMarking,
+      negativeMarks: enableNegativeMarking ? String(neg) : '0',
+      unansweredMarks: String(unans),
+    }
+    setPositiveMarks(normalized.positiveMarks)
+    setNegativeMarks(normalized.negativeMarks)
+    setUnansweredMarks(normalized.unansweredMarks)
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(MARKING_STORAGE_KEY, JSON.stringify(normalized))
+      }
+      setMarksSaved(true)
+      toast.success('Marking scheme saved')
+    } catch (e) {
+      toast.error('Failed to save marking scheme')
+    }
+  }
+
   const handleSetup = () => {
     let missing = false;
     if (!assignmentName.trim()) missing = true;
@@ -227,6 +313,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       toast.error('Please fill in all required fields.')
       return
     }
+    if (!validateMarking()) return
 
     const count = Math.min(50, Math.max(1, parseInt(numQuestions, 10) || 1))
 
@@ -266,6 +353,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       toast.error('Please enter an assignment name first')
       return
     }
+    if (!validateMarking()) return
 
     setIsGenerating(true)
     
@@ -400,6 +488,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
   const handleSubmit = async () => {
     if (!validateCurrentQuestion()) return
+    if (!validateMarking()) return
 
     if (startDate && !isNaN(Date.parse(startDate))) {
       const start = new Date(startDate)
@@ -423,6 +512,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
     setIsSubmitting(true)
 
     try {
+      const { pos, neg, unans } = getParsedMarking()
       const payload = {
         name: assignmentName,
         description: `Aptitude test with ${questions.length} questions`,
@@ -441,6 +531,9 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         shuffle_aptitude_options: shuffleAptitudeOptions,
         is_public: isPublic,
         proctoring_enabled: proctoringEnabled,
+        positive_marks: pos,
+        negative_marks: neg,
+        unanswered_marks: unans,
         assigned_student_ids: selectedStudents,
         assigned_batch_ids: selectedBatches,
         questions: questions.map((q, index) => ({
@@ -467,6 +560,18 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       setAssignmentName('')
       setNumQuestions('5')
       setDifficultyLevel('Medium')
+      setPositiveMarks('1')
+      setEnableNegativeMarking(false)
+      setNegativeMarks('0')
+      setUnansweredMarks('0')
+      setMarksSaved(false)
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem(MARKING_STORAGE_KEY)
+        }
+      } catch (e) {
+        // ignore
+      }
       setQuestions([])
       setCurrentQuestionIndex(0)
       setStartDate('')
@@ -610,6 +715,168 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             </div>
           </div>
         </div>
+
+        {/* ── Panel 1B: Marking Scheme (NEET-style configurable marking) ── */}
+        {(() => {
+          const { pos, neg, unans } = getParsedMarking()
+          const qCount = Math.min(50, Math.max(1, parseInt(numQuestions, 10) || 1))
+          const validPos = Number.isFinite(pos) && pos > 0 ? pos : 0
+          const validNeg = enableNegativeMarking && Number.isFinite(neg) ? neg : 0
+          const validUnans = Number.isFinite(unans) ? unans : 0
+          const maxTotal = Math.round(qCount * validPos * 100) / 100
+
+          return (
+            <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                  <span className="text-purple-600"><Award className="w-5 h-5" /></span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-800 dark:text-white">Marking Scheme</h3>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Configure positive, negative (NEET-style), and unanswered marks</p>
+                </div>
+              </div>
+
+              {/* Negative Marking Toggle */}
+              <div className="mb-5">
+                <label className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer text-sm font-semibold transition-all duration-200 select-none w-full sm:w-fit ${enableNegativeMarking ? 'bg-purple-600/8 dark:bg-purple-500/15 border-purple-600/40 text-purple-700 dark:text-purple-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300'}`}>
+                  <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${enableNegativeMarking ? 'bg-purple-600' : 'bg-slate-200 dark:bg-slate-650'}`}>
+                    <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${enableNegativeMarking ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                    <input
+                      type="checkbox"
+                      checked={enableNegativeMarking}
+                      onChange={e => {
+                        const checked = e.target.checked
+                        setEnableNegativeMarking(checked)
+                        setMarksSaved(false)
+                        if (checked && (parseFloat(negativeMarks || '0') === 0)) {
+                          setNegativeMarks('1')
+                        } else if (!checked) {
+                          setNegativeMarks('0')
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                  </div>
+                  <span>Enable Negative Marking for Wrong Answers</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Positive Marks */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                    <PlusCircle className="w-3.5 h-3.5 text-emerald-500" />
+                    Correct Answer Marks <span className="text-red-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-emerald-600">+</span>
+                    <input
+                      type="number"
+                      min="0.25"
+                      step="0.25"
+                      value={positiveMarks}
+                      onChange={e => {
+                        setPositiveMarks(e.target.value)
+                        setMarksSaved(false)
+                      }}
+                      placeholder="4"
+                      className="w-full h-11 pl-8 pr-4 rounded-xl text-sm font-semibold outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-sm"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">Marks awarded per right answer</p>
+                </div>
+
+                {/* Negative Marks */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                    <MinusCircle className="w-3.5 h-3.5 text-rose-500" />
+                    Wrong Answer Deduction
+                  </label>
+                  <div className="relative">
+                    <span className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold ${enableNegativeMarking ? 'text-rose-600' : 'text-slate-400'}`}>-</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.25"
+                      disabled={!enableNegativeMarking}
+                      value={enableNegativeMarking ? negativeMarks : '0'}
+                      onChange={e => {
+                        const raw = e.target.value.replace(/^-/, '')
+                        setNegativeMarks(raw)
+                        setMarksSaved(false)
+                      }}
+                      placeholder="1"
+                      className={`w-full h-11 pl-8 pr-4 rounded-xl text-sm font-semibold outline-none transition-all duration-200 border shadow-sm ${
+                        enableNegativeMarking
+                          ? 'bg-slate-50/50 hover:bg-slate-50 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600'
+                          : 'bg-slate-100/70 dark:bg-slate-900/40 text-slate-400 border-slate-200/70 dark:border-slate-700/60 cursor-not-allowed'
+                      }`}
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">
+                    {enableNegativeMarking ? `Deducts ${validNeg} mark${validNeg === 1 ? '' : 's'} per wrong answer` : 'No negative marking applied (0)'}
+                  </p>
+                </div>
+
+                {/* Unanswered Marks */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                    <Hash className="w-3.5 h-3.5 text-slate-400" />
+                    Unanswered Marks
+                  </label>
+                  <input
+                    type="number"
+                    step="0.25"
+                    value={unansweredMarks}
+                    onChange={e => {
+                      setUnansweredMarks(e.target.value)
+                      setMarksSaved(false)
+                    }}
+                    placeholder="0"
+                    className="w-full h-11 px-4 rounded-xl text-sm font-semibold outline-none transition-all duration-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 shadow-sm"
+                  />
+                  <p className="text-xs text-slate-400 dark:text-slate-550 mt-1.5 ml-0.5">Default 0 marks for skipped questions</p>
+                </div>
+              </div>
+
+              {/* Live Marking Summary & Save Marks */}
+              <div className="mt-5 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+                    Correct: +{validPos}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40">
+                    Wrong: {validNeg > 0 ? `-${validNeg}` : '0'}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-600/40">
+                    Unanswered: {validUnans > 0 ? `+${validUnans}` : validUnans}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/30 px-3 py-1.5 rounded-lg border border-purple-200/60 dark:border-purple-800/40">
+                    Max Score: {maxTotal} Marks ({qCount} × +{validPos})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSaveMarks}
+                    className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-bold border transition-all duration-200 shadow-xs ${
+                      marksSaved
+                        ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-purple-600 hover:bg-purple-700 border-purple-600 text-white'
+                    }`}
+                  >
+                    {marksSaved ? (
+                      <><CheckCircle2 className="w-3.5 h-3.5" /> Marks Saved</>
+                    ) : (
+                      <><Save className="w-3.5 h-3.5" /> Save Marks</>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
+        })()}
 
         {/* ── Panel 2: Timing & Scheduling ── */}
         <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
@@ -1000,10 +1267,14 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{assignmentName}</h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-bold mt-1 uppercase tracking-wider flex items-center gap-2">
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-bold mt-1 uppercase tracking-wider flex items-center gap-2 flex-wrap">
               <span>Question {currentQuestionIndex + 1} of {questions.length}</span>
               <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
               <span className="text-purple-600 dark:text-purple-455">{difficultyLevel} Level</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
+              <span className="text-slate-500 dark:text-slate-400 normal-case">
+                Marking: +{getParsedMarking().pos || 1} / {enableNegativeMarking && getParsedMarking().neg > 0 ? `-${getParsedMarking().neg}` : '0'} / {getParsedMarking().unans || 0}
+              </span>
             </p>
           </div>
           <span className="text-3xl font-black text-purple-650 tracking-tight">{Math.round(progress)}%</span>

@@ -129,6 +129,9 @@ const ManageInterviewsTab = () => {
     durationMinutes: string
     allowedAttempts: string
     passingCriteria: string
+    positiveMarks: string
+    negativeMarks: string
+    unansweredMarks: string
   }>({
     isOpen: false,
     interview: null,
@@ -143,6 +146,9 @@ const ManageInterviewsTab = () => {
     durationMinutes: '',
     allowedAttempts: '',
     passingCriteria: '',
+    positiveMarks: '1',
+    negativeMarks: '0',
+    unansweredMarks: '0',
   })
 
   const [viewQuestionPage, setViewQuestionPage] = useState(0)
@@ -287,6 +293,9 @@ const ManageInterviewsTab = () => {
       durationMinutes: detailedInterview.duration_minutes ? String(detailedInterview.duration_minutes) : '',
       allowedAttempts: (detailedInterview as any).allowed_attempts ? String((detailedInterview as any).allowed_attempts) : '1',
       passingCriteria: (detailedInterview as any).passing_criteria ? String((detailedInterview as any).passing_criteria) : '',
+      positiveMarks: (detailedInterview as any).positive_marks != null ? String((detailedInterview as any).positive_marks) : '1',
+      negativeMarks: (detailedInterview as any).negative_marks != null ? String((detailedInterview as any).negative_marks) : '0',
+      unansweredMarks: (detailedInterview as any).unanswered_marks != null ? String((detailedInterview as any).unanswered_marks) : '0',
     })
   }
 
@@ -418,6 +427,24 @@ const ManageInterviewsTab = () => {
       return
     }
 
+    if (editDialog.interviewType === 'Aptitude Round') {
+      const pos = Number(editDialog.positiveMarks)
+      const neg = Number(editDialog.negativeMarks || '0')
+      const unans = Number(editDialog.unansweredMarks || '0')
+      if (!Number.isFinite(pos) || pos <= 0) {
+        toast.error('Positive marks must be greater than 0')
+        return
+      }
+      if (!Number.isFinite(neg) || neg < 0) {
+        toast.error('Negative marks must be 0 or a positive deduction magnitude')
+        return
+      }
+      if (!Number.isFinite(unans)) {
+        toast.error('Unanswered marks must be a valid number')
+        return
+      }
+    }
+
     // Validate questions based on interview type
     for (let i = 0; i < editDialog.questions.length; i++) {
       const q = editDialog.questions[i]
@@ -473,6 +500,13 @@ const ManageInterviewsTab = () => {
           durationMinutes: editDialog.durationMinutes ? parseInt(editDialog.durationMinutes) : null,
           allowedAttempts: editDialog.allowedAttempts ? parseInt(editDialog.allowedAttempts) : null,
           passingCriteria: editDialog.passingCriteria.trim(),
+          ...(editDialog.interviewType === 'Aptitude Round'
+            ? {
+                positive_marks: Number(editDialog.positiveMarks),
+                negative_marks: Math.abs(Number(editDialog.negativeMarks || '0')),
+                unanswered_marks: Number(editDialog.unansweredMarks || '0'),
+              }
+            : {}),
         }),
       })
 
@@ -521,6 +555,9 @@ const ManageInterviewsTab = () => {
         durationMinutes: '',
         allowedAttempts: '',
         passingCriteria: '',
+        positiveMarks: '1',
+        negativeMarks: '0',
+        unansweredMarks: '0',
       })
     } catch (error) {
       console.error('Error updating interview:', error)
@@ -591,6 +628,9 @@ const ManageInterviewsTab = () => {
       durationMinutes: '',
       allowedAttempts: '',
       passingCriteria: '',
+      positiveMarks: '1',
+      negativeMarks: '0',
+      unansweredMarks: '0',
     })
   }
 
@@ -1436,6 +1476,14 @@ const ManageInterviewsTab = () => {
                 { label: 'Total Questions', value: String(viewDialog.interview?.questionsCount ?? (viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) ? viewDialog.interview.questions.length : 0)) },
                 { label: 'Duration', value: viewDialog.interview?.duration_minutes ? `${viewDialog.interview.duration_minutes} mins` : 'No limit' },
                 { label: 'Passing Criteria', value: (viewDialog.interview as any)?.passing_criteria ? `${(viewDialog.interview as any)?.passing_criteria}%` : 'Not set' },
+                ...(String(viewDialog.interview?.interview_type || '').toLowerCase().includes('aptitude')
+                  ? [
+                      {
+                        label: 'Marking Scheme',
+                        value: `+${(viewDialog.interview as any)?.positive_marks ?? 1} / ${(viewDialog.interview as any)?.negative_marks ? `-${(viewDialog.interview as any)?.negative_marks}` : '0'} / ${(viewDialog.interview as any)?.unanswered_marks ?? 0}`,
+                      },
+                    ]
+                  : []),
                 { label: 'Deadline', value: (viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.end_date) ? new Date(viewDialog.interview?.deadline || (viewDialog.interview as any)?.deadline_date || (viewDialog.interview as any)?.end_date).toLocaleDateString() : 'No deadline' },
                 { label: 'Created', value: (viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at) ? new Date(viewDialog.interview?.createdAt || (viewDialog.interview as any)?.created_at).toLocaleDateString() : 'N/A' },
               ].map(({ label, value }) => (
@@ -1950,6 +1998,61 @@ const ManageInterviewsTab = () => {
                       />
                     </div>
                   </div>
+
+                  {editDialog.interviewType === 'Aptitude Round' && (
+                    <div className="p-4 rounded-xl border border-purple-100 dark:border-purple-900/40 bg-purple-50/40 dark:bg-purple-950/15 space-y-3">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <Label className="text-xs font-bold text-purple-700 dark:text-purple-300 uppercase tracking-wider">
+                          Marking Scheme (NEET-Style)
+                        </Label>
+                        {editDialog.interview?.is_attended && (
+                          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                            Note: Existing completed submissions retain their original marks.
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="interview-positive-marks" className="text-xs font-bold text-slate-500">Positive Marks (+)</Label>
+                          <Input
+                            id="interview-positive-marks"
+                            type="number"
+                            min="0.25"
+                            step="0.25"
+                            value={editDialog.positiveMarks}
+                            onChange={(e) => setEditDialog((current) => ({ ...current, positiveMarks: e.target.value }))}
+                            className="h-10 rounded-xl bg-white dark:bg-slate-900"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="interview-negative-marks" className="text-xs font-bold text-slate-500">Negative Deduction (-)</Label>
+                          <Input
+                            id="interview-negative-marks"
+                            type="number"
+                            min="0"
+                            step="0.25"
+                            value={editDialog.negativeMarks}
+                            onChange={(e) => {
+                              const v = e.target.value
+                              setEditDialog((current) => ({ ...current, negativeMarks: v === '' ? '' : String(Math.abs(Number(v))) }))
+                            }}
+                            className="h-10 rounded-xl bg-white dark:bg-slate-900"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="interview-unanswered-marks" className="text-xs font-bold text-slate-500">Unanswered Marks</Label>
+                          <Input
+                            id="interview-unanswered-marks"
+                            type="number"
+                            step="0.25"
+                            value={editDialog.unansweredMarks}
+                            onChange={(e) => setEditDialog((current) => ({ ...current, unansweredMarks: e.target.value }))}
+                            className="h-10 rounded-xl bg-white dark:bg-slate-900"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label htmlFor="interview-description" className="text-xs font-bold text-slate-500">Description</Label>

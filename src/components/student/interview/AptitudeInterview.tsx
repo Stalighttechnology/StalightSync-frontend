@@ -192,56 +192,70 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         }
     }
 
+    const posMarks = Number(interviewData?.positive_marks ?? interviewData?.positiveMarks ?? 1) || 1;
+    const negMarks = Math.abs(Number(interviewData?.negative_marks ?? interviewData?.negativeMarks ?? 0)) || 0;
+    const unansMarks = Number(interviewData?.unanswered_marks ?? interviewData?.unansweredMarks ?? 0) || 0;
+
+    const evaluateQuestion = (question: any, index: number) => {
+      const userKey = answers[getQuestionKey(question, index)];
+      let isCorrect = false;
+      let selectedText = '';
+      const normalizedUserKey = userKey ? String(userKey).trim().toUpperCase() : '';
+      const normalizedCorrectAnswer = question?.correctAnswer ? String(question.correctAnswer).trim().toUpperCase() : '';
+
+      if (userKey) {
+        if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
+          if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
+          selectedText = question.options[userKey] || '';
+        } else if (Array.isArray(question.options)) {
+          const idx = (userKey || '').charCodeAt(0) - 65;
+          const selectedOpt = question.options[idx];
+          let originalLetter = userKey;
+
+          if (selectedOpt && typeof selectedOpt === 'object' && 'id' in selectedOpt) {
+            originalLetter = String.fromCharCode(65 + selectedOpt.id);
+            selectedText = selectedOpt.text || '';
+          } else {
+            selectedText = typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
+          }
+
+          if (/^[A-Z]$/.test(normalizedCorrectAnswer) && originalLetter === normalizedCorrectAnswer) {
+            isCorrect = true;
+          }
+          const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+          if (!isCorrect && normalize(selectedText) === normalize(question.correct_answer_text || question.correctAnswer)) {
+            isCorrect = true;
+          }
+        } else {
+          selectedText = userKey;
+          const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
+          if (normalize(selectedText) === normalize(question.correct_answer_text || question.correctAnswer)) {
+            isCorrect = true;
+          }
+        }
+      }
+
+      const marksAwarded = !userKey
+        ? unansMarks
+        : isCorrect
+          ? posMarks
+          : (negMarks > 0 ? -negMarks : 0);
+
+      return { userKey, isCorrect, selectedText, marksAwarded };
+    };
+
     const scorableQuestions = questions
       .map((question, index) => ({ question, index }))
       .filter(({ question }) => question?.options && question?.correctAnswer !== undefined);
 
     let earnedScore = 0;
-    const perQuestionWeight = scorableQuestions.length ? 100 / scorableQuestions.length : 0;
+    const maxScore = scorableQuestions.length * posMarks;
 
     scorableQuestions.forEach(({ question, index }) => {
-      const userKey = answers[getQuestionKey(question, index)];
-      if (!userKey) return;
-      const normalizedUserKey = String(userKey).trim().toUpperCase();
-      const normalizedCorrectAnswer = String(question.correctAnswer).trim().toUpperCase();
-
-      if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
-        if (normalizedUserKey === normalizedCorrectAnswer) {
-          earnedScore += perQuestionWeight;
-        }
-        return;
-      }
-
-      let selectedText = '';
-      if (question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
-        selectedText = question.options[userKey] || '';
-      } else if (Array.isArray(question.options)) {
-        const idx = (userKey || '').charCodeAt(0) - 65;
-        const selectedOpt = question.options[idx];
-        let originalLetter = userKey;
-        
-        if (selectedOpt && typeof selectedOpt === 'object' && 'id' in selectedOpt) {
-          originalLetter = String.fromCharCode(65 + selectedOpt.id);
-          selectedText = selectedOpt.text || '';
-        } else {
-          selectedText = typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
-        }
-        
-        if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
-          if (originalLetter === normalizedCorrectAnswer) {
-            earnedScore += perQuestionWeight;
-            return;
-          }
-        }
-      }
-
-      const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
-      if (normalize(selectedText) === normalize(question.correctAnswer)) {
-        earnedScore += perQuestionWeight;
-      }
+      earnedScore += evaluateQuestion(question, index).marksAwarded;
     });
 
-    const percent = Math.round(Math.max(0, Math.min(100, earnedScore)));
+    const percent = maxScore > 0 ? Math.round(Math.max(0, Math.min(100, (earnedScore / maxScore) * 100))) : 0;
 
     try {
       if (id) {
@@ -268,40 +282,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
         const questionSubmissions = questions.map((question: any, index: number) => {
           const key = getQuestionKey(question, index);
-          const userKey = answers[key];
-          
-          let isCorrect = false;
-          let selectedText = '';
-          const normalizedUserKey = userKey ? String(userKey).trim().toUpperCase() : '';
-          const normalizedCorrectAnswer = question.correctAnswer ? String(question.correctAnswer).trim().toUpperCase() : '';
-
-          if (userKey) {
-            if (question.correctAnswer && question.options && typeof question.options === 'object' && !Array.isArray(question.options)) {
-              if (normalizedUserKey === normalizedCorrectAnswer) isCorrect = true;
-              selectedText = question.options[userKey] || '';
-            } else if (Array.isArray(question.options)) {
-               const idx = (userKey || '').charCodeAt(0) - 65;
-               const selectedOpt = question.options[idx];
-               let originalLetter = userKey;
-               
-               if (selectedOpt && typeof selectedOpt === 'object' && 'id' in selectedOpt) {
-                 originalLetter = String.fromCharCode(65 + selectedOpt.id);
-                 selectedText = selectedOpt.text || '';
-               } else {
-                 selectedText = typeof selectedOpt === 'object' ? selectedOpt.text : String(selectedOpt || '');
-               }
-
-               if (/^[A-Z]$/.test(normalizedCorrectAnswer)) {
-                 if (originalLetter === normalizedCorrectAnswer) isCorrect = true;
-               }
-               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
-               if (!isCorrect && normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
-            } else {
-               selectedText = userKey;
-               const normalize = (value: any) => (value || '').toString().trim().toLowerCase();
-               if (normalize(selectedText) === normalize(question.correctAnswer)) isCorrect = true;
-            }
-          }
+          const { userKey, isCorrect, selectedText, marksAwarded } = evaluateQuestion(question, index);
 
           return {
             problemId: key,
@@ -316,7 +297,7 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
             correct_answer: question.correctAnswer || "",
             correct_answer_text: question.correct_answer_text || question.correctAnswer || "",
             is_correct: isCorrect,
-            marks_awarded: isCorrect ? perQuestionWeight : 0,
+            marks_awarded: Math.round(marksAwarded * 100) / 100,
             selected_option_label: userKey || "",
             selected_option_text: selectedText || answers[key] || "",
             correct_option_label: question.correctAnswer || "",
@@ -326,6 +307,8 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
         const payload: Record<string, any> = {
           interviewId: id,
+          score: Math.round(earnedScore * 100) / 100,
+          maxScore: Math.round(maxScore * 100) / 100,
           totalScore: percent,
           aptitude_score: percent,
           violations: violationsPayload,
@@ -500,6 +483,18 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
     setAnswers(prev => ({ ...prev, [questionKey]: optionKey }));
   };
 
+  const clearOption = (questionKey: string) => {
+    setAnswers(prev => {
+      const nextAnswers = { ...prev };
+      delete nextAnswers[questionKey];
+      return nextAnswers;
+    });
+  };
+
+  const posMarksDisplay = Number(interviewData?.positive_marks ?? interviewData?.positiveMarks ?? 1) || 1;
+  const negMarksDisplay = Math.abs(Number(interviewData?.negative_marks ?? interviewData?.negativeMarks ?? 0)) || 0;
+  const unansMarksDisplay = Number(interviewData?.unanswered_marks ?? interviewData?.unansweredMarks ?? 0) || 0;
+
   const next = () => { if (current < questions.length - 1) setCurrent(current + 1); };
   const prev = () => { if (current > 0) setCurrent(current - 1); };
 
@@ -542,8 +537,19 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
         <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Aptitude Assessment</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="text-emerald-600 dark:text-emerald-400">+{posMarksDisplay}</span>
+                  <span>/</span>
+                  <span className={negMarksDisplay > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-500"}>
+                    {negMarksDisplay > 0 ? `-${negMarksDisplay}` : "0"}
+                  </span>
+                  <span>/</span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {unansMarksDisplay > 0 ? `+${unansMarksDisplay}` : unansMarksDisplay} Unanswered
+                  </span>
+                </span>
               </div>
               <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                 Question {current + 1} of {questions.length}
@@ -619,6 +625,19 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                 });
               })()}
             </div>
+            {answers[getQuestionKey(q, current)] && (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => clearOption(getQuestionKey(q, current))}
+                  className="text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
+                >
+                  Clear Selection (Leave Unanswered)
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
