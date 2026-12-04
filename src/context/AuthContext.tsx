@@ -26,6 +26,7 @@ type LoginResponse = {
   access: string
   refresh?: string
   user: AuthUser
+  session_id?: string | null
   requires_password_change?: boolean
 }
 
@@ -95,12 +96,16 @@ export const getDefaultRedirectPath = (role: string | null | undefined) => {
   return '/dashboard'   // optional (better than generic /dashboard)
 }
 
-export const persistAuth = ({ access, user, requires_password_change }: LoginResponse) => {
+export const persistAuth = ({ access, user, session_id, requires_password_change }: LoginResponse) => {
   localStorage.setItem('token', access)
   localStorage.setItem('access_token', access)
 
   localStorage.removeItem('refresh_token')
   localStorage.removeItem('refresh')
+
+  if (session_id) {
+    localStorage.setItem('session_id', String(session_id))
+  }
 
   localStorage.setItem('role', String(user?.role ?? 'student'))
   localStorage.setItem('user_data', JSON.stringify(user))
@@ -166,7 +171,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         refreshAuth()
       } catch (e) {
         console.warn('Proactive token refresh failed', e)
-        clearStoredAuth()
+        await clearStoredAuth()
         refreshAuth()
         window.location.href = '/'
       }

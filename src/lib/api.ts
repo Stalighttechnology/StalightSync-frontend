@@ -118,6 +118,13 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     console.warn('[authenticatedFetch] No access token found in localStorage or cookies - request may fail with 401');
   }
 
+  if (typeof window !== 'undefined') {
+    const sessionId = localStorage.getItem('session_id');
+    if (sessionId && !headers['X-Session-Id']) {
+      headers['X-Session-Id'] = sessionId;
+    }
+  }
+
   const isAbsolute = /^https?:\/\//i.test(url);
   let normalizedUrl = url;
   if (!isAbsolute) {
@@ -152,6 +159,15 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
   console.log(`[authenticatedFetch] Response status: ${res.status} ${res.statusText}`);
 
   if (res.status === 401 && !(options as any)?._retry) {
+    const errPayload = await res.clone().json().catch(() => null);
+    if (errPayload?.session_revoked) {
+      await clearStoredAuth();
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login';
+      }
+      return res;
+    }
+
     try {
       console.log('[authenticatedFetch] Attempting token refresh');
       await refreshAccessToken();
@@ -302,11 +318,14 @@ export const API = {
   },
 };
 
-export function clearStoredAuth() {
+export function clearStoredAuth(): Promise<void> {
+  let sessionId: string | null = null;
   if (typeof window !== 'undefined') {
+    sessionId = localStorage.getItem('session_id');
     localStorage.removeItem('token');
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('session_id');
     localStorage.removeItem('role');
     localStorage.removeItem('user_id');
     localStorage.removeItem('user_data');
@@ -318,11 +337,19 @@ export function clearStoredAuth() {
   
   try {
     const apiBaseUrl = (import.meta as any)?.env?.VITE_API_URL || 'http://localhost:8001/api';
-    fetch(`${apiBaseUrl.replace(/\/+$/, '')}/auth/logout/`, {
+    const headers: Record<string, string> = {};
+    if (sessionId) {
+      headers['X-Session-Id'] = sessionId;
+    }
+    return fetch(`${apiBaseUrl.replace(/\/+$/, '')}/auth/logout/`, {
       method: 'POST',
-      credentials: 'include'
-    }).catch(() => {});
-  } catch (e) {}
+      credentials: 'include',
+      headers,
+      keepalive: true,
+    }).then(() => undefined).catch(() => undefined);
+  } catch (e) {
+    return Promise.resolve();
+  }
 }
 
 export type SupportedExecutionLanguage = 'python' | 'javascript' | 'java' | 'cpp' | 'c' | 'csharp';

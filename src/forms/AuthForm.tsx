@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CreateNewUser } from '@/lib/users';
 import { API } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 
@@ -26,6 +27,7 @@ export type FormState = {
 
 const AuthForm = (props: AuthFormProps) => {
     const navigate = useNavigate();
+    const { signIn } = useAuth();
     const [state, setState] = useState<FormState>({ success: false, errors: {} });
     const [pending, setPending] = useState(false);
     const [formValues, setFormValues] = useState<Record<string, string>>({});
@@ -56,11 +58,7 @@ const AuthForm = (props: AuthFormProps) => {
                         password: formValues.password || '',
                 });
                 const data = response.data;
-                localStorage.setItem('token', data.access);
-                localStorage.setItem('role', data.user.role);
-                localStorage.setItem('user_id', String(data.user.id ?? ''));
-                localStorage.setItem('access_token', data.access);
-                localStorage.setItem('user_data', JSON.stringify(data.user));
+                signIn(data);
 
                 const userRole = data.user.role;
                 const redirectUrl =
