@@ -732,7 +732,6 @@ export default function AdminJobsDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
             const Icon = cfg.icon;
-            const isActive = appStatus === key;
             const countVal = appStats?.[key] ?? 0;
 
             return (
@@ -741,14 +740,6 @@ export default function AdminJobsDashboard() {
                 title={cfg.label}
                 value={countVal}
                 icon={<Icon className="w-5 h-5" />}
-                description={isActive ? "Filtered (click to clear)" : "Click to filter"}
-                className={isActive ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}
-                onClick={() => {
-                  const ns = isActive ? "all" : key;
-                  setAppStatus(ns);
-                  setAppPage(1);
-                  loadApps(selectedJob.id, ns, appSearch);
-                }}
               />
             );
           })}
@@ -779,23 +770,44 @@ export default function AdminJobsDashboard() {
                 </CardTitle>
                 <Badge variant="secondary">{appStats?.total || 0}</Badge>
               </div>
-              <div className="relative w-full sm:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <Input
-                  value={appSearch}
-                  onChange={e => { setAppSearch(e.target.value); setAppPage(1); loadApps(selectedJob.id, appStatus, e.target.value); }}
-                  placeholder="Search candidate name or email..."
-                  className="pl-9 pr-9 h-9 bg-background border-input rounded-lg text-sm"
-                />
-                {appSearch && (
-                  <button
-                    onClick={() => { setAppSearch(""); setAppPage(1); loadApps(selectedJob.id, appStatus, ""); }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-full"
-                    aria-label="Clear search"
-                  >
-                    <XCircle className="w-4 h-4" />
-                  </button>
-                )}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <Input
+                    value={appSearch}
+                    onChange={e => { setAppSearch(e.target.value); setAppPage(1); loadApps(selectedJob.id, appStatus, e.target.value); }}
+                    placeholder="Search candidate name or email..."
+                    className="pl-9 pr-9 h-9 bg-background border-input rounded-lg text-sm"
+                  />
+                  {appSearch && (
+                    <button
+                      onClick={() => { setAppSearch(""); setAppPage(1); loadApps(selectedJob.id, appStatus, ""); }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-full"
+                      aria-label="Clear search"
+                    >
+                      <XCircle className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <Select
+                  value={appStatus}
+                  onValueChange={(val) => {
+                    setAppStatus(val);
+                    setAppPage(1);
+                    loadApps(selectedJob.id, val, appSearch);
+                  }}
+                >
+                  <SelectTrigger className="h-9 w-full sm:w-40 bg-background border-input rounded-lg text-sm">
+                    <SelectValue placeholder="All Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="applied">Applied</SelectItem>
+                    <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                    <SelectItem value="selected">Selected</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </CardHeader>
