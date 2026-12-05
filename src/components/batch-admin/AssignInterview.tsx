@@ -437,7 +437,7 @@ const AssignInterviewTab = () => {
               </svg>
             </div>
             <div>
-              <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">Assign Interview</h1>
+              <h1 className="text-lg font-bold text-foreground tracking-tight">Assign Interview</h1>
               <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
             </div>
           </div>

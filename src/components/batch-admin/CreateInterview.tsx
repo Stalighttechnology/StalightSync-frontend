@@ -94,7 +94,7 @@ const CreateInterviewTab = () => {
     <div className="w-full space-y-6 pb-8 animate-in fade-in duration-500">
       {/* Page header */}
       <div className="space-y-2 mb-2">
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-2xl font-bold text-foreground tracking-tight">
           Create Interview
         </h1>
         <p className="text-base text-slate-500 dark:text-slate-400 font-medium max-w-2xl">

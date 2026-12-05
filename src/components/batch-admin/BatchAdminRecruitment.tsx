@@ -419,7 +419,7 @@ const BatchAdminRecruitment: React.FC = () => {
       <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
         <div className="p-5 border-b border-slate-100 dark:border-slate-805 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h2 className="text-base font-black text-slate-800 dark:text-white tracking-tight">Jobs & Applications</h2>
+            <h2 className="text-lg font-bold text-foreground tracking-tight">Jobs & Applications</h2>
             <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">Filter and manage recruitment data</p>
           </div>
           <Button 
