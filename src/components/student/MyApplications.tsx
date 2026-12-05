@@ -6,6 +6,8 @@ import { API } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdminPagination } from "@/components/common/AdminPagination";
+import DashboardCard from "@/components/common/DashboardCard";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
@@ -292,74 +294,21 @@ export default function StudentMyApplications() {
         </div>
 
         {/* Dashboard Grid - Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Total Applications", value: apps.length, icon: Briefcase, theme: "blue" as const, subtext: "Submitted applications" },
-            { label: "In Progress", value: counts.applied + counts.shortlisted, icon: TrendingUp, theme: "orange" as const, subtext: "Active evaluations" },
-            { label: "Selected", value: counts.selected, icon: CheckCircle2, theme: "emerald" as const, subtext: "Shortlisted by company" },
-            { label: "Offers", value: counts.offer_released + counts.offer_accepted + counts.offer_declined + counts.offer_expired, icon: Award, theme: "purple" as const, subtext: "Released offers" },
-          ].map(({ label, value, icon: Icon, theme, subtext }) => {
-            const themeClasses = {
-              blue: {
-                bg: "bg-blue-50/40 dark:bg-blue-950/10",
-                border: "border-blue-100 dark:border-blue-900/30",
-                text: "text-blue-600 dark:text-blue-400",
-                iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-                iconColor: "text-blue-600 dark:text-blue-400"
-              },
-              orange: {
-                bg: "bg-orange-50/40 dark:bg-orange-950/10",
-                border: "border-orange-100 dark:border-orange-900/30",
-                text: "text-orange-600 dark:text-orange-400",
-                iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-                iconColor: "text-orange-600 dark:text-orange-400"
-              },
-              emerald: {
-                bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-                border: "border-emerald-100 dark:border-emerald-900/30",
-                text: "text-emerald-600 dark:text-emerald-400",
-                iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-                iconColor: "text-emerald-600 dark:text-emerald-400"
-              },
-              purple: {
-                bg: "bg-purple-50/40 dark:bg-purple-950/10",
-                border: "border-purple-100 dark:border-purple-900/30",
-                text: "text-purple-600 dark:text-purple-400",
-                iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-                iconColor: "text-purple-600 dark:text-purple-400"
-              }
-            };
-            const cfg = themeClasses[theme] || themeClasses.blue;
-            return (
-              <div
-                key={label}
-                className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
-                  shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-              >
-                <div className="p-5 pl-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                        {label}
-                      </p>
-                      <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                        {value}
-                      </div>
-                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                        {subtext}
-                      </p>
-                    </div>
-
-                    <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                      <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                        <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+            { label: "Total Applications", value: apps.length, icon: Briefcase, subtext: "Submitted applications" },
+            { label: "In Progress", value: counts.applied + counts.shortlisted, icon: TrendingUp, subtext: "Active evaluations" },
+            { label: "Selected", value: counts.selected, icon: CheckCircle2, subtext: "Shortlisted by company" },
+            { label: "Offers", value: counts.offer_released + counts.offer_accepted + counts.offer_declined + counts.offer_expired, icon: Award, subtext: "Released offers" },
+          ].map(({ label, value, icon: Icon, subtext }) => (
+            <DashboardCard
+              key={label}
+              title={label}
+              value={value}
+              description={subtext}
+              icon={<Icon className="w-4 h-4" />}
+            />
+          ))}
         </div>
 
         {/* Applications List */}
@@ -368,7 +317,7 @@ export default function StudentMyApplications() {
             <h3 className="text-lg font-bold text-[#1F2937] dark:text-white">Application History</h3>
             <div className="flex items-center gap-2">
               <Select value={activeFilter} onValueChange={setActiveFilter}>
-                <SelectTrigger className="w-[180px] bg-white dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 focus:ring-[#9333ea]">
+                <SelectTrigger className="w-[180px] bg-white dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 focus:ring-primary">
                   <SelectValue placeholder="Filter Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -385,7 +334,7 @@ export default function StudentMyApplications() {
           {loading ? (
             <div className="flex justify-center items-center h-48 border border-[#E5E7EB] dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900 shadow-sm">
               <div className="flex flex-col items-center gap-3">
-                <div className="animate-spin w-6 h-6 border-2 border-[#9333ea] border-t-transparent rounded-full" />
+                <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
                 <span className="text-sm font-semibold text-[#6B7280]">Loading your applications...</span>
               </div>
             </div>
@@ -408,18 +357,18 @@ export default function StudentMyApplications() {
                 return (
                   <Card
                     key={app.id}
-                    className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-sm rounded-2xl hover:shadow-md hover:border-[#9333ea]/30 transition-all duration-300 overflow-hidden group"
+                    className="bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-sm rounded-2xl hover:shadow-md hover:border-primary/30 transition-all duration-300 overflow-hidden group"
                   >
                     <CardContent className="p-0">
                       
                       {/* Main Application Info Row */}
                       <div className="p-5 sm:p-6 flex flex-col lg:flex-row gap-6 justify-between lg:items-center">
                         <div className="flex items-start gap-4">
-                          <div className="w-14 h-14 bg-gradient-to-br from-[#F3F0FF] to-[#E9D5FF] dark:from-[#9333ea]/20 dark:to-[#7e22ce]/20 border border-[#D8B4FE] dark:border-[#9333ea]/30 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 overflow-hidden shadow-sm">
+                          <div className="w-14 h-14 bg-gradient-to-br from-[#F3F0FF] to-[#E9D5FF] dark:from-[#9333ea]/20 dark:to-[#7e22ce]/20 border border-[#D8B4FE] dark:border-primary/30 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 overflow-hidden shadow-sm">
                             {app.company_logo_url ? (
                               <img src={app.company_logo_url} alt={app.company_name} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="text-xl font-black text-[#9333ea] dark:text-[#a855f7]">
+                              <span className="text-xl font-black text-primary dark:text-[#a855f7]">
                                 {app.company_name?.[0]?.toUpperCase() || <Building2 className="w-6 h-6" />}
                               </span>
                             )}
@@ -430,14 +379,14 @@ export default function StudentMyApplications() {
                             </h3>
                             <div className="flex flex-wrap items-center gap-2.5 mt-1.5 text-sm font-semibold text-[#6B7280] dark:text-gray-400">
                               <span className="text-[#1F2937] dark:text-white flex items-center gap-1.5">
-                                <Building2 className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                <Building2 className="w-3.5 h-3.5 text-primary dark:text-[#a855f7]" />
                                 {app.company_name}
                               </span>
                               {app.job_location && (
                                 <>
                                   <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
                                   <span className="flex items-center gap-1.5">
-                                    <MapPin className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                    <MapPin className="w-3.5 h-3.5 text-primary dark:text-[#a855f7]" />
                                     {app.job_location}
                                   </span>
                                 </>
@@ -446,7 +395,7 @@ export default function StudentMyApplications() {
                                 <>
                                   <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
                                   <span className="flex items-center gap-1.5">
-                                    <DollarSign className="w-3.5 h-3.5 text-[#9333ea] dark:text-[#a855f7]" />
+                                    <DollarSign className="w-3.5 h-3.5 text-primary dark:text-[#a855f7]" />
                                     {app.job_package}
                                   </span>
                                 </>
@@ -535,7 +484,7 @@ export default function StudentMyApplications() {
                           <div className="rounded-xl bg-[#F5F6FA] dark:bg-gray-800/40 border border-[#E5E7EB] dark:border-gray-700/60 p-4 sm:p-5">
                             <div className="flex items-center justify-between mb-3.5">
                               <div className="flex items-center gap-2">
-                                <Award className="w-4 h-4 text-[#9333ea] dark:text-[#a855f7]" />
+                                <Award className="w-4 h-4 text-primary dark:text-[#a855f7]" />
                                 <h4 className="text-sm font-bold text-[#1F2937] dark:text-gray-100">
                                   Offer Information
                                 </h4>
@@ -692,40 +641,15 @@ export default function StudentMyApplications() {
               })}
 
               {totalPages > 1 && (
-                <div className="flex justify-center items-center gap-2 mt-8 pt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                  >
-                    Previous
-                  </Button>
-                  <div className="flex items-center gap-1 hidden sm:flex">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                      <Button
-                        key={pageNum}
-                        variant={pageNum === currentPage ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setCurrentPage(pageNum)}
-                        className={`w-8 h-8 p-0 ${pageNum === currentPage ? 'bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white border-transparent' : ''}`}
-                      >
-                        {pageNum}
-                      </Button>
-                    ))}
-                  </div>
-                  <span className="sm:hidden text-sm font-medium text-gray-500">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                  >
-                    Next
-                  </Button>
-                </div>
+                <AdminPagination
+                  pagination={{
+                    page: currentPage,
+                    pageSize: 10,
+                    totalPages,
+                    totalItems: totalPages * 10,
+                  }}
+                  onPageChange={(p) => setCurrentPage(p)}
+                />
               )}
             </div>
           )}

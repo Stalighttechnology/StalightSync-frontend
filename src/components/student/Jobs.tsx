@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Briefcase, Search, MapPin, Calendar, CheckCircle2,
-  Loader2, ChevronRight, Building2, Clock, Users, TrendingUp,
-  XCircle, Info, ChevronLeft, Star, ArrowRight, Bookmark, Filter, FileText
+  Loader2, Building2, Clock, Users, TrendingUp,
+  XCircle, Info, Star, ArrowRight, Bookmark, Filter, FileText
 } from "lucide-react";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -410,44 +411,15 @@ export default function StudentJobs() {
 
         {/* Pagination & Summary */}
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Showing <span className="font-bold text-slate-800 dark:text-white">{Math.min((currentPage - 1) * perPage + 1, filtered.length)}</span> to <span className="font-bold text-slate-800 dark:text-white">{Math.min(currentPage * perPage, filtered.length)}</span> of <span className="font-bold text-slate-800 dark:text-white">{filtered.length}</span> jobs
-            </p>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1.5">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} 
-                  disabled={currentPage === 1} 
-                  className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300"
-                >
-                  <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                </Button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                  <Button 
-                    key={n} 
-                    variant={n === currentPage ? "default" : "outline"} 
-                    size="sm" 
-                    onClick={() => setCurrentPage(n)} 
-                    className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border-transparent" : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"}`}
-                  >
-                    {n}
-                  </Button>
-                ))}
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} 
-                  disabled={currentPage === totalPages} 
-                  className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300"
-                >
-                  Next <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-            )}
-          </div>
+          <AdminPagination
+            pagination={{
+              page: currentPage,
+              pageSize: perPage,
+              totalPages,
+              totalItems: filtered.length,
+            }}
+            onPageChange={(p) => setCurrentPage(p)}
+          />
         )}
 
         {/* Apply Dialog */}
