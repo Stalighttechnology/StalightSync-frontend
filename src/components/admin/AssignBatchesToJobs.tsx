@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import DashboardCard from "@/components/common/DashboardCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -331,64 +332,18 @@ export default function AssignBatchesToJobs() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: "Total Jobs", value: totalJobs, icon: Briefcase, theme: "blue" as const, subtext: "Listed opportunities" },
-          { label: "Total Batches", value: batches.length, icon: GraduationCap, theme: "purple" as const, subtext: "Created batches" },
-          { label: "Assignments", value: assigned.length, icon: CheckCircle2, theme: "emerald" as const, subtext: "Active mappings" },
-        ].map(({ label, value, icon: Icon, theme, subtext }) => {
-          const themeClasses = {
-            blue: {
-              bg: "bg-blue-50/40 dark:bg-blue-950/10",
-              border: "border-blue-100 dark:border-blue-900/30",
-              text: "text-blue-600 dark:text-blue-400",
-              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-              iconColor: "text-blue-600 dark:text-blue-400"
-            },
-            emerald: {
-              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-              border: "border-emerald-100 dark:border-emerald-900/30",
-              text: "text-emerald-600 dark:text-emerald-400",
-              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-              iconColor: "text-emerald-600 dark:text-emerald-400"
-            },
-            purple: {
-              bg: "bg-purple-50/40 dark:bg-purple-950/10",
-              border: "border-purple-100 dark:border-purple-900/30",
-              text: "text-purple-600 dark:text-purple-400",
-              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-              iconColor: "text-purple-600 dark:text-purple-400"
-            }
-          };
-          const cfg = themeClasses[theme] || themeClasses.blue;
-          return (
-            <div
-              key={label}
-              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-            >
-              <div className="p-5 pl-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                      {label}
-                    </p>
-                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                      {loading ? "–" : value}
-                    </div>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                      {subtext}
-                    </p>
-                  </div>
-
-                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          { label: "Total Jobs", value: totalJobs, icon: Briefcase, subtext: "Listed opportunities" },
+          { label: "Total Batches", value: batches.length, icon: GraduationCap, subtext: "Created batches" },
+          { label: "Assignments", value: assigned.length, icon: CheckCircle2, subtext: "Active mappings" },
+        ].map(({ label, value, icon: Icon, subtext }) => (
+          <DashboardCard
+            key={label}
+            title={label}
+            value={loading ? "–" : value}
+            description={subtext}
+            icon={<Icon className="w-4 h-4" />}
+          />
+        ))}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

@@ -13,9 +13,11 @@ import {
   Briefcase, Search, Building2, Users, CheckCircle2,
   Star, XCircle, Send, MapPin, DollarSign, Calendar,
   ArrowLeft, ChevronDown, ChevronUp, Mail, Eye,
-  Loader2, RefreshCw, GraduationCap, Plus, Trash2,
-  FileText, Award, Code, MessageSquare, ChevronLeft, ChevronRight,
+  Loader2, GraduationCap, Plus, Trash2,
+  FileText, Award, Code, MessageSquare,
 } from "lucide-react";
+import { AdminPagination } from "@/components/common/AdminPagination";
+import DashboardCard from "@/components/common/DashboardCard";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -826,90 +828,23 @@ export default function AdminJobsDashboard() {
   }
   return (
     <div className="w-full space-y-6">
-        
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Jobs Dashboard</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-xs sm:text-sm font-semibold">Monitor all listings, applications, and placement pipeline</p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-            <Button className="w-full sm:w-auto gap-2 h-10 px-5 bg-purple-600 hover:bg-purple-700 text-white shadow-md hover:shadow-purple-500/25 transition-all rounded-xl font-bold hover:scale-[1.02] active:scale-[0.98]" 
-              onClick={() => fetchJobs(page)} disabled={loading}>
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
-            </Button>
-          </div>
-        </div>
 
         {/* Global Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,   theme: "purple" as const, subtext: "Listed opportunities" },
-            { label: "Applications",   value: computedStats.totalApplications, icon: Users,       theme: "blue" as const,   subtext: "Total submissions" },
-            { label: "Active Jobs",    value: computedStats.activeJobs,        icon: CheckCircle2,theme: "emerald" as const,subtext: "Live openings" },
-            { label: "Shortlisted",    value: computedStats.shortlisted,       icon: Star,        theme: "orange" as const, subtext: "Selected candidates" },
-          ].map(({ label, value, icon: Icon, theme, subtext }) => {
-            const themeClasses = {
-              blue: {
-                bg: "bg-blue-50/40 dark:bg-blue-950/10",
-                border: "border-blue-100 dark:border-blue-900/30",
-                text: "text-blue-600 dark:text-blue-400",
-                iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-                iconColor: "text-blue-600 dark:text-blue-400"
-              },
-              orange: {
-                bg: "bg-orange-50/40 dark:bg-orange-950/10",
-                border: "border-orange-100 dark:border-orange-900/30",
-                text: "text-orange-600 dark:text-orange-400",
-                iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-                iconColor: "text-orange-600 dark:text-orange-400"
-              },
-              emerald: {
-                bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-                border: "border-emerald-100 dark:border-emerald-900/30",
-                text: "text-emerald-600 dark:text-emerald-400",
-                iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-                iconColor: "text-emerald-600 dark:text-emerald-400"
-              },
-              purple: {
-                bg: "bg-purple-50/40 dark:bg-purple-950/10",
-                border: "border-purple-100 dark:border-purple-900/30",
-                text: "text-purple-600 dark:text-purple-400",
-                iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-                iconColor: "text-purple-600 dark:text-purple-400"
-              }
-            };
-            const cfg = themeClasses[theme] || themeClasses.blue;
-            return (
-              <div
-                key={label}
-                className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-                  shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-              >
-                <div className="p-5 pl-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                        {label}
-                      </p>
-                      <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                        {value}
-                      </div>
-                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                        {subtext}
-                      </p>
-                    </div>
-
-                    <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                      <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                        <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+            { label: "Total Jobs",     value: computedStats.totalJobs,         icon: Briefcase,    subtext: "Listed opportunities" },
+            { label: "Applications",   value: computedStats.totalApplications, icon: Users,        subtext: "Total submissions" },
+            { label: "Active Jobs",    value: computedStats.activeJobs,        icon: CheckCircle2, subtext: "Live openings" },
+            { label: "Shortlisted",    value: computedStats.shortlisted,       icon: Star,         subtext: "Selected candidates" },
+          ].map(({ label, value, icon: Icon, subtext }) => (
+            <DashboardCard
+              key={label}
+              title={label}
+              value={value}
+              description={subtext}
+              icon={<Icon className="w-4 h-4" />}
+            />
+          ))}
         </div>
 
         {/* Filters Panel */}
@@ -1083,32 +1018,18 @@ export default function AdminJobsDashboard() {
 
         {/* Pagination */}
         {totalPages >= 1 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md p-3.5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm">
-            <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500">Page <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{page}</span> of <span className="font-extrabold text-zinc-700 dark:text-zinc-200">{totalPages}</span></p>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1.5 w-full sm:w-auto justify-center sm:justify-end">
-                <Button variant="outline" disabled={page <= 1} onClick={() => { const np = page - 1; setPage(np); fetchJobs(np); }} 
-                  className="h-8 px-2.5 rounded-lg border-zinc-250 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-transparent">
-                  <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                </Button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
-                  <Button
-                    key={n}
-                    variant={n === page ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => { setPage(n); fetchJobs(n); }}
-                    className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === page ? "bg-purple-600 text-white hover:bg-purple-700 border-transparent" : "border-zinc-250 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 bg-transparent"}`}
-                  >
-                    {n}
-                  </Button>
-                ))}
-                <Button variant="outline" disabled={page >= totalPages} onClick={() => { const np = page + 1; setPage(np); fetchJobs(np); }} 
-                  className="h-8 px-2.5 rounded-lg border-zinc-250 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 bg-transparent">
-                  Next <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-            )}
-          </div>
+          <AdminPagination
+            pagination={{
+              page,
+              pageSize: 10,
+              totalPages,
+              totalItems: totalPages * 10,
+            }}
+            onPageChange={(np) => {
+              setPage(np);
+              fetchJobs(np);
+            }}
+          />
         )}
       </div>
   );

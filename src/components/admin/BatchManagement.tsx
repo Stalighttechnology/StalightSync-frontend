@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { Plus, Users, Calendar, UserCheck, ChevronLeft, ChevronRight, Search, Power, CheckCircle, Ban } from 'lucide-react'
+import { AdminPagination } from '@/components/common/AdminPagination'
+import DashboardCard from '@/components/common/DashboardCard'
 import { apiFetch } from '@/lib/api'
 import Swal from 'sweetalert2'
 
@@ -415,7 +417,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
   if (initialLoad && loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
         <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading batches…</p>
       </div>
     )
@@ -424,10 +426,10 @@ const fetchBatches = async (pageNumber: number = 1) => {
   return (
     <div className="w-full space-y-6">
       {/* ── Page Header ── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
-            <Calendar className="w-5 h-5 text-[#9333ea]" />
+          <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
+            <Calendar className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Batch Management</h1>
@@ -443,7 +445,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
               <Button
                 className="flex items-center gap-2 text-white font-bold rounded-xl shadow-sm
                   transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-                style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)' }}
+                style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))' }}
               >
                 <Plus className="w-4 h-4" />
                 Create Batch
@@ -549,73 +551,27 @@ const fetchBatches = async (pageNumber: number = 1) => {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
-          { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, theme: 'purple' as const, subtext: "Assigned batches" },
-          { label: 'Total Students', value: totalStudents, icon: Users, theme: 'blue' as const, subtext: "Enrolled candidates" },
-          { label: 'Batches with Admin', value: assignedBatchCount, icon: UserCheck, theme: 'emerald' as const, subtext: "Active administrators" },
-        ].map(({ label, value, icon: Icon, theme, subtext }) => {
-          const themeClasses = {
-            blue: {
-              bg: "bg-blue-50/40 dark:bg-blue-950/10",
-              border: "border-blue-100 dark:border-blue-900/30",
-              text: "text-blue-600 dark:text-blue-400",
-              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-              iconColor: "text-blue-600 dark:text-blue-400"
-            },
-            emerald: {
-              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-              border: "border-emerald-100 dark:border-emerald-900/30",
-              text: "text-emerald-600 dark:text-emerald-400",
-              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-              iconColor: "text-emerald-600 dark:text-emerald-400"
-            },
-            purple: {
-              bg: "bg-purple-50/40 dark:bg-purple-950/10",
-              border: "border-purple-100 dark:border-purple-900/30",
-              text: "text-purple-600 dark:text-purple-400",
-              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-              iconColor: "text-purple-600 dark:text-purple-400"
-            }
-          };
-          const cfg = themeClasses[theme] || themeClasses.blue;
-          return (
-            <div
-              key={label}
-              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-            >
-              <div className="p-5 pl-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                      {label}
-                    </p>
-                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                      {value}
-                    </div>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                      {subtext}
-                    </p>
-                  </div>
-
-                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          { label: 'Total Batches', value: totalBatchesServer ?? batches.length, icon: Calendar, subtext: "Assigned batches" },
+          { label: 'Total Students', value: totalStudents, icon: Users, subtext: "Enrolled candidates" },
+          { label: 'Batches with Admin', value: assignedBatchCount, icon: UserCheck, subtext: "Active administrators" },
+        ].map(({ label, value, icon: Icon, subtext }) => (
+          <DashboardCard
+            key={label}
+            title={label}
+            value={value}
+            description={subtext}
+            icon={<Icon className="w-4 h-4" />}
+          />
+        ))}
       </div>
 
       {/* ── Batches List ── */}
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">All Batches</CardTitle>
-            <div className="flex items-center gap-3">
-              <div className="relative">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <CardTitle className="text-sm font-bold text-foreground">All Batches</CardTitle>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="relative flex-1 sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input
                   placeholder="Search batches..."
@@ -630,11 +586,11 @@ const fetchBatches = async (pageNumber: number = 1) => {
                     }
                   }}
                   onBlur={() => fetchBatches(1)}
-                  className="pl-9 w-64 border-slate-200 dark:border-slate-700 focus:border-[#9333ea]"
+                  className="pl-9 w-full sm:w-64 border-border focus:border-primary"
                 />
               </div>
               <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
-                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                bg-primary/10 dark:bg-primary/20 text-primary rounded-full border border-primary/20">
                 {totalBatchesServer ?? batches.length} Active
               </span>
             </div>
@@ -642,127 +598,104 @@ const fetchBatches = async (pageNumber: number = 1) => {
         </CardHeader>
         <CardContent>
           {batches.length === 0 ? (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-              {searchQuery ? 'No batches found matching your search.' : 'No batches created yet. Create your first batch to get started.'}
+            <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
+              <div className="p-4 rounded-full mb-3 bg-primary/10">
+                <Calendar className="w-8 h-8 text-primary/60" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground mb-1">No Batches Found</h3>
+              <p className="text-sm text-muted-foreground text-center max-w-sm">
+                {searchQuery ? 'No batches found matching your search.' : 'No batches created yet. Create your first batch to get started.'}
+              </p>
             </div>
           ) : (
             <>
-            <div className="space-y-4">
-              {batches.map((batch) => (
-                <div
-                  key={batch.id}
-                  className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 transition-colors"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                      <h3 className="font-semibold text-gray-900 dark:text-white">{batch.name}</h3>
-                      <Badge variant="secondary">{batch.year}</Badge>
-                      <Badge variant={batch.isActive ? "default" : "destructive"}>
-                        {batch.isActive ? "Active" : "Disabled"}
-                      </Badge>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
-                      <span className="flex items-center gap-1">
-                        <Users className="w-4 h-4" />
-                        {batch.studentCount ?? 0} students
-                      </span>
-                      {batch.batchAdminName ? (
-                        <span className="flex items-center gap-1">
-                          <UserCheck className="w-4 h-4 text-green-500" />
-                          Admin: {batch.batchAdminName}
-                        </span>
-                      ) : (
-                        <Badge variant="outline" className="text-orange-600 border-orange-600">
-                          No Admin Assigned
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant={batch.isActive ? "destructive" : "default"}
-                      size="sm"
-                      onClick={() => handleToggleStatus(batch)}
-                    >
-                      {batch.isActive ? <Ban className="w-4 h-4 mr-1" /> : <CheckCircle className="w-4 h-4 mr-1" />}
-                      {batch.isActive ? 'Disable' : 'Enable'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedBatch(batch)
-                        setSelectedAdminId(batch.batchAdminId || '')
-                        setAdminPage(1)
-                        setAdminSearchQuery('')
-                        setAssignDialogOpen(true)
-                      }}
-                    >
-                      {batch.batchAdminName ? 'Change Admin' : 'Assign Admin'}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Pagination Controls */}
-            <div className="mt-6 flex items-center justify-between border-t pt-4">
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                Page <span className="font-semibold">{page}</span> of <span className="font-semibold">{totalPages}</span>
-                {totalBatchesServer && <span className="ml-4">Total: <span className="font-semibold">{totalBatchesServer}</span> batches</span>}
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fetchBatches(page - 1)}
-                  disabled={page <= 1}
-                  className="flex items-center gap-1"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </Button>
-                
-                {/* Page numbers */}
-                <div className="flex gap-1 items-center">
-                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                    let pageNum
-                    if (totalPages <= 5) {
-                      pageNum = i + 1
-                    } else if (page <= 3) {
-                      pageNum = i + 1
-                    } else if (page >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i
-                    } else {
-                      pageNum = page - 2 + i
-                    }
-                    
-                    return (
-                      <Button
-                        key={pageNum}
-                        variant={pageNum === page ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => fetchBatches(pageNum)}
-                        className="w-8 h-8 p-0"
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="border-b border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <tr>
+                      <th className="py-3 px-4">Batch Name</th>
+                      <th className="py-3 px-4">Year</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Students</th>
+                      <th className="py-3 px-4">Assigned Admin</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {batches.map((batch) => (
+                      <tr
+                        key={batch.id}
+                        className="border-b border-border hover:bg-accent/50 transition-colors"
                       >
-                        {pageNum}
-                      </Button>
-                    )
-                  })}
-                </div>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fetchBatches(page + 1)}
-                  disabled={page >= totalPages}
-                  className="flex items-center gap-1"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
+                        <td className="py-3 px-4 font-medium text-foreground whitespace-nowrap">
+                          {batch.name}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <Badge variant="secondary">{batch.year}</Badge>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <Badge variant={batch.isActive ? "default" : "destructive"}>
+                            {batch.isActive ? "Active" : "Disabled"}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users className="w-4 h-4" />
+                            {batch.studentCount ?? 0}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm">
+                          {batch.batchAdminName ? (
+                            <span className="inline-flex items-center gap-1.5 text-foreground">
+                              <UserCheck className="w-4 h-4 text-emerald-500" />
+                              {batch.batchAdminName}
+                            </span>
+                          ) : (
+                            <Badge variant="outline" className="text-amber-600 border-amber-500/40">
+                              No Admin Assigned
+                            </Badge>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant={batch.isActive ? "destructive" : "default"}
+                              size="sm"
+                              onClick={() => handleToggleStatus(batch)}
+                            >
+                              {batch.isActive ? <Ban className="w-3.5 h-3.5 mr-1" /> : <CheckCircle className="w-3.5 h-3.5 mr-1" />}
+                              {batch.isActive ? 'Disable' : 'Enable'}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedBatch(batch)
+                                setSelectedAdminId(batch.batchAdminId || '')
+                                setAdminPage(1)
+                                setAdminSearchQuery('')
+                                setAssignDialogOpen(true)
+                              }}
+                            >
+                              {batch.batchAdminName ? 'Change Admin' : 'Assign Admin'}
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
+
+              <AdminPagination
+                pagination={{
+                  page,
+                  pageSize: 10,
+                  totalPages,
+                  totalItems: totalBatchesServer ?? batches.length,
+                }}
+                onPageChange={(p) => fetchBatches(p)}
+              />
             </>
           )}
         </CardContent>
