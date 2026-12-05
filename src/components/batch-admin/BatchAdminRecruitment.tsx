@@ -14,6 +14,7 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import DashboardCard from '@/components/common/DashboardCard';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -397,74 +398,21 @@ const BatchAdminRecruitment: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { title: "Total Students", value: displayedStats.total_students, icon: Users, theme: "blue" as const, subtext: "Enrolled candidates" },
-          { title: "Available Jobs", value: displayedStats.total_jobs, icon: Briefcase, theme: "purple" as const, subtext: "Listed openings" },
-          { title: "Applications", value: displayedStats.total_applications, icon: FileText, theme: "orange" as const, subtext: "Total submissions" },
-          { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, icon: TrendingUp, theme: "emerald" as const, subtext: "Selected candidates" },
-        ].map(({ title, value, icon: Icon, theme, subtext }) => {
-          const themeClasses = {
-            blue: {
-              bg: "bg-blue-50/40 dark:bg-blue-950/10",
-              border: "border-blue-100 dark:border-blue-900/30",
-              text: "text-blue-600 dark:text-blue-400",
-              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-              iconColor: "text-blue-600 dark:text-blue-400"
-            },
-            orange: {
-              bg: "bg-orange-50/40 dark:bg-orange-950/10",
-              border: "border-orange-100 dark:border-orange-900/30",
-              text: "text-orange-600 dark:text-orange-400",
-              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-              iconColor: "text-orange-600 dark:text-orange-400"
-            },
-            emerald: {
-              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-              border: "border-emerald-100 dark:border-emerald-900/30",
-              text: "text-emerald-600 dark:text-emerald-400",
-              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-              iconColor: "text-emerald-600 dark:text-emerald-400"
-            },
-            purple: {
-              bg: "bg-purple-50/40 dark:bg-purple-950/10",
-              border: "border-purple-100 dark:border-purple-900/30",
-              text: "text-purple-600 dark:text-purple-400",
-              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-              iconColor: "text-purple-600 dark:text-purple-400"
-            }
-          };
-          const cfg = themeClasses[theme] || themeClasses.blue;
-          return (
-            <div
-              key={title}
-              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
-                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-            >
-              <div className="p-5 pl-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                      {title}
-                    </p>
-                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                      {value}
-                    </div>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                      {subtext}
-                    </p>
-                  </div>
-
-                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                      <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          { title: "Total Students", value: displayedStats.total_students, icon: Users, subtext: "Enrolled candidates" },
+          { title: "Available Jobs", value: displayedStats.total_jobs, icon: Briefcase, subtext: "Listed openings" },
+          { title: "Applications", value: displayedStats.total_applications, icon: FileText, subtext: "Total submissions" },
+          { title: "Placement Rate", value: `${displayedStats.total_students > 0 ? Math.round((displayedApplications.filter(a => a.status === 'selected').length / displayedStats.total_students) * 100) : 0}%`, icon: TrendingUp, subtext: "Selected candidates" },
+        ].map(({ title, value, icon: Icon, subtext }) => (
+          <DashboardCard
+            key={title}
+            title={title}
+            value={value}
+            description={subtext}
+            icon={<Icon className="w-4 h-4" />}
+          />
+        ))}
       </div>
 
       {/* Controls Bar */}
@@ -477,7 +425,7 @@ const BatchAdminRecruitment: React.FC = () => {
           <Button 
             onClick={exportApplications} 
             variant="outline" 
-            className="h-9 gap-2 border-slate-200 text-slate-700 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 rounded-xl text-xs font-bold w-full sm:w-auto justify-center transition-all duration-200"
+            className="h-9 gap-2 border-slate-200 text-slate-700 hover:text-primary hover:bg-purple-50/50 hover:border-primary/30 rounded-xl text-xs font-bold w-full sm:w-auto justify-center transition-all duration-200"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -490,7 +438,7 @@ const BatchAdminRecruitment: React.FC = () => {
               placeholder="Search jobs or students..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus-visible:ring-[#9333ea] shadow-sm text-sm"
+              className="pl-9 h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus-visible:ring-primary shadow-sm text-sm"
             />
           </div>
           <Select value={selectedJobId?.toString() || 'all'} onValueChange={(val) => setSelectedJobId(val === 'all' ? null : Number(val))}>
@@ -551,7 +499,7 @@ const BatchAdminRecruitment: React.FC = () => {
               paginatedJobs.map(job => {
                 const jobStats = getJobStats(job.id);
                 return (
-                  <div key={job.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
+                  <div key={job.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-primary/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
                     <div className="flex gap-4">
                       {job.company_logo_url ? (
                         <img
@@ -573,7 +521,7 @@ const BatchAdminRecruitment: React.FC = () => {
                             <MapPin className="h-3 w-3 mr-1 text-slate-455" />
                             {job.location}
                           </Badge>
-                          <Badge className="bg-purple-50 text-[#9333ea] hover:bg-purple-100 dark:bg-purple-950/20 dark:text-[#a855f7] border border-purple-100 dark:border-purple-900/30 font-bold text-[10px] px-2 py-0.5 rounded-full">
+                          <Badge className="bg-purple-50 text-primary hover:bg-purple-100 dark:bg-purple-950/20 dark:text-[#a855f7] border border-purple-100 dark:border-purple-900/30 font-bold text-[10px] px-2 py-0.5 rounded-full">
                             ₹{job.package} {String(job.package).includes('LPA') ? '' : 'LPA'}
                           </Badge>
                         </div>
@@ -636,7 +584,7 @@ const BatchAdminRecruitment: React.FC = () => {
               paginatedApplications.map(app => {
                 const badgeInfo = getStatusBadge(app.status);
                 return (
-                  <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
+                  <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-primary/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
                     <div className="flex flex-col gap-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -661,11 +609,11 @@ const BatchAdminRecruitment: React.FC = () => {
                           />
                         ) : (
                           <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="h-4 w-4 text-[#9333ea]" />
+                            <Building2 className="h-4 w-4 text-primary" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-[#9333ea] dark:text-purple-400 truncate">{app.job_title}</p>
+                          <p className="text-xs font-black text-primary dark:text-purple-400 truncate">{app.job_title}</p>
                           <p className="text-[10px] font-bold text-slate-450 dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
                         </div>
                       </div>
