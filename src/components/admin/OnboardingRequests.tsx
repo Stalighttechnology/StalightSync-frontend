@@ -106,8 +106,8 @@ const OnboardingRequests: React.FC = () => {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Onboarding Requests</h2>
-        <p className="text-gray-600 dark:text-gray-300">Review and manage company onboarding requests</p>
+        <h2 className="text-2xl font-bold text-foreground tracking-tight">Onboarding Requests</h2>
+        <p className="text-sm text-muted-foreground mt-0.5">Review and manage company onboarding requests</p>
       </div>
 
       {/* Stats */}
@@ -133,18 +133,13 @@ const OnboardingRequests: React.FC = () => {
       <Card className="border-border bg-card shadow-sm overflow-hidden">
         <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-base font-bold text-foreground tracking-tight">
-                  Company Onboarding Requests
-                </h1>
-                <p className="text-xs text-muted-foreground font-medium">
-                  {counts.all} requests total
-                </p>
-              </div>
+            <div>
+              <h1 className="text-lg font-bold text-foreground tracking-tight">
+                Company Onboarding Requests
+              </h1>
+              <p className="text-xs text-muted-foreground font-medium">
+                {counts.all} requests total
+              </p>
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-full sm:w-44 bg-background border-border">

@@ -427,16 +427,11 @@ const fetchBatches = async (pageNumber: number = 1) => {
     <div className="w-full space-y-6">
       {/* ── Page Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
-            <Calendar className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Batch Management</h1>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-              Create and manage student batches with assigned administrators
-            </p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Batch Management</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Create and manage student batches with assigned administrators
+          </p>
         </div>
         <div className="flex gap-3">
           {/* Create Batch */}
@@ -569,7 +564,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
         <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <CardTitle className="text-sm font-bold text-foreground">All Batches</CardTitle>
+            <CardTitle className="text-lg font-bold text-foreground tracking-tight">All Batches</CardTitle>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <div className="relative flex-1 sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />

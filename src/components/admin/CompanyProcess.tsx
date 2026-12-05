@@ -286,7 +286,7 @@ export default function CompanyProcess() {
             <Building2 className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">
               Company Requests
             </h1>
             <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
