@@ -596,12 +596,12 @@ export function AssessmentResultModal({
   const renderAptitude = () => {
     if (!data?.questions?.length)
       return (
-        <div className="flex flex-col items-center justify-center py-24 text-center h-full min-h-[300px]">
-          <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-gray-100 dark:border-gray-800">
-            <AlertCircle className="w-10 h-10 text-gray-400" />
+        <div className="flex flex-col items-center justify-center py-10 px-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+          <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-3 shadow-sm border border-slate-200 dark:border-slate-700">
+            <AlertCircle className="w-6 h-6 text-slate-400" />
           </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No submission found</h3>
-          <p className="text-gray-500 dark:text-gray-400 max-w-md text-base">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">No submission found</h3>
+          <p className="text-slate-500 dark:text-slate-400 max-w-md text-xs">
             It looks like this candidate did not complete the assessment, or the submission data is missing.
           </p>
         </div>
@@ -729,12 +729,12 @@ export function AssessmentResultModal({
   const renderCoding = () => {
     if (!data?.coding_questions?.length)
       return (
-        <div className="flex flex-col items-center justify-center py-24 text-center h-full min-h-[300px]">
-          <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-sm border border-gray-100 dark:border-gray-800">
-            <AlertCircle className="w-10 h-10 text-gray-400" />
+        <div className="flex flex-col items-center justify-center py-10 px-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+          <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-3 shadow-sm border border-slate-200 dark:border-slate-700">
+            <AlertCircle className="w-6 h-6 text-slate-400" />
           </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No submission found</h3>
-          <p className="text-gray-500 dark:text-gray-400 max-w-md text-base">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">No submission found</h3>
+          <p className="text-slate-500 dark:text-slate-400 max-w-md text-xs">
             It looks like this candidate did not submit any code, or the submission data is missing.
           </p>
         </div>
@@ -813,147 +813,115 @@ export function AssessmentResultModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl w-[92vw] h-[85vh] p-0 gap-0 overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 flex flex-col shadow-2xl rounded-2xl">
-        <DialogHeader className="px-8 pt-8 pb-4 bg-white dark:bg-gray-900 sticky top-0 z-20 shrink-0 rounded-t-2xl">
-          <div className="flex items-start justify-between">
+      <DialogContent className="sm:max-w-4xl w-[95vw] max-h-[90vh] p-0 gap-0 overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl rounded-2xl">
+        <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 text-left space-y-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {/* Candidate Info */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#f3e8ff] dark:bg-purple-900/30 text-[#6d28d9] dark:text-purple-400 text-xl font-bold">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex items-center justify-center w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-900/30 text-primary dark:text-purple-300 text-base font-bold flex-shrink-0">
                 {(data?.candidate?.name || result?.student_name || 'N')?.[0]?.toUpperCase()}
               </div>
-              <div className="flex flex-col">
-                <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-white leading-tight">
-                  {data?.candidate?.name || result?.student_name || 'Not Available'}
-                </DialogTitle>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                    {data?.candidate?.name || result?.student_name || 'Not Available'}
+                  </DialogTitle>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                     {data?.candidate?.organization || result?.organization_name || 'No Organization'}
+                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-500 flex-shrink-0" fill="currentColor" stroke="white" />
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-500" fill="currentColor" stroke="white" />
                 </div>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  {data?.interview?.name || result?.interview_name || result?.type || 'Assessment'}
+                </p>
               </div>
             </div>
 
-            {/* Top Right Buttons */}
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                onClick={handleExportPDF}
-                className="gap-2 hidden sm:flex bg-[#7c3aed] hover:bg-[#6d28d9] text-white shadow-sm h-10 px-5 rounded-lg font-semibold transition-all"
-                disabled={loading || isExporting || !data}
-              >
-                {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                Export PDF
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => onOpenChange(false)}
-                className="h-10 w-10 rounded-full border-gray-200 text-gray-400 hover:text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800 transition-all"
-              >
-                <XCircle className="w-5 h-5" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Assessment Info & Score Row */}
-          <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 relative">
-            {/* Left: Assessment Name & Progress */}
-            <div className="flex flex-col w-full md:w-1/2">
-              <h2 className="text-[17px] text-gray-900 dark:text-white mb-4">
-                {data?.interview?.name || result?.interview_name || result?.type || 'Assessment'}
-              </h2>
-              {totalQuestions > 0 && (
-                <div className="flex flex-col gap-2">
-                  <span className="text-xs font-bold text-[#6d28d9] uppercase tracking-wider">
-                    QUESTION {currentPage + 1} OF {totalQuestions}
-                  </span>
-                  <div className="w-full h-[5px] bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#7c3aed] rounded-full transition-all duration-300 ease-out"
-                      style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Right: Circular Score (Centered visually next to the name) */}
-            <div className="flex items-center gap-4 shrink-0 md:absolute md:left-[55%] md:top-1/2 md:-translate-y-1/2">
-              <div className={`flex items-center justify-center w-20 h-20 rounded-full border-[3px] bg-white dark:bg-gray-900 shadow-sm ${totalQuestions === 0 ? 'border-gray-200 dark:border-gray-700' : scoreVal >= 75 ? 'border-[#10b981]' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
-                <span className={`text-[26px] font-bold tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
+            {/* Score Summary */}
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <div className={`flex items-center justify-center w-12 h-12 rounded-full border-2 bg-white dark:bg-slate-900 shadow-sm ${totalQuestions === 0 ? 'border-slate-200 dark:border-slate-700' : scoreVal >= 75 ? 'border-emerald-500' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
+                <span className={`text-sm font-extrabold tracking-tight ${totalQuestions === 0 ? 'text-slate-400' : scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
                   {totalQuestions === 0 ? '—' : scoreVal != null ? `${scoreVal}%` : '—'}
                 </span>
               </div>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-3">
-                  <span className={`text-[28px] font-bold leading-none tracking-tight ${totalQuestions === 0 ? 'text-gray-400' : scoreVal >= 75 ? 'text-[#10b981]' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>Score</span>
-                  {totalQuestions > 0 && scoreVal === 100 && (
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/20">
-                      <span className="text-lg leading-none">🏆</span>
-                    </div>
-                  )}
-                </div>
+              <div className="flex flex-col">
+                <span className={`text-sm font-bold leading-tight ${totalQuestions === 0 ? 'text-slate-400' : scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>
+                  Score {totalQuestions > 0 && scoreVal === 100 ? '🏆' : ''}
+                </span>
                 {!isCoding && data?.raw_score != null && data?.max_score != null && (
-                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {data.raw_score} / {data.max_score} Marks
                   </span>
                 )}
               </div>
             </div>
           </div>
+
+          {totalQuestions > 0 && (
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
+              <span className="text-[11px] font-bold text-primary uppercase tracking-wider whitespace-nowrap">
+                Question {currentPage + 1} of {totalQuestions}
+              </span>
+              <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
         </DialogHeader>
 
-        <ScrollArea className="flex-1 px-8 pt-4 pb-6 min-h-0 bg-white dark:bg-gray-900">
-          <div className="w-full">
+        <div className="flex-1 overflow-y-auto px-6 py-5 bg-white dark:bg-slate-900">
+          <div className="w-full space-y-5">
             {errorMsg && (
-              <div className="p-4 mb-4 text-red-600 bg-red-50 rounded-lg dark:bg-red-900/20 dark:text-red-400">
+              <div className="p-4 text-red-600 bg-red-50 rounded-xl dark:bg-red-900/20 dark:text-red-400 text-sm">
                 {errorMsg}
               </div>
             )}
             {!errorMsg && loading ? (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-                <Loader2 className="h-8 w-8 animate-spin text-violet-500 mb-4" />
-                <p className="text-sm">Loading detailed results...</p>
+              <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+                <Loader2 className="h-7 w-7 animate-spin text-primary mb-3" />
+                <p className="text-xs font-medium">Loading detailed results...</p>
               </div>
             ) : (
-              <div>
-                {result && (result.qualification || result.address || result.phone || result.gender || result.date_of_birth) && (
-                  <div className="mb-6 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 animate-in fade-in duration-300">
+              <div className="space-y-5">
+                {result && (result.qualification || result.address || result.phone || result.email || result.gender || result.date_of_birth) && (
+                  <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {result.qualification && (
-                      <div className="min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Qualification / Branch</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-words">{result.qualification}</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Qualification / Branch</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.qualification}</span>
                       </div>
                     )}
                     {result.phone && (
-                      <div className="min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Phone</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-all">{result.phone}</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Phone</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.phone}</span>
                       </div>
                     )}
                     {result.email && (
-                      <div className="min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Email</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-all">{result.email}</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Email</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.email}</span>
                       </div>
                     )}
                     {result.gender && (
-                      <div className="min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Gender</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-words">{result.gender}</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Gender</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.gender}</span>
                       </div>
                     )}
                     {result.date_of_birth && (
-                      <div className="min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Date of Birth</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-words">{result.date_of_birth}</span>
+                      <div className="min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Date of Birth</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.date_of_birth}</span>
                       </div>
                     )}
                     {result.address && (
-                      <div className="sm:col-span-2 md:col-span-3 min-w-0 break-words">
-                        <span className="block text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Address</span>
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 block break-words">{result.address}</span>
+                      <div className="sm:col-span-2 md:col-span-3 min-w-0">
+                        <span className="block text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Address</span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block break-words mt-0.5">{result.address}</span>
                       </div>
                     )}
                   </div>
@@ -962,51 +930,70 @@ export function AssessmentResultModal({
               </div>
             )}
           </div>
-        </ScrollArea>
+        </div>
 
-        {totalQuestions > 0 && (
-          <div className="px-8 py-5 bg-white dark:bg-gray-900 flex justify-between items-center shrink-0 z-20 w-full rounded-b-2xl border-t border-gray-100 dark:border-gray-800">
+        <div className="px-6 py-3.5 bg-slate-50/70 dark:bg-slate-900/50 flex flex-wrap justify-between items-center gap-3 shrink-0 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
             <Button
+              type="button"
               variant="outline"
-              onClick={() => setPage(p => Math.max(0, p - 1))}
-              disabled={currentPage === 0}
-              className="rounded-xl h-11 px-5 text-gray-900 dark:text-white font-semibold border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
+              onClick={handleExportPDF}
+              className="rounded-xl text-xs font-bold px-4 h-9 gap-1.5 border-slate-200 dark:border-slate-700"
+              disabled={loading || isExporting || !data}
             >
-              <ChevronLeft className="w-4 h-4 mr-2" strokeWidth={3} /> Previous
+              {isExporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+              Export PDF
             </Button>
-            
-            <span className="text-[15px] text-gray-500 dark:text-gray-400">
-              Question {currentPage + 1} of {totalQuestions}
-            </span>
-
-            <div className="flex items-center gap-4">
-              {window.location.pathname.includes('/company/') && result && !result.shortlisted && (
-                <Button
-                  onClick={() => onShortlist?.(result.id)}
-                  disabled={isShortlisting}
-                  variant="outline"
-                  className="rounded-xl h-11 px-5 text-[#10b981] border-[#10b981] font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                >
-                  {isShortlisting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} />}
-                  Shortlist
-                </Button>
-              )}
-              {result?.shortlisted && (
-                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#ecfdf5] text-[#10b981] border border-[#10b981]/20">
-                  <CheckCircle2 className="w-4 h-4" strokeWidth={3} /> Shortlisted
-                </span>
-              )}
+            {window.location.pathname.includes('/company/') && result && !result.shortlisted && (
               <Button
+                onClick={() => onShortlist?.(result.id)}
+                disabled={isShortlisting}
                 variant="outline"
-                onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
-                disabled={currentPage === totalQuestions - 1}
-                className="rounded-xl h-11 px-6 text-[#6d28d9] dark:text-[#a78bfa] font-bold border-[#e9d5ff] dark:border-[#8b5cf6] hover:bg-[#faf5ff] dark:hover:bg-purple-900/30"
+                className="rounded-xl h-9 px-4 text-xs text-emerald-600 border-emerald-500 font-bold hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
               >
-                Next <ChevronRight className="w-4 h-4 ml-2" strokeWidth={3} />
+                {isShortlisting ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />}
+                Shortlist
               </Button>
-            </div>
+            )}
+            {result?.shortlisted && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/50">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Shortlisted
+              </span>
+            )}
           </div>
-        )}
+
+          <div className="flex items-center gap-2 ml-auto">
+            {totalQuestions > 0 && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => setPage(p => Math.max(0, p - 1))}
+                  disabled={currentPage === 0}
+                  className="rounded-xl h-9 px-3.5 text-xs font-bold"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
+                </Button>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
+                  {currentPage + 1} / {totalQuestions}
+                </span>
+                <Button
+                  variant="outline"
+                  onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
+                  disabled={currentPage === totalQuestions - 1}
+                  className="rounded-xl h-9 px-3.5 text-xs font-bold"
+                >
+                  Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
+              </>
+            )}
+            <Button
+              onClick={() => onOpenChange(false)}
+              className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm"
+            >
+              Close
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   )

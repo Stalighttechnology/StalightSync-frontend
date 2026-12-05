@@ -10,12 +10,13 @@ import { useDebounce } from '@/hooks/use-debounce';
 import {
   Card,
   CardContent,
-  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import DashboardCard from '@/components/common/DashboardCard';
+import { AdminPagination } from '@/components/common/AdminPagination';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -48,9 +49,6 @@ import {
   XCircle,
   Clock,
   Target,
-  Loader2,
-  ChevronLeft,
-  ChevronRight
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { API } from '@/lib/api';
@@ -140,7 +138,7 @@ const getStatusBadge = (status: string) => {
     case 'rejected':
       return {
         label: "Rejected",
-        color: "bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-455",
+        color: "bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
         icon: <XCircle className="h-3 w-3 mr-1.5 opacity-70" />
       };
     case 'offer_released':
@@ -315,71 +313,32 @@ const BatchAdminRecruitment: React.FC = () => {
     toast.success('Applications exported successfully');
   };
 
-  // Pagination component
-  const PaginationControls: React.FC<{
-    currentPage: number;
-    totalPages: number;
-    onPageChange: (page: number) => void;
-    itemName: string;
-  }> = ({ currentPage, totalPages, onPageChange, itemName }) => {
-    return (
-      <div className="flex items-center justify-between border-t border-[#E5E7EB] dark:border-gray-800 pt-4 mt-4">
-        <p className="text-sm text-[#6B7280] dark:text-gray-400">
-          Page {currentPage} of {Math.max(totalPages, 1)}
-        </p>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage === 1 || totalPages === 0}
-            className="h-8 border-[#E5E7EB] text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F5F6FA] dark:border-gray-700 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800"
-          >
-            <ChevronLeft className="h-4 w-4 mr-1" /> Prev
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage === totalPages || totalPages === 0}
-            className="h-8 border-[#E5E7EB] text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F5F6FA] dark:border-gray-700 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800"
-          >
-            Next <ChevronRight className="h-4 w-4 ml-1" />
-          </Button>
-        </div>
-      </div>
-    );
-  };
-
   if (loading && allJobs.length === 0 && allApplications.length === 0) {
     return <DashboardSkeleton statCards={4} />;
   }
 
   return (
-    <div className="w-full space-y-8 pb-16">
-
-      {/* Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
-        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Batch Recruitment Dashboard</h1>
-          <p className="text-purple-100/90 text-sm font-medium">
+    <div className="w-full space-y-6">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Recruitment</h2>
+          <p className="text-gray-600 dark:text-gray-300">
             {isViewingAllBatches
               ? `Monitor job opportunities and applications across ${batches.length} batch(es)`
               : `Recruitment for ${batch?.name}`}
           </p>
         </div>
 
-        {/* Batch Selector */}
-        <div className="relative z-10 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <Select
             value={selectedBatchId?.toString() ?? 'all'}
             onValueChange={(value) => setSelectedBatchId(value === 'all' ? null : Number(value))}
           >
-            <SelectTrigger className="w-full md:w-[240px] h-10 bg-white hover:bg-purple-50/50 text-slate-800 border-none rounded-xl text-sm font-bold shadow-md transition-all">
+            <SelectTrigger className="w-full sm:w-[220px]">
               <SelectValue placeholder="All batches" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-100">
+            <SelectContent>
               <SelectItem value="all">All Batches</SelectItem>
               {batches.map(batch => (
                 <SelectItem key={batch.id} value={batch.id.toString()}>
@@ -388,6 +347,14 @@ const BatchAdminRecruitment: React.FC = () => {
               ))}
             </SelectContent>
           </Select>
+          <Button
+            onClick={exportApplications}
+            variant="outline"
+            className="flex items-center gap-2 flex-1 sm:flex-initial justify-center"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
         </div>
       </div>
 
@@ -409,244 +376,244 @@ const BatchAdminRecruitment: React.FC = () => {
         ))}
       </div>
 
-      {/* Controls Bar */}
-      <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-slate-100 dark:border-slate-805 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h2 className="text-lg font-bold text-foreground tracking-tight">Jobs & Applications</h2>
-            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">Filter and manage recruitment data</p>
+      {/* Search & Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col lg:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Search jobs or students..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={selectedJobId?.toString() || 'all'} onValueChange={(val) => setSelectedJobId(val === 'all' ? null : Number(val))}>
+              <SelectTrigger className="w-full lg:w-[220px]">
+                <SelectValue placeholder="All jobs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All jobs</SelectItem>
+                {displayedJobs.map(job => (
+                  <SelectItem key={job.id} value={job.id.toString()}>
+                    {job.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full lg:w-[180px]">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="applied">Applied</SelectItem>
+                <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                <SelectItem value="selected">Selected</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <Button 
-            onClick={exportApplications} 
-            variant="outline" 
-            className="h-9 gap-2 border-slate-200 text-slate-700 hover:text-primary hover:bg-purple-50/50 hover:border-primary/30 rounded-xl text-xs font-bold w-full sm:w-auto justify-center transition-all duration-200"
-          >
-            <Download className="h-4 w-4" />
-            Export CSV
-          </Button>
-        </div>
-        <div className="p-5 flex flex-col xl:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <Input
-              placeholder="Search jobs or students..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus-visible:ring-primary shadow-sm text-sm"
-            />
-          </div>
-          <Select value={selectedJobId?.toString() || 'all'} onValueChange={(val) => setSelectedJobId(val === 'all' ? null : Number(val))}>
-            <SelectTrigger className="w-full xl:w-[220px] h-10 rounded-xl border-slate-200 dark:border-slate-800 text-sm bg-white dark:bg-slate-900">
-              <SelectValue placeholder="All jobs" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-100">
-              <SelectItem value="all">All jobs</SelectItem>
-              {displayedJobs.map(job => (
-                <SelectItem key={job.id} value={job.id.toString()}>
-                  {job.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full xl:w-[180px] h-10 rounded-xl border-slate-200 dark:border-slate-800 text-sm bg-white dark:bg-slate-900">
-              <SelectValue placeholder="All statuses" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-100">
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="applied">Applied</SelectItem>
-              <SelectItem value="shortlisted">Shortlisted</SelectItem>
-              <SelectItem value="selected">Selected</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        </CardContent>
       </Card>
 
       {/* Responsive View: Tabs on Tablet/Mobile, Side-by-side on Desktop */}
       <Tabs defaultValue="jobs" className="w-full">
-        <div className="flex justify-center mb-6 lg:hidden">
-          <TabsList className="grid w-full grid-cols-2 max-w-[400px] bg-slate-100 dark:bg-slate-800 p-1 rounded-xl h-11">
-            <TabsTrigger value="jobs" className="rounded-lg font-bold">Available Jobs</TabsTrigger>
-            <TabsTrigger value="applications" className="rounded-lg font-bold">Applications</TabsTrigger>
+        <div className="flex justify-center mb-4 lg:hidden">
+          <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
+            <TabsTrigger value="jobs">Available Jobs</TabsTrigger>
+            <TabsTrigger value="applications">Applications</TabsTrigger>
           </TabsList>
         </div>
 
-        <div className="lg:grid lg:gap-6 lg:grid-cols-2 lg:items-stretch lg:min-h-[600px]">
+        <div className="lg:grid lg:gap-6 lg:grid-cols-2 lg:items-stretch">
           <TabsContent value="jobs" forceMount className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block lg:h-full">
-          {/* Jobs Panel */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden min-h-[500px]">
-          <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
-            <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Available Jobs</h3>
-            <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
-              {filteredJobs.length} total
-            </Badge>
-          </div>
-          <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
-            {paginatedJobs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
-                <Briefcase className="h-10 w-10 text-muted-foreground/50 mb-3" />
-                <p className="text-sm font-semibold text-foreground">No jobs found</p>
-                <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
-              </div>
-            ) : (
-              paginatedJobs.map(job => {
-                const jobStats = getJobStats(job.id);
-                return (
-                  <div key={job.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-primary/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
-                    <div className="flex gap-4">
-                      {job.company_logo_url ? (
-                        <img
-                          src={job.company_logo_url}
-                          alt={job.company_name}
-                          className="w-12 h-12 rounded-xl border border-slate-200 object-contain flex-shrink-0 bg-white p-1"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-750 flex items-center justify-center flex-shrink-0">
-                          <Building2 className="h-5 w-5 text-slate-400" />
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-extrabold text-slate-850 dark:text-white text-base truncate tracking-tight">{job.title}</h4>
-                        <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 truncate mt-0.5">{job.company_name}</p>
-
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          <Badge variant="outline" className="bg-transparent border-slate-200 dark:border-slate-700 text-slate-550 dark:text-gray-400 font-bold text-[10px] px-2 py-0.5 rounded-full">
-                            <MapPin className="h-3 w-3 mr-1 text-slate-455" />
-                            {job.location}
-                          </Badge>
-                          <Badge className="bg-purple-50 text-primary hover:bg-purple-100 dark:bg-purple-950/20 dark:text-[#a855f7] border border-purple-100 dark:border-purple-900/30 font-bold text-[10px] px-2 py-0.5 rounded-full">
-                            ₹{job.package} {String(job.package).includes('LPA') ? '' : 'LPA'}
-                          </Badge>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Application Stats Inline Grid */}
-                    <div className="grid grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-                      <div className="text-center bg-slate-50 dark:bg-slate-800/40 p-2 rounded-xl border border-slate-100/50 dark:border-slate-800">
-                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-slate-400">Applied</p>
-                        <p className="text-sm font-black text-slate-750 dark:text-gray-200 mt-0.5">{jobStats.applied}</p>
-                      </div>
-                      <div className="text-center bg-blue-50/40 dark:bg-blue-950/10 p-2 rounded-xl border border-blue-100/30 dark:border-blue-900/10">
-                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-blue-500/80">Shortlisted</p>
-                        <p className="text-sm font-black text-blue-600 dark:text-blue-400 mt-0.5">{jobStats.shortlisted}</p>
-                      </div>
-                      <div className="text-center bg-emerald-50/40 dark:bg-emerald-950/10 p-2 rounded-xl border border-emerald-100/30 dark:border-emerald-900/10">
-                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-emerald-500/85">Selected</p>
-                        <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{jobStats.selected}</p>
-                      </div>
-                      <div className="text-center bg-rose-50/40 dark:bg-rose-950/10 p-2 rounded-xl border border-rose-100/30 dark:border-rose-900/10">
-                        <p className="text-[9px] uppercase tracking-wider font-extrabold text-rose-500/80">Rejected</p>
-                        <p className="text-sm font-black text-rose-600 dark:text-rose-450 mt-0.5">{jobStats.rejected}</p>
-                      </div>
-                    </div>
+            {/* Jobs Panel */}
+            <Card className="flex flex-col overflow-hidden h-full">
+              <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+                <CardTitle className="text-base font-bold">Available Jobs</CardTitle>
+                <Badge variant="outline" className="text-xs font-semibold rounded-full">
+                  {filteredJobs.length} total
+                </Badge>
+              </CardHeader>
+              <CardContent className="p-4 flex-1 flex flex-col space-y-3">
+                {paginatedJobs.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
+                    <Briefcase className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                    <p className="text-sm font-semibold text-foreground">No jobs found</p>
+                    <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
                   </div>
-                );
-              })
-            )}
+                ) : (
+                  paginatedJobs.map(job => {
+                    const jobStats = getJobStats(job.id);
+                    return (
+                      <div key={job.id} className="bg-card border border-border rounded-xl p-4 hover:border-primary/40 hover:shadow-sm transition-all duration-200">
+                        <div className="flex gap-3.5">
+                          {job.company_logo_url ? (
+                            <img
+                              src={job.company_logo_url}
+                              alt={job.company_name}
+                              className="w-11 h-11 rounded-xl border border-border object-contain flex-shrink-0 bg-white p-1"
+                            />
+                          ) : (
+                            <div className="w-11 h-11 rounded-xl bg-muted/50 border border-border flex items-center justify-center flex-shrink-0">
+                              <Building2 className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-foreground text-sm sm:text-base truncate">{job.title}</h4>
+                            <p className="text-xs font-medium text-muted-foreground truncate mt-0.5">{job.company_name}</p>
 
-            <div className="mt-auto pt-2">
-              <PaginationControls
-                currentPage={jobsPage}
-                totalPages={totalJobsPages}
-                onPageChange={setJobsPage}
-                itemName="jobs"
-              />
-            </div>
-          </div>
-        </div>
-      </TabsContent>
-
-        <TabsContent value="applications" forceMount className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block lg:h-full">
-          {/* Applications Panel */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col overflow-hidden min-h-[500px]">
-          <div className="p-5 border-b border-slate-100 dark:border-slate-805 bg-slate-50/60 dark:bg-slate-800/40 flex justify-between items-center">
-            <h3 className="font-extrabold text-slate-850 dark:text-white text-base tracking-tight">Applications</h3>
-            <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-550 font-bold text-xs rounded-full">
-              {filteredApplications.length} total
-            </Badge>
-          </div>
-          <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
-            {paginatedApplications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
-                <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
-                <p className="text-sm font-semibold text-foreground">No applications found</p>
-                <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
-              </div>
-            ) : (
-              paginatedApplications.map(app => {
-                const badgeInfo = getStatusBadge(app.status);
-                return (
-                  <div key={app.id} className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs hover:border-primary/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h4 className="font-extrabold text-slate-850 dark:text-white text-[15px] truncate tracking-tight">{app.student.student_name}</h4>
-                          <p className="text-xs font-semibold text-slate-450 dark:text-gray-400 mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={`flex-shrink-0 border-transparent font-extrabold text-[9px] uppercase tracking-wider rounded-full px-2.5 py-0.5 ${badgeInfo.color}`}
-                        >
-                          {badgeInfo.icon}
-                          {badgeInfo.label}
-                        </Badge>
-                      </div>
-
-                      <div className="flex items-center gap-3 bg-purple-50/30 dark:bg-purple-950/10 rounded-xl p-3 border border-purple-100/10 dark:border-purple-900/10 border-l-4 border-l-[#9333ea]">
-                        {app.company_logo_url ? (
-                          <img
-                            src={app.company_logo_url}
-                            alt={app.company_name}
-                            className="w-10 h-10 rounded-lg border border-purple-100/20 object-contain flex-shrink-0 bg-white p-0.5"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-100/20 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="h-4 w-4 text-primary" />
+                            <div className="flex flex-wrap gap-2 mt-2.5">
+                              <Badge variant="outline" className="text-muted-foreground font-semibold text-[11px] px-2.5 py-0.5 rounded-full">
+                                <MapPin className="h-3 w-3 mr-1" />
+                                {job.location}
+                              </Badge>
+                              <Badge className="bg-purple-50 text-primary hover:bg-purple-100 dark:bg-purple-950/20 dark:text-purple-300 border border-purple-100 dark:border-purple-900/30 font-semibold text-[11px] px-2.5 py-0.5 rounded-full">
+                                ₹{job.package} {String(job.package).includes('LPA') ? '' : 'LPA'}
+                              </Badge>
+                            </div>
                           </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-primary dark:text-purple-400 truncate">{app.job_title}</p>
-                          <p className="text-[10px] font-bold text-slate-450 dark:text-gray-400 truncate mt-0.5">{app.company_name}</p>
+                        </div>
+
+                        {/* Application Stats Inline Grid */}
+                        <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-border">
+                          <div className="text-center bg-muted/40 p-2 rounded-lg border border-border/60">
+                            <p className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">Applied</p>
+                            <p className="text-sm font-bold text-foreground mt-0.5">{jobStats.applied}</p>
+                          </div>
+                          <div className="text-center bg-blue-50/40 dark:bg-blue-950/10 p-2 rounded-lg border border-blue-100/40 dark:border-blue-900/20">
+                            <p className="text-[10px] uppercase tracking-wider font-bold text-blue-500">Shortlisted</p>
+                            <p className="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5">{jobStats.shortlisted}</p>
+                          </div>
+                          <div className="text-center bg-emerald-50/40 dark:bg-emerald-950/10 p-2 rounded-lg border border-emerald-100/40 dark:border-emerald-900/20">
+                            <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-500">Selected</p>
+                            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{jobStats.selected}</p>
+                          </div>
+                          <div className="text-center bg-rose-50/40 dark:bg-rose-950/10 p-2 rounded-lg border border-rose-100/40 dark:border-rose-900/20">
+                            <p className="text-[10px] uppercase tracking-wider font-bold text-rose-500">Rejected</p>
+                            <p className="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5">{jobStats.rejected}</p>
+                          </div>
                         </div>
                       </div>
+                    );
+                  })
+                )}
+              </CardContent>
+              {filteredJobs.length > 0 && (
+                <CardFooter className="p-0">
+                  <AdminPagination
+                    pagination={{
+                      page: jobsPage,
+                      pageSize: JOBS_PER_PAGE,
+                      totalPages: Math.max(totalJobsPages, 1),
+                      totalItems: filteredJobs.length,
+                    }}
+                    onPageChange={setJobsPage}
+                  />
+                </CardFooter>
+              )}
+            </Card>
+          </TabsContent>
 
-                      <div className="flex items-center justify-between text-xs text-slate-400">
-                        <span className="font-bold text-[10px] uppercase text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-slate-850 px-2 py-0.5 rounded-full">CGPA: {app.student.cgpa}</span>
-                        <span className="font-semibold text-[10px]">{new Date(app.applied_at).toLocaleDateString()}</span>
-                      </div>
+          <TabsContent value="applications" forceMount className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block lg:h-full">
+            {/* Applications Panel */}
+            <Card className="flex flex-col overflow-hidden h-full">
+              <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+                <CardTitle className="text-base font-bold">Applications</CardTitle>
+                <Badge variant="outline" className="text-xs font-semibold rounded-full">
+                  {filteredApplications.length} total
+                </Badge>
+              </CardHeader>
+              <CardContent className="p-4 flex-1 flex flex-col space-y-3">
+                {paginatedApplications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
+                    <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                    <p className="text-sm font-semibold text-foreground">No applications found</p>
+                    <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
+                  </div>
+                ) : (
+                  paginatedApplications.map(app => {
+                    const badgeInfo = getStatusBadge(app.status);
+                    return (
+                      <div key={app.id} className="bg-card border border-border rounded-xl p-4 hover:border-primary/40 hover:shadow-sm transition-all duration-200">
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-foreground text-sm sm:text-[15px] truncate">{app.student.student_name}</h4>
+                              <p className="text-xs font-medium text-muted-foreground mt-0.5">{app.student.roll_number} • {app.student.branch}</p>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className={`flex-shrink-0 border-transparent font-bold text-[10px] uppercase tracking-wider rounded-full px-2.5 py-0.5 ${badgeInfo.color}`}
+                            >
+                              {badgeInfo.icon}
+                              {badgeInfo.label}
+                            </Badge>
+                          </div>
 
-                      {app.interview_scheduled && app.interview_date && (
-                        <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl">
-                          <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {new Date(app.interview_date).toLocaleString()}
-                          </p>
-                          {app.interview_location && (
-                            <p className="text-xs font-semibold text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
-                              {app.interview_location}
-                            </p>
+                          <div className="flex items-center gap-3 bg-muted/40 dark:bg-muted/20 rounded-xl p-3 border border-border/60">
+                            {app.company_logo_url ? (
+                              <img
+                                src={app.company_logo_url}
+                                alt={app.company_name}
+                                className="w-10 h-10 rounded-lg border border-border object-contain flex-shrink-0 bg-white p-0.5"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-muted border border-border flex items-center justify-center flex-shrink-0">
+                                <Building2 className="h-4 w-4 text-muted-foreground" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-foreground truncate">{app.job_title}</p>
+                              <p className="text-[11px] font-medium text-muted-foreground truncate mt-0.5">{app.company_name}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            {app.student.cgpa != null && String(app.student.cgpa) !== '' ? (
+                              <span className="font-semibold text-[11px] bg-muted px-2.5 py-0.5 rounded-full">CGPA: {app.student.cgpa}</span>
+                            ) : (
+                              <span className="font-semibold text-[11px] bg-muted px-2.5 py-0.5 rounded-full">CGPA: N/A</span>
+                            )}
+                            <span className="text-[11px] ml-auto">{new Date(app.applied_at).toLocaleDateString()}</span>
+                          </div>
+
+                          {app.interview_scheduled && app.interview_date && (
+                            <div className="mt-1 p-3 bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl">
+                              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                                <Calendar className="w-3.5 h-3.5" />
+                                {new Date(app.interview_date).toLocaleString()}
+                              </p>
+                              {app.interview_location && (
+                                <p className="text-xs font-medium text-emerald-600/80 dark:text-emerald-500 mt-1 truncate pl-5">
+                                  {app.interview_location}
+                                </p>
+                              )}
+                            </div>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-
-            <div className="mt-auto pt-2">
-              <PaginationControls
-                currentPage={applicationsPage}
-                totalPages={totalApplicationsPages}
-                onPageChange={setApplicationsPage}
-                itemName="applications"
-              />
-            </div>
-          </div>
-          </div>
-        </TabsContent>
+                      </div>
+                    );
+                  })
+                )}
+              </CardContent>
+              {filteredApplications.length > 0 && (
+                <CardFooter className="p-0">
+                  <AdminPagination
+                    pagination={{
+                      page: applicationsPage,
+                      pageSize: APPLICATIONS_PER_PAGE,
+                      totalPages: Math.max(totalApplicationsPages, 1),
+                      totalItems: filteredApplications.length,
+                    }}
+                    onPageChange={setApplicationsPage}
+                  />
+                </CardFooter>
+              )}
+            </Card>
+          </TabsContent>
         </div>
       </Tabs>
     </div>

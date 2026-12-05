@@ -643,9 +643,9 @@ const AdminProfileTab = () => {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
         {/* ── Left Column: Profile Summary (col-span-3) ── */}
-        <div className="xl:col-span-3 space-y-4 w-full">
-          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-            <CardContent className="p-6 flex flex-col items-center text-center">
+        <div className="xl:col-span-3 w-full">
+          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden xl:min-h-[462px] flex flex-col">
+            <CardContent className="p-6 flex-1 flex flex-col items-center justify-center text-center">
               {/* Photo */}
               <div className="relative mb-4 group">
                 <div
