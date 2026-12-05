@@ -171,9 +171,9 @@ export default function AdminPipeline() {
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
             </div>
           ) : pipeline.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Building2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">No companies found</p>
+            <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+              <Building2 className="w-10 h-10 mb-3 opacity-40" />
+              <p className="text-sm font-semibold text-foreground">No companies found</p>
             </div>
           ) : (
             <div className="space-y-3">

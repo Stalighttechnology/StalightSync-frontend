@@ -525,14 +525,14 @@ const AdminAnnouncementManagement = () => {
               <AnnouncementSkeleton />
             </div>
           ) : announcements.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl py-16 text-center flex flex-col items-center justify-center gap-4 shadow-xs">
-              <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/20 flex items-center justify-center text-purple-600">
-                <Megaphone className="w-7 h-7" />
+            <div className="rounded-xl border-2 border-dashed border-border bg-muted/20 py-16 px-4 text-center flex flex-col items-center justify-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                <Megaphone className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-slate-800 dark:text-white text-base">No announcements created</h3>
-                <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs">
-                  You haven't created any announcements yet. Click the button above to create your first announcement!
+                <h3 className="font-semibold text-foreground text-base">No announcements created</h3>
+                <p className="text-sm text-muted-foreground max-w-xs">
+                  You haven&apos;t created any announcements yet. Click the button above to create your first announcement!
                 </p>
               </div>
             </div>
@@ -677,13 +677,13 @@ const AdminAnnouncementManagement = () => {
               <AnnouncementSkeleton />
             </div>
           ) : announcements.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl py-16 text-center flex flex-col items-center justify-center gap-4 shadow-xs">
-              <div className="w-16 h-16 rounded-2xl bg-[#f3efff] flex items-center justify-center text-[#8b5cf6]">
-                <Megaphone className="w-7 h-7" />
+            <div className="rounded-xl border-2 border-dashed border-border bg-muted/20 py-16 px-4 text-center flex flex-col items-center justify-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                <Megaphone className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-slate-800 dark:text-white text-base">No announcements received</h3>
-                <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs">
+                <h3 className="font-semibold text-foreground text-base">No announcements received</h3>
+                <p className="text-sm text-muted-foreground max-w-xs">
                   There are no system or campus announcements directed to your account at this time.
                 </p>
               </div>

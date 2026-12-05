@@ -796,12 +796,12 @@ export default function AdminJobsDashboard() {
                   <p className="text-zinc-500 dark:text-zinc-400 font-bold text-sm">Loading applicants...</p>
                 </div>
               ) : filteredApps.length === 0 ? (
-                <div className="text-center py-20">
-                  <div className="w-20 h-20 bg-zinc-50 dark:bg-zinc-950 rounded-full flex items-center justify-center mx-auto mb-5 border border-zinc-150 dark:border-zinc-850 shadow-2xs">
-                    <Users className="w-8 h-8 text-purple-600 opacity-50 dark:text-purple-400" />
+                <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+                  <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Users className="w-7 h-7 text-primary opacity-70" />
                   </div>
-                  <p className="text-lg font-extrabold text-zinc-800 dark:text-zinc-200">{apps.length === 0 ? "No applications yet" : "No applicants found"}</p>
-                  <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">{apps.length === 0 ? "When students apply to this job listing, they will appear here." : "Try adjusting your search query or applicant status filter."}</p>
+                  <p className="text-base font-semibold text-foreground">{apps.length === 0 ? "No applications yet" : "No applicants found"}</p>
+                  <p className="text-muted-foreground text-sm mt-1 max-w-sm mx-auto">{apps.length === 0 ? "When students apply to this job listing, they will appear here." : "Try adjusting your search query or applicant status filter."}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -931,12 +931,14 @@ export default function AdminJobsDashboard() {
                 <p className="text-zinc-500 dark:text-zinc-400 font-bold text-sm">Loading jobs...</p>
               </div>
             ) : filteredJobs.length === 0 ? (
-              <div className="text-center py-20 px-6">
-                <div className="w-16 h-16 bg-zinc-50 dark:bg-zinc-950 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-150 dark:border-zinc-850 shadow-2xs">
-                  <Briefcase className="w-8 h-8 text-purple-600 opacity-50 dark:text-purple-400" />
+              <div className="p-4 sm:p-6">
+                <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+                  <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Briefcase className="w-7 h-7 text-primary opacity-70" />
+                  </div>
+                  <p className="text-base font-semibold text-foreground">No jobs listed yet</p>
+                  <p className="text-muted-foreground text-sm mt-1 max-w-sm mx-auto">When company job openings are active, they will appear here.</p>
                 </div>
-                <p className="text-lg font-extrabold text-zinc-800 dark:text-zinc-200">No jobs listed yet</p>
-                <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1.5 max-w-sm mx-auto">When company job openings are active, they will appear here.</p>
               </div>
             ) : (
               <div className="p-4 sm:p-6 space-y-4">
