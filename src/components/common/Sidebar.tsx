@@ -115,55 +115,53 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
   }
 
   return (
-    <div className="h-full w-full overflow-y-auto no-scrollbar flex flex-col bg-white dark:bg-slate-900">
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-      <div className="flex items-center justify-between shrink-0 h-16 border-b border-slate-200 dark:border-slate-800 px-4">
-        <div className="flex items-center gap-2">
+    <div className="h-full w-full overflow-y-auto scrollbar-hide flex flex-col bg-sidebar text-sidebar-foreground">
+      <div className="flex items-center justify-between shrink-0 h-16 border-b border-sidebar-border px-4">
+        <div className="flex items-center gap-2.5">
           <img src="/applogo.png" alt="" className="w-8 h-8 object-contain rounded-lg shadow-sm" />
-          <span style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }} className="text-xl tracking-tight text-[#1d243c] dark:text-white select-none">Stalight Sync</span>
+          <span
+            style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800, letterSpacing: '-0.03em' }}
+            className="text-lg tracking-tight text-foreground select-none"
+          >
+            Stalight Sync
+          </span>
         </div>
         <button
           onClick={() => callBack(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+          className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <nav className="flex-1 w-full px-3 lg:px-4 py-6 flex flex-col gap-2 overflow-y-auto no-scrollbar">
+      <nav className="flex-1 w-full px-3 py-4 flex flex-col gap-1 overflow-y-auto scrollbar-hide">
         {navItems.map((item, index) => {
           const Icon = item.icon;
+          const active = isActive(item.to);
           return (
             <Link
               key={index}
               to={item.to}
               onClick={() => callBack(false)}
-              className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium ${isActive(item.to)
-                ? 'bg-[#9333ea] text-white shadow-md'
-                : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#9333ea] dark:text-gray-300 dark:hover:bg-slate-800'
-                }`}
+              className={`w-full flex items-center gap-3 py-2.5 px-3.5 rounded-lg transition-all duration-150 text-sm font-medium ${
+                active
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+              }`}
             >
-              {Icon && <Icon className="w-5 h-5" />}
-              {item.value}
+              {Icon && <Icon className="w-4 h-4 shrink-0" />}
+              <span className="truncate">{item.value}</span>
             </Link>
           );
         })}
       </nav>
 
-      <section className="shrink-0 w-full p-4 border-t border-slate-100 dark:border-slate-800/60 bg-transparent">
+      <section className="shrink-0 w-full p-3 border-t border-sidebar-border bg-transparent">
         <SignOutButton
           variant="ghost"
-          className="w-full flex items-center justify-start gap-3 py-2.5 px-4 rounded-lg transition-all duration-200 text-sm lg:text-base font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 h-auto"
+          className="w-full flex items-center justify-start gap-3 py-2.5 px-3.5 rounded-lg transition-all duration-150 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive h-auto"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-4 h-4 shrink-0" />
           Sign Out
         </SignOutButton>
       </section>

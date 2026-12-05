@@ -32,13 +32,11 @@ export const Navbar = ({ role, userName }: NavbarProps) => {
 
   return (
     <div className="flex flex-col items-start select-none">
-      {/* Matches image: "Welcome, admin" — "Welcome," light, name bold purple */}
-      <p className="m-0 text-[15px] font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+      <p className="m-0 text-[15px] font-semibold text-foreground leading-snug">
         Welcome,{' '}
-        <span className="text-[#9333ea] dark:text-purple-400">{displayName}</span>
+        <span className="text-primary">{displayName}</span>
       </p>
-      {/* Subtitle: small caps, muted */}
-      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mt-0.5">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mt-0.5">
         {subtitle}
       </span>
     </div>
