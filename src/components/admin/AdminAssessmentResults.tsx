@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import DashboardCard from '@/components/common/DashboardCard'
 import { AdminPagination } from '@/components/common/AdminPagination'
 import { Button } from '@/components/ui/button'
@@ -531,7 +531,9 @@ const AdminAssessmentResults = () => {
           </div>
           )}
 
-          {!loading && results.length > 0 && (
+        </CardContent>
+        {!loading && results.length > 0 && (
+          <CardFooter className="p-0">
             <AdminPagination
               pagination={{
                 page,
@@ -541,8 +543,8 @@ const AdminAssessmentResults = () => {
               }}
               onPageChange={(p) => setPage(p)}
             />
-          )}
-        </CardContent>
+          </CardFooter>
+        )}
       </Card>
 
       <AssessmentResultModal

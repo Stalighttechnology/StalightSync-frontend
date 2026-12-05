@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -790,8 +790,9 @@ const ManageStudentsTab = () => {
             </div>
           )}
 
-          {/* Pagination Controls */}
-          {totalCount > 0 && (
+        </CardContent>
+        {totalCount > 0 && (
+          <CardFooter className="p-0">
             <AdminPagination
               pagination={{
                 page,
@@ -801,8 +802,8 @@ const ManageStudentsTab = () => {
               }}
               onPageChange={(p) => setPage(p)}
             />
-          )}
-        </CardContent>
+          </CardFooter>
+        )}
       </Card>
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}

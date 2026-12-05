@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useNavigate } from "react-router-dom";
 import { API } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1216,21 +1216,22 @@ export default function CompanyJobs() {
                   </div>
                 );
               })}
-              {/* Pagination Controls */}
-              {filtered.length > 0 && (
-                <AdminPagination
-                  pagination={{
-                    page: currentPage,
-                    pageSize: itemsPerPage,
-                    totalPages: Math.ceil(filtered.length / itemsPerPage) || 1,
-                    totalItems: filtered.length,
-                  }}
-                  onPageChange={(p) => setCurrentPage(p)}
-                />
-              )}
             </div>
           )}
         </CardContent>
+        {filtered.length > 0 && (
+          <CardFooter className="p-0">
+            <AdminPagination
+              pagination={{
+                page: currentPage,
+                pageSize: itemsPerPage,
+                totalPages: Math.ceil(filtered.length / itemsPerPage) || 1,
+                totalItems: filtered.length,
+              }}
+              onPageChange={(p) => setCurrentPage(p)}
+            />
+          </CardFooter>
+        )}
       </Card>
 
       {/* Modals */}

@@ -4,7 +4,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1014,23 +1014,23 @@ export default function AdminJobsDashboard() {
               </div>
             )}
           </CardContent>
+          {totalPages >= 1 && (
+            <CardFooter className="p-0">
+              <AdminPagination
+                pagination={{
+                  page,
+                  pageSize: 10,
+                  totalPages,
+                  totalItems: totalPages * 10,
+                }}
+                onPageChange={(np) => {
+                  setPage(np);
+                  fetchJobs(np);
+                }}
+              />
+            </CardFooter>
+          )}
         </Card>
-
-        {/* Pagination */}
-        {totalPages >= 1 && (
-          <AdminPagination
-            pagination={{
-              page,
-              pageSize: 10,
-              totalPages,
-              totalItems: totalPages * 10,
-            }}
-            onPageChange={(np) => {
-              setPage(np);
-              fetchJobs(np);
-            }}
-          />
-        )}
       </div>
   );
 }

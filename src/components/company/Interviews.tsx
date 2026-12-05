@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -576,8 +576,9 @@ export default function CompanyInterviews() {
               })}
             </div>
 
-            {/* Pagination Controls */}
-            {filteredApps.length > 0 && (
+          </CardContent>
+          {filteredApps.length > 0 && (
+            <CardFooter className="p-0">
               <AdminPagination
                 pagination={{
                   page,
@@ -587,8 +588,8 @@ export default function CompanyInterviews() {
                 }}
                 onPageChange={(p) => setPage(p)}
               />
-            )}
-          </CardContent>
+            </CardFooter>
+          )}
         </Card>
       )}
 

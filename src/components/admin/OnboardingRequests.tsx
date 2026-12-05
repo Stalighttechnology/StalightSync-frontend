@@ -39,7 +39,7 @@ import { toast } from 'sonner';
 import { API } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import DashboardCard from '@/components/common/DashboardCard';
 import { AdminPagination } from '@/components/common/AdminPagination';
 
@@ -272,7 +272,9 @@ const OnboardingRequests: React.FC = () => {
             </div>
           )}
 
-          {!loading && requests.length > 0 && (
+        </CardContent>
+        {!loading && requests.length > 0 && (
+          <CardFooter className="p-0">
             <AdminPagination
               pagination={{
                 page,
@@ -282,8 +284,8 @@ const OnboardingRequests: React.FC = () => {
               }}
               onPageChange={(p) => setPage(p)}
             />
-          )}
-        </CardContent>
+          </CardFooter>
+        )}
       </Card>
 
       {/* Approval Dialog */}

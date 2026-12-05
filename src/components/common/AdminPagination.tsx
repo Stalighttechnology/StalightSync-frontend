@@ -25,7 +25,7 @@ export const AdminPagination = ({ pagination, onPageChange }: AdminPaginationPro
   );
 
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-foreground mt-6 px-4 py-4 border-t border-border">
+    <div className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-foreground px-4 sm:px-6 py-4 border-t border-border bg-muted/20">
       <div className="font-medium">
         Showing <span className="font-semibold text-foreground">{startItem}</span> to{" "}
         <span className="font-semibold text-foreground">{endItem}</span> of{" "}

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -560,7 +560,9 @@ const ManageUsersTab = () => {
             </div>
           )}
 
-          {!loading && users.length > 0 && (
+        </CardContent>
+        {!loading && users.length > 0 && (
+          <CardFooter className="p-0">
             <AdminPagination
               pagination={{
                 page,
@@ -570,8 +572,8 @@ const ManageUsersTab = () => {
               }}
               onPageChange={handlePageChange}
             />
-          )}
-        </CardContent>
+          </CardFooter>
+        )}
       </Card>
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}
