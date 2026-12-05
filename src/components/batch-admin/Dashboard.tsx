@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { Users, FileText, TrendingUp, Calendar, Loader2, GraduationCap, BarChart2, ArrowRight } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts'
+import DashboardCard from '@/components/common/DashboardCard'
 
 const BatchAdminDashboardTab = () => {
   const navigate = useNavigate()
@@ -80,19 +81,12 @@ const BatchAdminDashboardTab = () => {
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
-            <div 
-              key={stat.label} 
-              className={`group relative overflow-hidden rounded-2xl border ${stat.border} bg-gradient-to-br ${stat.bg} p-5 transition-all duration-300 hover:shadow-lg hover:shadow-indigo-500/5 hover:-translate-y-1 backdrop-blur-md`}
-            >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 dark:bg-white/2 rounded-full -mr-8 -mt-8 transition-all duration-500 group-hover:scale-150" />
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{stat.label}</p>
-                <div className={`w-8 h-8 rounded-lg ${stat.iconBg} flex items-center justify-center ${stat.iconColor} transition-transform duration-300 group-hover:scale-110`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-              </div>
-              <p className={`text-3xl font-extrabold ${stat.valueColor} tracking-tight leading-none`}>{stat.value}</p>
-            </div>
+            <DashboardCard
+              key={stat.label}
+              title={stat.label}
+              value={stat.value}
+              icon={<Icon className="w-4 h-4" />}
+            />
           )
         })}
       </div>

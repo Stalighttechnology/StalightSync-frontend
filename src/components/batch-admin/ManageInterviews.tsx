@@ -794,7 +794,7 @@ const ManageInterviewsTab = () => {
                 <span>{tab.label}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
                   statusFilter === tab.id
-                    ? 'bg-purple-100 text-[#9333ea] dark:bg-purple-950/45 dark:text-purple-300'
+                    ? 'bg-purple-100 text-primary dark:bg-purple-950/45 dark:text-purple-300'
                     : 'bg-slate-200/60 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                 }`}>
                   {tab.count}
@@ -814,7 +814,7 @@ const ManageInterviewsTab = () => {
                 setReqPage(1)
               }}
               placeholder="Search by interview, company, role..."
-              className="pl-9 h-10 w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-850 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all"
+              className="pl-9 h-10 w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-850 rounded-xl text-xs font-medium focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all"
             />
           </div>
         </div>
@@ -1026,7 +1026,7 @@ const ManageInterviewsTab = () => {
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                   <div>
                     <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5 text-[#9333ea]" />
+                      <FileText className="h-5 w-5 text-primary" />
                       <span className="text-base font-black text-slate-900 dark:text-white tracking-tight">
                         Interviews List
                       </span>
@@ -1069,13 +1069,13 @@ const ManageInterviewsTab = () => {
                       return (
                         <div
                           key={interview.id}
-                          className="rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/80 hover:border-[#9333ea]/25 hover:shadow-lg hover:shadow-purple-500/8 transition-all duration-300 overflow-hidden"
+                          className="rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/80 hover:border-primary/25 hover:shadow-lg hover:shadow-purple-500/8 transition-all duration-300 overflow-hidden"
                         >
                           {/* Card body */}
                           <div className="p-4 sm:p-5 flex items-start gap-3 sm:gap-4">
                             {/* Row number */}
                             <div className="w-9 h-9 bg-gradient-to-br from-violet-50 to-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/60">
-                              <span className="text-xs font-black text-[#9333ea]">{rowNumber}</span>
+                              <span className="text-xs font-black text-primary">{rowNumber}</span>
                             </div>
 
                             {/* Content */}
@@ -1104,7 +1104,7 @@ const ManageInterviewsTab = () => {
                                 </span>
                                 {interview.interview_type && getInterviewTypeBadge(interview.interview_type)}
                                 {interview.role && (
-                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] rounded-md border border-purple-100">
+                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-primary rounded-md border border-purple-100">
                                     {interview.role}
                                   </span>
                                 )}
@@ -1120,7 +1120,7 @@ const ManageInterviewsTab = () => {
                                       e.stopPropagation();
                                       copyPublicLink(interview);
                                     }}
-                                    className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
+                                    className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-primary bg-primary/5 dark:bg-primary/15 hover:bg-primary/10 border border-primary/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
                                   >
                                     <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                                     Copy Link
@@ -1136,7 +1136,7 @@ const ManageInterviewsTab = () => {
                               variant="outline"
                               size="sm"
                               onClick={() => handleViewInterview(interview)}
-                              className="w-full h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-[#9333ea] hover:border-[#9333ea]/30 hover:bg-[#F5F3FF] dark:hover:bg-purple-900/20 transition-all shadow-sm"
+                              className="w-full h-8 text-xs font-semibold bg-white dark:bg-slate-800 hover:text-primary hover:border-primary/30 hover:bg-[#F5F3FF] dark:hover:bg-purple-900/20 transition-all shadow-sm"
                             >
                               <Eye className="w-3.5 h-3.5 sm:mr-1.5" />
                               <span className="hidden sm:inline">View</span>
@@ -1221,7 +1221,7 @@ const ManageInterviewsTab = () => {
             <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
               <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
                 <CardTitle className="text-base font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-[#9333ea]" />
+                  <Activity className="h-5 w-5 text-primary" />
                   Interview Requests
                 </CardTitle>
               </CardHeader>
@@ -1238,7 +1238,7 @@ const ManageInterviewsTab = () => {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-[#9333ea]" />
+                    <FileText className="h-5 w-5 text-primary" />
                     <span className="text-base font-black text-slate-900 dark:text-white tracking-tight">
                       Interviews List
                     </span>
@@ -1282,12 +1282,12 @@ const ManageInterviewsTab = () => {
                     <div
                       key={interview.id}
                       className="flex flex-col lg:flex-row lg:items-center justify-between p-5 border border-slate-100 dark:border-slate-800/80
-                      rounded-2xl bg-white dark:bg-slate-900/40 hover:border-[#9333ea]/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
+                      rounded-2xl bg-white dark:bg-slate-900/40 hover:border-primary/30 hover:shadow-md hover:shadow-purple-500/5 transition-all duration-300 gap-4"
                     >
                       <div className="flex items-start gap-4 flex-1 min-w-0">
                         {/* Row Number */}
                         <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/30 rounded-xl flex items-center justify-center flex-shrink-0 border border-purple-100/30">
-                          <span className="text-xs font-black text-[#9333ea] dark:text-purple-400">
+                          <span className="text-xs font-black text-primary dark:text-purple-400">
                             {rowNumber}
                           </span>
                         </div>
@@ -1317,7 +1317,7 @@ const ManageInterviewsTab = () => {
                             </div>
                             {interview.interview_type && getInterviewTypeBadge(interview.interview_type)}
                             {interview.role && (
-                              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#9333ea] dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
+                              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-primary dark:bg-purple-950/20 dark:text-purple-400 rounded-full border border-purple-100 dark:border-purple-900/30">
                                 {interview.role}
                               </span>
                             )}
@@ -1333,7 +1333,7 @@ const ManageInterviewsTab = () => {
                                   e.stopPropagation();
                                   copyPublicLink(interview);
                                 }}
-                                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#9333ea] bg-[#9333ea]/5 dark:bg-[#9333ea]/15 hover:bg-[#9333ea]/10 border border-[#9333ea]/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
+                                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-primary bg-primary/5 dark:bg-primary/15 hover:bg-primary/10 border border-primary/20 rounded-md px-2 py-0.5 transition-all shadow-sm"
                               >
                                 <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                                 Copy Link
@@ -1348,7 +1348,7 @@ const ManageInterviewsTab = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => handleViewInterview(interview)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-primary hover:bg-purple-50/50 hover:border-primary/30 transition-all duration-200"
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-400" />
                           View
@@ -1357,7 +1357,7 @@ const ManageInterviewsTab = () => {
                           variant="outline"
                           size="sm"
                           onClick={() => handleEditInterview(interview)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-[#9333ea] hover:bg-purple-50/50 hover:border-[#9333ea]/30 transition-all duration-200"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 hover:text-primary hover:bg-purple-50/50 hover:border-primary/30 transition-all duration-200"
                         >
                           <Pencil className="w-3.5 h-3.5 text-slate-400" />
                           Edit
@@ -1450,7 +1450,7 @@ const ManageInterviewsTab = () => {
               </div>
               <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
                 {viewDialog.interview?.interview_type && (
-                  <span className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-[#9333ea] dark:text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-100/50 dark:border-purple-800/30">
+                  <span className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-primary dark:text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-100/50 dark:border-purple-800/30">
                     {viewDialog.interview.interview_type}
                   </span>
                 )}
@@ -1508,7 +1508,7 @@ const ManageInterviewsTab = () => {
             {viewDialog.interview && (viewDialog.interview as any).status !== undefined ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-3.5 w-3.5 text-[#9333ea]" />
+                  <Activity className="h-3.5 w-3.5 text-primary" />
                   <h3 className="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">Assignment &amp; Performance Analytics</h3>
                 </div>
 
@@ -1655,7 +1655,7 @@ const ManageInterviewsTab = () => {
               </div>
             ) : (
               <div className="flex items-center justify-center py-8 gap-2.5 text-xs text-slate-400 font-semibold bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-slate-100 dark:border-slate-800">
-                <span className="w-4 h-4 border-2 border-t-transparent border-[#9333ea] rounded-full animate-spin flex-shrink-0" />
+                <span className="w-4 h-4 border-2 border-t-transparent border-primary rounded-full animate-spin flex-shrink-0" />
                 Loading assignment &amp; performance data...
               </div>
             )}
@@ -1847,7 +1847,7 @@ const ManageInterviewsTab = () => {
                   });
                 });
               }}
-              className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground transition-colors shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>

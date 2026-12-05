@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Search, UserPlus, Mail, Calendar, Loader2, Eye, Trash2, Briefcase, GraduationCap, Award, User } from 'lucide-react'
+import { Search, UserPlus, Loader2, Eye, Trash2, Briefcase, GraduationCap, Award, User } from 'lucide-react'
+import { AdminPagination } from '@/components/common/AdminPagination'
 import { apiFetch } from '@/lib/api'
 import {
   Dialog,
@@ -691,129 +692,115 @@ const ManageStudentsTab = () => {
               <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
             </div>
           ) : students.length === 0 ? (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-              {debouncedSearchTerm ? 'No students found matching your search.' : 'No students in this batch yet.'}
+            <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
+              <div className="p-4 rounded-full mb-3 bg-primary/10">
+                <Search className="w-8 h-8 text-primary/60" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground mb-1">No Students Found</h3>
+              <p className="text-sm text-muted-foreground text-center max-w-sm">
+                {debouncedSearchTerm ? 'No students found matching your search.' : 'No students in this batch yet.'}
+              </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {students.map((student, index) => {
-                const displayName = getDisplayName(student)
-                const rowNumber = (page - 1) * pageSize + index + 1
-                return (
-                  <div
-                    key={student.id}
-                    className="flex flex-col lg:flex-row lg:items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-300 transition-colors gap-4"
-                  >
-                    {/* Top Row / Left: Student Info */}
-                    <div className="flex items-center gap-4 flex-1 w-full min-w-0">
-                      {/* Row Number */}
-                      <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="border-b border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="py-3 px-4 w-12">#</th>
+                    <th className="py-3 px-4">Student</th>
+                    <th className="py-3 px-4">Email</th>
+                    <th className="py-3 px-4">Batch</th>
+                    <th className="py-3 px-4">Interviews</th>
+                    <th className="py-3 px-4">Avg Score</th>
+                    <th className="py-3 px-4">Joined</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((student, index) => {
+                    const displayName = getDisplayName(student)
+                    const rowNumber = (page - 1) * pageSize + index + 1
+                    return (
+                      <tr
+                        key={student.id}
+                        className="border-b border-border hover:bg-accent/50 transition-colors"
+                      >
+                        <td className="py-3 px-4 text-sm font-medium text-muted-foreground whitespace-nowrap">
                           {rowNumber}
-                        </span>
-                      </div>
-
-                      {student.image ? (
-                        <img
-                          src={student.image}
-                          alt={displayName}
-                          className="w-12 h-12 rounded-full object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-lg font-medium text-white">
-                            {displayName.charAt(0)?.toUpperCase() || '?'}
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 dark:text-white truncate">{displayName}</h3>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400 mt-1">
-                          <span className="flex items-center gap-1 min-w-0 truncate">
-                            <Mail className="w-4 h-4 shrink-0" />
-                            <span className="truncate">{student.email}</span>
-                          </span>
-                          <span className="flex items-center gap-1 whitespace-nowrap">
-                            <Calendar className="w-4 h-4 shrink-0" />
-                            Joined {new Date(student.createdAt).toLocaleDateString()}
-                          </span>
-                          {student.batch && (
-                            <Badge variant="outline" className="text-xs py-0.5">
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            {student.image ? (
+                              <img
+                                src={student.image}
+                                alt={displayName}
+                                className="w-9 h-9 rounded-full object-cover shrink-0"
+                              />
+                            ) : (
+                              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
+                                {displayName.charAt(0)?.toUpperCase() || '?'}
+                              </div>
+                            )}
+                            <span className="font-medium text-sm text-foreground">{displayName}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {student.email}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {student.batch ? (
+                            <Badge variant="outline" className="text-xs">
                               {getBatchName(student)}
                             </Badge>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">—</span>
                           )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Row / Right: Stats & Actions */}
-                    <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800/60">
-                      <div className="flex items-center gap-4">
-                        <div className="text-left">
-                          <div className="text-xs text-gray-500 dark:text-gray-400">Interviews</div>
-                          <div className="font-bold text-gray-900 dark:text-white">
-                            {student.interviewCount}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm font-semibold text-foreground">
+                          {student.interviewCount}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm font-semibold text-foreground">
+                          {student.averageScore !== undefined ? `${Math.round(student.averageScore)}%` : '—'}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {new Date(student.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button variant="ghost" size="icon" onClick={() => handleViewStudent(student)} title="View Profile">
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteStudent(student.id, displayName)}
+                              disabled={deleting === student.id}
+                              title="Delete Student"
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
-                        </div>
-                        {student.averageScore !== undefined && (
-                          <div className="text-left border-l border-gray-150 dark:border-gray-800/80 pl-4">
-                            <div className="text-xs text-gray-500 dark:text-gray-400">Avg Score</div>
-                            <div className="font-bold text-gray-900 dark:text-white">
-                              {Math.round(student.averageScore)}%
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleViewStudent(student)} className="h-8">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteStudent(student.id, displayName)}
-                          disabled={deleting === student.id}
-                          className="h-8"
-                        >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          {deleting === student.id ? 'Deleting…' : 'Delete'}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
 
           {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(page - 1)}
-                  disabled={page <= 1 || loading}
-                  className="flex items-center gap-1"
-                >
-                  ← Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(page + 1)}
-                  disabled={page >= totalPages || loading}
-                  className="flex items-center gap-1"
-                >
-                  Next →
-                </Button>
-              </div>
-            </div>
+          {totalCount > 0 && (
+            <AdminPagination
+              pagination={{
+                page,
+                pageSize,
+                totalPages,
+                totalItems: totalCount,
+              }}
+              onPageChange={(p) => setPage(p)}
+            />
           )}
         </CardContent>
       </Card>
