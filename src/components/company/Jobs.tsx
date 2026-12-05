@@ -17,7 +17,8 @@ import {
   Briefcase, Search, MapPin, DollarSign, Calendar, Users, Star, XCircle,
   CheckCircle2, Send, Eye, ChevronDown, ChevronUp, Mail, Code2, BookOpen,
   Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2, Archive,
-  Pencil, Play, Pause, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+  Pencil, Play, Pause, Clock } from "lucide-react";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
@@ -1217,44 +1218,15 @@ export default function CompanyJobs() {
               })}
               {/* Pagination Controls */}
               {filtered.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between px-5 sm:px-6 py-4 border-t border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 gap-3">
-                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-                    Showing <span className="font-bold text-slate-900 dark:text-white">{Math.min((currentPage - 1) * itemsPerPage + 1, filtered.length)}</span> to <span className="font-bold text-slate-900 dark:text-white">{Math.min(currentPage * itemsPerPage, filtered.length)}</span> of <span className="font-bold text-slate-900 dark:text-white">{filtered.length}</span> jobs
-                  </span>
-                  {Math.ceil(filtered.length / itemsPerPage) > 1 && (
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                      >
-                        <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                      </Button>
-                      {Array.from({ length: Math.ceil(filtered.length / itemsPerPage) }, (_, i) => i + 1).map((n) => (
-                        <Button
-                          key={n}
-                          variant={n === currentPage ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setCurrentPage(n)}
-                          className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#6C3EF4] text-white hover:bg-[#5A32D6] border-transparent" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"}`}
-                        >
-                          {n}
-                        </Button>
-                      ))}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={currentPage * itemsPerPage >= filtered.length}
-                        onClick={() => setCurrentPage((p) => p + 1)}
-                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                      >
-                        Next <ChevronRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                <AdminPagination
+                  pagination={{
+                    page: currentPage,
+                    pageSize: itemsPerPage,
+                    totalPages: Math.ceil(filtered.length / itemsPerPage) || 1,
+                    totalItems: filtered.length,
+                  }}
+                  onPageChange={(p) => setCurrentPage(p)}
+                />
               )}
             </div>
           )}

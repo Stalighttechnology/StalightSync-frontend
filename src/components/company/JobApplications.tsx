@@ -15,8 +15,10 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import {
   Users, Search, Star, XCircle, CheckCircle2,
   Mail, Calendar, Send, Eye, Briefcase, Building2,
-  Loader2, GraduationCap, Award, User, Code, Database, ChevronDown, FilterX, ChevronLeft, ChevronRight,
+  Loader2, GraduationCap, Award, User, Code, Database, ChevronDown, FilterX,
 } from "lucide-react";
+import DashboardCard from "@/components/common/DashboardCard";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogDescription,
@@ -655,90 +657,27 @@ export default function CompanyJobApplications() {
       </div>
 
       {/* Stats Cards */}
-      <div className="flex flex-wrap gap-4 justify-center w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
         {([
-          { key: "applied", label: "Applied", icon: Send, theme: "blue" as const },
-          { key: "shortlisted", label: "Shortlisted", icon: Star, theme: "orange" as const },
-          { key: "interview_scheduled", label: "Interviews Scheduled", icon: Calendar, theme: "purple" as const },
-          { key: "selected", label: "Selected", icon: CheckCircle2, theme: "emerald" as const },
-          { key: "rejected", label: "Rejected", icon: XCircle, theme: "red" as const },
-          { key: "offer_released", label: "Offers Released", icon: Mail, theme: "indigo" as const },
-          { key: "offer_accepted", label: "Offers Accepted", icon: CheckCircle2, theme: "emerald" as const },
-          { key: "offer_declined", label: "Offers Declined", icon: XCircle, theme: "red" as const },
-          { key: "offer_expired", label: "Offers Expired", icon: Calendar, theme: "orange" as const },
-        ] as const).map(({ key, label, icon: Icon, theme }) => {
-          const themeClasses = {
-            blue: {
-              bg: "bg-blue-50/40 dark:bg-blue-950/10",
-              border: "border-blue-100 dark:border-blue-900/30",
-              text: "text-blue-600 dark:text-blue-400",
-              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-              iconColor: "text-blue-600 dark:text-blue-400"
-            },
-            orange: {
-              bg: "bg-orange-50/40 dark:bg-orange-950/10",
-              border: "border-orange-100 dark:border-orange-900/30",
-              text: "text-orange-600 dark:text-orange-400",
-              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-              iconColor: "text-orange-600 dark:text-orange-400"
-            },
-            purple: {
-              bg: "bg-purple-50/40 dark:bg-purple-950/10",
-              border: "border-purple-100 dark:border-purple-900/30",
-              text: "text-purple-600 dark:text-purple-400",
-              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-              iconColor: "text-purple-600 dark:text-purple-400"
-            },
-            emerald: {
-              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-              border: "border-emerald-100 dark:border-emerald-900/30",
-              text: "text-emerald-600 dark:text-emerald-400",
-              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-              iconColor: "text-emerald-600 dark:text-emerald-400"
-            },
-            red: {
-              bg: "bg-rose-50/40 dark:bg-rose-950/10",
-              border: "border-rose-100 dark:border-rose-900/30",
-              text: "text-rose-600 dark:text-rose-400",
-              iconBg: "bg-rose-100/60 dark:bg-rose-900/30",
-              iconColor: "text-rose-600 dark:text-rose-400"
-            },
-            indigo: {
-              bg: "bg-indigo-50/40 dark:bg-indigo-950/10",
-              border: "border-indigo-100 dark:border-indigo-900/30",
-              text: "text-indigo-600 dark:text-indigo-400",
-              iconBg: "bg-indigo-100/60 dark:bg-indigo-900/30",
-              iconColor: "text-indigo-600 dark:text-indigo-400"
-            }
-          };
-          const cfg = themeClasses[theme] || themeClasses.blue;
-          return (
-            <div
-              key={key}
-              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border} bg-white dark:bg-slate-900/60
-                transition-all duration-300 overflow-hidden group cursor-pointer hover:shadow-md
-                h-28 w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] min-w-[160px] flex-grow-0 flex-shrink-0
-                ${statusFilter === key ? "ring-2 ring-violet-500/30 border-violet-500 shadow-sm" : "shadow-sm"}`}
-              onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
-            >
-              <div className="p-4 w-full h-full flex flex-col justify-between">
-                <div className="flex items-start justify-between gap-1 w-full">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-left line-clamp-1">
-                    {label}
-                  </p>
-                  <div className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center ${cfg.iconBg}`}>
-                    <span className="flex items-center justify-center w-3.5 h-3.5" style={{ color: "currentColor" }}>
-                      <Icon className={`w-3.5 h-3.5 ${cfg.iconColor}`} />
-                    </span>
-                  </div>
-                </div>
-                <div className={`text-2xl font-black ${cfg.text} tracking-tight leading-none text-left`}>
-                  {counts[key] || 0}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          { key: "applied", label: "Applied", icon: Send },
+          { key: "shortlisted", label: "Shortlisted", icon: Star },
+          { key: "interview_scheduled", label: "Interviews Scheduled", icon: Calendar },
+          { key: "selected", label: "Selected", icon: CheckCircle2 },
+          { key: "rejected", label: "Rejected", icon: XCircle },
+          { key: "offer_released", label: "Offers Released", icon: Mail },
+          { key: "offer_accepted", label: "Offers Accepted", icon: CheckCircle2 },
+          { key: "offer_declined", label: "Offers Declined", icon: XCircle },
+          { key: "offer_expired", label: "Offers Expired", icon: Calendar },
+        ] as const).map(({ key, label, icon: Icon }) => (
+          <DashboardCard
+            key={key}
+            title={label}
+            value={counts[key] || 0}
+            icon={<Icon className="w-4 h-4" />}
+            className={statusFilter === key ? "ring-2 ring-primary/40 rounded-lg" : ""}
+            onClick={() => { setStatusFilter(statusFilter === key ? "all" : key); setCurrentPage(1); }}
+          />
+        ))}
       </div>
 
       {/* Filters */}
@@ -963,44 +902,15 @@ export default function CompanyJobApplications() {
             
             {/* Pagination Controls */}
             {filtered.length > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB] gap-3">
-                <span className="text-sm text-[#6B7280] font-medium">
-                  Showing <span className="font-bold text-[#1F2937]">{Math.min((currentPage - 1) * itemsPerPage + 1, filtered.length)}</span> to <span className="font-bold text-[#1F2937]">{Math.min(currentPage * itemsPerPage, filtered.length)}</span> of <span className="font-bold text-[#1F2937]">{filtered.length}</span> applications
-                </span>
-                {Math.ceil(filtered.length / itemsPerPage) > 1 && (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={currentPage === 1}
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="h-8 px-2.5 rounded-lg border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100"
-                    >
-                      <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                    </Button>
-                    {Array.from({ length: Math.ceil(filtered.length / itemsPerPage) }, (_, i) => i + 1).map((n) => (
-                      <Button
-                        key={n}
-                        variant={n === currentPage ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setCurrentPage(n)}
-                        className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === currentPage ? "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border-transparent" : "border-gray-200 text-gray-700 hover:bg-gray-50"}`}
-                      >
-                        {n}
-                      </Button>
-                    ))}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={currentPage * itemsPerPage >= filtered.length}
-                      onClick={() => setCurrentPage((p) => p + 1)}
-                      className="h-8 px-2.5 rounded-lg border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100"
-                    >
-                      Next <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </div>
-                )}
-              </div>
+              <AdminPagination
+                pagination={{
+                  page: currentPage,
+                  pageSize: itemsPerPage,
+                  totalPages: Math.ceil(filtered.length / itemsPerPage) || 1,
+                  totalItems: filtered.length,
+                }}
+                onPageChange={(p) => setCurrentPage(p)}
+              />
             )}
             </>
           )}
