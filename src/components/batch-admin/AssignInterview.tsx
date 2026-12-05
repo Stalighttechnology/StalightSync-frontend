@@ -424,7 +424,7 @@ const AssignInterviewTab = () => {
             <p className="text-sm text-muted-foreground mt-0.5">Assign interviews to students</p>
           </div>
         </CardHeader>
-        <CardContent className="space-y-8 p-6 min-h-[400px]">
+        <CardContent className="space-y-6 p-6">
 
           {/* Interview Selection */}
           <div className="space-y-1.5">
@@ -528,7 +528,15 @@ const AssignInterviewTab = () => {
           </div>
 
 
-          {selectedInterview && (
+          {!selectedInterview ? (
+            <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+              <Calendar className="w-10 h-10 text-muted-foreground/50 mb-3" />
+              <p className="text-sm font-semibold text-foreground">Select an interview above</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Choose an interview to manage student assignments and view progress.
+              </p>
+            </div>
+          ) : (
             <>
               {/* Stats Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -585,11 +593,13 @@ const AssignInterviewTab = () => {
 
                   {/* User Table */}
                   {users.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-400 bg-white dark:bg-slate-950">
-                      <svg className="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      <p className="text-sm font-semibold">{loadingUsers ? 'Loading users…' : 'No users available'}</p>
+                    <div className="p-4 bg-card">
+                      <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+                        <svg className="w-10 h-10 opacity-40 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <p className="text-sm font-semibold text-foreground">{loadingUsers ? 'Loading users…' : 'No users available'}</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="bg-white dark:bg-slate-950 overflow-x-auto w-full">
@@ -676,12 +686,14 @@ const AssignInterviewTab = () => {
 
                   {/* Assignment Table */}
                   {assignments.length === 0 && !loadingAssignments ? (
-                    <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-400 bg-white dark:bg-slate-950">
-                      <svg className="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                      </svg>
-                      <p className="text-sm font-semibold">No assignments yet</p>
-                      <p className="text-xs text-slate-400">Select users above and click Save Assignments.</p>
+                    <div className="p-4 bg-card">
+                      <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+                        <svg className="w-10 h-10 opacity-40 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <p className="text-sm font-semibold text-foreground">No assignments yet</p>
+                        <p className="text-xs text-muted-foreground mt-1">Select users above and click Save Assignments.</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="bg-white dark:bg-slate-950 overflow-x-auto w-full">

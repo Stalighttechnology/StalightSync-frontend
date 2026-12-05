@@ -490,10 +490,10 @@ const BatchAdminRecruitment: React.FC = () => {
           </div>
           <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
             {paginatedJobs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
-                <Briefcase className="h-10 w-10 text-slate-300 mb-3" />
-                <p className="text-sm font-semibold text-slate-800 dark:text-white">No jobs found</p>
-                <p className="text-xs text-slate-400 mt-1">Adjust your filters to see more results.</p>
+              <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
+                <Briefcase className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                <p className="text-sm font-semibold text-foreground">No jobs found</p>
+                <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
               </div>
             ) : (
               paginatedJobs.map(job => {
@@ -575,10 +575,10 @@ const BatchAdminRecruitment: React.FC = () => {
           </div>
           <div className="p-5 flex-1 bg-slate-50/30 dark:bg-slate-950/20 flex flex-col space-y-4">
             {paginatedApplications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center flex-1 text-center py-12">
-                <FileText className="h-10 w-10 text-slate-300 mb-3" />
-                <p className="text-sm font-semibold text-slate-800 dark:text-white">No applications found</p>
-                <p className="text-xs text-slate-400 mt-1">Adjust your filters to see more results.</p>
+              <div className="flex flex-col items-center justify-center flex-1 text-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20">
+                <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
+                <p className="text-sm font-semibold text-foreground">No applications found</p>
+                <p className="text-xs text-muted-foreground mt-1">Adjust your filters to see more results.</p>
               </div>
             ) : (
               paginatedApplications.map(app => {

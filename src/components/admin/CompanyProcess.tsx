@@ -408,9 +408,9 @@ export default function CompanyProcess() {
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
             </div>
           ) : applications.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-              <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">
+            <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+              <Users className="w-10 h-10 mb-3 opacity-40" />
+              <p className="text-sm font-semibold text-foreground">
                 {totalApplications === 0
                   ? "No applications in the pipeline yet"
                   : "No results match your filters"}

@@ -1058,9 +1058,14 @@ const ManageInterviewsTab = () => {
               </CardHeader>
               <CardContent className="p-6">
                 {filteredInterviews.length === 0 ? (
-                  <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 italic text-center py-12">
-                    {interviews.length > 0 ? "No interviews matched your search." : "No interviews found."}
-                  </p>
+                  <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+                    <p className="text-sm font-semibold text-foreground">
+                      {interviews.length > 0 ? "No interviews matched your search." : "No interviews found."}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {interviews.length > 0 ? "Try adjusting your search query." : "Create an interview to get started."}
+                    </p>
+                  </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
                     {filteredInterviews.map((interview, index) => {
@@ -1270,9 +1275,14 @@ const ManageInterviewsTab = () => {
             </CardHeader>
           <CardContent className="p-6">
             {filteredInterviews.length === 0 ? (
-              <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 italic text-center py-12">
-                {interviews.length > 0 ? "No interviews matched your search." : "No interviews found."}
-              </p>
+              <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+                <p className="text-sm font-semibold text-foreground">
+                  {interviews.length > 0 ? "No interviews matched your search." : "No interviews found."}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {interviews.length > 0 ? "Try adjusting your search query." : "Create an interview to get started."}
+                </p>
+              </div>
             ) : (
               <div className="space-y-4">
                 {filteredInterviews.map((interview, index) => {
