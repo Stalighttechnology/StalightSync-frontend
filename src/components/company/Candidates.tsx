@@ -159,7 +159,7 @@ function StringFilterDropdown({ options, value, onChange, placeholder, alignRigh
           <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
-              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-600 transition-colors ${value === "all" ? "bg-violet-50 text-violet-600 font-semibold" : "text-gray-800 font-medium"}`}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 hover:text-primary transition-colors ${value === "all" ? "bg-primary/10 text-primary font-semibold" : "text-gray-800 font-medium"}`}
             >
               {placeholder}
             </button>
@@ -171,7 +171,7 @@ function StringFilterDropdown({ options, value, onChange, placeholder, alignRigh
                   key={opt}
                   title={opt}
                   onClick={() => { onChange(opt); setOpen(false); setSearch(""); }}
-                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 hover:text-violet-600 transition-colors truncate block ${value === opt ? "bg-violet-50 text-violet-600 font-semibold" : "text-gray-800 font-medium"}`}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 hover:text-primary transition-colors truncate block ${value === opt ? "bg-primary/10 text-primary font-semibold" : "text-gray-800 font-medium"}`}
                 >
                   {opt}
                 </button>
@@ -210,7 +210,7 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
                   {candidate.organization_name && (
                     <>
                       {candidate.roll_number && <span className="text-gray-300">•</span>}
-                      <span className="flex items-center gap-1 text-violet-600">
+                      <span className="flex items-center gap-1 text-primary">
                         <Building2 className="w-3.5 h-3.5" />
                         {candidate.organization_name}
                       </span>
@@ -249,7 +249,7 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
                     <span className="font-semibold text-gray-900 text-sm">{app.title}</span>
                     <span
                       className={`text-xs px-2.5 py-1 rounded-md font-bold border ${app.application_status === 'applied' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          app.application_status === 'shortlisted' ? 'bg-violet-50 text-violet-700 border-violet-200' :
+                          app.application_status === 'shortlisted' ? 'bg-primary/10 text-violet-700 border-violet-200' :
                             app.application_status === 'interview_scheduled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                               app.application_status === 'selected' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                 app.application_status === 'rejected' ? 'bg-red-50 text-red-600 border-red-200' :
@@ -327,7 +327,7 @@ function CandidateRow({ candidate, onView }: { candidate: Candidate; onView: () 
         <Button
           variant="outline"
           size="sm"
-          className="gap-2 border-gray-200 text-gray-600 hover:text-violet-600 hover:bg-violet-50 hover:border-violet-200 font-semibold transition-all"
+          className="gap-2 border-gray-200 text-gray-600 hover:text-primary hover:bg-primary/10 hover:border-primary/30 font-semibold transition-all"
           onClick={onView}
         >
           <Eye className="w-4 h-4" /> View
@@ -423,7 +423,7 @@ export default function CompanyCandidates() {
           </p>
         </div>
         {candidates.length > 0 && (
-          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <span className="bg-primary/10 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
             {candidates.length} Candidate{candidates.length !== 1 ? "s" : ""}
           </span>
         )}
@@ -469,7 +469,7 @@ export default function CompanyCandidates() {
             <Button
               variant="outline"
               title="Clear all filters"
-              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-all shadow-sm"
+              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-primary/10 hover:text-violet-700 hover:border-primary/30 transition-all shadow-sm"
               onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
             >
               <FilterX className="w-4 h-4" />
@@ -486,18 +486,18 @@ export default function CompanyCandidates() {
             className="w-full p-5 flex items-center justify-between hover:bg-gray-50/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <GraduationCap className="w-5 h-5 text-violet-600" />
+              <GraduationCap className="w-5 h-5 text-primary" />
               <div className="text-left">
                 <h3 className="font-semibold text-gray-900 text-sm">
                   Batch Application Summary
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Job: <span className="font-semibold text-violet-600">{selectedJobTitle}</span>
+                  Job: <span className="font-semibold text-primary">{selectedJobTitle}</span>
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="bg-violet-50 text-violet-700 border border-violet-200 text-xs font-semibold px-2.5 py-1 rounded-md">
+              <span className="bg-primary/10 text-violet-700 border border-violet-200 text-xs font-semibold px-2.5 py-1 rounded-md">
                 Click to {summaryOpen ? 'Collapse' : 'Expand Details'}
               </span>
               {summaryOpen ? (

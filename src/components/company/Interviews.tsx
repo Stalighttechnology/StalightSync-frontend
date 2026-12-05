@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Calendar, Clock, MapPin, MessageSquare,
-  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown, ChevronLeft, ChevronRight,
+  Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown,
   Award, X, Info, CheckCircle, XCircle, AlertCircle, CalendarDays, DollarSign
 } from "lucide-react";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import Swal from "sweetalert2";
 import { toast } from "sonner";
 import {
@@ -140,7 +141,7 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
           <div className="max-h-[200px] overflow-y-auto p-1.5 custom-scrollbar">
             <button
               onClick={() => { onChange("all"); setOpen(false); setSearch(""); }}
-              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors ${value === "all" ? "bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-semibold" : "text-gray-700 dark:text-slate-300 font-medium"}`}
+              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 dark:hover:bg-violet-900/50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors ${value === "all" ? "bg-primary/10 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-semibold" : "text-gray-700 dark:text-slate-300 font-medium"}`}
             >
               {placeholder}
             </button>
@@ -152,7 +153,7 @@ function SearchableFilterDropdown({ items, value, onChange, placeholder, searchP
                   key={i}
                   title={item}
                   onClick={() => { onChange(item); setOpen(false); setSearch(""); }}
-                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors truncate block ${value === item ? "bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-semibold" : "text-gray-700 dark:text-slate-300 font-medium"}`}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 dark:hover:bg-violet-900/50 hover:text-violet-700 dark:hover:text-violet-300 transition-colors truncate block ${value === item ? "bg-primary/10 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-semibold" : "text-gray-700 dark:text-slate-300 font-medium"}`}
                 >
                   {item}
                 </button>
@@ -332,7 +333,7 @@ export default function CompanyInterviews() {
           </p>
         </div>
         {applications.length > 0 && (
-          <span className="bg-violet-50 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <span className="bg-primary/10 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
             {applications.length} eligible candidate{applications.length !== 1 ? "s" : ""}
           </span>
         )}
@@ -452,12 +453,12 @@ export default function CompanyInterviews() {
                     <div className="flex flex-wrap items-center sm:justify-end gap-2.5 flex-shrink-0">
                       {app.status === "shortlisted" && (
                         <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-violet-50 text-violet-700 border-violet-200">
+                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-primary/10 text-violet-700 border-violet-200">
                             Shortlisted
                           </span>
                           <Button
                             size="sm"
-                            className="h-9 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 text-white border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
+                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
                             onClick={() => openScheduleModal(app)}
                           >
                             <Calendar className="w-3.5 h-3.5" />
@@ -476,7 +477,7 @@ export default function CompanyInterviews() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-9 text-xs px-3 rounded-lg border-gray-200 text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 flex items-center gap-1.5 font-semibold"
+                                className="h-9 text-xs px-3 rounded-lg border-gray-200 text-primary hover:bg-primary/10 hover:border-primary/30 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 flex items-center gap-1.5 font-semibold"
                               >
                                 Manage <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                               </Button>
@@ -504,7 +505,7 @@ export default function CompanyInterviews() {
                           </span>
                           <Button
                             size="sm"
-                            className="h-9 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 text-white border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
+                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
                             onClick={() => updateStatus(app.id, "offer_released")}
                           >
                             <Send className="w-3.5 h-3.5" />
@@ -521,7 +522,7 @@ export default function CompanyInterviews() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-9 text-xs px-4 rounded-lg border-gray-200 text-violet-600 hover:bg-violet-50 hover:border-violet-200 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 font-semibold"
+                            className="h-9 text-xs px-4 rounded-lg border-gray-200 text-primary hover:bg-primary/10 hover:border-primary/30 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 font-semibold"
                             onClick={() => setSelectedOfferApp(app)}
                           >
                             View Offer
@@ -542,7 +543,7 @@ export default function CompanyInterviews() {
                           </span>
                           <Button
                             size="sm"
-                            className="h-9 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 text-white border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
+                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
                             onClick={() => updateStatus(app.id, "offer_released")}
                           >
                             <Send className="w-3.5 h-3.5" />
@@ -577,47 +578,15 @@ export default function CompanyInterviews() {
 
             {/* Pagination Controls */}
             {filteredApps.length > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-gray-100 bg-gray-50/50 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-sm text-gray-500 dark:text-slate-400 font-medium">
-                  Showing <span className="font-bold text-gray-900 dark:text-white">{Math.min((page - 1) * pageSize + 1, filteredApps.length)}</span> to <span className="font-bold text-gray-900 dark:text-white">{Math.min(page * pageSize, filteredApps.length)}</span> of <span className="font-bold text-gray-900 dark:text-white">{filteredApps.length}</span> candidates
-                </p>
-                {totalPages > 1 && (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="h-8 px-2.5 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold text-gray-700 dark:text-slate-300"
-                    >
-                      <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                    </Button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                      <Button
-                        key={p}
-                        variant={p === page ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setPage(p)}
-                        className={`h-8 w-8 p-0 rounded-lg text-xs font-bold ${p === page
-                          ? "bg-violet-600 text-white hover:bg-violet-700 border-transparent"
-                          : "border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
-                          }`}
-                      >
-                        {p}
-                      </Button>
-                    ))}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
-                      className="h-8 px-2.5 rounded-lg border-gray-200 hover:bg-gray-100 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold text-gray-700 dark:text-slate-300"
-                    >
-                      Next <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </div>
-                )}
-              </div>
+              <AdminPagination
+                pagination={{
+                  page,
+                  pageSize,
+                  totalPages,
+                  totalItems: filteredApps.length,
+                }}
+                onPageChange={(p) => setPage(p)}
+              />
             )}
           </CardContent>
         </Card>
@@ -766,7 +735,7 @@ export default function CompanyInterviews() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Job Title</h4>
-                  <span className="inline-block mt-1 text-xs font-semibold px-2 py-0.5 bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300 rounded-md">
+                  <span className="inline-block mt-1 text-xs font-semibold px-2 py-0.5 bg-primary/10 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300 rounded-md">
                     {selectedOfferApp.job_title || "N/A"}
                   </span>
                 </div>
@@ -837,9 +806,9 @@ export default function CompanyInterviews() {
 
               {/* Offer Letter Document */}
               {selectedOfferApp.offer_letter_url && (
-                <div className="bg-violet-50/50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 p-4 rounded-xl flex items-center justify-between">
+                <div className="bg-primary/10/50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 p-4 rounded-xl flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-violet-100 dark:bg-violet-900/50 rounded-lg flex items-center justify-center text-violet-600 dark:text-violet-400">
+                    <div className="w-10 h-10 bg-violet-100 dark:bg-violet-900/50 rounded-lg flex items-center justify-center text-primary">
                       <Award className="w-5 h-5" />
                     </div>
                     <div>
@@ -851,7 +820,7 @@ export default function CompanyInterviews() {
                     href={selectedOfferApp.offer_letter_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="h-9 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-all"
+                    className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-all"
                   >
                     View & Download PDF
                   </a>
@@ -971,7 +940,7 @@ export default function CompanyInterviews() {
                     <Button
                       onClick={() => handleExtendExpiry(selectedOfferApp.id)}
                       disabled={extendingExpiry}
-                      className="h-10 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs transition-all"
+                      className="h-10 px-5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-all"
                     >
                       {extendingExpiry ? "Saving..." : "Extend Expiry"}
                     </Button>
