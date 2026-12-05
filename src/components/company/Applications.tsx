@@ -188,7 +188,7 @@ export default function CompanyApplicationsPage() {
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Applicants</h2>
+            <h2 className="text-2xl font-bold text-foreground tracking-tight">Applicants</h2>
             <p className="text-gray-500 text-sm mt-0.5">Students who applied to your company</p>
           </div>
           {applications.length > 0 && (
@@ -223,7 +223,7 @@ export default function CompanyApplicationsPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 font-medium">{label}</p>
-                  <p className="text-2xl font-bold text-gray-900">{counts[key]}</p>
+                  <p className="text-2xl font-bold text-foreground tracking-tight">{counts[key]}</p>
                 </div>
               </div>
             </div>

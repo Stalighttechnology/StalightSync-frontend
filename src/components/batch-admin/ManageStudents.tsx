@@ -486,7 +486,7 @@ const ManageStudentsTab = () => {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Students</h2>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Manage Students</h2>
           <p className="text-gray-600 dark:text-gray-300">View and manage students in your batch</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">

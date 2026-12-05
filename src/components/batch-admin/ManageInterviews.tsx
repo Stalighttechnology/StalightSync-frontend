@@ -1000,7 +1000,7 @@ const ManageInterviewsTab = () => {
       {/* â”€â”€ Page Header â”€â”€ */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">Manage Interviews</h2>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Manage Interviews</h2>
           <p className="text-slate-400 text-sm mt-0.5 font-medium">
             Create, review and manage interview assessments
           </p>
@@ -1027,7 +1027,7 @@ const ManageInterviewsTab = () => {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-primary" />
-                      <span className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+                      <span className="text-lg font-bold text-foreground tracking-tight">
                         Interviews List
                       </span>
                     </CardTitle>
@@ -1220,7 +1220,7 @@ const ManageInterviewsTab = () => {
           <TabsContent value="requests">
             <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
               <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-                <CardTitle className="text-base font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <CardTitle className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
                   <Activity className="h-5 w-5 text-primary" />
                   Interview Requests
                 </CardTitle>
@@ -1239,7 +1239,7 @@ const ManageInterviewsTab = () => {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5 text-primary" />
-                    <span className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+                    <span className="text-lg font-bold text-foreground tracking-tight">
                       Interviews List
                     </span>
                   </CardTitle>

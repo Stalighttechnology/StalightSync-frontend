@@ -430,16 +430,9 @@ const AssignInterviewTab = () => {
     <div className="space-y-6">
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm relative">
         <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
-              <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-foreground tracking-tight">Assign Interview</h1>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
-            </div>
+          <div>
+            <h1 className="text-lg font-bold text-foreground tracking-tight">Assign Interview</h1>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
           </div>
         </CardHeader>
         <CardContent className="space-y-8 p-6 min-h-[400px]">
