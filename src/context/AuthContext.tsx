@@ -7,7 +7,7 @@ import {
   useState,
   useRef,
 } from 'react'
-import { clearStoredAuth, refreshAccessToken } from '@/lib/api'
+import { clearStoredAuth, isTokenExpired, refreshAccessToken } from '@/lib/api'
 
 export type AuthRole = 'student' | 'admin' | 'batch_admin' | 'company'
 
@@ -144,6 +144,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await refreshAccessToken()
       } catch (e) {
         console.warn('Silent auth on load failed', e)
+        const stored = readStoredAuth()
+        if (stored.token && isTokenExpired(stored.token)) {
+          await clearStoredAuth()
+        }
       } finally {
         refreshAuth()
       }

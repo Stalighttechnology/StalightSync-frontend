@@ -108,7 +108,7 @@ const Login = () => {
     )
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated && role) {
     return <Navigate to={getDefaultRedirectPath(role)} replace />
   }
 

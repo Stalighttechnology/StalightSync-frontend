@@ -27,12 +27,16 @@ const ProtectedRoute = ({ allowedRole, children }: ProtectedRouteProps) => {
     )
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !role) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
   if (role !== allowedRole) {
-    return <Navigate to={getDefaultRedirectPath(role)} replace />
+    const fallbackPath = getDefaultRedirectPath(role)
+    if (fallbackPath === location.pathname) {
+      return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    }
+    return <Navigate to={fallbackPath} replace />
   }
 
   const isExternalCandidate = (user as any)?.batch_name === 'External Candidates' || (user as any)?.batch?.name === 'External Candidates' || (user as any)?.batchId === 'External Candidates';

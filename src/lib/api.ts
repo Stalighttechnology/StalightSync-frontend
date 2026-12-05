@@ -24,6 +24,18 @@ export async function refreshAccessToken() {
       if (newAccess && typeof window !== 'undefined') {
         localStorage.setItem('access_token', String(newAccess));
         localStorage.setItem('token', String(newAccess));
+        if (!localStorage.getItem('role')) {
+          try {
+            const payloadPart = String(newAccess).split('.')[1];
+            if (payloadPart) {
+              const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+              const parsed = JSON.parse(atob(base64));
+              if (parsed?.role) {
+                localStorage.setItem('role', String(parsed.role));
+              }
+            }
+          } catch {}
+        }
       }
       return data;
     })
@@ -330,6 +342,7 @@ export function clearStoredAuth(): Promise<void> {
     localStorage.removeItem('user_id');
     localStorage.removeItem('user_data');
     localStorage.removeItem('requires_password_change');
+    window.dispatchEvent(new Event('user_data_updated'));
   }
 
   document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
