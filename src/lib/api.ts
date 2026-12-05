@@ -257,19 +257,44 @@ export async function getCurrentUser() {
           ?.split('=')[1]
       : null);
 
-  if (!rawUser) {
+  if (rawUser) {
+    try {
+      const parsedUser = parseStoredUserValue(rawUser);
+      if (parsedUser?.id) {
+        return parsedUser;
+      }
+    } catch (error) {
+      console.error('Error parsing user data:', error);
+    }
+  }
+
+  const hasToken =
+    (typeof window !== 'undefined' &&
+      Boolean(localStorage.getItem('token') || localStorage.getItem('access_token'))) ||
+    (typeof document !== 'undefined' &&
+      document.cookie.split('; ').some((row) => row.startsWith('access_token=')));
+
+  if (!hasToken) {
     return null;
   }
 
   try {
-    const parsedUser = parseStoredUserValue(rawUser);
-    if (parsedUser) {
-      return parsedUser;
+    const res = await authenticatedFetch('/auth/me/');
+    if (!res.ok) {
+      return null;
     }
-
-    throw new Error('Unable to parse stored user payload');
+    const userData = await res.json();
+    if (userData?.id && typeof window !== 'undefined') {
+      localStorage.setItem('user_data', JSON.stringify(userData));
+      localStorage.setItem('user_id', String(userData.id));
+      if (userData.role) {
+        localStorage.setItem('role', String(userData.role));
+      }
+      window.dispatchEvent(new Event('user_data_updated'));
+    }
+    return userData?.id ? userData : null;
   } catch (error) {
-    console.error('Error parsing user data:', error);
+    console.error('Error fetching current user:', error);
     return null;
   }
 }
