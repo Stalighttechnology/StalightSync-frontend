@@ -249,7 +249,7 @@ const CompanyAssignInterview = () => {
 
         {/* Header Section */}
         <div className="flex-shrink-0 flex flex-col gap-1 pb-2">
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Interview Assignments</h1>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Interview Assignments</h1>
           <p className="text-sm text-slate-500">
             Bridge your candidate pools with active interview cycles effortlessly.
           </p>

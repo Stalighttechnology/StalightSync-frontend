@@ -417,7 +417,7 @@ export default function CompanyCandidates() {
       {/* Header */}
       <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Assigned Candidates</h2>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Assigned Candidates</h2>
           <p className="text-gray-500 text-sm mt-1">
             Manage candidates across your company job postings
           </p>

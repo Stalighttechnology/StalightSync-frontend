@@ -329,8 +329,8 @@ const CompanyAssessmentResults = () => {
 
       {/* Header */}
       <div className="flex flex-col gap-1 mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Assessment Results</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400">Review candidate interview performance and shortlist top performers</p>
+        <h1 className="text-2xl font-bold text-foreground tracking-tight">Assessment Results</h1>
+        <p className="text-sm text-muted-foreground">Review candidate interview performance and shortlist top performers</p>
       </div>
 
       {/* Stats row */}
