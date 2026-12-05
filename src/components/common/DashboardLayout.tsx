@@ -26,6 +26,15 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    document.documentElement.classList.add('dashboard-active');
+    document.body.classList.add('dashboard-active');
+    return () => {
+      document.documentElement.classList.remove('dashboard-active');
+      document.body.classList.remove('dashboard-active');
+    };
+  }, []);
+
+  useEffect(() => {
     const load = () => {
       const raw = localStorage.getItem('user_data');
       if (raw) { try { setUser(JSON.parse(raw)); } catch (e) {} }
@@ -92,19 +101,19 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen w-full flex overflow-x-hidden transition-colors duration-300">
+    <div className="bg-muted/30 dark:bg-background text-foreground h-screen h-[100dvh] w-full flex overflow-hidden transition-colors duration-200">
 
       {/* ── Mobile Sidebar Backdrop Overlay ── */}
       {isMobileSidebarOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 backdrop-blur-xs lg:hidden transition-opacity duration-300"
+        <div
+          className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 backdrop-blur-xs lg:hidden transition-opacity duration-200"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
       {/* ── Sidebar ── */}
       <aside
-        className={`fixed left-0 top-0 h-screen z-50 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-transform duration-300 ease-in-out
+        className={`fixed left-0 top-0 h-full z-50 bg-sidebar border-r border-sidebar-border transition-transform duration-200 ease-in-out
           ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         style={{ width: sidebarWidth }}
       >
@@ -112,11 +121,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </aside>
 
       {/* ── Main ── */}
-      <div className="flex flex-col flex-1 min-h-screen min-w-0 lg:ml-64 transition-all duration-300">
+      <div className="flex flex-col flex-1 min-h-0 min-w-0 h-full overflow-hidden lg:ml-64 transition-all duration-200">
 
         {/* ── Header ── */}
         <header
-          className="fixed top-0 right-0 left-0 lg:left-64 z-40 flex items-center px-4 lg:px-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-all duration-300"
+          className="shrink-0 z-30 flex items-center px-4 lg:px-8 bg-card/95 backdrop-blur-sm border-b border-border shadow-xs transition-all duration-200"
           style={{ height: 64 }}
         >
           <div className="w-full flex items-center justify-between">
@@ -126,23 +135,23 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl w-12 h-12"
+                className="lg:hidden text-muted-foreground hover:bg-accent rounded-xl w-10 h-10"
                 onClick={() => setIsMobileSidebarOpen(true)}
               >
-                <Menu className="w-8 h-8" />
+                <Menu className="w-6 h-6" />
               </Button>
               <Navbar />
             </div>
 
             {/* RIGHT — actions */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3.5">
 
               {/* Date / Time */}
-              <div className="hidden lg:flex flex-col items-end select-none">
-                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 leading-none">
+              <div className="hidden md:flex flex-col items-end select-none">
+                <span className="text-[13px] font-semibold text-foreground leading-none">
                   {formatDate(currentTime)}
                 </span>
-                <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 leading-none mt-0.5">
+                <span className="text-[11px] font-medium text-muted-foreground leading-none mt-0.5">
                   {formatTime(currentTime)}
                 </span>
               </div>
@@ -154,23 +163,23 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {(roleTitle === 'Admin Portal' || roleTitle === 'Batch Admin') && (
                 <Link
                   to={roleTitle === 'Batch Admin' ? '/batch-admin/announcements' : '/admin/announcements'}
-                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  className="relative flex items-center justify-center w-9 h-9 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
                   title="Announcements"
                 >
-                  <Bell className="w-5 h-5" />
+                  <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white dark:border-slate-900 translate-x-1/4 -translate-y-1/4">
+                    <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-destructive rounded-full border-2 border-card translate-x-1/4 -translate-y-1/4">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
                 </Link>
               )}
 
-              {/* Profile icon button — dark purple circle, photo or human icon */}
+              {/* Profile icon button */}
               <Link
                 to={profileLink}
                 title="View Profile"
-                className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-[#6b21a8] hover:bg-[#7e22ce] transition-colors shadow-md border-2 border-white dark:border-slate-700"
+                className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm border-2 border-card"
               >
                 {avatarUrl ? (
                   <img
@@ -185,7 +194,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   />
                 ) : null}
                 <User
-                  className="w-5 h-5 text-white"
+                  className="w-4 h-4 text-primary-foreground"
                   style={{ display: avatarUrl ? 'none' : 'block' }}
                 />
               </Link>
@@ -194,8 +203,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {/* ── Content ── */}
-        <main className="flex-1 pt-16">
-          <div className="px-6 lg:px-8 pt-4 pb-6">
+        <main className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
+          <div className="px-4 sm:px-6 lg:px-8 py-5 max-w-[1600px] mx-auto">
             <Suspense fallback={<Loader />}>
               <Outlet />
             </Suspense>
