@@ -393,15 +393,15 @@ export default function CompanyInterviews() {
           <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : applications.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
-          <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-semibold text-gray-500">No eligible candidates yet</p>
-          <p className="text-sm mt-1 text-gray-400">Shortlist or select candidates from the Applicants page first</p>
+        <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+          <Users className="w-10 h-10 mb-3 opacity-40" />
+          <p className="text-sm font-semibold text-foreground">No eligible candidates yet</p>
+          <p className="text-xs mt-1">Shortlist or select candidates from the Applicants page first</p>
         </div>
       ) : filteredApps.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm text-center py-16 text-gray-400">
-          <Search className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-semibold text-gray-500">No candidates matched your search</p>
+        <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+          <Search className="w-10 h-10 mb-3 opacity-40" />
+          <p className="text-sm font-semibold text-foreground">No candidates matched your search</p>
         </div>
       ) : (
         <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-800 dark:border-slate-700">

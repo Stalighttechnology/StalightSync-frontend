@@ -622,9 +622,11 @@ export default function CompanyCandidates() {
               <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-16 text-gray-400">
-              <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <p className="font-semibold text-gray-500">No candidates found</p>
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+                <Users className="w-10 h-10 mb-3 opacity-40" />
+                <p className="text-sm font-semibold text-foreground">No candidates found</p>
+              </div>
             </div>
           ) : (
             <>
