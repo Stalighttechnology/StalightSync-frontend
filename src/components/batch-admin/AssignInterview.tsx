@@ -431,8 +431,8 @@ const AssignInterviewTab = () => {
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm relative">
         <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80 rounded-t-2xl">
           <div>
-            <h1 className="text-lg font-bold text-foreground tracking-tight">Assign Interview</h1>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Assign interviews to students</p>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">Assign Interview</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Assign interviews to students</p>
           </div>
         </CardHeader>
         <CardContent className="space-y-8 p-6 min-h-[400px]">

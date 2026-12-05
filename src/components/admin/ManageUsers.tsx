@@ -397,10 +397,10 @@ const ManageUsersTab = () => {
         <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
-              <h1 className="text-lg font-bold text-foreground tracking-tight">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
                 Manage Users
               </h1>
-              <p className="text-xs text-muted-foreground font-medium">
+              <p className="text-sm text-muted-foreground mt-0.5">
                 {totalUsers ?? users.length} users total
               </p>
             </div>
