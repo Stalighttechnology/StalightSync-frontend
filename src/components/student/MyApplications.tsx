@@ -286,7 +286,7 @@ export default function StudentMyApplications() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] dark:text-white">My Applications</h2>
+            <h2 className="text-2xl font-bold text-foreground tracking-tight">My Applications</h2>
             <p className="text-sm font-medium text-[#6B7280] dark:text-gray-400">
               Track and manage the status of your job applications.
             </p>

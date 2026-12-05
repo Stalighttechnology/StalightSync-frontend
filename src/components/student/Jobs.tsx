@@ -209,7 +209,7 @@ export default function StudentJobs() {
         {/* Header */}
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-[22px] font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">Job Opportunities</h1>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">Job Opportunities</h1>
             <p className="text-[13px] text-slate-400 dark:text-slate-500 mt-1.5 font-medium">Browse and apply to openings matched to your profile</p>
           </div>
           <span className="text-[12px] font-medium text-slate-400">{filtered.length} of {jobs.length} listings</span>
