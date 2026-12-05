@@ -6,6 +6,9 @@ import { apiFetch } from "@/lib/api";
 import { FormPageSkeleton } from "@/components/common/PageSkeletons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import {
   Building2, MapPin, User, Edit2, X, Eye, EyeOff, KeyRound,
@@ -508,75 +511,80 @@ export default function CompanyProfile() {
     <div className="w-full space-y-6 pb-10">
       
       {/* ── Page Header Section ── */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
-        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Company Profile</h1>
-          <p className="text-purple-100/90 text-sm font-medium">View and update your organization information and identity.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Company Profile</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            View and update your organization information and identity.
+          </p>
         </div>
 
         {/* Actions */}
-        <div className="relative z-10 flex items-center gap-2">
+        <div className="flex items-center gap-2.5 shrink-0">
           {isEditing ? (
             <>
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleCancel}
                 disabled={saving}
-                className="px-6 py-2.5 rounded-xl font-bold bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50 cursor-pointer"
+                className="rounded-xl font-semibold"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                size="sm"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold bg-white hover:bg-purple-50 text-[#7c3aed] shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 disabled:opacity-60 cursor-pointer"
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
               >
                 {saving ? (
-                  <div className="w-4 h-4 border-2 border-[#7c3aed]/30 border-t-[#7c3aed] rounded-full animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <Check className="w-4 h-4" />
                 )}
                 Save Changes
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
+              type="button"
+              size="sm"
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer"
+              className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
             >
               <Edit2 className="w-4 h-4" />
               Edit Profile
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8 items-start relative">
-        {/* ── Left Column: Profile Illustration & Quick Info ── */}
-        <div className="xl:col-span-1 space-y-6 xl:sticky xl:top-6">
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg flex flex-col text-center">
-            {/* Profile Photo */}
-            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
-            
-            <div className="px-6 pb-6 relative">
-              <div className="relative -mt-16 mb-4 inline-block group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start relative">
+        {/* ── Left Column: Company Summary ── */}
+        <div className="xl:col-span-3 xl:sticky xl:top-6">
+          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+            <CardContent className="p-6 flex flex-col items-center text-center">
+              <div className="relative mb-4 group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                <div className="w-24 h-24 rounded-full ring-2 ring-border overflow-hidden bg-primary/10 flex items-center justify-center relative transition-all duration-200 group-hover:ring-primary">
                   {formData.logo_url ? (
                     <img
                       src={formData.logo_url}
                       alt={formData.company_name}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-4xl font-black text-primary">{initials}</span>
+                    <span className="text-2xl font-bold text-primary">{initials}</span>
                   )}
-                </div>
-                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
-                  {uploadingLogo ? (
-                    <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Camera className="w-6 h-6 text-white" />
-                  )}
+                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    {uploadingLogo ? (
+                      <Loader2 className="w-5 h-5 text-white animate-spin" />
+                    ) : (
+                      <Camera className="w-5 h-5 text-white" />
+                    )}
+                  </div>
                 </div>
               </div>
               <input
@@ -587,25 +595,29 @@ export default function CompanyProfile() {
                 className="hidden"
               />
 
-              <h2 className="text-lg font-black text-slate-900 dark:text-white truncate">
+              <h2 className="text-lg font-bold text-foreground tracking-tight truncate max-w-full">
                 {formData.company_name || 'Company Name'}
               </h2>
-              <p className="text-sm font-semibold text-primary mt-1 truncate">
+              <p className="text-sm text-muted-foreground mt-0.5 truncate max-w-full">
                 {formData.industry || 'Industry Not Set'}
               </p>
-              
-              <div className="mt-5 flex items-center justify-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 py-2 px-2 rounded-xl">
-                <div className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shadow-sm shrink-0 ${data?.is_verified ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">
-                  {data?.is_verified ? 'Verified Account' : 'Unverified'}
-                </span>
-              </div>
-            </div>
-          </div>
+
+              <Badge
+                variant="outline"
+                className={`mt-3 text-xs font-medium ${
+                  data?.is_verified
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
+                    : 'bg-muted text-muted-foreground border-border'
+                }`}
+              >
+                {data?.is_verified ? 'Verified Account' : 'Unverified'}
+              </Badge>
+            </CardContent>
+          </Card>
         </div>
 
         {/* ── Right Column: Profile Form ── */}
-        <div className="xl:col-span-2 space-y-6">
+        <div className="xl:col-span-9 space-y-6">
           {/* Profile Tabs */}
           <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-700 overflow-x-auto no-scrollbar">
             {tabItems.map(tab => (

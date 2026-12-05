@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { FormPageSkeleton } from '@/components/common/PageSkeletons'
 import { toast } from 'sonner'
@@ -579,79 +581,87 @@ const AdminProfileTab = () => {
     <div className="w-full space-y-6 pb-10">
 
       {/* ── Page Header Section ── */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
-        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Profile Information</h1>
-          <p className="text-purple-100/90 text-sm font-medium">View and update your personal and organizational profile settings.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Profile Information</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            View and update your personal and organizational profile settings.
+          </p>
         </div>
 
         {/* Actions */}
-        <div className="relative z-10 flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           {isEditing ? (
             <>
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleCancelProfile}
-                className="h-10 px-5 rounded-xl font-bold bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer text-xs sm:text-sm whitespace-nowrap flex items-center justify-center"
+                className="rounded-xl font-semibold"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                size="sm"
                 onClick={handleSaveProfile}
-                className="h-10 flex items-center justify-center gap-1.5 px-5 rounded-xl font-bold bg-white hover:bg-purple-50 text-[#7c3aed] shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer text-xs sm:text-sm whitespace-nowrap"
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
               >
                 <Check className="w-4 h-4" />
                 Save Changes
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <button
+              <Button
+                type="button"
+                size="sm"
                 onClick={() => setIsEditing(true)}
-                className="h-10 flex items-center justify-center gap-1.5 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer text-xs sm:text-sm whitespace-nowrap"
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit Profile
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setIsPasswordModalOpen(true)}
-                className="h-10 flex items-center justify-center gap-1.5 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer text-xs sm:text-sm whitespace-nowrap"
+                className="gap-1.5 rounded-xl font-semibold"
               >
                 <KeyRound className="w-4 h-4" />
                 Password
-              </button>
+              </Button>
             </>
           )}
         </div>
       </div>
 
       {/* ── Main 2-Column Grid Layout ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
-        {/* ── Left Column: Profile Illustration & Quick Info (col-span-3) ── */}
-        <div className="xl:col-span-3 flex flex-col md:flex-row xl:flex-col gap-6 w-full md:items-stretch">
-          <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg flex flex-col text-center w-full md:w-1/2 xl:w-full">
-            {/* Top Accent Band */}
-            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
-            
-            <div className="px-6 pb-6 relative flex-1 flex flex-col justify-center">
-              {/* Photo Ring */}
-              <div className="relative -mt-16 mb-4 inline-block group">
-                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
+        {/* ── Left Column: Profile Summary (col-span-3) ── */}
+        <div className="xl:col-span-3 space-y-4 w-full">
+          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+            <CardContent className="p-6 flex flex-col items-center text-center">
+              {/* Photo */}
+              <div className="relative mb-4 group">
+                <div
+                  className="w-24 h-24 rounded-full ring-2 ring-border overflow-hidden bg-primary/10 flex items-center justify-center relative transition-all duration-200 group-hover:ring-primary cursor-pointer"
+                  onClick={handlePhotoUpload}
+                >
                   {profileDetails.photoUrl ? (
                     <img
                       src={profileDetails.photoUrl}
                       alt={profileDetails.fullName}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-4xl font-black text-primary">{initials}</span>
+                    <span className="text-2xl font-bold text-primary">{initials}</span>
                   )}
-                  <div 
-                    className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer z-10"
-                    onClick={handlePhotoUpload}
-                  >
-                    <Camera className="w-6 h-6 text-white drop-shadow-md" />
+                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Camera className="w-5 h-5 text-white" />
                   </div>
                 </div>
               </div>
@@ -663,54 +673,48 @@ const AdminProfileTab = () => {
                 className="hidden"
               />
 
-              <h2 className="text-lg font-black text-slate-900 dark:text-white truncate">
+              <h2 className="text-lg font-bold text-foreground tracking-tight truncate max-w-full">
                 {profileDetails.fullName || 'Administrator'}
               </h2>
-              <p className="text-sm font-semibold text-primary mt-1 truncate">
+              <Badge variant="secondary" className="mt-1.5 text-xs font-medium">
                 {profileDetails.role}
-              </p>
-            </div>
-          </Card>
+              </Badge>
 
-          {/* Quick Info Box */}
-          <div className="space-y-3 w-full md:w-1/2 xl:w-full flex flex-col">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
-              Quick Info
-            </p>
-            <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-800 shadow-sm p-6 space-y-5 flex-1 flex flex-col justify-center">
-              <div>
-                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
-                  Email
-                </label>
-                <div className="bg-primary/5 text-primary dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs break-all border border-primary/10">
-                  {profileDetails.officialEmail}
+              <div className="w-full mt-5 pt-5 border-t border-border space-y-3 text-left">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Email
+                  </p>
+                  <p className="text-sm font-medium text-foreground break-all mt-0.5">
+                    {profileDetails.officialEmail}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Mobile
+                  </p>
+                  <p className="text-sm font-medium text-foreground mt-0.5">
+                    {profileDetails.mobileNumber || 'Not set'}
+                  </p>
                 </div>
               </div>
-              <div>
-                <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
-                  Mobile
-                </label>
-                <div className="bg-primary/5 text-primary dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs border border-primary/10">
-                  {profileDetails.mobileNumber}
-                </div>
-              </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* ── Right Column: Sub-Tabs & Details Panel (col-span-9) ── */}
         <div className="xl:col-span-9 flex flex-col space-y-6 w-full">
 
           {/* Sub Tab Switcher */}
-          <div className="border-b border-slate-200 dark:border-slate-700 pb-1 scrollbar-none overflow-x-auto">
-            <div className="flex items-center gap-1 py-1">
+          <div className="border-b border-border overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 pb-2">
               {tabItems.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveSubTab(tab)}
-                  className={`flex-shrink-0 px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ${activeSubTab === tab
-                      ? 'bg-primary text-white rounded-xl shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-primary'
+                  className={`flex-shrink-0 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${activeSubTab === tab
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                     }`}
                 >
                   {tab}
@@ -720,13 +724,13 @@ const AdminProfileTab = () => {
           </div>
 
           {/* Active Tab Panel */}
-          <div className="w-full">
+          <div className="w-full space-y-6">
 
             {/* Details Tab */}
             {activeSubTab === 'Details' && (
               <div className="space-y-6">
                 {/* Personal Details */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                   <SectionHeading icon={User} title="Personal Details" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
@@ -756,33 +760,31 @@ const AdminProfileTab = () => {
                       isEditing={isEditing}
                       type="date"
                     />
-                    <div className="sm:col-span-2">
-                      <ProfileField
-                        icon={GraduationCap}
-                        label="Qualification"
-                        id="qualification"
-                        value={profileDetails.qualification}
-                        onChange={(v) => handleChange('qualification', v)}
-                        isEditing={isEditing}
-                      />
-                    </div>
+                    <ProfileField
+                      icon={GraduationCap}
+                      label="Qualification"
+                      id="qualification"
+                      value={profileDetails.qualification}
+                      onChange={(v) => handleChange('qualification', v)}
+                      isEditing={isEditing}
+                    />
                   </div>
                 </div>
 
-                {/* Contact Information */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
-                  <SectionHeading icon={Phone} title="Contact Information" />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
-                    <ProfileField
-                      icon={Mail}
-                      label="Official Email"
-                      id="officialEmail"
-                      value={profileDetails.officialEmail}
-                      isEditing={isEditing}
-                      readOnly={true}
-                    />
-
-                    <div className="sm:col-span-2">
+                {/* Contact & Organization Information side-by-side */}
+                <div className={`grid grid-cols-1 ${userData?.org && userData?.role === 'admin' ? 'lg:grid-cols-2' : ''} gap-6`}>
+                  {/* Contact Information */}
+                  <div className="rounded-xl border border-border bg-card shadow-sm p-5">
+                    <SectionHeading icon={Phone} title="Contact Information" />
+                    <div className={`grid grid-cols-1 ${!(userData?.org && userData?.role === 'admin') ? 'sm:grid-cols-2' : ''} gap-x-6 gap-y-1`}>
+                      <ProfileField
+                        icon={Mail}
+                        label="Official Email"
+                        id="officialEmail"
+                        value={profileDetails.officialEmail}
+                        isEditing={isEditing}
+                        readOnly={true}
+                      />
                       <ProfileField
                         icon={Phone}
                         label="Mobile Number"
@@ -794,26 +796,25 @@ const AdminProfileTab = () => {
                       />
                     </div>
                   </div>
-                </div>
 
-                {/* Organization Information */}
-                {userData?.org && userData?.role === 'admin' && (
-                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
-                    <SectionHeading icon={ShieldCheck} title="Organization Information" />
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
-                      <InfoRow
-                        icon={GraduationCap}
-                        label="Organization Name"
-                        value={userData.org.name}
-                      />
-                      <InfoRow
-                        icon={Shield}
-                        label="Plan Type"
-                        value={userData.org.plan_type ? userData.org.plan_type.toUpperCase() : 'BASIC'}
-                      />
-                      <div className="sm:col-span-2">
+                  {/* Organization Information */}
+                  {userData?.org && userData?.role === 'admin' && (
+                    <div className="rounded-xl border border-border bg-card shadow-sm p-5">
+                      <SectionHeading icon={ShieldCheck} title="Organization Information" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                         <InfoRow
-                          icon={KeyRound}
+                          icon={GraduationCap}
+                          label="Organization Name"
+                          value={userData.org.name}
+                        />
+                        <InfoRow
+                          icon={Shield}
+                          label="Plan Type"
+                          value={userData.org.plan_type ? userData.org.plan_type.toUpperCase() : 'BASIC'}
+                        />
+                        <div className="sm:col-span-2">
+                          <InfoRow
+                            icon={KeyRound}
                           label="Organization Key"
                           value={userData.org.org_key || 'Not Available'}
                           accent
@@ -821,7 +822,8 @@ const AdminProfileTab = () => {
                       </div>
                     </div>
                   </div>
-                )}
+                  )}
+                </div>
               </div>
             )}
 
@@ -939,7 +941,7 @@ const AdminProfileTab = () => {
 
             {/* Other Tab */}
             {activeSubTab === 'Other' && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+              <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                 <SectionHeading icon={Globe} title="Social & Professional Links" />
                 <div className="space-y-1">
                   <ProfileField
@@ -1007,11 +1009,11 @@ const AdminProfileTab = () => {
 
             {/* Other Tab */}
             {userData?.role === 'admin' && activeSubTab === 'Other' && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+              <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                 <SectionHeading icon={Globe} title="Organization Configuration" />
                 <div className="space-y-4">
-                  <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700/60">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border">
+                    <p className="text-sm font-medium text-muted-foreground">
                       Additional settings will be added here.
                     </p>
                   </div>
