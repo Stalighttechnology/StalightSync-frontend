@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
+import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQuery } from "@tanstack/react-query";
@@ -536,10 +537,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
 
                   <div className="space-y-6 pt-4">
                     {isLoadingDetails ? (
-                      <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-                        <div className="w-8 h-8 border-4 border-slate-200 border-t-purple-600 rounded-full animate-spin mb-4" />
-                        <p className="text-sm">Loading Interview Report...</p>
-                      </div>
+                      <TableRowsSkeleton rows={4} />
                     ) : fetchError ? (
                       <div className="flex flex-col items-center justify-center py-20 text-slate-500 text-center">
                         <AlertTriangle className="w-8 h-8 text-rose-500 mb-4" />

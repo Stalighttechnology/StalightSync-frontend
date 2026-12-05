@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
+import { FormPageSkeleton } from '@/components/common/PageSkeletons'
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser } from '@/lib/api'
 // import { getDeviceDetails } from '@/lib/utils'
@@ -563,12 +564,7 @@ const AdminProfileTab = () => {
   // handleValidateGeminiKey logic moved to GeminiSettingsCard
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading profile…</p>
-      </div>
-    )
+    return <FormPageSkeleton />
   }
 
   const initials = getInitials(profileDetails.fullName)

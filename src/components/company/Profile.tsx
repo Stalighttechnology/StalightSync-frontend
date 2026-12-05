@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { apiFetch } from "@/lib/api";
+import { FormPageSkeleton } from "@/components/common/PageSkeletons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -492,12 +493,7 @@ export default function CompanyProfile() {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading profile…</p>
-      </div>
-    );
+    return <FormPageSkeleton />;
   }
 
   const initials = getInitials(data?.company_name || 'Company')

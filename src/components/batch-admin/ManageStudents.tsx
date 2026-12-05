@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Search, UserPlus, Loader2, Eye, Trash2, Briefcase, GraduationCap, Award, User } from 'lucide-react'
 import { AdminPagination } from '@/components/common/AdminPagination'
+import { TablePageSkeleton, TableRowsSkeleton } from '@/components/common/PageSkeletons'
 import { apiFetch } from '@/lib/api'
 import {
   Dialog,
@@ -474,11 +475,7 @@ const ManageStudentsTab = () => {
   /* ── Render ──────────────────────────────────────────────────────── */
 
   if (loading && page === 1 && !searchTerm) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
-      </div>
-    )
+    return <TablePageSkeleton rows={6} />
   }
 
   return (
@@ -688,9 +685,7 @@ const ManageStudentsTab = () => {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center items-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-            </div>
+            <TableRowsSkeleton rows={6} />
           ) : students.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
               <div className="p-4 rounded-full mb-3 bg-primary/10">

@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, RadarChart, PolarGrid, PolarAngleAxis, Radar, AreaChart, CartesianGrid, XAxis, YAxis, Area } from "recharts";
 import { apiFetch, getCurrentUser, fetchCurrentUserProblemSubmissions } from "@/lib/api";
 import { generateText } from "ai";
@@ -303,7 +304,7 @@ function SkillsPerformanceChart({
                 <Area type="monotone" dataKey="speech" name="Mock Interviews" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
               </AreaChart>
             ) : (
-              <div className="text-sm text-gray-500">Loading...</div>
+              <Skeleton className="h-full w-full rounded-xl" />
             )}
           </ResponsiveContainer>
         </div>

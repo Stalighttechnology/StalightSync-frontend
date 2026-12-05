@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { FormPageSkeleton } from '@/components/common/PageSkeletons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -233,14 +234,7 @@ const CompanyAssignInterview = () => {
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50/50">
-        <div className="p-4 rounded-full bg-white shadow-sm ring-1 ring-slate-900/5 mb-4">
-          <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
-        </div>
-        <p className="text-slate-500 font-medium animate-pulse">Loading workspace...</p>
-      </div>
-    )
+    return <FormPageSkeleton />
   }
 
   return (

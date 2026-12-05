@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { DashboardSkeleton } from '@/components/common/PageSkeletons'
 import { Button } from '@/components/ui/button'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -215,12 +216,7 @@ const AdminDashboardTab = () => {
 
   /* ── Loading ── */
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading dashboard…</p>
-      </div>
-    )
+    return <DashboardSkeleton statCards={4} />
   }
 
   return (

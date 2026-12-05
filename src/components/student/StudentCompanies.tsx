@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import {API} from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardGridSkeleton } from "@/components/common/PageSkeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -149,9 +150,7 @@ export default function StudentCompanies() {
 
       {/* Company Cards */}
       {loading ? (
-        <div className="flex justify-center items-center h-32">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
-        </div>
+        <CardGridSkeleton cards={6} columns={3} />
       ) : filtered.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center text-gray-500 dark:text-gray-400">

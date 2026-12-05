@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { AdminPagination } from '@/components/common/AdminPagination'
+import { TableRowsSkeleton } from '@/components/common/PageSkeletons'
 import DashboardCard from '@/components/common/DashboardCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -401,14 +402,9 @@ const BatchAdminAssessmentResults = () => {
 
         {/* ── Content ────────────────────────────────────────────── */}
         <CardContent className="relative min-h-[400px] p-0">
-          {loading && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/60 backdrop-blur-[2px]">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm mt-2 text-muted-foreground font-medium">Loading assessment results…</p>
-            </div>
-          )}
-
-          {results.length === 0 && !loading ? (
+          {loading ? (
+            <TableRowsSkeleton rows={6} />
+          ) : results.length === 0 ? (
             <div className="p-6"><EmptyState hasActiveFilters={hasActiveFilters} /></div>
           ) : (
             <div className="overflow-x-auto">

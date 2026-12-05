@@ -5,6 +5,7 @@
 // =============================================================================
 
 import React, { useState, useEffect } from 'react';
+import { TableRowsSkeleton } from '@/components/common/PageSkeletons';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
   Dialog,
@@ -166,9 +167,7 @@ const OnboardingRequests: React.FC = () => {
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="flex justify-center py-16">
-              <Loader2 className="w-7 h-7 animate-spin text-primary" />
-            </div>
+            <TableRowsSkeleton rows={6} />
           ) : requests.length === 0 ? (
             <div className="p-6">
               <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">

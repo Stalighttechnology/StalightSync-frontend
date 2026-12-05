@@ -5,6 +5,7 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -389,9 +390,11 @@ export default function CompanyInterviews() {
 
       {/* Candidate List */}
       {loading ? (
-        <div className="flex justify-center items-center h-36">
-          <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-        </div>
+        <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+          <CardContent className="p-0">
+            <TableRowsSkeleton rows={5} />
+          </CardContent>
+        </Card>
       ) : applications.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
           <Users className="w-10 h-10 mb-3 opacity-40" />

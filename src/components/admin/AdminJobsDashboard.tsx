@@ -17,6 +17,7 @@ import {
   FileText, Award, Code, MessageSquare,
 } from "lucide-react";
 import { AdminPagination } from "@/components/common/AdminPagination";
+import { TableRowsSkeleton, CardGridSkeleton } from "@/components/common/PageSkeletons";
 import DashboardCard from "@/components/common/DashboardCard";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -801,10 +802,7 @@ export default function AdminJobsDashboard() {
 
           <CardContent className="p-0">
             {appLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 space-y-3">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                <p className="text-muted-foreground font-medium text-sm">Loading applicants...</p>
-              </div>
+              <TableRowsSkeleton rows={6} />
             ) : filteredApps.length === 0 ? (
               <div className="p-4 sm:p-6">
                 <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
@@ -955,10 +953,7 @@ export default function AdminJobsDashboard() {
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
-              <div className="flex flex-col justify-center items-center py-20 space-y-3.5">
-                <Loader2 className="w-10 h-10 animate-spin text-purple-650" />
-                <p className="text-zinc-500 dark:text-zinc-400 font-bold text-sm">Loading jobs...</p>
-              </div>
+              <CardGridSkeleton cards={4} columns={1} />
             ) : filteredJobs.length === 0 ? (
               <div className="p-4 sm:p-6">
                 <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">

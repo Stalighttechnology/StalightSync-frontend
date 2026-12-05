@@ -5,6 +5,7 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import DashboardCard from '@/components/common/DashboardCard'
 import { AdminPagination } from '@/components/common/AdminPagination'
+import { TableRowsSkeleton } from '@/components/common/PageSkeletons'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -472,14 +473,9 @@ const AdminAssessmentResults = () => {
 
         {/* Table */}
         <CardContent className="relative min-h-[400px] p-0">
-          {loading && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/60 backdrop-blur-[2px]">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm mt-2 text-muted-foreground font-medium">Loading {activeTab === 'interview' ? 'interview' : 'assessment'} results…</p>
-            </div>
-          )}
-
-          {results.length === 0 && !loading ? (
+          {loading ? (
+            <TableRowsSkeleton rows={6} />
+          ) : results.length === 0 ? (
             <div className="p-6"><EmptyState label={activeTab === 'interview' ? 'interview' : 'assessment'} /></div>
           ) : (
             <div className="overflow-x-auto">

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormPageSkeleton } from "@/components/common/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1040,11 +1041,6 @@ const CompleteProfile = () => {
   );
 };
 
-const Loader = () => (
-  <div className="py-24 text-center space-y-4">
-    <Loader2 className="animate-spin rounded-full h-10 w-10 text-indigo-600 mx-auto" />
-    <p className="text-sm text-gray-500 font-medium animate-pulse">Loading Profile...</p>
-  </div>
-);
+const Loader = () => <FormPageSkeleton />;
 
 export default CompleteProfile;

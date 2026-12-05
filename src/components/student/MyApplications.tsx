@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdminPagination } from "@/components/common/AdminPagination";
+import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
 import DashboardCard from "@/components/common/DashboardCard";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
@@ -332,12 +333,11 @@ export default function StudentMyApplications() {
           </div>
           
           {loading ? (
-            <div className="flex justify-center items-center h-48 border border-[#E5E7EB] dark:border-gray-800 rounded-xl bg-white dark:bg-gray-900 shadow-sm">
-              <div className="flex flex-col items-center gap-3">
-                <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
-                <span className="text-sm font-semibold text-[#6B7280]">Loading your applications...</span>
-              </div>
-            </div>
+            <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+              <CardContent className="p-0">
+                <TableRowsSkeleton rows={5} />
+              </CardContent>
+            </Card>
           ) : filteredApps.length === 0 ? (
             <Card className="border border-dashed border-[#E5E7EB] dark:border-gray-800 bg-transparent shadow-none rounded-xl">
               <CardContent className="py-16 text-center flex flex-col items-center">

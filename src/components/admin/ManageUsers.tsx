@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebounce } from '@/hooks/use-debounce'
 import { Trash2, User, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search, Pencil } from 'lucide-react'
 import { AdminPagination } from '@/components/common/AdminPagination'
+import { TablePageSkeleton } from '@/components/common/PageSkeletons'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
@@ -383,12 +384,7 @@ const ManageUsersTab = () => {
   /* ── Render ──────────────────────────────────────────────────────── */
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading users…</p>
-      </div>
-    )
+    return <TablePageSkeleton rows={8} withHeader={false} />
   }
 
   return (

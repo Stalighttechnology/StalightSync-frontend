@@ -6,6 +6,7 @@ import { Users, FileText, TrendingUp, Calendar, Loader2, GraduationCap, BarChart
 import { apiFetch } from '@/lib/api'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts'
 import DashboardCard from '@/components/common/DashboardCard'
+import { DashboardSkeleton } from '@/components/common/PageSkeletons'
 
 const BatchAdminDashboardTab = () => {
   const navigate = useNavigate()
@@ -22,12 +23,7 @@ const BatchAdminDashboardTab = () => {
     finally { setLoading(false) }
   }
 
-  if (loading) return (
-    <div className="flex flex-col items-center justify-center py-32 gap-3">
-      <Loader2 className="w-10 h-10 text-indigo-500 animate-spin" />
-      <p className="text-sm font-semibold text-slate-400 dark:text-slate-500 animate-pulse">Loading dashboard…</p>
-    </div>
-  )
+  if (loading) return <DashboardSkeleton statCards={4} />
 
   const chartData = dashboardData?.batches?.map((b: any) => ({ name: b.name, Students: b.students })) || []
 

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { API } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { CardGridSkeleton } from "@/components/common/PageSkeletons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -273,10 +274,7 @@ export default function StudentJobs() {
 
         {/* Job Table */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32 gap-3">
-            <Loader2 className="w-8 h-8 text-[#7C3AED] animate-spin" />
-            <p className="text-sm font-semibold text-slate-400">Loading jobs…</p>
-          </div>
+          <CardGridSkeleton cards={6} columns={2} />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Briefcase className="w-10 h-10 text-slate-300 dark:text-slate-600" />

@@ -5,6 +5,7 @@
 // =============================================================================
 
 import React, { useState, useEffect, useRef } from 'react';
+import { DashboardSkeleton } from '@/components/common/PageSkeletons';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
   Card,
@@ -351,14 +352,7 @@ const BatchAdminRecruitment: React.FC = () => {
   };
 
   if (loading && allJobs.length === 0 && allApplications.length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#F5F6FA] dark:bg-gray-950">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-[#6C3EF4]" />
-          <p className="text-sm font-medium text-[#6B7280]">Loading dashboard data...</p>
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton statCards={4} />;
   }
 
   return (

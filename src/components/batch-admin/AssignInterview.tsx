@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser, API } from '@/lib/api'
 import { AdminPagination } from '@/components/common/AdminPagination'
+import { FormPageSkeleton } from '@/components/common/PageSkeletons'
 import { Search, ChevronDown, CheckCircle2, Loader2, Calendar } from 'lucide-react'
 
 interface User {
@@ -407,12 +408,7 @@ const AssignInterviewTab = () => {
   const stats = getAssignmentStats()
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading assignments…</p>
-      </div>
-    )
+    return <FormPageSkeleton />
   }
 
   return (
