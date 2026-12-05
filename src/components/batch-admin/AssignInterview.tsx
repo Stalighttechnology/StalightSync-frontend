@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { apiFetch, getCurrentUser, API } from '@/lib/api'
+import { AdminPagination } from '@/components/common/AdminPagination'
 import { Search, ChevronDown, CheckCircle2, Loader2, Calendar } from 'lucide-react'
 
 interface User {
@@ -372,18 +373,6 @@ const AssignInterviewTab = () => {
     return { assigned, inProgress, completed, total, averageScore: Math.round(averageScore) }
   }
 
-  const handleUserPageChange = (direction: 'prev' | 'next') => {
-    if (direction === 'prev' && userPageIndex > 0) setUserPageIndex(userPageIndex - 1)
-    else if (direction === 'next' && userPageIndex < usersTotalPages - 1) setUserPageIndex(userPageIndex + 1)
-  }
-
-  const handleAssignmentPageChange = (direction: 'prev' | 'next') => {
-    let newPage = assignmentPageIndex
-    if (direction === 'prev' && assignmentPageIndex > 0) newPage = assignmentPageIndex - 1
-    else if (direction === 'next' && assignmentPageIndex < assignmentsTotalPages - 1) newPage = assignmentPageIndex + 1
-    if (newPage !== assignmentPageIndex) setAssignmentPageIndex(newPage)
-  }
-
   useEffect(() => {
     setUserPageIndex(0)
     setAssignmentPageIndex(0)
@@ -583,6 +572,14 @@ const AssignInterviewTab = () => {
                       <span className="text-[10px] font-extrabold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 whitespace-nowrap">
                         {totalUsers > 0 ? `${userPageIndex * ITEMS_PER_PAGE + 1}–${Math.min((userPageIndex + 1) * ITEMS_PER_PAGE, totalUsers)} / ${totalUsers}` : '0 users'}
                       </span>
+                      <button
+                        onClick={handleSaveAssignments}
+                        disabled={saving}
+                        className="h-8 px-4 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-md"
+                        style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))', boxShadow: '0 2px 10px rgba(147,51,234,0.3)' }}
+                      >
+                        {saving ? (<><div className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin" />Saving…</>) : '✓ Save Assignments'}
+                      </button>
                     </div>
                   </div>
 
@@ -650,28 +647,16 @@ const AssignInterviewTab = () => {
                     </div>
                   )}
 
-                  {/* Footer: Pagination + Save */}
-                  <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <div className="flex items-center justify-between sm:justify-start gap-2">
-                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('prev')} disabled={userPageIndex === 0 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
-                        {loadingUsers ? '…' : '← Prev'}
-                      </Button>
-                      <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-                        {usersTotalPages > 0 ? `Page ${userPageIndex + 1} of ${usersTotalPages}` : '—'}
-                      </span>
-                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('next')} disabled={userPageIndex >= usersTotalPages - 1 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
-                        {loadingUsers ? '…' : 'Next →'}
-                      </Button>
-                    </div>
-                    <button
-                      onClick={handleSaveAssignments}
-                      disabled={saving}
-                      className="h-9 px-6 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-lg w-full sm:w-auto"
-                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))', boxShadow: '0 2px 10px rgba(147,51,234,0.3)' }}
-                    >
-                      {saving ? (<><div className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin" />Saving…</>) : '✓ Save Assignments'}
-                    </button>
-                  </div>
+                  {/* Footer: Pagination */}
+                  <AdminPagination
+                    pagination={{
+                      page: userPageIndex + 1,
+                      pageSize: ITEMS_PER_PAGE,
+                      totalPages: Math.max(1, usersTotalPages),
+                      totalItems: totalUsers,
+                    }}
+                    onPageChange={(page) => setUserPageIndex(page - 1)}
+                  />
                 </div>
 
                 {/* BOTTOM: Assigned Users */}
@@ -733,19 +718,15 @@ const AssignInterviewTab = () => {
                   )}
 
                   {/* Footer: Pagination */}
-                  <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('prev')} disabled={assignmentPageIndex === 0 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
-                        {loadingAssignments ? '…' : '← Prev'}
-                      </Button>
-                      <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-                        {assignmentsTotalPages > 0 ? `Page ${assignmentPageIndex + 1} of ${assignmentsTotalPages}` : '—'}
-                      </span>
-                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('next')} disabled={assignmentPageIndex >= assignmentsTotalPages - 1 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
-                        {loadingAssignments ? '…' : 'Next →'}
-                      </Button>
-                    </div>
-                  </div>
+                  <AdminPagination
+                    pagination={{
+                      page: assignmentPageIndex + 1,
+                      pageSize: ITEMS_PER_PAGE,
+                      totalPages: Math.max(1, assignmentsTotalPages),
+                      totalItems: totalAssignments,
+                    }}
+                    onPageChange={(page) => setAssignmentPageIndex(page - 1)}
+                  />
                 </div>
 
               </div>
