@@ -346,331 +346,318 @@ export default function AssignBatchesToJobs() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
 
-        {/* ── Left: Job + Batch selection ── */}
-        <div className="xl:col-span-2 space-y-6">
-
-          {/* Job selector */}
-          <Card className="overflow-visible">
-            <CardHeader>
+        {/* ── Left: Unified Job + Batch Assignment Form ── */}
+        <div className="xl:col-span-2 flex flex-col">
+          <Card className="overflow-visible border-border bg-card shadow-sm flex-1 flex flex-col">
+            <CardHeader className="pb-4 border-b border-border bg-muted/20">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Briefcase className="w-5 h-5 text-blue-600" /> Select Job
+                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                  <Briefcase className="w-4 h-4" />
+                </div>
+                Assign Batch to Job
               </CardTitle>
             </CardHeader>
-            <CardContent className="relative">
-              <>
-                <div ref={jobSelectorRef} className="relative">
-                  <Button
-                    onClick={() => setShowJobSelector(!showJobSelector)}
-                    variant="outline"
-                    className="w-full justify-between h-10 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold hover:border-purple-400 hover:bg-slate-50 dark:hover:bg-slate-850 transition-all shadow-sm"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Briefcase className="w-4 h-4 text-purple-500" />
-                      {jobObj?.title || "Choose a job..."}
-                    </span>
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
-                  </Button>
+            <CardContent className="relative pt-5 space-y-5 flex-1 flex flex-col justify-between">
+              <div className="space-y-5">
+                {/* 1. Select Job */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    Select Job <span className="text-destructive">*</span>
+                  </label>
+                  <div ref={jobSelectorRef} className="relative">
+                    <Button
+                      onClick={() => setShowJobSelector(!showJobSelector)}
+                      variant="outline"
+                      className="w-full justify-between h-10 rounded-lg border-border bg-background text-sm font-medium hover:border-primary/50 transition-all shadow-xs"
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <Briefcase className="w-4 h-4 text-primary shrink-0" />
+                        <span className="truncate">{jobObj?.title || "Choose a job..."}</span>
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </Button>
 
-                  {showJobSelector && (
-                    <div className="absolute z-50 left-0 right-0 top-full mt-2 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-white dark:bg-zinc-950 shadow-xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-850">
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#7C3AED]">Select Job Listing</span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setShowJobSelector(false)}
-                          className="h-6 w-6 rounded-lg text-slate-400 hover:text-slate-655 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
+                    {showJobSelector && (
+                      <div className="absolute z-50 left-0 right-0 top-full mt-2 border border-border rounded-xl p-4 bg-popover text-popover-foreground shadow-xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div className="flex items-center justify-between pb-2 border-b border-border">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Select Job Listing</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setShowJobSelector(false)}
+                            className="h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
 
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        <Input
-                          value={jobSearch}
-                          onChange={(e) => setJobSearch(e.target.value)}
-                          placeholder="Search jobs by title or company..."
-                          className="pl-9 pr-9 h-10 bg-slate-50/50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-sm font-medium shadow-2xs w-full"
-                        />
-                        {loading && (
-                          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-purple-650" />
-                        )}
-                      </div>
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                          <Input
+                            value={jobSearch}
+                            onChange={(e) => setJobSearch(e.target.value)}
+                            placeholder="Search jobs by title or company..."
+                            className="pl-9 pr-9 h-10 bg-background border-border rounded-lg focus-visible:ring-primary text-sm w-full"
+                          />
+                          {loading && (
+                            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-primary" />
+                          )}
+                        </div>
 
-                      <div className="max-h-64 overflow-y-auto space-y-2 pr-1 relative">
-                        {loading && jobs.length === 0 ? (
-                          <div className="flex justify-center py-8">
-                            <Loader2 className="w-6 h-6 animate-spin text-purple-650" />
-                          </div>
-                        ) : jobs.length === 0 ? (
-                          <p className="text-center text-sm text-slate-400 py-4">No matching jobs found</p>
-                        ) : jobs.map(j => {
-                          const isSel = selectedJob === String(j.id);
-                          return (
-                            <label
-                              key={j.id}
-                              className={`flex items-center gap-3 p-2.5 rounded-xl cursor-pointer border transition-all ${
-                                isSel
-                                  ? "border-purple-500 bg-purple-50/40 dark:bg-purple-950/20"
-                                  : "border-slate-200/60 dark:border-slate-800/80 hover:border-purple-400/40 bg-white dark:bg-slate-900"
-                              }`}
-                            >
-                              <Checkbox
-                                checked={isSel}
-                                onCheckedChange={() => {
-                                  setSelectedJob(String(j.id));
-                                  setShowJobSelector(false);
-                                }}
-                              />
-                              <div className="flex-1 min-w-0">
-                                <p className="font-bold text-slate-800 dark:text-slate-100 text-sm truncate">
-                                  {j.title}
-                                </p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                                  {j.company_name}
-                                </p>
-                              </div>
-                              {j.batch_assignments?.length > 0 && (
-                                <Badge variant="secondary" className="text-[10px] font-extrabold bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100/50 dark:border-purple-900/30 rounded-lg flex-shrink-0">
-                                  {j.batch_assignments.length} assigned
-                                </Badge>
-                              )}
-                            </label>
-                          );
-                        })}
-                      </div>
-
-                      {/* Job pagination */}
-                      {totalJobPages > 1 && (
-                        <div className="border-t border-slate-100 dark:border-slate-850 pt-3 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <p className="text-xs text-slate-400 dark:text-slate-500">
-                              Page <span className="font-bold text-slate-800 dark:text-slate-200">{jobPage}</span> of{" "}
-                              <span className="font-bold text-slate-800 dark:text-slate-200">{totalJobPages}</span>
-                            </p>
-                            <div className="flex gap-1.5">
-                              <Button
-                                variant="outline" size="sm"
-                                onClick={() => fetchJobs(Math.max(1, jobPage - 1))}
-                                disabled={jobPage <= 1}
-                                className="h-7 w-7 p-0 rounded-lg"
+                        <div className="max-h-64 overflow-y-auto space-y-2 pr-1 relative">
+                          {loading && jobs.length === 0 ? (
+                            <div className="flex justify-center py-8">
+                              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                            </div>
+                          ) : jobs.length === 0 ? (
+                            <p className="text-center text-sm text-muted-foreground py-4">No matching jobs found</p>
+                          ) : jobs.map(j => {
+                            const isSel = selectedJob === String(j.id);
+                            return (
+                              <label
+                                key={j.id}
+                                className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer border transition-all ${
+                                  isSel
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border hover:border-primary/40 bg-card"
+                                }`}
                               >
-                                <ChevronLeft className="w-3.5 h-3.5" />
-                              </Button>
-                              {getJobPageNumbers().map(n => (
+                                <Checkbox
+                                  checked={isSel}
+                                  onCheckedChange={() => {
+                                    setSelectedJob(String(j.id));
+                                    setShowJobSelector(false);
+                                  }}
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-foreground text-sm truncate">
+                                    {j.title}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground font-medium">
+                                    {j.company_name}
+                                  </p>
+                                </div>
+                                {j.batch_assignments?.length > 0 && (
+                                  <Badge variant="secondary" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20 rounded-md flex-shrink-0">
+                                    {j.batch_assignments.length} assigned
+                                  </Badge>
+                                )}
+                              </label>
+                            );
+                          })}
+                        </div>
+
+                        {totalJobPages > 1 && (
+                          <div className="border-t border-border pt-3 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <p className="text-xs text-muted-foreground">
+                                Page <span className="font-bold text-foreground">{jobPage}</span> of{" "}
+                                <span className="font-bold text-foreground">{totalJobPages}</span>
+                              </p>
+                              <div className="flex gap-1.5">
                                 <Button
-                                  key={n}
-                                  variant={n === jobPage ? "default" : "outline"}
-                                  size="sm"
-                                  onClick={() => fetchJobs(n)}
-                                  className={`h-7 w-7 p-0 text-xs font-bold rounded-lg ${n === jobPage ? "bg-purple-600 text-white hover:bg-purple-700" : ""}`}
+                                  variant="outline" size="sm"
+                                  onClick={() => fetchJobs(Math.max(1, jobPage - 1))}
+                                  disabled={jobPage <= 1}
+                                  className="h-7 w-7 p-0 rounded-lg"
                                 >
-                                  {n}
+                                  <ChevronLeft className="w-3.5 h-3.5" />
                                 </Button>
-                              ))}
-                              <Button
-                                variant="outline" size="sm"
-                                onClick={() => fetchJobs(Math.min(totalJobPages, jobPage + 1))}
-                                disabled={jobPage >= totalJobPages}
-                                className="h-7 w-7 p-0 rounded-lg"
-                              >
-                                <ChevronRight className="w-3.5 h-3.5" />
-                              </Button>
+                                {getJobPageNumbers().map(n => (
+                                  <Button
+                                    key={n}
+                                    variant={n === jobPage ? "default" : "outline"}
+                                    size="sm"
+                                    onClick={() => fetchJobs(n)}
+                                    className="h-7 w-7 p-0 text-xs font-bold rounded-lg"
+                                  >
+                                    {n}
+                                  </Button>
+                                ))}
+                                <Button
+                                  variant="outline" size="sm"
+                                  onClick={() => fetchJobs(Math.min(totalJobPages, jobPage + 1))}
+                                  disabled={jobPage >= totalJobPages}
+                                  className="h-7 w-7 p-0 rounded-lg"
+                                >
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </Button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowJobSelector(false)}
-                        className="w-full h-9 rounded-xl text-xs font-bold"
-                      >
-                        <X className="w-3.5 h-3.5 mr-2" /> Close Selector
-                      </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowJobSelector(false)}
+                          className="w-full h-9 rounded-lg text-xs font-semibold"
+                        >
+                          <X className="w-3.5 h-3.5 mr-2" /> Close Selector
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {jobObj && (
+                    <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-foreground leading-snug">
+                          {jobObj.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                          {jobObj.company_name} · <span className="capitalize font-semibold">{jobObj.status}</span>
+                        </p>
+                      </div>
+                      {jobObj.batch_assignments?.length > 0 && (
+                        <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 font-bold text-[10px] py-0.5 px-2 rounded-md">
+                          {jobObj.batch_assignments.length} assigned
+                        </Badge>
+                      )}
                     </div>
                   )}
                 </div>
 
-                {jobObj && (
-                  <div className="mt-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30 p-3 flex items-center justify-between gap-3 shadow-xs">
-                    <div>
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                        {jobObj.title}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                        {jobObj.company_name} · <span className="capitalize text-[11px] font-extrabold">{jobObj.status}</span>
-                      </p>
-                    </div>
-                    {jobObj.batch_assignments?.length > 0 && (
-                      <Badge variant="secondary" className="bg-purple-100/60 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border border-purple-200/30 font-extrabold text-[10px] py-0.5 px-2 rounded-lg">
-                        {jobObj.batch_assignments.length} assigned
-                      </Badge>
+                {/* 2. Batch select */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    Select Batch <span className="text-destructive">*</span>
+                  </label>
+                  <Select
+                    value={assignBatchId ? String(assignBatchId) : "none"}
+                    onValueChange={(val) => setAssignBatchId(val === "none" ? null : Number(val))}
+                    disabled={!selectedJob || selectedJob === "all" || available.length === 0}
+                  >
+                    <SelectTrigger className="w-full bg-background border-border">
+                      <SelectValue placeholder={!selectedJob || selectedJob === "all" ? "Select a job first..." : available.length === 0 ? "All batches assigned" : "Select a batch..."} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none" className="hidden">Select a batch...</SelectItem>
+                      {available.map(b => (
+                        <SelectItem key={String(b.id)} value={String(b.id)}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Campus batch indicator */}
+                {selectedJob && selectedJob !== "all" && assignBatchId && !fetchingFilters && (
+                  <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border ${isCampusBatch
+                    ? "bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                    : "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                    }`}>
+                    {isCampusBatch ? (
+                      <>
+                        <Filter className="w-3.5 h-3.5 shrink-0" />
+                        Campus batch — branch and semester required
+                      </>
+                    ) : (
+                      <>
+                        <Users className="w-3.5 h-3.5 shrink-0" />
+                        Sync-only batch — all students will see this job
+                      </>
                     )}
                   </div>
                 )}
-              </>
+
+                {/* 3. Branch + Semester */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">
+                      Branch <span className="text-destructive">*</span>
+                    </label>
+                    <Select
+                      value={assignBranch || "none"}
+                      onValueChange={(val) => setAssignBranch(val === "none" ? "" : val)}
+                      disabled={!selectedJob || selectedJob === "all" || !isCampusBatch || fetchingFilters || availableBranches.length === 0}
+                    >
+                      <SelectTrigger className="w-full bg-background border-border">
+                        <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select branch..."} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none" className="hidden">Select branch...</SelectItem>
+                        {availableBranches.map(b => (
+                          <SelectItem key={String(b)} value={String(b)}>{b}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">
+                      Semester <span className="text-destructive">*</span>
+                    </label>
+                    <Select
+                      value={assignSemester || "none"}
+                      onValueChange={(val) => setAssignSemester(val === "none" ? "" : val)}
+                      disabled={!selectedJob || selectedJob === "all" || !isCampusBatch || fetchingFilters || availableSemesters.length === 0}
+                    >
+                      <SelectTrigger className="w-full bg-background border-border">
+                        <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select semester..."} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none" className="hidden">Select semester...</SelectItem>
+                        {availableSemesters.map(s => (
+                          <SelectItem key={String(s)} value={String(s)}>
+                            Semester {s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Assign button */}
+              <div className="flex items-center justify-end pt-4 border-t border-border mt-4">
+                <Button
+                  onClick={handleAssign}
+                  disabled={!selectedJob || selectedJob === "all" || assigning || !canAssign || isAlreadyAssigned}
+                  className="w-full sm:w-auto gap-2"
+                >
+                  {assigning ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isAlreadyAssigned ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : (
+                    <Plus className="w-4 h-4" />
+                  )}
+                  {isAlreadyAssigned ? "Already Assigned" : "Assign to Job"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
-
-          {/* Batch + Filter selector */}
-          {selectedJob && selectedJob !== "all" && (
-            <Card className="overflow-visible">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <GraduationCap className="w-5 h-5 text-purple-600" />
-                  Add Batch Assignment
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {available.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    <GraduationCap className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    <p className="font-medium text-sm">All batches assigned</p>
-                  </div>
-                ) : (
-                  <>
-                    {/* Batch select */}
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Select Batch <span className="text-red-500">*</span>
-                      </label>
-                      <Select
-                        value={assignBatchId ? String(assignBatchId) : "none"}
-                        onValueChange={(val) => setAssignBatchId(val === "none" ? null : Number(val))}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a batch..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none" className="hidden">Select a batch...</SelectItem>
-                          {available.map(b => (
-                            <SelectItem key={String(b.id)} value={String(b.id)}>
-                              {b.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Campus batch indicator */}
-                    {assignBatchId && !fetchingFilters && (
-                      <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${isCampusBatch
-                        ? "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 border border-orange-200"
-                        : "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200"
-                        }`}>
-                        {isCampusBatch ? (
-                          <>
-                            <Filter className="w-3.5 h-3.5" />
-                            Campus batch — branch and semester required
-                          </>
-                        ) : (
-                          <>
-                            <Users className="w-3.5 h-3.5" />
-                            Sync-only batch — all students will see this job
-                          </>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Branch + Semester */}
-                    <div className="flex gap-4 mt-4">
-                      <div className="space-y-2 flex-1">
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Branch <span className="text-red-500">*</span>
-                        </label>
-                        <Select
-                          value={assignBranch || "none"}
-                          onValueChange={(val) => setAssignBranch(val === "none" ? "" : val)}
-                          disabled={!isCampusBatch || fetchingFilters || availableBranches.length === 0}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select branch..."} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none" className="hidden">Select branch...</SelectItem>
-                            {availableBranches.map(b => (
-                              <SelectItem key={String(b)} value={String(b)}>{b}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2 flex-1">
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Semester <span className="text-red-500">*</span>
-                        </label>
-                        <Select
-                          value={assignSemester || "none"}
-                          onValueChange={(val) => setAssignSemester(val === "none" ? "" : val)}
-                          disabled={!isCampusBatch || fetchingFilters || availableSemesters.length === 0}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder={fetchingFilters ? "Loading..." : "Select semester..."} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none" className="hidden">Select semester...</SelectItem>
-                            {availableSemesters.map(s => (
-                              <SelectItem key={String(s)} value={String(s)}>
-                                Semester {s}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    {/* Assign button */}
-                    <div className="flex items-center justify-end pt-3 border-t border-gray-200 dark:border-gray-700 mt-4">
-                      <Button
-                        onClick={handleAssign}
-                        disabled={assigning || !canAssign || isAlreadyAssigned}
-                        className="gap-2"
-                      >
-                        {assigning ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : isAlreadyAssigned ? (
-                          <CheckCircle2 className="w-4 h-4" />
-                        ) : (
-                          <Plus className="w-4 h-4" />
-                        )}
-                        {isAlreadyAssigned ? "Already Assigned" : "Assign to Job"}
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         {/* ── Right: Assigned panel ── */}
-        <div>
-          <Card className="sticky top-6">
-            <CardHeader>
+        <div className="flex flex-col">
+          <Card className="border-border bg-card shadow-sm flex-1 flex flex-col">
+            <CardHeader className="pb-4 border-b border-border bg-muted/20">
               <CardTitle className="flex items-center gap-2 text-base">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <CheckCircle2 className="w-4 h-4" />
+                </div>
                 Assigned Batches
                 {assigned.length > 0 && (
                   <Badge className="ml-auto">{assigned.length}</Badge>
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5 flex-1 flex flex-col">
               {!selectedJob || selectedJob === "all" ? (
-                <div className="text-center py-10 text-gray-500">
-                  <Briefcase className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                  <p className="text-sm">Select a job to view assignments</p>
+                <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20 text-center">
+                  <Briefcase className="w-8 h-8 text-muted-foreground/60 mb-2" />
+                  <p className="text-sm text-muted-foreground">Select a job to view assignments</p>
                 </div>
               ) : assigned.length === 0 ? (
-                <div className="text-center py-10 text-gray-500">
-                  <GraduationCap className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                  <p className="text-sm font-medium">No batches assigned</p>
-                  <p className="text-xs mt-1 text-amber-600">
+                <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20 text-center">
+                  <GraduationCap className="w-8 h-8 text-muted-foreground/60 mb-2" />
+                  <p className="text-sm font-medium text-foreground">No batches assigned</p>
+                  <p className="text-xs mt-1 text-amber-600 dark:text-amber-400">
                     Job is invisible to students
                   </p>
                 </div>
@@ -679,26 +666,26 @@ export default function AssignBatchesToJobs() {
                   {assigned.map(a => (
                     <div
                       key={a.assignment_id}
-                      className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg group"
+                      className="flex items-center justify-between p-3 border border-border rounded-lg group hover:bg-accent/40 transition-colors"
                     >
                       <div className="flex flex-col gap-0.5 min-w-0">
-                        <span className="font-medium text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-                          <GraduationCap className="w-4 h-4 text-purple-500 flex-shrink-0" />
+                        <span className="font-medium text-foreground flex items-center gap-2 text-sm">
+                          <GraduationCap className="w-4 h-4 text-primary flex-shrink-0" />
                           <span className="truncate">{a.batch_name}</span>
                         </span>
                         {a.mode === 'filtered' ? (
-                          <span className="text-xs text-gray-500 ml-6">
+                          <span className="text-xs text-muted-foreground ml-6">
                             {a.branch} · Sem {a.semester}
                           </span>
                         ) : (
-                          <span className="text-xs text-green-600 ml-6">
+                          <span className="text-xs text-emerald-600 dark:text-emerald-400 ml-6">
                             All students
                           </span>
                         )}
                       </div>
                       <Button
                         variant="ghost" size="sm"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-700 h-7 w-7 p-0 flex-shrink-0"
+                        className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10 h-7 w-7 p-0 flex-shrink-0"
                         disabled={removing === a.assignment_id}
                         onClick={() => handleRemove(a)}
                       >
