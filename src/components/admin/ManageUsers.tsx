@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebounce } from '@/hooks/use-debounce'
 import { Trash2, User, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search, Pencil } from 'lucide-react'
 import { AdminPagination } from '@/components/common/AdminPagination'
-import { TablePageSkeleton } from '@/components/common/PageSkeletons'
+import { TablePageSkeleton, TableRowsSkeleton } from '@/components/common/PageSkeletons'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
@@ -68,7 +68,8 @@ interface User {
   skills?: string[]
   education?: any[]
   certifications?: any[]
-  batch?: {
+  batch_name?: string | null
+  batch?: number | string | {
     id: string
     name: string
     description?: string
@@ -76,7 +77,7 @@ interface User {
     end_date?: string
     instructor?: string
     batch_size?: number
-  }
+  } | null
   company_profile?: CompanyProfile
 }
 
@@ -510,13 +511,19 @@ const ManageUsersTab = () => {
                           </Badge>
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          {user.batch ? (
-                            <Badge variant="secondary" className="text-xs">
-                              {user.batch.name}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground text-sm">—</span>
-                          )}
+                          {(() => {
+                            const batchName =
+                              (typeof user.batch === 'object' && user.batch !== null ? user.batch.name : null) ||
+                              user.batch_name ||
+                              null
+                            return batchName ? (
+                              <Badge variant="secondary" className="text-xs">
+                                {batchName}
+                              </Badge>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">—</span>
+                            )
+                          })()}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
                           {joined ? new Date(joined as string | Date).toLocaleDateString() : 'N/A'}
@@ -583,58 +590,57 @@ const ManageUsersTab = () => {
         open={viewDialog.isOpen}
         onOpenChange={(open) => setViewDialog((prev) => ({ ...prev, isOpen: open }))}
       >
-        <DialogContent className="sm:max-w-3xl max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
+        <DialogContent className="w-[95vw] sm:max-w-3xl max-h-[90dvh] p-0 overflow-hidden flex flex-col">
+          <DialogHeader className="px-6 py-4 border-b border-border bg-muted/30 flex-shrink-0 pr-12">
+            <div className="flex items-center gap-3">
               {viewDialog.user?.image ? (
                 <img
                   src={viewDialog.user.image}
                   alt={getDisplayName(viewDialog.user)}
-                  className="w-12 h-12 rounded-full object-cover"
+                  className="w-10 h-10 rounded-full object-cover border border-border"
                 />
               ) : (
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold text-lg">
-                    {(viewDialog.user?.name || viewDialog.user?.username || 'U').charAt(0).toUpperCase()}
-                  </span>
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm border border-primary/20 shrink-0">
+                  {(viewDialog.user?.name || viewDialog.user?.username || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
-              <div>
-                <div className="flex items-center gap-2">
-                  {getDisplayName(viewDialog.user)}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
+                    {getDisplayName(viewDialog.user)}
+                  </DialogTitle>
                   {viewDialog.user && (
                     <Badge className={getRoleDisplay(viewDialog.user.role).color}>
                       {getRoleDisplay(viewDialog.user.role).label}
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground font-normal">{viewDialog.user?.email}</p>
+                <DialogDescription className="text-sm text-muted-foreground mt-0.5">
+                  {viewDialog.user?.email}
+                </DialogDescription>
               </div>
-            </DialogTitle>
-            <DialogDescription>Complete user profile information</DialogDescription>
+            </div>
           </DialogHeader>
 
-          <ScrollArea className="max-h-[65vh] pr-4">
+          <div className="flex-1 overflow-y-auto px-6 py-5">
             {viewLoading ? (
-              <div className="flex justify-center items-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-              </div>
+              <TableRowsSkeleton rows={4} />
             ) : (
               <div className="space-y-6">
                 {/* Basic Info */}
                 <div className="space-y-3">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <User className="h-4 w-4" />
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <User className="h-4 w-4 text-primary" />
                     Basic Information
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                      <p className="text-xs text-muted-foreground">Username</p>
-                      <p className="font-medium">{viewDialog.user?.username || 'N/A'}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl bg-muted/20 border border-border p-3.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Username</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">{viewDialog.user?.username || 'N/A'}</p>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                      <p className="text-xs text-muted-foreground">Member Since</p>
-                      <p className="font-medium">
+                    <div className="rounded-xl bg-muted/20 border border-border p-3.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Member Since</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">
                         {(viewDialog.user?.createdAt || viewDialog.user?.created_at || viewDialog.user?.date_joined)
                           ? new Date((viewDialog.user?.createdAt || viewDialog.user?.created_at || viewDialog.user?.date_joined) as string | Date).toLocaleDateString()
                           : 'N/A'}
@@ -646,7 +652,7 @@ const ManageUsersTab = () => {
                 <Separator />
 
                 {/* Batch Information */}
-                {viewDialog.user?.batch && (
+                {viewDialog.user?.batch && typeof viewDialog.user.batch === 'object' && (
                   <>
                     <div className="space-y-4">
                       <h3 className="font-semibold flex items-center gap-2">
@@ -896,17 +902,17 @@ const ManageUsersTab = () => {
                 {/* Empty state */}
                 {!hasStudentProfileData(viewDialog.user) &&
                   !(viewDialog.user?.role === 'company' && hasCompanyProfileData) && (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <User className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                      <p>This user hasn't completed their profile yet.</p>
+                    <div className="flex flex-col items-center justify-center py-10 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+                      <User className="h-10 w-10 mb-3 opacity-40" />
+                      <p className="text-sm font-medium">This user hasn&apos;t completed their profile yet.</p>
                     </div>
                   )}
               </div>
             )}
-          </ScrollArea>
+          </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setViewDialog({ isOpen: false, user: null })}>
+          <DialogFooter className="px-6 py-4 border-t border-border bg-muted/20 flex-shrink-0">
+            <Button variant="outline" className="rounded-xl" onClick={() => setViewDialog({ isOpen: false, user: null })}>
               Close
             </Button>
           </DialogFooter>
