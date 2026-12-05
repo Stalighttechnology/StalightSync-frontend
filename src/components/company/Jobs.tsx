@@ -1016,12 +1016,14 @@ export default function CompanyJobs() {
               <div className="w-8 h-8 border-2 border-[#6C3EF4] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-24 text-slate-500 dark:text-slate-400">
-              <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200 dark:border-slate-700">
-                <Briefcase className="w-6 h-6 text-slate-400 dark:text-slate-500" />
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-col items-center justify-center py-16 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center">
+                <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 border border-border">
+                  <Briefcase className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <p className="font-semibold text-foreground text-base">No jobs found</p>
+                <p className="text-sm text-muted-foreground mt-1">Try adjusting your filters or search terms.</p>
               </div>
-              <p className="font-semibold text-slate-900 dark:text-white text-lg">No jobs found</p>
-              <p className="text-sm mt-1">Try adjusting your filters or search terms.</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-200/70 dark:divide-slate-800">

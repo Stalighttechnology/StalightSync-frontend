@@ -250,9 +250,11 @@ export default function CompanyOrganizations() {
           {loading ? (
             <div className="p-8 text-center text-[#6B7280]">Loading organizations...</div>
           ) : organizations.length === 0 ? (
-            <div className="p-10 text-center">
-              <Building2 className="w-10 h-10 text-[#9CA3AF] mx-auto mb-3" />
-              <p className="font-semibold text-[#1F2937]">No organization requests yet</p>
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border-2 border-dashed border-border bg-muted/20 text-center text-muted-foreground">
+                <Building2 className="w-10 h-10 mb-3 opacity-40" />
+                <p className="text-sm font-semibold text-foreground">No organization requests yet</p>
+              </div>
             </div>
           ) : (
             <div className="divide-y divide-[#E5E7EB]">
