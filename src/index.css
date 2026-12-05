@@ -420,6 +420,28 @@ body[data-scroll-locked] {
   padding-right: 0px !important;
 }
 
+/* Always-visible subtle scrollbar for scrollable charts & lists */
+.visible-scrollbar {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.visible-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  -webkit-appearance: none;
+}
+.visible-scrollbar::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 9999px;
+}
+.visible-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.45);
+  border-radius: 9999px;
+}
+.visible-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.7);
+}
+
 /* Global SweetAlert2 consistency with Dialog & ConfirmationDialog */
 .swal2-container {
   backdrop-filter: blur(4px);
