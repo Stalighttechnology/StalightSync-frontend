@@ -75,7 +75,7 @@ export const AssessmentTemplateSelector: React.FC<AssessmentTemplateSelectorProp
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-2xl h-[90vh] sm:h-[600px] flex flex-col p-0 overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-2xl h-[90dvh] sm:h-[min(600px,85dvh)] max-h-[90dvh] flex flex-col p-0 overflow-hidden bg-card border border-border rounded-2xl shadow-xl">
         <DialogHeader className="shrink-0 px-6 py-5 border-b border-slate-100 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
           <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             {type === 'coding' ? <FileCode className="w-5 h-5 text-blue-500" /> : <FileText className="w-5 h-5 text-indigo-500" />}

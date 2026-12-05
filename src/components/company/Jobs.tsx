@@ -142,7 +142,7 @@ function ProfileModal({ app, onClose }: { app: Application; onClose: () => void 
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-[#E5E7EB] shadow-2xl p-0 bg-white">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border shadow-xl p-0 bg-card">
         <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-4 text-[#1F2937]">
@@ -251,7 +251,7 @@ function InterviewDialog({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-md rounded-xl border border-[#E5E7EB] shadow-2xl p-0 bg-white">
+      <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 bg-card">
         <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-[#1F2937] text-lg font-bold tracking-tight">
@@ -340,7 +340,7 @@ function JobDetailsModal({ job, organizations, onClose }: { job: Job; organizati
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto rounded-xl border border-[#E5E7EB] shadow-2xl p-0 bg-white">
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border shadow-xl p-0 bg-card">
         <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-4 text-[#1F2937]">
@@ -1247,7 +1247,7 @@ export default function CompanyJobs() {
 
       {/* Create Job Dialog */}
       <Dialog open={showCreateJob} onOpenChange={setShowCreateJob}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#E5E7EB] shadow-2xl p-0 bg-white">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border shadow-xl p-0 bg-card">
           <div className="p-6 border-b border-[#E5E7EB] bg-[#F5F6FA]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2.5 text-[#1F2937] text-xl font-bold tracking-tight">

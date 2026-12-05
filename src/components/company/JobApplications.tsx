@@ -922,7 +922,7 @@ export default function CompanyJobApplications() {
 
       {/* Profile Dialog */}
       <Dialog open={Boolean(profileApp)} onOpenChange={(open) => !open && closeProfileDialog()}>
-        <DialogContent className="sm:max-w-3xl h-[90vh] flex flex-col rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-3xl h-[90vh] flex flex-col rounded-2xl border border-border shadow-xl p-0 overflow-hidden bg-card">
           <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-6 flex-shrink-0">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3 text-white">
@@ -1280,7 +1280,7 @@ export default function CompanyJobApplications() {
       {/* Interview Dialog */}
       {interviewApp && (
         <Dialog open onOpenChange={() => setInterviewApp(null)}>
-          <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+          <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 bg-card">
             <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-white">
@@ -1352,7 +1352,7 @@ export default function CompanyJobApplications() {
       {/* Offer Dialog */}
       {offerApp && (
         <Dialog open onOpenChange={() => { setOfferApp(null); setOfferFile(null); }}>
-          <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+          <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 bg-card">
             <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-white">

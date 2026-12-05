@@ -36,12 +36,16 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="rounded-2xl">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+      <DialogContent className="sm:max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+        <DialogHeader className="space-y-2 text-left">
+          <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+            {description}
+          </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2">
+        <DialogFooter className="mt-2 gap-2 sm:gap-2">
           <Button variant="outline" onClick={onClose} disabled={isLoading} className="rounded-xl">
             {cancelText}
           </Button>

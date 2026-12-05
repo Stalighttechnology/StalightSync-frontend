@@ -446,7 +446,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         if (isVoiceSelected) return null;
         return (
           <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-            <DialogContent className="max-w-3xl max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-0 dark:text-white overflow-hidden flex flex-col">
+            <DialogContent className="max-w-3xl max-h-[85vh] bg-card border border-border rounded-2xl shadow-xl p-0 overflow-hidden flex flex-col">
               <ScrollArea className="flex-1 overflow-y-auto p-6">
               {selectedInterview && (
                 <>

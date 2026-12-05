@@ -308,16 +308,16 @@ const AdminAnnouncementManagement = () => {
             </Button>
           </DialogTrigger>
           <DialogContent 
-            className="sm:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto p-0 rounded-2xl border shadow-lg"
+            className="sm:max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto p-0 rounded-2xl border border-border shadow-xl"
             onPointerDownOutside={(e) => e.preventDefault()}
             onInteractOutside={(e) => e.preventDefault()}
           >
-            <div className="p-6 border-b bg-muted/20">
-              <DialogTitle className="text-xl font-bold text-foreground">Create Announcement</DialogTitle>
-              <DialogDescription className="text-muted-foreground text-sm mt-1">
+            <DialogHeader className="px-6 py-4 border-b border-border bg-muted/30">
+              <DialogTitle className="text-lg font-bold text-foreground tracking-tight">Create Announcement</DialogTitle>
+              <DialogDescription className="text-muted-foreground text-sm">
                 Compose a new announcement and target specific student, faculty, or leadership roles.
               </DialogDescription>
-            </div>
+            </DialogHeader>
             
             <div className="p-6 space-y-5">
               <div className="space-y-2">

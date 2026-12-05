@@ -76,7 +76,7 @@ function ProfileModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border-0 shadow-2xl p-0">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border shadow-xl p-0 bg-card">
         <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-6 rounded-t-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 text-white">

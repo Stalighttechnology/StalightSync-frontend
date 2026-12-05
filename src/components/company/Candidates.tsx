@@ -192,7 +192,7 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col overflow-hidden rounded-xl border border-gray-200 shadow-2xl p-0 bg-white [&>button.absolute]:hidden">
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border border-border shadow-xl p-0 bg-card [&>button.absolute]:hidden">
         <div className="p-6 border-b border-gray-100 bg-white z-50 shrink-0 sticky top-0 pointer-events-auto flex items-start justify-between">
           <DialogHeader className="flex-1">
             <DialogTitle className="flex items-center gap-4 text-gray-900 pr-4">

@@ -326,16 +326,13 @@ function AssignBatchesDialog({ job, allBatches, onClose }: {
 
   return (
     <Dialog open onOpenChange={() => onClose(assigned)}>
-      <DialogContent className="w-[92vw] sm:max-w-md p-0 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <DialogHeader className="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
-          <DialogTitle className="flex items-center gap-3 text-xl font-black text-zinc-800 dark:text-zinc-100">
-            <div className="p-2.5 bg-purple-50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 rounded-xl text-purple-600 dark:text-purple-400">
-              <GraduationCap className="w-5 h-5" />
-            </div>
+      <DialogContent className="w-[92vw] sm:max-w-md p-0 bg-card border border-border rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
+        <DialogHeader className="px-6 py-4 border-b border-border bg-muted/30 flex-shrink-0">
+          <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
             Assign Batches
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-550 dark:text-zinc-400 mt-2 leading-relaxed">
-            Control which student batches can view and apply for <span className="font-bold text-zinc-700 dark:text-zinc-200">"{job.title}"</span>.
+          <DialogDescription className="text-sm text-muted-foreground mt-1 leading-relaxed">
+            Control which student batches can view and apply for <span className="font-semibold text-foreground">"{job.title}"</span>.
           </DialogDescription>
         </DialogHeader>
 

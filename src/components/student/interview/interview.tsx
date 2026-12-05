@@ -271,7 +271,7 @@ export default function InterviewPage({ interviewData: initialData }: { intervie
           navigate(-1);
         }
       }}>
-        <DialogContent className="sm:max-w-[500px] max-h-[92vh] overflow-y-auto bg-white/95 backdrop-blur-2xl border-indigo-100 shadow-2xl rounded-[2rem] p-0">
+        <DialogContent className="sm:max-w-[500px] max-h-[92vh] overflow-y-auto bg-card border border-border shadow-xl rounded-2xl p-0">
           <div className="h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
           
           <div className="p-6 md:p-7">

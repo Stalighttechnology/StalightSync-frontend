@@ -504,15 +504,14 @@ const AdminOnboardingApproval: React.FC<AdminOnboardingApprovalProps> = ({
     <>
       {/* Main Approval Dialog */}
       <Dialog open={isOpen && !showRejectDialog} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 px-6 pt-6">
-              <Building2 className="h-5 w-5" />
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 rounded-2xl border border-border shadow-xl">
+          <DialogHeader className="px-6 py-4 border-b border-border bg-muted/30">
+            <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
               Review Onboarding Request
             </DialogTitle>
           </DialogHeader>
 
-          <div className="max-h-[calc(90vh-72px)] overflow-y-auto px-6 pb-6">
+          <div className="max-h-[calc(90vh-72px)] overflow-y-auto px-6 py-6">
           <div className="space-y-6">
             {/* Status Badge */}
             <div className="flex items-center justify-between">

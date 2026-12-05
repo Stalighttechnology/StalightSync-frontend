@@ -661,7 +661,7 @@ export default function StudentMyApplications() {
           onOpenChange={() => setSelectedInterviewApp(null)}
         >
           {selectedInterviewApp && (
-            <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
+            <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 overflow-hidden">
               <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5">
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-white">

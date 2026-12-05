@@ -599,7 +599,7 @@ export default function CompanyInterviews() {
         onOpenChange={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
       >
         {selectedApp && (
-          <DialogContent className="max-w-md rounded-2xl border-0 shadow-2xl p-0">
+          <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 bg-card">
             <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-white">
@@ -704,7 +704,7 @@ export default function CompanyInterviews() {
         onOpenChange={() => { setSelectedOfferApp(null); setNewExpiryDate(""); }}
       >
         {selectedOfferApp && (
-          <DialogContent className="max-w-2xl rounded-2xl border-0 shadow-2xl p-0 overflow-hidden dark:bg-slate-800">
+          <DialogContent className="max-w-2xl rounded-2xl border border-border shadow-xl p-0 overflow-hidden bg-card">
             <div className="bg-gradient-to-r from-violet-600 to-indigo-600 p-6 text-white">
               <DialogHeader>
                 <div className="flex justify-between items-center">
