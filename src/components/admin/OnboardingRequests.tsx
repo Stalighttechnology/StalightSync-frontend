@@ -32,7 +32,6 @@ import {
   Image as ImageIcon,
   Loader2,
   Search,
-  Filter,
   Calendar,
   Eye as ViewIcon
 } from 'lucide-react';
@@ -40,7 +39,9 @@ import { toast } from 'sonner';
 import { API } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import DashboardCard from '@/components/common/DashboardCard';
+import { AdminPagination } from '@/components/common/AdminPagination';
 
 // Main page component
 const OnboardingRequests: React.FC = () => {
@@ -110,107 +111,43 @@ const OnboardingRequests: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
-          { label: "All Requests", value: counts.all, theme: "blue" as const, subtext: "Total registrations" },
-          { label: "Pending", value: counts.pending, theme: "orange" as const, subtext: "Awaiting review" },
-          { label: "Approved", value: counts.approved, theme: "emerald" as const, subtext: "Active companies" },
-          { label: "Paused", value: counts.paused, theme: "purple" as const, subtext: "Temporarily disabled" },
-          { label: "Rejected", value: counts.rejected, theme: "rose" as const, subtext: "Declined requests" },
-        ].map(({ label, value, theme, subtext }) => {
-          const themeClasses = {
-            blue: {
-              bg: "bg-blue-50/40 dark:bg-blue-950/10",
-              border: "border-blue-100 dark:border-blue-900/30",
-              text: "text-blue-600 dark:text-blue-400",
-              iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-              iconColor: "text-blue-600 dark:text-blue-400"
-            },
-            orange: {
-              bg: "bg-orange-50/40 dark:bg-orange-950/10",
-              border: "border-orange-100 dark:border-orange-900/30",
-              text: "text-orange-600 dark:text-orange-400",
-              iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-              iconColor: "text-orange-600 dark:text-orange-400"
-            },
-            emerald: {
-              bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-              border: "border-emerald-100 dark:border-emerald-900/30",
-              text: "text-emerald-600 dark:text-emerald-400",
-              iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-              iconColor: "text-emerald-600 dark:text-emerald-400"
-            },
-            purple: {
-              bg: "bg-purple-50/40 dark:bg-purple-950/10",
-              border: "border-purple-100 dark:border-purple-900/30",
-              text: "text-purple-600 dark:text-purple-400",
-              iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-              iconColor: "text-purple-600 dark:text-purple-400"
-            },
-            rose: {
-              bg: "bg-rose-50/40 dark:bg-rose-950/10",
-              border: "border-rose-100 dark:border-rose-900/30",
-              text: "text-rose-600 dark:text-rose-400",
-              iconBg: "bg-rose-100/60 dark:bg-rose-900/30",
-              iconColor: "text-rose-600 dark:text-rose-400"
-            }
-          };
-          const cfg = themeClasses[theme] || themeClasses.blue;
-          return (
-            <div
-              key={label}
-              className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-                shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-            >
-              <div className="p-5 pl-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                      {label}
-                    </p>
-                    <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                      {loading ? "–" : value}
-                    </div>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                      {subtext}
-                    </p>
-                  </div>
-
-                  <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                    <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                      <Building2 className={`w-4 h-4 ${cfg.iconColor}`} />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          { label: "All Requests", value: counts.all, subtext: "Total registrations" },
+          { label: "Pending", value: counts.pending, subtext: "Awaiting review" },
+          { label: "Approved", value: counts.approved, subtext: "Active companies" },
+          { label: "Paused", value: counts.paused, subtext: "Temporarily disabled" },
+          { label: "Rejected", value: counts.rejected, subtext: "Declined requests" },
+        ].map(({ label, value, subtext }) => (
+          <DashboardCard
+            key={label}
+            title={label}
+            value={loading ? "–" : value}
+            description={subtext}
+            icon={<Building2 className="w-4 h-4" />}
+          />
+        ))}
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="w-5 h-5" />
-            Filters
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 w-full">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by company name or email..."
-                  className="pl-9 w-full"
-                />
+      {/* Requests Table Card */}
+      <Card className="border-border bg-card shadow-sm overflow-hidden">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-foreground tracking-tight">
+                  Company Onboarding Requests
+                </h1>
+                <p className="text-xs text-muted-foreground font-medium">
+                  {counts.all} requests total
+                </p>
               </div>
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger className="w-full sm:w-44 bg-background border-border">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -222,144 +159,129 @@ const OnboardingRequests: React.FC = () => {
               </SelectContent>
             </Select>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Requests List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Requests ({counts.all})</CardTitle>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by company name or email..."
+              className="pl-9 w-full bg-background border-border"
+            />
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {loading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            <div className="flex justify-center py-16">
+              <Loader2 className="w-7 h-7 animate-spin text-primary" />
             </div>
           ) : requests.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Building2 className="w-10 h-10 mx-auto mb-2 opacity-40" />
-              <p className="font-medium">No onboarding requests found</p>
-              <p className="text-sm">Try adjusting your filters</p>
+            <div className="p-6">
+              <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
+                <div className="p-4 rounded-full mb-3 bg-primary/10">
+                  <Building2 className="w-8 h-8 text-primary/60" />
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1">No Onboarding Requests Found</h3>
+                <p className="text-sm text-muted-foreground text-center max-w-sm">
+                  Try adjusting your search or status filter.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              {displayRequests.map((request) => {
-                const requestLogoUrl = toAbsoluteAssetUrl(request.logo_url || request.logo);
-                return (
-                  <div
-                    key={request.id}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-5 hover:shadow-md transition-all duration-200 bg-white dark:bg-slate-900"
-                  >
-                    <div className="flex flex-col sm:flex-row items-start gap-4 justify-between">
-                      <div className="flex flex-col sm:flex-row items-start gap-4 flex-1">
-                        {/* Company Logo / Placeholder */}
-                        <div className="w-14 h-14 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
-                          {requestLogoUrl ? (
-                            <img
-                              src={requestLogoUrl}
-                              alt={`${request.company_name} logo`}
-                              className="w-full h-full object-contain p-1"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                                const parent = e.currentTarget.parentElement;
-                                if (parent) {
-                                  // Avoid duplicate fallback creation
-                                  if (!parent.querySelector('.logo-fallback')) {
-                                    const fallback = document.createElement('div');
-                                    fallback.className = "logo-fallback text-md font-bold text-gray-500 dark:text-gray-400";
-                                    fallback.innerText = (request.company_name || "CO").substring(0, 2).toUpperCase();
-                                    parent.appendChild(fallback);
-                                  }
-                                }
-                              }}
-                            />
-                          ) : (
-                            <div className="text-md font-bold text-gray-500 dark:text-gray-400">
-                              {(request.company_name || "CO").substring(0, 2).toUpperCase()}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="border-b border-border bg-muted/30 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="py-3 px-4">Company</th>
+                    <th className="py-3 px-4">Email</th>
+                    <th className="py-3 px-4">Phone</th>
+                    <th className="py-3 px-4">Contact Person</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {displayRequests.map((request) => {
+                    const requestLogoUrl = toAbsoluteAssetUrl(request.logo_url || request.logo);
+                    const isPaused = request.status === 'paused' || (request.status === 'approved' && request.access_enabled === false);
+                    return (
+                      <tr
+                        key={request.id}
+                        className="hover:bg-accent/50 transition-colors"
+                      >
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-lg border border-border bg-muted/40 flex items-center justify-center overflow-hidden shrink-0">
+                              {requestLogoUrl ? (
+                                <img
+                                  src={requestLogoUrl}
+                                  alt={`${request.company_name} logo`}
+                                  className="w-full h-full object-contain p-0.5"
+                                />
+                              ) : (
+                                <span className="text-xs font-bold text-muted-foreground">
+                                  {(request.company_name || "CO").substring(0, 2).toUpperCase()}
+                                </span>
+                              )}
                             </div>
-                          )}
-                        </div>
-
-                        {/* Request Details */}
-                        <div className="flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-semibold text-lg text-gray-900 dark:text-white leading-tight">
-                              {request.company_name}
-                            </h3>
-                            <Badge
-                              variant={
-                                request.status === 'pending' ? 'secondary' :
-                                request.status === 'approved' ? 'default' :
-                                'destructive'
-                              }
-                              className={request.status === 'paused' || (request.status === 'approved' && request.access_enabled === false) ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
-                            >
-                              {request.status === 'paused' ? "Paused" : (request.status === 'approved' && request.access_enabled === false ? "Paused" : request.status_display)}
-                            </Badge>
+                            <span className="font-medium text-sm text-foreground">{request.company_name}</span>
                           </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-600 dark:text-gray-300">
-                            <div className="flex items-center gap-2">
-                              <Mail className="w-4 h-4 text-gray-400" />
-                              <span className="truncate">{request.email}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Phone className="w-4 h-4 text-gray-400" />
-                              <span>{request.phone}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <User className="w-4 h-4 text-gray-400" />
-                              <span>{request.contact_person_name}</span>
-                            </div>
-                            {request.source !== 'company_organization' && request.created_at && (
-                              <div className="flex items-center gap-2">
-                                <Calendar className="w-4 h-4 text-gray-400" />
-                                <span>{new Date(request.created_at).toLocaleDateString()}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex sm:self-center gap-2 mt-4 sm:mt-0 w-full sm:w-auto">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openApprovalDialog(request)}
-                          className="gap-2 w-full sm:w-auto justify-center hover:bg-gray-100 dark:hover:bg-slate-800"
-                        >
-                          <ViewIcon className="w-4 h-4" />
-                          Review Request
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {request.email}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {request.phone}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-foreground">
+                          {request.contact_person_name}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <Badge
+                            variant={
+                              request.status === 'pending' ? 'secondary' :
+                              request.status === 'approved' ? 'default' :
+                              'destructive'
+                            }
+                            className={isPaused ? "!bg-orange-500 hover:!bg-orange-600 !text-white" : ""}
+                          >
+                            {isPaused ? "Paused" : request.status_display}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {request.source !== 'company_organization' && request.created_at
+                            ? new Date(request.created_at).toLocaleDateString()
+                            : '—'}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openApprovalDialog(request)}
+                            className="gap-1.5"
+                          >
+                            <ViewIcon className="w-4 h-4" />
+                            Review Request
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
 
-          {/* Pagination */}
-          {computedTotalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-6">
-              <Button
-                variant="outline"
-                onClick={() => setPage(Math.max(1, page - 1))}
-                disabled={page <= 1}
-              >
-                Previous
-              </Button>
-              <span className="flex items-center px-3">
-                Page {page} of {computedTotalPages}
-              </span>
-              <Button
-                variant="outline"
-                onClick={() => setPage(Math.min(computedTotalPages, page + 1))}
-                disabled={page >= computedTotalPages}
-              >
-                Next
-              </Button>
-            </div>
+          {!loading && requests.length > 0 && (
+            <AdminPagination
+              pagination={{
+                page,
+                pageSize,
+                totalPages: computedTotalPages,
+                totalItems: counts.all || requests.length,
+              }}
+              onPageChange={(p) => setPage(p)}
+            />
           )}
         </CardContent>
       </Card>

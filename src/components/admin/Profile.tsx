@@ -84,20 +84,20 @@ const InfoRow = ({
   accent?: boolean; pill?: boolean;
 }) => (
   <div className="flex items-start gap-3 py-3 border-b border-slate-100 dark:border-slate-700/60 last:border-0">
-    <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#9333ea]/10 flex items-center justify-center flex-shrink-0">
-      <Icon className="w-4 h-4 text-[#9333ea]" />
+    <div className="mt-0.5 w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+      <Icon className="w-4 h-4 text-primary" />
     </div>
     <div className="flex-1 min-w-0">
       <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-0.5">{label}</p>
       {pill ? (
         <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${accent
-          ? 'bg-[#9333ea]/10 text-[#9333ea]'
+          ? 'bg-primary/10 text-primary'
           : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'}`}>
           {value}
         </span>
       ) : (
         <p className={`text-sm font-semibold truncate ${accent
-          ? 'text-[#9333ea]'
+          ? 'text-primary'
           : 'text-slate-800 dark:text-slate-100'}`}>
           {value || <span className="text-slate-400 font-normal italic font-semibold">Not set</span>}
         </p>
@@ -115,8 +115,8 @@ const FormField = ({
   selectOptions?: string[]; readOnly?: boolean;
 }) => (
   <div className="flex items-start gap-3 py-2.5 border-b border-slate-100 dark:border-slate-700/60 last:border-0">
-    <div className="mt-1.5 w-8 h-8 rounded-lg bg-[#9333ea]/10 flex items-center justify-center flex-shrink-0">
-      <Icon className="w-4 h-4 text-[#9333ea]" />
+    <div className="mt-1.5 w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+      <Icon className="w-4 h-4 text-primary" />
     </div>
     <div className="flex-1 min-w-0">
       <label htmlFor={id} className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1">
@@ -132,14 +132,14 @@ const FormField = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
-          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all resize-none"
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
         />
       ) : isSelect ? (
         <select
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#9333ea] focus:ring-1 focus:ring-[#9333ea] transition-all"
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
         >
           {selectOptions.map(opt => (
             <option key={opt} value={opt} className="dark:bg-slate-800">{opt}</option>
@@ -151,7 +151,7 @@ const FormField = ({
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+          className="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 focus:border-primary focus:ring-primary/20"
         />
       )}
     </div>
@@ -196,8 +196,8 @@ const ProfileField = ({
 /* ── Section Header ─────────────────────────────────────────────── */
 const SectionHeading = ({ icon: Icon, title }: { icon: React.ElementType; title: string }) => (
   <div className="flex items-center gap-2.5 mb-4">
-    <div className="w-7 h-7 rounded-lg bg-[#9333ea]/10 flex items-center justify-center">
-      <Icon className="w-3.5 h-3.5 text-[#9333ea]" />
+    <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+      <Icon className="w-3.5 h-3.5 text-primary" />
     </div>
     <h2 className="text-sm font-black uppercase tracking-widest text-slate-700 dark:text-slate-200">
       {title}
@@ -225,12 +225,12 @@ const PasswordField = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={required}
-          className="pr-10 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+          className="pr-10 border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary/20"
         />
         <button
           type="button"
           onClick={() => setShow(s => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#9333ea] transition-colors"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors"
         >
           {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
@@ -565,7 +565,7 @@ const AdminProfileTab = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
         <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading profile…</p>
       </div>
     )
@@ -649,7 +649,7 @@ const AdminProfileTab = () => {
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
                   ) : (
-                    <span className="text-4xl font-black text-[#9333ea]">{initials}</span>
+                    <span className="text-4xl font-black text-primary">{initials}</span>
                   )}
                   <div 
                     className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer z-10"
@@ -670,7 +670,7 @@ const AdminProfileTab = () => {
               <h2 className="text-lg font-black text-slate-900 dark:text-white truncate">
                 {profileDetails.fullName || 'Administrator'}
               </h2>
-              <p className="text-sm font-semibold text-[#9333ea] mt-1 truncate">
+              <p className="text-sm font-semibold text-primary mt-1 truncate">
                 {profileDetails.role}
               </p>
             </div>
@@ -686,7 +686,7 @@ const AdminProfileTab = () => {
                 <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
                   Email
                 </label>
-                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs break-all border border-[#9333ea]/10">
+                <div className="bg-primary/5 text-primary dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs break-all border border-primary/10">
                   {profileDetails.officialEmail}
                 </div>
               </div>
@@ -694,7 +694,7 @@ const AdminProfileTab = () => {
                 <label className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
                   Mobile
                 </label>
-                <div className="bg-[#9333ea]/5 text-[#9333ea] dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs border border-[#9333ea]/10">
+                <div className="bg-primary/5 text-primary dark:text-purple-300 font-bold px-4 py-2.5 rounded-full text-center text-xs border border-primary/10">
                   {profileDetails.mobileNumber}
                 </div>
               </div>
@@ -713,8 +713,8 @@ const AdminProfileTab = () => {
                   key={tab}
                   onClick={() => setActiveSubTab(tab)}
                   className={`flex-shrink-0 px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 ${activeSubTab === tab
-                      ? 'bg-[#9333ea] text-white rounded-xl shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-[#9333ea]'
+                      ? 'bg-primary text-white rounded-xl shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-primary'
                     }`}
                 >
                   {tab}
@@ -833,7 +833,7 @@ const AdminProfileTab = () => {
             {activeSubTab === 'Organization Settings' && ['admin', 'batch_admin'].includes(userData?.role) && (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2.5 rounded-xl bg-[#9333ea]/10 text-[#9333ea] shrink-0">
+                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
                     <Bot className="w-5 h-5" />
                   </div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">AI Interview Integration</h2>
@@ -858,7 +858,7 @@ const AdminProfileTab = () => {
                       <button
                         onClick={handleValidateGeminiKey}
                         disabled={isValidatingKey || !geminiKey.trim()}
-                        className="flex items-center justify-center gap-2 px-5 h-10 rounded-xl text-xs font-bold text-white bg-[#9333ea] hover:bg-[#7e22ce] transition-all disabled:opacity-50"
+                        className="flex items-center justify-center gap-2 px-5 h-10 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-all disabled:opacity-50"
                       >
                         {isValidatingKey ? (
                           <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -871,7 +871,7 @@ const AdminProfileTab = () => {
 
                     <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800 rounded-lg p-4 space-y-3 max-w-md mt-2">
                       <div className="flex items-start gap-2">
-                        <Key className="w-4 h-4 text-[#9333ea] mt-0.5" />
+                        <Key className="w-4 h-4 text-primary mt-0.5" />
                         <div>
                           <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Don't have a Gemini API Key?</h4>
                           <ol className="text-xs text-slate-600 dark:text-slate-400 mt-2 list-decimal list-inside space-y-1">
@@ -887,7 +887,7 @@ const AdminProfileTab = () => {
 
                       <button
                         type="button"
-                        className="p-0 h-auto text-[#9333ea] hover:text-[#7e22ce] text-xs font-semibold flex items-center gap-1"
+                        className="p-0 h-auto text-primary hover:text-primary/80 text-xs font-semibold flex items-center gap-1"
                         onClick={() => window.open('https://aistudio.google.com/app/apikey', '_blank')}
                       >
                         Get Gemini API Key <ExternalLink className="w-3 h-3" />
@@ -1072,7 +1072,7 @@ const AdminProfileTab = () => {
                         className="flex-1 h-1 rounded-full transition-all duration-300"
                         style={{
                           backgroundColor: i < strength
-                            ? strength >= 4 ? '#22c55e' : strength >= 3 ? '#9333ea' : '#f59e0b'
+                            ? strength >= 4 ? '#22c55e' : strength >= 3 ? 'hsl(var(--primary))' : '#f59e0b'
                             : '#e5e7eb'
                         }}
                       />
@@ -1092,7 +1092,7 @@ const AdminProfileTab = () => {
                 <button
                   type="submit"
                   disabled={changingPassword}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-[#9333ea] hover:bg-[#7e22ce] shadow-md transition-all disabled:opacity-60"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-primary hover:bg-primary/90 shadow-md transition-all disabled:opacity-60"
                 >
                   {changingPassword ? 'Updating...' : 'Update Password'}
                 </button>

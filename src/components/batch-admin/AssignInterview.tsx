@@ -420,7 +420,7 @@ const AssignInterviewTab = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
         <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading assignments…</p>
       </div>
     )
@@ -431,8 +431,8 @@ const AssignInterviewTab = () => {
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm relative">
         <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80 rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
-              <svg className="w-5 h-5 text-[#9333ea]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
+              <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
             </div>
@@ -460,10 +460,10 @@ const AssignInterviewTab = () => {
                     handleFetchInterviews();
                   }
                 }}
-                className="flex items-center justify-between w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-xs hover:border-[#9333ea]/45 focus:outline-none focus:ring-2 focus:ring-[#9333ea]/15 focus:border-[#9333ea] transition-all text-left"
+                className="flex items-center justify-between w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-xs hover:border-primary/45 focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all text-left"
               >
                 <div className="flex items-center gap-2.5 truncate">
-                  <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/30 text-[#9333ea] dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900/40">
+                  <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/30 text-primary dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-900/40">
                     <Calendar className="w-3.5 h-3.5" />
                   </div>
                   <span className={selectedInterviewObj ? "font-semibold text-slate-800 dark:text-slate-100 truncate" : "text-slate-400 dark:text-slate-500 truncate"}>
@@ -515,7 +515,7 @@ const AssignInterviewTab = () => {
                               setInterviewSearchQuery('')
                             }}
                             className={`flex items-center justify-between w-full text-left px-3 py-2 text-sm rounded-xl my-0.5 transition-colors cursor-pointer ${isSelected
-                                ? "bg-purple-50 dark:bg-purple-950/30 text-[#9333ea] dark:text-purple-300 font-bold"
+                                ? "bg-purple-50 dark:bg-purple-950/30 text-primary dark:text-purple-300 font-bold"
                                 : "text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                               }`}
                           >
@@ -533,7 +533,7 @@ const AssignInterviewTab = () => {
                                   {diff}
                                 </span>
                               )}
-                              {isSelected && <CheckCircle2 className="w-4 h-4 text-[#9333ea] dark:text-purple-400 ml-1 shrink-0" />}
+                              {isSelected && <CheckCircle2 className="w-4 h-4 text-primary dark:text-purple-400 ml-1 shrink-0" />}
                             </div>
                           </button>
                         )
@@ -555,7 +555,7 @@ const AssignInterviewTab = () => {
                   { label: 'Assigned', value: stats.assigned, color: '#f59e0b', bg: 'rgba(245,158,11,0.10)' },
                   { label: 'In Progress', value: stats.inProgress, color: '#06b6d4', bg: 'rgba(6,182,212,0.10)' },
                   { label: 'Completed', value: stats.completed, color: '#22c55e', bg: 'rgba(34,197,94,0.10)' },
-                  { label: 'Avg Score', value: `${stats.averageScore || 0}%`, color: '#9333ea', bg: 'rgba(147,51,234,0.10)' },
+                  { label: 'Avg Score', value: `${stats.averageScore || 0}%`, color: 'hsl(var(--primary))', bg: 'rgba(147,51,234,0.10)' },
                 ].map(({ label, value, color, bg }) => (
                   <div key={label} className="rounded-xl border border-slate-100 dark:border-slate-700 p-4 text-center hover:-translate-y-0.5 transition-transform"
                     style={{ backgroundColor: bg }}>
@@ -572,12 +572,12 @@ const AssignInterviewTab = () => {
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-[#9333ea]" />
+                      <div className="w-2 h-2 rounded-full bg-primary" />
                       <h3 className="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-widest">Select Users</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                       <Select value={batchFilter} onValueChange={(val) => { setBatchFilter(val); setUserPageIndex(0); }}>
-                        <SelectTrigger className="h-8 w-[140px] rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 focus:border-[#9333ea]">
+                        <SelectTrigger className="h-8 w-[140px] rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 focus:border-primary">
                           <SelectValue placeholder="All Batches" />
                         </SelectTrigger>
                         <SelectContent className="max-h-60 rounded-xl border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
@@ -587,7 +587,7 @@ const AssignInterviewTab = () => {
                           ))}
                         </SelectContent>
                       </Select>
-                      <span className="text-[10px] font-extrabold text-[#9333ea] bg-[#9333ea]/10 px-2.5 py-1 rounded-full border border-[#9333ea]/20 whitespace-nowrap">
+                      <span className="text-[10px] font-extrabold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 whitespace-nowrap">
                         {totalUsers > 0 ? `${userPageIndex * ITEMS_PER_PAGE + 1}–${Math.min((userPageIndex + 1) * ITEMS_PER_PAGE, totalUsers)} / ${totalUsers}` : '0 users'}
                       </span>
                     </div>
@@ -660,13 +660,13 @@ const AssignInterviewTab = () => {
                   {/* Footer: Pagination + Save */}
                   <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                     <div className="flex items-center justify-between sm:justify-start gap-2">
-                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('prev')} disabled={userPageIndex === 0 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('prev')} disabled={userPageIndex === 0 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
                         {loadingUsers ? '…' : '← Prev'}
                       </Button>
                       <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
                         {usersTotalPages > 0 ? `Page ${userPageIndex + 1} of ${usersTotalPages}` : '—'}
                       </span>
-                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('next')} disabled={userPageIndex >= usersTotalPages - 1 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      <Button variant="outline" size="sm" onClick={() => handleUserPageChange('next')} disabled={userPageIndex >= usersTotalPages - 1 || loadingUsers} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
                         {loadingUsers ? '…' : 'Next →'}
                       </Button>
                     </div>
@@ -674,7 +674,7 @@ const AssignInterviewTab = () => {
                       onClick={handleSaveAssignments}
                       disabled={saving}
                       className="h-9 px-6 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-2 transition-all disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-lg w-full sm:w-auto"
-                      style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)', boxShadow: '0 2px 10px rgba(147,51,234,0.3)' }}
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))', boxShadow: '0 2px 10px rgba(147,51,234,0.3)' }}
                     >
                       {saving ? (<><div className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin" />Saving…</>) : '✓ Save Assignments'}
                     </button>
@@ -742,13 +742,13 @@ const AssignInterviewTab = () => {
                   {/* Footer: Pagination */}
                   <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('prev')} disabled={assignmentPageIndex === 0 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('prev')} disabled={assignmentPageIndex === 0 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
                         {loadingAssignments ? '…' : '← Prev'}
                       </Button>
                       <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
                         {assignmentsTotalPages > 0 ? `Page ${assignmentPageIndex + 1} of ${assignmentsTotalPages}` : '—'}
                       </span>
-                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('next')} disabled={assignmentPageIndex >= assignmentsTotalPages - 1 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-[#9333ea] hover:border-[#9333ea]/50">
+                      <Button variant="outline" size="sm" onClick={() => handleAssignmentPageChange('next')} disabled={assignmentPageIndex >= assignmentsTotalPages - 1 || loadingAssignments} className="h-8 px-3 text-xs rounded-lg font-semibold hover:text-primary hover:border-primary/50">
                         {loadingAssignments ? '…' : 'Next →'}
                       </Button>
                     </div>
