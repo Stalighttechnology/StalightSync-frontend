@@ -24,10 +24,9 @@ const Field: React.FC<{
   icon?: React.ReactNode
   required?: boolean
   children: React.ReactNode
-}> = ({ label, hint, error, icon, required, children }) => (
+}> = ({ label, hint, error, required, children }) => (
   <div className="flex flex-col gap-2">
     <label className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-450 dark:text-slate-400">
-      {icon && <span className="text-[#9333ea] dark:text-purple-400">{icon}</span>}
       {label}
       {required && <span className="text-red-500 ml-0.5 font-bold">*</span>}
     </label>
@@ -87,24 +86,24 @@ const ToggleChip: React.FC<{
   <label
     htmlFor={id}
     className={`
-      flex items-center gap-3 px-4.5 py-3 rounded-xl border cursor-pointer
-      text-sm font-semibold transition-all duration-250 select-none shadow-2xs
+      flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer
+      text-sm font-semibold transition-all duration-200 select-none shadow-xs
       ${checked
-        ? 'bg-[#9333ea]/5 dark:bg-[#9333ea]/15 border-[#9333ea]/50 text-[#9333ea] dark:text-[#a855f7]'
-        : 'bg-white dark:bg-zinc-900/40 border-slate-200/60 dark:border-zinc-800/60 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-zinc-700'
+        ? 'bg-primary/10 border-primary/40 text-primary'
+        : 'bg-card border-border text-muted-foreground hover:border-primary/30'
       }
     `}
   >
     <div
       className={`
         relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200
-        ${checked ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-700'}
+        ${checked ? 'bg-primary' : 'bg-muted-foreground/30'}
       `}
     >
       <div
         className={`
-          absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-250
-          ${checked ? 'translate-x-4.5' : 'translate-x-0.5'}
+          absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200
+          ${checked ? 'translate-x-4' : 'translate-x-0'}
         `}
       />
       <input
@@ -121,22 +120,17 @@ const ToggleChip: React.FC<{
 
 /* ─── Section header ─────────────────────────────────────────── */
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({
-  icon, title, subtitle,
+  title, subtitle,
 }) => (
-  <div className="flex items-center gap-3.5 mb-6 pb-4 border-b border-slate-100 dark:border-zinc-800/80">
-    <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/20 border border-purple-100/50 dark:border-purple-900/30 flex items-center justify-center flex-shrink-0">
-      <span className="text-[#9333ea] dark:text-purple-400">{icon}</span>
-    </div>
-    <div>
-      <h3 className="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">{title}</h3>
-      <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-0.5">{subtitle}</p>
-    </div>
+  <div className="mb-5 pb-4 border-b border-border">
+    <h3 className="text-base font-bold text-foreground tracking-tight">{title}</h3>
+    <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
   </div>
 )
 
 /* ─── Panel wrapper ──────────────────────────────────────────── */
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800/85 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all duration-300 ${className}`}>
+  <div className={`bg-card border border-border rounded-xl p-6 shadow-sm ${className}`}>
     {children}
   </div>
 )
@@ -339,49 +333,47 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }:
 
   return (
     <form onSubmit={handleSubmit} className="w-full space-y-6" noValidate>
-      <input type="hidden" value={interviewType} />
-
       {/* ── Section title & Step Indicator ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-5 border-b border-slate-200/60 dark:border-zinc-800/80 mb-4">
-        <div className="space-y-1.5">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Customize your interview
-          </h2>
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
+            {interviewType}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Configure the interview format, difficulty, and scheduling settings below.
           </p>
         </div>
         
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Step Indicator Tracker */}
-          <div className="flex items-center gap-3.5 bg-slate-50 dark:bg-zinc-900/40 p-2 px-3 rounded-2xl border border-slate-100 dark:border-zinc-800/60">
+          <div className="flex items-center gap-3 bg-muted/40 p-2 px-3 rounded-xl border border-border">
             <div className="flex items-center gap-2">
               {[1, 2, 3, 4].map(s => (
                 <div
                   key={s}
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-all duration-200
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200
                     ${step === s 
-                      ? 'bg-[#9333ea] text-white ring-4 ring-purple-100 dark:ring-purple-950/40' 
+                      ? 'bg-primary text-primary-foreground' 
                       : step > s 
-                        ? 'bg-[#9333ea]/15 text-[#9333ea] dark:text-purple-400' 
-                        : 'bg-slate-200/70 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
+                        ? 'bg-primary/15 text-primary' 
+                        : 'bg-muted text-muted-foreground'
                     }`}
                 >
                   {s}
                 </div>
               ))}
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Step {step} of 4</span>
+            <span className="text-xs text-muted-foreground font-semibold">Step {step} of 4</span>
           </div>
 
           {onBack && (
             <Button
               type="button"
+              size="sm"
               onClick={onBack}
-              variant="outline"
-              className="h-10 px-4 rounded-xl text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-purple-50 dark:hover:bg-purple-950/20 hover:text-[#9333ea] dark:hover:text-purple-400 transition-all gap-1.5 bg-white dark:bg-zinc-900/60 shadow-sm"
+              className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+              <ArrowLeft className="w-4 h-4" /> Back to Formats
             </Button>
           )}
         </div>
@@ -872,14 +864,14 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }:
 
                 {/* Proctoring Toggle */}
                 <div className="pt-2">
-                  <label className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${proctoringEnabled ? 'bg-[#9333ea]/8 dark:bg-[#9333ea]/15 border-[#9333ea]/40 text-[#9333ea] dark:text-[#a855f7]' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'}`}>
-                    <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${proctoringEnabled ? 'bg-[#9333ea]' : 'bg-slate-200 dark:bg-slate-600'}`}>
-                      <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${proctoringEnabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                  <label className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer text-sm font-medium transition-all duration-200 select-none ${proctoringEnabled ? 'bg-primary/10 border-primary/40 text-foreground' : 'bg-card border-border text-muted-foreground hover:border-primary/30'}`}>
+                    <div className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${proctoringEnabled ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
+                      <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${proctoringEnabled ? 'translate-x-4' : 'translate-x-0'}`} />
                       <input type="checkbox" checked={proctoringEnabled} onChange={e => setProctoringEnabled(e.target.checked)} className="sr-only" />
                     </div>
                     <div>
-                      <span className="block font-bold text-slate-800 dark:text-slate-200">Enable Basic Proctoring</span>
-                      <span className="block text-[11px] text-slate-400 dark:text-slate-550 font-normal mt-0.5">Require camera and microphone permission check before student can start.</span>
+                      <span className="block font-semibold text-foreground">Enable Basic Proctoring</span>
+                      <span className="block text-xs text-muted-foreground mt-0.5">Require camera and microphone permission check before student can start.</span>
                     </div>
                   </label>
                 </div>
@@ -888,8 +880,7 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }:
           )}
 
           {/* ── Tip Banner Callout ── */}
-          <div className="flex items-center gap-3 p-4.5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100/30 dark:border-purple-900/30 text-[#9333ea] dark:text-purple-400 text-xs sm:text-sm font-semibold shadow-2xs">
-            <Sparkles className="w-5 h-5 flex-shrink-0" />
+          <div className="px-4 py-3 rounded-xl bg-muted/30 border border-border text-muted-foreground text-xs sm:text-sm font-medium">
             <p className="leading-snug">
               {step === 1 && "Tip: You can customize questions, duration, and AI interviewer settings in the next steps."}
               {step === 2 && "Tip: Set realistic HR/Technical percentage splits to ensure candidates are tested on all fronts."}
@@ -968,15 +959,10 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }:
         <div className="w-full xl:w-[30%] space-y-6 flex-shrink-0">
           
           {/* Card 1: Interview Summary Preview */}
-          <div className="bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800/85 rounded-3xl p-5 shadow-sm space-y-5">
-            <div className="flex items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-zinc-800/80">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/20 flex items-center justify-center text-[#9333ea] dark:text-purple-400">
-                <Trophy className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">Interview Summary</h3>
-                <p className="text-[11px] text-slate-450 dark:text-slate-500 font-semibold">Live preview of your interview</p>
-              </div>
+          <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-5">
+            <div className="pb-3.5 border-b border-border">
+              <h3 className="text-base font-bold text-foreground tracking-tight">Interview Summary</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Live preview of your interview</p>
             </div>
 
             <div className="space-y-3.5">
@@ -1012,24 +998,18 @@ const CreateInterviewForm = ({ interviewType = 'Live Voice Interview', onBack }:
               })}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 flex items-start gap-2.5 text-[11px] text-purple-700 dark:text-purple-400 bg-purple-50/20 dark:bg-purple-950/15 p-3 rounded-2xl">
-              <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <p className="font-semibold leading-relaxed">
+            <div className="pt-3 border-t border-border text-xs text-muted-foreground bg-muted/30 p-3 rounded-xl">
+              <p className="leading-relaxed">
                 Well configured interviews lead to better candidate insights.
               </p>
             </div>
           </div>
 
           {/* Card 2: AI Powered Features List */}
-          <div className="bg-white dark:bg-zinc-900/60 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800/85 rounded-3xl p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/20 flex items-center justify-center text-[#9333ea] dark:text-purple-400">
-                <Cpu className="w-4 h-4 animate-spin-slow" />
-              </div>
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">AI Powered Interviews</h3>
-                <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold leading-tight mt-0.5">Adapts dynamically &amp; evaluates in real-time</p>
-              </div>
+          <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
+            <div className="pb-3 border-b border-border">
+              <h3 className="text-base font-bold text-foreground tracking-tight">AI Powered Interviews</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Adapts dynamically &amp; evaluates in real-time</p>
             </div>
 
             <div className="space-y-2.5 pt-1">

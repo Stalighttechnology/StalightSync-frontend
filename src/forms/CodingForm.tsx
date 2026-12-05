@@ -32,12 +32,11 @@ const FieldLabel: React.FC<{
   icon?: React.ReactNode
   required?: boolean
   htmlFor?: string
-}> = ({ children, icon, required, htmlFor }) => (
+}> = ({ children, required, htmlFor }) => (
   <label
     htmlFor={htmlFor}
     className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-1.5"
   >
-    {icon && <span className="text-[#9333ea]">{icon}</span>}
     {children}
     {required && <span className="text-red-400">*</span>}
   </label>
@@ -92,23 +91,18 @@ const selectCls = `w-full h-10 rounded-xl text-sm font-medium
   focus:ring-2 focus:ring-[#9333ea]/25 focus:border-[#9333ea]
   transition-all duration-200`
 
-/** White bordered card panel */
+/** Bordered card panel */
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 shadow-sm ${className}`}>
+  <div className={`bg-card border border-border rounded-xl p-6 shadow-sm ${className}`}>
     {children}
   </div>
 )
 
-/** Section header with icon */
-const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({ icon, title, subtitle }) => (
-  <div className="flex items-center gap-3 mb-5">
-    <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center flex-shrink-0">
-      <span className="text-[#9333ea]">{icon}</span>
-    </div>
-    <div>
-      <h3 className="text-sm font-bold text-slate-800 dark:text-white">{title}</h3>
-      <p className="text-xs text-slate-400 dark:text-slate-500">{subtitle}</p>
-    </div>
+/** Section header */
+const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle: string }> = ({ title, subtitle }) => (
+  <div className="mb-5 pb-4 border-b border-border">
+    <h3 className="text-base font-bold text-foreground tracking-tight">{title}</h3>
+    <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
   </div>
 )
 
@@ -482,37 +476,38 @@ const CodingInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       <div className="w-full space-y-4 pb-6">
 
         {/* Page header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
-          <div className="space-y-0.5">
-            <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-              Assignment Setup
-            </h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">
+              Coding Interview
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
               Configure your coding assignment details, then add questions on the next step.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 setIsTemplateSelectorOpen(true);
               }}
-              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-8.5 rounded-lg text-xs font-bold"
+              className="rounded-xl font-semibold gap-1.5"
             >
-              <Download className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+              <Download className="w-4 h-4 text-primary" />
               Use Existing
             </Button>
             {onBack && (
               <Button
                 type="button"
+                size="sm"
                 onClick={onBack}
-                variant="outline"
-                className="h-8.5 px-3.5 rounded-lg text-xs font-bold border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-650 transition-all gap-1.5 bg-transparent"
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Formats
+                <ArrowLeft className="w-4 h-4" /> Back to Formats
               </Button>
             )}
           </div>

@@ -69,7 +69,7 @@ const CreateInterviewTab = () => {
   /* ── Form views ── */
   if (selectedType === 'live-voice') {
     return (
-      <div className="w-full max-w-5xl mx-auto">
+      <div className="w-full">
         <CreateInterviewForm interviewType="Live Voice Interview" onBack={() => setSelectedType(null)} />
       </div>
     )
@@ -77,7 +77,7 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'coding') {
     return (
-      <div className="w-full max-w-5xl mx-auto">
+      <div className="w-full">
         <CodingInterviewForm onBack={() => setSelectedType(null)} />
       </div>
     )
@@ -85,7 +85,7 @@ const CreateInterviewTab = () => {
 
   if (selectedType === 'aptitude') {
     return (
-      <div className="w-full max-w-5xl mx-auto">
+      <div className="w-full">
         <AptitudeInterviewForm onBack={() => setSelectedType(null)} />
       </div>
     )

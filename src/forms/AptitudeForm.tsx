@@ -600,35 +600,36 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
     return (
       <div className="w-full space-y-5 pb-6">
         {/* Page header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Assignment Setup
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">
+              Aptitude Interview
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
               Configure your aptitude assessment details, then generate or add questions.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 setIsTemplateSelectorOpen(true);
               }}
-              className="shrink-0 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-850 h-10 px-4 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-all"
+              className="rounded-xl font-semibold gap-1.5"
             >
-              <List className="w-4 h-4 mr-2 text-purple-600" />
+              <List className="w-4 h-4 text-primary" />
               Use Existing
             </Button>
             {onBack && (
               <Button
                 type="button"
+                size="sm"
                 onClick={onBack}
-                variant="outline"
-                className="h-10 px-4 rounded-xl text-sm font-bold border-slate-200 dark:border-slate-850 text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-purple-600 transition-all gap-2 bg-transparent shadow-sm"
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" /> Back to Formats
               </Button>
@@ -637,22 +638,16 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         </div>
 
         {/* ── Panel 1: Assignment Config ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center gap-3.5 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-purple-600"><Layers className="w-5 h-5" /></span>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">Assignment Configuration</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Name, question count, and difficulty</p>
-            </div>
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="mb-5 pb-4 border-b border-border">
+            <h3 className="text-base font-bold text-foreground tracking-tight">Assignment Configuration</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Name, question count, and difficulty</p>
           </div>
 
           <div className="space-y-5">
             {/* Assignment Name */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <FileText className="w-3.5 h-3.5 text-purple-500" />
                 Assignment Name <span className="text-red-400">*</span>
               </label>
               <input
@@ -671,7 +666,6 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
               {/* Num questions */}
               <div>
                 <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                  <Hash className="w-3.5 h-3.5 text-purple-500" />
                   Number of Questions <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -696,7 +690,6 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
               {/* Difficulty */}
               <div>
                 <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                  <BarChart2 className="w-3.5 h-3.5 text-purple-500" />
                   Difficulty Level <span className="text-red-400">*</span>
                 </label>
                 <Select value={difficultyLevel} onValueChange={(v: 'Easy'|'Medium'|'Hard') => setDifficultyLevel(v)}>
@@ -726,15 +719,10 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
           const maxTotal = Math.round(qCount * validPos * 100) / 100
 
           return (
-            <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-              <div className="flex items-center gap-3.5 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <span className="text-purple-600"><Award className="w-5 h-5" /></span>
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-800 dark:text-white">Marking Scheme</h3>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Configure positive, negative (NEET-style), and unanswered marks</p>
-                </div>
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+              <div className="mb-5 pb-4 border-b border-border">
+                <h3 className="text-base font-bold text-foreground tracking-tight">Marking Scheme</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Configure positive, negative (NEET-style), and unanswered marks</p>
               </div>
 
               {/* Negative Marking Toggle */}
@@ -879,22 +867,17 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         })()}
 
         {/* ── Panel 2: Timing & Scheduling ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center gap-3.5 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-purple-600"><Clock className="w-5 h-5" /></span>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">Timing &amp; Scheduling</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Set the assessment window, duration, and access rules</p>
-            </div>
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="mb-5 pb-4 border-b border-border">
+            <h3 className="text-base font-bold text-foreground tracking-tight">Timing &amp; Scheduling</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Set the assessment window, duration, and access rules</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Start Date */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <Calendar className="w-3.5 h-3.5 text-purple-500" /> Start Date &amp; Time
+                Start Date &amp; Time
               </label>
               <DateTimePicker
                 value={startDate}
@@ -907,7 +890,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             {/* End Date */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <Calendar className="w-3.5 h-3.5 text-purple-500" /> End Date &amp; Time
+                End Date &amp; Time
               </label>
               <DateTimePicker
                 value={endDate}
@@ -920,7 +903,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             {/* Duration */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <Timer className="w-3.5 h-3.5 text-purple-500" /> Interview Duration <span className="text-red-400">*</span>
+                Interview Duration <span className="text-red-400">*</span>
               </label>
               <Select value={duration} onValueChange={setDuration}>
                 <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
@@ -940,7 +923,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             {/* Late Entry */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <Users className="w-3.5 h-3.5 text-purple-500" /> Late Entry Policy
+                Late Entry Policy
               </label>
               <Select value={allowLateEntry} onValueChange={setAllowLateEntry}>
                 <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
@@ -958,7 +941,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             {/* Recurring */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <RefreshCw className="w-3.5 h-3.5 text-purple-500" /> Recurring Schedule
+                Recurring Schedule
               </label>
               <Select value={recurring} onValueChange={setRecurring}>
                 <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
@@ -978,7 +961,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
             {/* Access Window */}
             <div>
               <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
-                <Users className="w-3.5 h-3.5 text-purple-500" /> Candidate Access Window
+                Candidate Access Window
               </label>
               <Select value={candidateAccessTiming} onValueChange={setCandidateAccessTiming}>
                 <SelectTrigger className="w-full h-11 rounded-xl text-sm font-medium bg-slate-50/50 hover:bg-slate-50 hover:border-slate-350 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-200 shadow-sm">
@@ -1015,15 +998,10 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
         </div>
 
         {/* ── Panel 3: Proctoring & Mode Settings ── */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center gap-3.5 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-purple-600"><Users className="w-5 h-5" /></span>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">Proctoring &amp; Mode Settings</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Configure interview accessibility and security checks</p>
-            </div>
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="mb-5 pb-4 border-b border-border">
+            <h3 className="text-base font-bold text-foreground tracking-tight">Proctoring &amp; Mode Settings</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Configure interview accessibility and security checks</p>
           </div>
 
           <div className="space-y-6">
@@ -1316,22 +1294,17 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
       </div>
 
       {/* ── Question panel ── */}
-      <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]">
-        <div className="flex items-center gap-3.5 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-purple-550/10 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-            <span className="text-purple-600"><List className="w-5 h-5" /></span>
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">Question Details</h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Input question prompt and define multiple choices</p>
-          </div>
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+        <div className="mb-5 pb-4 border-b border-border">
+          <h3 className="text-base font-bold text-foreground tracking-tight">Question Details</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Input question prompt and define multiple choices</p>
         </div>
 
         <div className="space-y-6">
           {/* Question Text */}
           <div>
             <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2.5">
-              <FileText className="w-3.5 h-3.5 text-purple-500" /> Question Text <span className="text-red-400">*</span>
+              Question Text <span className="text-red-400">*</span>
             </label>
             <textarea
               value={currentQuestion.question}
@@ -1344,7 +1317,7 @@ const AptitudeInterviewForm = ({ onBack }: { onBack?: () => void }) => {
 
           <div>
             <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-3.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-purple-500" /> Options &amp; Correct Answer Selection <span className="text-red-400">*</span>
+              Options &amp; Correct Answer Selection <span className="text-red-400">*</span>
             </label>
             
             <p className="text-xs text-slate-450 dark:text-slate-500 mb-4 ml-0.5 font-medium leading-relaxed">
