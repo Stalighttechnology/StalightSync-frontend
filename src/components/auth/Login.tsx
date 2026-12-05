@@ -108,7 +108,7 @@ const Login = () => {
     )
   }
 
-  if (isAuthenticated && role) {
+  if (isAuthenticated && role && ['student', 'admin', 'batch_admin', 'company'].includes(role)) {
     return <Navigate to={getDefaultRedirectPath(role)} replace />
   }
 

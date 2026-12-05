@@ -28,7 +28,8 @@ export async function refreshAccessToken() {
           try {
             const payloadPart = String(newAccess).split('.')[1];
             if (payloadPart) {
-              const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+              const rawBase64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+              const base64 = rawBase64.padEnd(rawBase64.length + ((4 - (rawBase64.length % 4)) % 4), '=');
               const parsed = JSON.parse(atob(base64));
               if (parsed?.role) {
                 localStorage.setItem('role', String(parsed.role));
