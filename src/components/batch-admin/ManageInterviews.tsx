@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { AdminPagination } from '@/components/common/AdminPagination'
 
 interface Interview {
   id: string
@@ -151,7 +152,7 @@ const ManageInterviewsTab = () => {
     unansweredMarks: '0',
   })
 
-  const [viewQuestionPage, setViewQuestionPage] = useState(0)
+  const [questionsModalOpen, setQuestionsModalOpen] = useState(false)
   const [viewStudentPage, setViewStudentPage] = useState(0)
   const [editQuestionPage, setEditQuestionPage] = useState(0)
 
@@ -208,7 +209,7 @@ const ManageInterviewsTab = () => {
   }
 
   const handleViewInterview = async (interview: Interview) => {
-    setViewQuestionPage(0)
+    setQuestionsModalOpen(false)
     setViewStudentPage(0)
     setViewDialog({ isOpen: true, interview })
     try {
@@ -1450,7 +1451,7 @@ const ManageInterviewsTab = () => {
       <Dialog open={viewDialog.isOpen} onOpenChange={(open) => !open && setViewDialog({ isOpen: false, interview: null })}>
         <DialogContent className="max-w-3xl w-[95vw] max-h-[90vh] p-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
           {/* Header */}
-          <div className="flex-shrink-0 px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
@@ -1458,7 +1459,7 @@ const ManageInterviewsTab = () => {
                 </h2>
                 <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Complete interview information and analytics</p>
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
+              <div className="flex items-center gap-2 flex-shrink-0">
                 {viewDialog.interview?.interview_type && (
                   <span className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-primary dark:text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-100/50 dark:border-purple-800/30">
                     {viewDialog.interview.interview_type}
@@ -1630,31 +1631,15 @@ const ManageInterviewsTab = () => {
                               </div>
                             ))}
                             {totalPages > 1 && (
-                              <div className="px-4 py-3 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800">
-                                <span className="text-xs font-semibold text-slate-500">
-                                  Page {viewStudentPage + 1} of {totalPages}
-                                </span>
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setViewStudentPage(p => Math.max(0, p - 1))}
-                                    disabled={viewStudentPage === 0}
-                                    className="h-7 text-xs px-3"
-                                  >
-                                    Previous
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setViewStudentPage(p => Math.min(totalPages - 1, p + 1))}
-                                    disabled={viewStudentPage === totalPages - 1}
-                                    className="h-7 text-xs px-3"
-                                  >
-                                    Next
-                                  </Button>
-                                </div>
-                              </div>
+                              <AdminPagination
+                                pagination={{
+                                  page: viewStudentPage + 1,
+                                  pageSize,
+                                  totalPages,
+                                  totalItems: students.length,
+                                }}
+                                onPageChange={(nextPage) => setViewStudentPage(nextPage - 1)}
+                              />
                             )}
                           </>
                         );
@@ -1673,115 +1658,29 @@ const ManageInterviewsTab = () => {
             {/* Questions */}
             <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
               <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
-                <p className="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider">Questions</p>
-                <span className="text-[10px] font-black text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                  {viewDialog.interview?.questions?.length ?? 0}
-                </span>
+                <div className="flex items-center gap-2">
+                  <p className="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider">Questions</p>
+                  <span className="text-[10px] font-black text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                    {viewDialog.interview?.questions?.length ?? 0}
+                  </span>
+                </div>
+                {viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) && viewDialog.interview.questions.length > 0 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setQuestionsModalOpen(true)}
+                    className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5 shadow-sm"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    View Questions
+                  </Button>
+                )}
               </div>
-              <div className="p-4 space-y-3">
+              <div className="p-4">
                 {viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) && viewDialog.interview.questions.length > 0 ? (
-                  <div className="space-y-4">
-                    {(() => {
-                      const qs = viewDialog.interview.questions!;
-                      const qIndex = viewQuestionPage;
-                      const question = qs[qIndex];
-                      if (!question) return null;
-                      const type = normalizeInterviewType(viewDialog.interview?.interview_type);
-                      return (
-                        <div key={qIndex} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-3">
-                          <div className="flex items-start justify-between gap-4">
-                            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                              {qIndex + 1}. {question.title || question.question}
-                            </h4>
-                            <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full flex-shrink-0">
-                              {question.difficulty || 'Medium'}
-                            </span>
-                          </div>
-
-                          {question.description && question.description !== question.title && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {question.description}
-                            </p>
-                          )}
-
-                          {/* Options if Aptitude */}
-                          {type === 'Aptitude Round' && question.options && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-                              {question.options.map((opt: string, i: number) => {
-                                const isCorrect = (question.correctAnswer || '').trim().toUpperCase() === String.fromCharCode(65 + i);
-                                return (
-                                  <div
-                                    key={i}
-                                    className={`p-2 rounded-lg text-xs border flex items-center gap-2 ${
-                                      isCorrect
-                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-400 font-bold'
-                                        : 'border-slate-100 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/30 dark:text-slate-400'
-                                    }`}
-                                  >
-                                    <span className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ${
-                                      isCorrect ? 'bg-emerald-100 dark:bg-emerald-900/50' : 'bg-slate-200 dark:bg-slate-700'
-                                    }`}>
-                                      {String.fromCharCode(65 + i)}
-                                    </span>
-                                    <span className="truncate">{opt}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          {/* Technical details if Coding */}
-                          {type === 'Coding Round' && (
-                            <div className="grid grid-cols-2 gap-3 mt-3">
-                              {question.timeLimit && (
-                                <div className="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
-                                  <p className="text-[10px] text-slate-400 uppercase font-bold">Time Limit</p>
-                                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.timeLimit}s</p>
-                                </div>
-                              )}
-                              {question.memoryLimit && (
-                                <div className="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
-                                  <p className="text-[10px] text-slate-400 uppercase font-bold">Memory Limit</p>
-                                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.memoryLimit}MB</p>
-                                </div>
-                              )}
-                              {question.sampleTestCases && question.sampleTestCases.length > 0 && (
-                                <div className="col-span-2 bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
-                                  <p className="text-[10px] text-slate-400 uppercase font-bold mb-1">Sample Cases</p>
-                                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.sampleTestCases.length} cases provided</p>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-                    <div className="flex justify-between items-center mt-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <span className="text-xs font-semibold text-slate-500">
-                        Question {viewQuestionPage + 1} of {viewDialog.interview.questions.length}
-                      </span>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setViewQuestionPage(p => Math.max(0, p - 1))}
-                          disabled={viewQuestionPage === 0}
-                          className="h-7 text-xs px-3"
-                        >
-                          Previous
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setViewQuestionPage(p => Math.min(viewDialog.interview!.questions!.length - 1, p + 1))}
-                          disabled={viewQuestionPage === (viewDialog.interview.questions.length - 1)}
-                          className="h-7 text-xs px-3"
-                        >
-                          Next
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {viewDialog.interview.questions.length} question{viewDialog.interview.questions.length !== 1 ? 's' : ''} configured for this interview. Click <span className="font-semibold text-slate-700 dark:text-slate-200">View Questions</span> to inspect all questions in full detail.
+                  </p>
                 ) : (
                   <p className="text-sm text-slate-400 text-center py-5">No questions available.</p>
                 )}
@@ -1867,9 +1766,107 @@ const ManageInterviewsTab = () => {
               Export PDF
             </button>
             <Button
-              variant="outline"
               onClick={() => setViewDialog({ isOpen: false, interview: null })}
-              className="rounded-xl text-xs font-bold px-5 h-9 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"
+              className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm"
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Separate Questions Modal Pop-up */}
+      <Dialog open={questionsModalOpen} onOpenChange={setQuestionsModalOpen}>
+        <DialogContent className="max-w-3xl w-[95vw] max-h-[88vh] p-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
+          <div className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              {viewDialog.interview?.title || viewDialog.interview?.name || 'Interview'} — Questions
+            </h2>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+              {viewDialog.interview?.questions?.length ?? 0} question{(viewDialog.interview?.questions?.length ?? 0) !== 1 ? 's' : ''} total
+            </p>
+          </div>
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            {viewDialog.interview?.questions && Array.isArray(viewDialog.interview.questions) && viewDialog.interview.questions.length > 0 ? (
+              viewDialog.interview.questions.map((question: any, qIndex: number) => {
+                const type = normalizeInterviewType(viewDialog.interview?.interview_type);
+                return (
+                  <div key={qIndex} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-3">
+                    <div className="flex items-start justify-between gap-4">
+                      <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                        {qIndex + 1}. {question.title || question.question}
+                      </h4>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full flex-shrink-0">
+                        {question.difficulty || 'Medium'}
+                      </span>
+                    </div>
+
+                    {question.description && question.description !== question.title && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {question.description}
+                      </p>
+                    )}
+
+                    {/* Options if Aptitude */}
+                    {type === 'Aptitude Round' && question.options && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                        {question.options.map((opt: string, i: number) => {
+                          const isCorrect = (question.correctAnswer || '').trim().toUpperCase() === String.fromCharCode(65 + i);
+                          return (
+                            <div
+                              key={i}
+                              className={`p-2 rounded-lg text-xs border flex items-center gap-2 ${
+                                isCorrect
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-400 font-bold'
+                                  : 'border-slate-100 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/30 dark:text-slate-400'
+                              }`}
+                            >
+                              <span className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ${
+                                isCorrect ? 'bg-emerald-100 dark:bg-emerald-900/50' : 'bg-slate-200 dark:bg-slate-700'
+                              }`}>
+                                {String.fromCharCode(65 + i)}
+                              </span>
+                              <span className="truncate">{opt}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Technical details if Coding */}
+                    {type === 'Coding Round' && (
+                      <div className="grid grid-cols-2 gap-3 mt-3">
+                        {question.timeLimit && (
+                          <div className="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">Time Limit</p>
+                            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.timeLimit}s</p>
+                          </div>
+                        )}
+                        {question.memoryLimit && (
+                          <div className="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">Memory Limit</p>
+                            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.memoryLimit}MB</p>
+                          </div>
+                        )}
+                        {question.sampleTestCases && question.sampleTestCases.length > 0 && (
+                          <div className="col-span-2 bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg">
+                            <p className="text-[10px] text-slate-400 uppercase font-bold mb-1">Sample Cases</p>
+                            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{question.sampleTestCases.length} cases provided</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-sm text-slate-400 text-center py-8">No questions available.</p>
+            )}
+          </div>
+          <div className="flex-shrink-0 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end">
+            <Button
+              onClick={() => setQuestionsModalOpen(false)}
+              className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm"
             >
               Close
             </Button>
