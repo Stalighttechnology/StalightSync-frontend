@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import DashboardCard from '@/components/common/DashboardCard'
+import { AdminPagination } from '@/components/common/AdminPagination'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -12,7 +14,7 @@ import {
   Download, Search, Loader2,
   Users, Trophy, TrendingUp, Layers,
   Code2, Brain, Mic, MessageSquareText,
-  ChevronLeft, ChevronRight, SearchX,
+  SearchX,
   ClipboardList, BarChart3,
 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
@@ -66,91 +68,25 @@ const TypeBadge = ({ type }: { type?: string | null }) => {
 }
 
 /* ------------------------------------------------------------------ */
-/* Avatar gradient                                                      */
-/* ------------------------------------------------------------------ */
-
-const GRADIENTS = [
-  'from-violet-500 to-purple-600',
-  'from-emerald-500 to-teal-600',
-  'from-blue-500 to-indigo-600',
-  'from-rose-500 to-pink-600',
-  'from-amber-500 to-orange-600',
-]
-const avatarGradient = (name: string) => GRADIENTS[(name.charCodeAt(0) || 0) % GRADIENTS.length]
-
-/* ------------------------------------------------------------------ */
 /* Stat cards                                                           */
 /* ------------------------------------------------------------------ */
 
 const StatsRow = ({ stats }: { stats: AssessmentStats }) => (
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     {[
-      { label: 'Total Students',   value: stats.totalStudents,           icon: Users,      theme: 'purple' as const, subtext: "Enrolled candidates" },
-      { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,     theme: 'blue' as const,   subtext: "Assigned assessments" },
-      { label: 'Avg. Score',       value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, theme: 'emerald' as const, subtext: "Overall performance" },
-      { label: 'Top Performers',   value: stats.topPerformers,           icon: Trophy,     theme: 'orange' as const, subtext: "Scored > 80%" },
-    ].map(({ label, value, icon: Icon, theme, subtext }) => {
-      const themeClasses = {
-        blue: {
-          bg: "bg-blue-50/40 dark:bg-blue-950/10",
-          border: "border-blue-100 dark:border-blue-900/30",
-          text: "text-blue-600 dark:text-blue-400",
-          iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-          iconColor: "text-blue-600 dark:text-blue-400"
-        },
-        orange: {
-          bg: "bg-orange-50/40 dark:bg-orange-950/10",
-          border: "border-orange-100 dark:border-orange-900/30",
-          text: "text-orange-600 dark:text-orange-400",
-          iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-          iconColor: "text-orange-600 dark:text-orange-400"
-        },
-        emerald: {
-          bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-          border: "border-emerald-100 dark:border-emerald-900/30",
-          text: "text-emerald-600 dark:text-emerald-400",
-          iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-          iconColor: "text-emerald-600 dark:text-emerald-400"
-        },
-        purple: {
-          bg: "bg-purple-50/40 dark:bg-purple-950/10",
-          border: "border-purple-100 dark:border-purple-900/30",
-          text: "text-purple-600 dark:text-purple-400",
-          iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-          iconColor: "text-purple-600 dark:text-purple-400"
-        }
-      };
-      const cfg = themeClasses[theme] || themeClasses.blue;
-      return (
-        <div
-          key={label}
-          className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-            shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-        >
-          <div className="p-5 pl-6">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                  {label}
-                </p>
-                <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-                  {value}
-                </div>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-                  {subtext}
-                </p>
-              </div>
-
-              <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-                <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>
-                  <Icon className={`w-4 h-4 ${cfg.iconColor}`} />
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    })}
+      { label: 'Total Students',   value: stats.totalStudents,           icon: Users,      subtext: "Enrolled candidates" },
+      { label: 'Total Interviews', value: stats.totalInterviews,         icon: Layers,     subtext: "Assigned assessments" },
+      { label: 'Avg. Score',       value: `${Number((stats.averageScore ?? 0).toFixed(2))}%`, icon: TrendingUp, subtext: "Overall performance" },
+      { label: 'Top Performers',   value: stats.topPerformers,           icon: Trophy,     subtext: "Scored > 80%" },
+    ].map(({ label, value, icon: Icon, subtext }) => (
+      <DashboardCard
+        key={label}
+        title={label}
+        value={value}
+        description={subtext}
+        icon={<Icon className="w-4 h-4" />}
+      />
+    ))}
   </div>
 )
 
@@ -159,12 +95,12 @@ const StatsRow = ({ stats }: { stats: AssessmentStats }) => (
 /* ------------------------------------------------------------------ */
 
 const EmptyState = ({ label }: { label: string }) => (
-  <div className="text-center py-16 bg-gray-50/50 dark:bg-gray-800/20">
-    <div className="w-14 h-14 bg-white dark:bg-gray-800 shadow-sm rounded-full flex items-center justify-center mx-auto mb-4">
-      <SearchX className="h-6 w-6 text-gray-400" />
+  <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
+    <div className="p-4 rounded-full mb-3 bg-primary/10">
+      <SearchX className="h-8 w-8 text-primary/60" />
     </div>
-    <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">No results found</h3>
-    <p className="text-sm text-gray-500 dark:text-gray-400">No {label} results match the current filters.</p>
+    <h3 className="text-base font-semibold text-foreground mb-1">No results found</h3>
+    <p className="text-sm text-muted-foreground text-center max-w-sm">No {label} results match the current filters.</p>
   </div>
 )
 
@@ -173,12 +109,7 @@ const EmptyState = ({ label }: { label: string }) => (
 /* ------------------------------------------------------------------ */
 
 const StudentCell = ({ name }: { name: string }) => (
-  <div className="flex items-center gap-3 min-w-0">
-    <div className={`w-8 h-8 bg-gradient-to-br ${avatarGradient(name || '?')} rounded-lg flex items-center justify-center text-white font-semibold text-xs shadow-sm shrink-0`}>
-      {(name || '?').charAt(0).toUpperCase()}
-    </div>
-    <span className="font-medium text-gray-900 dark:text-white text-sm truncate">{name || '—'}</span>
-  </div>
+  <span className="font-medium text-foreground text-sm truncate block max-w-[220px]">{name || '—'}</span>
 )
 
 /* ------------------------------------------------------------------ */
@@ -196,36 +127,13 @@ const ScoreCell = ({ score }: { score: number | null | undefined }) => (
 /* ------------------------------------------------------------------ */
 
 const Th = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <th className={`text-left text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 px-4 py-3 ${className}`}>
+  <th className={`text-left text-xs uppercase tracking-wider font-semibold text-muted-foreground px-4 py-3 ${className}`}>
     {children}
   </th>
 )
 
 const Td = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <td className={`px-4 py-3 text-sm text-gray-800 dark:text-gray-200 ${className}`}>{children}</td>
-)
-
-/* ------------------------------------------------------------------ */
-/* Pagination                                                            */
-/* ------------------------------------------------------------------ */
-
-const Pagination = ({ page, totalPages, loading, onPrev, onNext }: {
-  page: number; totalPages: number; loading: boolean; onPrev: () => void; onNext: () => void
-}) => (
-  <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-gray-200 dark:border-gray-700">
-    <p className="text-sm text-gray-600 dark:text-gray-400">
-      Page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{' '}
-      <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span>
-    </p>
-    <div className="flex gap-2">
-      <Button variant="outline" size="sm" onClick={onPrev} disabled={page <= 1 || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
-        <ChevronLeft className="w-4 h-4" /> Previous
-      </Button>
-      <Button variant="outline" size="sm" onClick={onNext} disabled={page >= totalPages || loading} className="gap-1 rounded-lg border-gray-200 dark:border-gray-700">
-        Next <ChevronRight className="w-4 h-4" />
-      </Button>
-    </div>
-  </div>
+  <td className={`px-4 py-3 text-sm text-foreground ${className}`}>{children}</td>
 )
 
 /* ------------------------------------------------------------------ */
@@ -437,11 +345,11 @@ const AdminAssessmentResults = () => {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="bg-gray-100 dark:bg-gray-800/60 p-1 h-auto rounded-xl">
-          <TabsTrigger value="assessment" className="gap-2 rounded-lg px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-900 data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400">
+        <TabsList className="bg-muted p-1 h-auto rounded-xl">
+          <TabsTrigger value="assessment" className="gap-2 rounded-lg px-4 py-2 data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-primary">
             <ClipboardList className="w-4 h-4" /> Assessment Results
           </TabsTrigger>
-          <TabsTrigger value="interview" className="gap-2 rounded-lg px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-900 data-[state=active]:text-violet-600 dark:data-[state=active]:text-violet-400">
+          <TabsTrigger value="interview" className="gap-2 rounded-lg px-4 py-2 data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-primary">
             <BarChart3 className="w-4 h-4" /> Interview Results
           </TabsTrigger>
         </TabsList>
@@ -449,21 +357,21 @@ const AdminAssessmentResults = () => {
 
       <StatsRow stats={stats} />
 
-      <Card className="border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden bg-white dark:bg-gray-900">
+      <Card className="border-border shadow-sm overflow-hidden bg-card">
 
         {/* Filter bar — search left, dropdowns center, export right */}
-        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40">
+        <CardHeader className="p-4 sm:p-5 border-b border-border bg-muted/30">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
             <div className="flex flex-wrap items-center gap-3 flex-1">
 
               {/* Search */}
               <div className="relative w-full sm:w-[200px] shrink-0">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search students…"
                   value={searchInput}
                   onChange={e => setSearchInput(e.target.value)}
-                  className="pl-9 h-10 w-full bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 rounded-lg focus-visible:ring-violet-400"
+                  className="pl-9 h-10 w-full bg-background border-border rounded-lg focus-visible:ring-primary"
                 />
               </div>
 
@@ -552,23 +460,23 @@ const AdminAssessmentResults = () => {
               <Download className="w-4 h-4" /> Export PDF
             </Button>
           </div>
-        </div>
+        </CardHeader>
 
         {/* Table */}
-        <div className="relative min-h-[400px]">
+        <CardContent className="relative min-h-[400px] p-0">
           {loading && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 dark:bg-gray-900/60 backdrop-blur-[2px]">
-              <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
-              <p className="text-sm mt-2 text-gray-700 dark:text-gray-300 font-medium">Loading {activeTab === 'interview' ? 'interview' : 'assessment'} results…</p>
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/60 backdrop-blur-[2px]">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p className="text-sm mt-2 text-muted-foreground font-medium">Loading {activeTab === 'interview' ? 'interview' : 'assessment'} results…</p>
             </div>
           )}
 
           {results.length === 0 && !loading ? (
-            <div className="py-20"><EmptyState label={activeTab === 'interview' ? 'interview' : 'assessment'} /></div>
+            <div className="p-6"><EmptyState label={activeTab === 'interview' ? 'interview' : 'assessment'} /></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+              <table className="w-full text-left border-collapse">
+              <thead className="border-b border-border bg-muted/30">
                 <tr>
                   <Th>Student Name</Th>
                   {activeTab === 'interview' && <Th>Companies</Th>}
@@ -583,9 +491,9 @@ const AdminAssessmentResults = () => {
                   <Th className="text-right">Actions</Th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody className="divide-y divide-border">
                 {results.slice((page - 1) * 10, page * 10).map(r => (
-                  <tr key={r.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors">
+                  <tr key={r.id} className="hover:bg-accent/50 transition-colors">
                     <Td><StudentCell name={r.student_name} /></Td>
 
                     {activeTab === 'interview' && (
@@ -612,7 +520,7 @@ const AdminAssessmentResults = () => {
                     )}
 
                     <Td className="text-right">
-                      <Button size="sm" onClick={() => setViewResultId(String(r.id))} className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors">
+                      <Button size="sm" onClick={() => setViewResultId(String(r.id))}>
                         View Result
                       </Button>
                     </Td>
@@ -622,13 +530,19 @@ const AdminAssessmentResults = () => {
             </table>
           </div>
           )}
-          
-          {/* Pagination logic is inside the relative container so it stays aligned */}
+
           {!loading && results.length > 0 && (
-            <Pagination page={page} totalPages={totalPages} loading={loading}
-              onPrev={() => setPage(p => p - 1)} onNext={() => setPage(p => p + 1)} />
+            <AdminPagination
+              pagination={{
+                page,
+                pageSize: 10,
+                totalPages,
+                totalItems: results.length,
+              }}
+              onPageChange={(p) => setPage(p)}
+            />
           )}
-        </div>
+        </CardContent>
       </Card>
 
       <AssessmentResultModal

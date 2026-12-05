@@ -6,52 +6,54 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  /* ── Brand Palette ── */
-  --brand-primary: #9333ea;
+  /* ── Campus Semantic HSL Tokens ── */
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 266 100% 67%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 266 100% 67%;
+
+  /* ── Campus Sidebar Tokens ── */
+  --sidebar-background: 0 0% 98%;
+  --sidebar-foreground: 240 5.3% 26.1%;
+  --sidebar-primary: 240 5.9% 10%;
+  --sidebar-primary-foreground: 0 0% 98%;
+  --sidebar-accent: 240 4.8% 95.9%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
+
+  /* ── Backward-compatible Brand & Chart Aliases ── */
+  --brand-primary: hsl(var(--primary));
   --brand-primary-hover: #a855f7;
   --brand-primary-dark: #7e22ce;
-  --brand-gradient-start: #9333ea;
+  --brand-gradient-start: hsl(var(--primary));
   --brand-gradient-end: #ff59f8;
   --brand-action-blue: #3b82f6;
   --brand-success: #22c55e;
   --brand-danger: #ef4444;
   --brand-payment: #3399cc;
-
-  /* ── Semantic tokens ── */
-  --background: #f8fafc;
-  --foreground: #1c1c1e;
-  --card: #ffffff;
-  --card-foreground: #1c1c1e;
-  --popover: #ffffff;
-  --popover-foreground: #1c1c1e;
-  --primary: #9333ea;
-  --primary-foreground: #ffffff;
-  --secondary: #f3f0ff;
-  --secondary-foreground: #1c1c1e;
-  --muted: #f1f5f9;
-  --muted-foreground: #6b7280;
-  --accent: #9333ea;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #ffffff;
-  --ring: #9333ea;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c1c1e;
-  --sidebar-primary: #9333ea;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f0ff;
-  --sidebar-accent-foreground: #1c1c1e;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #9333ea;
-  --chart-1: 271 73% 47%;
-  --chart-2: 263 70% 50%;
-  --chart-3: 267 72% 43%;
-  --chart-4: 295 72% 73%;
-  --chart-5: 271 100% 96%;
+  --chart-1: hsl(266 100% 67%);
+  --chart-2: hsl(263 70% 50%);
+  --chart-3: hsl(267 72% 43%);
+  --chart-4: hsl(295 72% 73%);
+  --chart-5: hsl(271 100% 96%);
   --color-green: #22c55e;
   --color-gray: #f3f3f3;
   --color-dark: #1c1c1e;
@@ -59,37 +61,59 @@
 
 .dark {
   color-scheme: dark;
-  --background: #1c1c1e;
-  --foreground: #f3f4f6;
-  --card: #27272a;
-  --card-foreground: #f3f4f6;
-  --popover: #27272a;
-  --popover-foreground: #f3f4f6;
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
-  --secondary: #3b1d6e;
-  --secondary-foreground: #f3f4f6;
-  --muted: #3f3f46;
-  --muted-foreground: #9ca3af;
-  --accent: #a855f7;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #3f3f46;
-  --input: #27272a;
-  --ring: #a855f7;
-  --sidebar-foreground: #f3f4f6;
-  --sidebar-primary: #a855f7;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #3b1d6e;
-  --sidebar-accent-foreground: #f3f4f6;
-  --sidebar-border: #3f3f46;
-  --sidebar-ring: #a855f7;
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 266 100% 67%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 212.7 26.8% 83.9%;
+  --sidebar-background: 240 5.9% 10%;
+  --sidebar-foreground: 240 4.8% 95.9%;
+  --sidebar-primary: 224.3 76.3% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 3.7% 15.9%;
+  --sidebar-accent-foreground: 240 4.8% 95.9%;
+  --sidebar-border: 240 3.7% 15.9%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
   --chart-1: #a855f7;
   --chart-2: #7e22ce;
   --chart-3: #ff59f8;
   --chart-4: #3b82f6;
   --chart-5: #22c55e;
+}
+
+html.dashboard-active,
+body.dashboard-active,
+body.dashboard-active #root {
+  overflow: hidden !important;
+  height: 100% !important;
+  height: 100dvh !important;
+}
+
+.scrollbar-hide::-webkit-scrollbar,
+.thin-scrollbar::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+.scrollbar-hide,
+.thin-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 * {
@@ -178,84 +202,6 @@ button {
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.15;
-  }
-
-  /* Admin theme variables and link styles */
-  .admin-theme {
-    --admin-primary: #9333ea;
-    --admin-bg: #f8fafc;
-    --admin-accent: #e9d5ff;
-    --admin-warm: #ff59f8;
-    --admin-text: #4b5563;
-  }
-
-  /* Batch Admin specific theme (limited to batch-admin pages/layout) */
-  .batch-admin-theme {
-    --admin-primary: #9333ea;
-    --admin-primary-hover: #a855f7;
-    --admin-bg: #f8fafc;
-    --admin-card-bg: #ffffff;
-    --admin-text-primary: #1c1c1e;
-    --admin-text-secondary: #6b7280;
-    --admin-border: #e5e7eb;
-    --admin-accent: #9333ea;
-  }
-
-  .batch-admin-theme .batch-admin-link {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .5rem .75rem;
-    border-radius: .375rem;
-    color: var(--admin-text-primary);
-    transition: background-color .12s ease, color .12s ease;
-  }
-
-  .batch-admin-theme .batch-admin-link:hover {
-    background-color: var(--admin-primary-hover);
-    color: #ffffff;
-  }
-
-  .batch-admin-theme .batch-admin-link.active {
-    background-color: var(--admin-primary);
-    color: #ffffff;
-  }
-
-  .batch-admin-theme .batch-admin-mobile-link {
-    color: var(--admin-text-primary);
-    padding: .35rem .5rem;
-    border-radius: .375rem;
-    transition: background-color .12s ease, color .12s ease;
-  }
-
-  .batch-admin-theme .batch-admin-mobile-link:hover {
-    background-color: var(--admin-primary-hover);
-    color: #fff;
-  }
-
-  .batch-admin-theme header {
-    background-color: var(--admin-card-bg);
-    border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-text-primary);
-  }
-
-  .batch-admin-theme a,
-  .batch-admin-theme p,
-  .batch-admin-theme span,
-  .batch-admin-theme li {
-    color: var(--admin-text-primary);
-  }
-
-  /* Batch-admin specific button overrides (scoped) */
-  .batch-admin-theme .primary-button {
-    background-color: var(--admin-primary) !important;
-    color: #ffffff !important;
-    box-shadow: none;
-  }
-
-  .batch-admin-theme .primary-button:hover {
-    background-color: var(--admin-primary-hover) !important;
-    opacity: 1;
   }
 
   .admin-link {
