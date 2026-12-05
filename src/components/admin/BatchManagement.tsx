@@ -626,10 +626,21 @@ const fetchBatches = async (pageNumber: number = 1) => {
                           {batch.name}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <Badge variant="secondary">{batch.year}</Badge>
+                          {batch.year ? (
+                            <Badge variant="secondary">{batch.year}</Badge>
+                          ) : (
+                            <span className="text-sm font-medium text-muted-foreground">—</span>
+                          )}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <Badge variant={batch.isActive ? "default" : "destructive"}>
+                          <Badge
+                            variant="outline"
+                            className={
+                              batch.isActive
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
+                                : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60"
+                            }
+                          >
                             {batch.isActive ? "Active" : "Disabled"}
                           </Badge>
                         </td>
@@ -646,7 +657,7 @@ const fetchBatches = async (pageNumber: number = 1) => {
                               {batch.batchAdminName}
                             </span>
                           ) : (
-                            <Badge variant="outline" className="text-amber-600 border-amber-500/40">
+                            <Badge variant="outline" className="bg-amber-50/70 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800/60">
                               No Admin Assigned
                             </Badge>
                           )}
@@ -654,16 +665,22 @@ const fetchBatches = async (pageNumber: number = 1) => {
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <Button
-                              variant={batch.isActive ? "destructive" : "default"}
+                              variant="outline"
                               size="sm"
+                              className={
+                                batch.isActive
+                                  ? "text-rose-600 border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 hover:text-rose-700 hover:border-rose-300 dark:border-rose-800/60 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                                  : "text-emerald-600 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 hover:text-emerald-700 hover:border-emerald-300 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
+                              }
                               onClick={() => handleToggleStatus(batch)}
                             >
-                              {batch.isActive ? <Ban className="w-3.5 h-3.5 mr-1" /> : <CheckCircle className="w-3.5 h-3.5 mr-1" />}
+                              {batch.isActive ? <Ban className="w-3.5 h-3.5 mr-1.5" /> : <CheckCircle className="w-3.5 h-3.5 mr-1.5" />}
                               {batch.isActive ? 'Disable' : 'Enable'}
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
+                              className="text-foreground border-border hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                               onClick={() => {
                                 setSelectedBatch(batch)
                                 setSelectedAdminId(batch.batchAdminId || '')
