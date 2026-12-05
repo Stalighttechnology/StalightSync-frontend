@@ -541,7 +541,9 @@ export default function AdminJobsDashboard() {
     API.get(`/admin/jobs/${jobId}/applications/?${params}`)
       .then(res => {
         setApps(res.data.applications || []);
-        setAppStats(res.data.stats || null);
+        if ((!status || status === "all") && !search) {
+          setAppStats(res.data.stats || null);
+        }
       })
       .catch(() => toast.error("Failed to load applications"))
       .finally(() => setAppLoading(false));
@@ -730,18 +732,7 @@ export default function AdminJobsDashboard() {
           {(Object.entries(STATUS_CFG) as [keyof typeof STATUS_CFG, typeof STATUS_CFG[keyof typeof STATUS_CFG]][]).map(([key, cfg]) => {
             const Icon = cfg.icon;
             const isActive = appStatus === key;
-            const countVal = (() => {
-              const counts = { total: apps.length, applied: 0, shortlisted: 0, selected: 0, rejected: 0 };
-              apps.forEach(a => {
-                const st = (a.status || "applied").toLowerCase();
-                if (st === "applied" || st === "pending") counts.applied++;
-                else if (st === "shortlisted" || st === "interview_scheduled") counts.shortlisted++;
-                else if (st === "selected" || st.startsWith("offer")) counts.selected++;
-                else if (st === "rejected" || st === "auto_closed") counts.rejected++;
-                else counts.applied++;
-              });
-              return counts[key as keyof typeof counts] ?? 0;
-            })();
+            const countVal = appStats?.[key] ?? 0;
 
             return (
               <DashboardCard
