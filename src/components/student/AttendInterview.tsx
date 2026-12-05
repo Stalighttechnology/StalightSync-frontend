@@ -677,7 +677,7 @@ const AttendInterview = () => {
                     <button
                       onClick={() => handleRegisterPublic(iv.id)}
                       className="w-full h-9 rounded-xl text-xs font-bold text-white transition-all shadow-sm hover:scale-[1.02]"
-                      style={{ background: 'linear-gradient(135deg, #9333ea, #7e22ce)' }}
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))' }}
                     >
                       ✓ Register &amp; Enroll
                     </button>

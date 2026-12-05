@@ -222,7 +222,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
           <Button
             size="sm"
             onClick={() => handleView(row.original)}
-            className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-colors"
           >
             View Result
           </Button>
@@ -316,7 +316,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                           {item.name}
                         </span>
                         {item.role && (
-                          <span className="px-2 py-0.5 text-[10px] font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/20 border border-violet-100/50 dark:border-violet-900/30 rounded-full uppercase tracking-wide">
+                          <span className="px-2 py-0.5 text-[10px] font-semibold text-primary bg-primary/10 dark:bg-violet-950/20 border border-violet-100/50 dark:border-violet-900/30 rounded-full uppercase tracking-wide">
                             {item.role}
                           </span>
                         )}
@@ -368,7 +368,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                       <Button
                         size="sm"
                         onClick={() => handleView(item)}
-                        className="bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-colors"
                       >
                         View Result
                       </Button>

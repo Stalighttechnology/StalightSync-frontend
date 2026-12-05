@@ -47,7 +47,7 @@ const DashboardTabHeader = (props: DashboardHeaderProps) => {
                 className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                 style={{ width: `${completionPercentage}%` }}
               >
-                <div className="w-full h-full bg-gradient-to-r from-[#9333ea] to-[#9147e0] relative">
+                <div className="w-full h-full bg-gradient-to-r from-primary to-primary/80 relative">
                   <div className="absolute inset-0 bg-[repeating-linear-gradient(
                                     45deg,
                                     rgba(255,255,255,0.15) 0px,
@@ -278,8 +278,8 @@ function SkillsPerformanceChart({
               <AreaChart data={timeSeries} margin={{ top: 10, right: 15, left: -20, bottom: 25 }}>
                 <defs>
                   <linearGradient id="colorCoding" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#9333ea" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#9333ea" stopOpacity={0} />
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="colorSQL" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.25} />
@@ -298,7 +298,7 @@ function SkillsPerformanceChart({
                   contentStyle={{ backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '6px' }}
                 />
                 <Legend verticalAlign="bottom" height={32} wrapperStyle={{ paddingTop: '10px' }} />
-                <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="#9333ea" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
+                <Area type="monotone" dataKey="coding" name="Coding Practice" stroke="hsl(var(--primary))" strokeWidth={2} fillOpacity={1} fill="url(#colorCoding)" />
                 <Area type="monotone" dataKey="sql" name="SQL Practice" stroke="#06b6d4" strokeWidth={2} fillOpacity={1} fill="url(#colorSQL)" />
                 <Area type="monotone" dataKey="speech" name="Mock Interviews" stroke="#ec4899" strokeWidth={2} fillOpacity={1} fill="url(#colorSpeech)" />
               </AreaChart>
@@ -998,7 +998,7 @@ const Dashboard = () => {
                     className="absolute top-0 left-0 h-full overflow-hidden transition-all duration-700 ease-out"
                     style={{ width: `${completionPercentage}%` }}
                   >
-                    <div className="w-full h-full bg-gradient-to-r from-[#9333ea] to-[#9147e0] relative">
+                    <div className="w-full h-full bg-gradient-to-r from-primary to-primary/80 relative">
                       <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.15)_0px,rgba(255,255,255,0.15)_6px,transparent_6px,transparent_12px)] animate-stripes"></div>
                     </div>
                   </div>
