@@ -7,6 +7,7 @@ import { FormPageSkeleton } from "@/components/common/PageSkeletons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
@@ -943,80 +944,73 @@ export default function CompanyProfile() {
       </div>
 
       {/* ── Change Password Modal ── */}
-      {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 dark:border-slate-700 animate-in zoom-in duration-200">
-            <div className="flex items-center justify-between mb-4">
-              <SectionHeading icon={KeyRound} title="Change Password" />
-              <button
-                onClick={() => setIsPasswordModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Dialog open={isPasswordModalOpen} onOpenChange={setIsPasswordModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Change Password</DialogTitle>
+          </DialogHeader>
 
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              <PasswordField
-                id="oldPassword"
-                label="Current Password"
-                value={passwords.oldPassword}
-                onChange={(v) => setPasswords(prev => ({ ...prev, oldPassword: v }))}
-              />
-              <PasswordField
-                id="newPassword"
-                label="New Password"
-                value={passwords.newPassword}
-                onChange={(v) => setPasswords(prev => ({ ...prev, newPassword: v }))}
-              />
-              <PasswordField
-                id="confirmPassword"
-                label="Confirm New Password"
-                value={passwords.confirmPassword}
-                onChange={(v) => setPasswords(prev => ({ ...prev, confirmPassword: v }))}
-              />
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <PasswordField
+              id="oldPassword"
+              label="Current Password"
+              value={passwords.oldPassword}
+              onChange={(v) => setPasswords(prev => ({ ...prev, oldPassword: v }))}
+            />
+            <PasswordField
+              id="newPassword"
+              label="New Password"
+              value={passwords.newPassword}
+              onChange={(v) => setPasswords(prev => ({ ...prev, newPassword: v }))}
+            />
+            <PasswordField
+              id="confirmPassword"
+              label="Confirm New Password"
+              value={passwords.confirmPassword}
+              onChange={(v) => setPasswords(prev => ({ ...prev, confirmPassword: v }))}
+            />
 
-              {/* Password strength hint */}
-              {passwords.newPassword && (
-                <div className="flex gap-1.5">
-                  {[...Array(4)].map((_, i) => {
-                    const strength = passwords.newPassword.length >= 12
-                      ? 4 : passwords.newPassword.length >= 8 ? 3
-                        : passwords.newPassword.length >= 6 ? 2 : 1
-                    return (
-                      <div key={i}
-                        className="flex-1 h-1 rounded-full transition-all duration-300"
-                        style={{
-                          backgroundColor: i < strength
-                            ? strength >= 4 ? '#22c55e' : strength >= 3 ? 'hsl(var(--primary))' : '#f59e0b'
-                            : '#e5e7eb'
-                        }}
-                      />
-                    )
-                  })}
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPasswordModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={changingPassword}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white bg-primary hover:bg-primary/90 shadow-md transition-all disabled:opacity-60"
-                >
-                  {changingPassword ? 'Updating...' : 'Update Password'}
-                </button>
+            {/* Password strength hint */}
+            {passwords.newPassword && (
+              <div className="flex gap-1.5">
+                {[...Array(4)].map((_, i) => {
+                  const strength = passwords.newPassword.length >= 12
+                    ? 4 : passwords.newPassword.length >= 8 ? 3
+                      : passwords.newPassword.length >= 6 ? 2 : 1
+                  return (
+                    <div key={i}
+                      className="flex-1 h-1 rounded-full transition-all duration-300"
+                      style={{
+                        backgroundColor: i < strength
+                          ? strength >= 4 ? '#22c55e' : strength >= 3 ? 'hsl(var(--primary))' : '#f59e0b'
+                          : '#e5e7eb'
+                      }}
+                    />
+                  )
+                })}
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            )}
+
+            <DialogFooter className="pt-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsPasswordModalOpen(false)}
+                className="rounded-xl"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={changingPassword}
+                className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {changingPassword ? 'Updating...' : 'Update Password'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
