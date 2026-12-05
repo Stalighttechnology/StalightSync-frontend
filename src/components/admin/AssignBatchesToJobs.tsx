@@ -321,10 +321,10 @@ export default function AssignBatchesToJobs() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <h2 className="text-2xl font-bold text-foreground tracking-tight">
           Assign Batches to Jobs
         </h2>
-        <p className="text-gray-600 dark:text-gray-300">
+        <p className="text-sm text-muted-foreground mt-0.5">
           Control which student batches can see and apply to each job
         </p>
       </div>
@@ -352,10 +352,7 @@ export default function AssignBatchesToJobs() {
         <div className="xl:col-span-2 flex flex-col">
           <Card className="overflow-visible border-border bg-card shadow-sm flex-1 flex flex-col">
             <CardHeader className="pb-4 border-b border-border bg-muted/20">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                  <Briefcase className="w-4 h-4" />
-                </div>
+              <CardTitle className="text-lg font-bold text-foreground tracking-tight">
                 Assign Batch to Job
               </CardTitle>
             </CardHeader>
@@ -637,11 +634,8 @@ export default function AssignBatchesToJobs() {
         <div className="flex flex-col">
           <Card className="border-border bg-card shadow-sm flex-1 flex flex-col">
             <CardHeader className="pb-4 border-b border-border bg-muted/20">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-                Assigned Batches
+              <CardTitle className="flex items-center justify-between text-lg font-bold text-foreground tracking-tight">
+                <span>Assigned Batches</span>
                 {assigned.length > 0 && (
                   <Badge className="ml-auto">{assigned.length}</Badge>
                 )}

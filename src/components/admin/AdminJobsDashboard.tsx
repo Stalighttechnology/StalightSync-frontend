@@ -556,7 +556,7 @@ export default function AdminJobsDashboard() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Pipeline View</h2>
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">Pipeline View</h2>
               <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-1.5 font-medium">Company-wise placement pipeline</p>
             </div>
             <Button variant="outline" onClick={() => setShowPipeline(false)} 
@@ -766,7 +766,7 @@ export default function AdminJobsDashboard() {
           <Card className="border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-3xl bg-white dark:bg-zinc-900 overflow-hidden">
             <CardHeader className="bg-zinc-50/40 dark:bg-zinc-950/10 border-b border-zinc-100 dark:border-zinc-850 pb-4 px-5 pt-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <CardTitle className="text-lg font-black text-zinc-850 dark:text-zinc-100 tracking-tight">
+                <CardTitle className="text-lg font-bold text-foreground tracking-tight">
                   Applicants <span className="text-zinc-400 dark:text-zinc-500 font-medium text-base ml-1.5">({appStats?.total || 0})</span>
                 </CardTitle>
                 <div className="relative w-full sm:w-80">
@@ -911,7 +911,7 @@ export default function AdminJobsDashboard() {
           <CardHeader className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-850 py-5 px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-lg font-black text-zinc-855 dark:text-zinc-100 tracking-tight flex items-center gap-3">
+                <CardTitle className="text-lg font-bold text-foreground tracking-tight flex items-center gap-3">
                   Existing Listings
                   <Badge variant="secondary" className="bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/30 font-extrabold text-xs py-0.5 px-2.5 shadow-2xs rounded-full">
                     Total: {total}

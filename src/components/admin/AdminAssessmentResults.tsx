@@ -360,7 +360,15 @@ const AdminAssessmentResults = () => {
       <Card className="border-border shadow-sm overflow-hidden bg-card">
 
         {/* Filter bar — search left, dropdowns center, export right */}
-        <CardHeader className="p-4 sm:p-5 border-b border-border bg-muted/30">
+        <CardHeader className="p-4 sm:p-5 border-b border-border bg-muted/30 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-foreground tracking-tight">
+              {activeTab === 'interview' ? 'Interview Results' : 'Assessment Results'}
+            </h2>
+            <p className="text-xs text-muted-foreground font-medium">
+              {results.length} {results.length === 1 ? 'result' : 'results'} found
+            </p>
+          </div>
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
             <div className="flex flex-wrap items-center gap-3 flex-1">
 

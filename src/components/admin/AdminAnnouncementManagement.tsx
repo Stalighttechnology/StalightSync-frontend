@@ -294,7 +294,7 @@ const AdminAnnouncementManagement = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Announcement Management</h2>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Announcement Management</h2>
           <p className="text-gray-600 dark:text-gray-300 mt-1">
             Create and manage system announcements
           </p>
