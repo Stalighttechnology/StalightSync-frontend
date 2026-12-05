@@ -141,13 +141,19 @@ const ManageStudentsTab = () => {
     }
   }
 
+  const selectBatch = (batchId: string) => {
+    setSelectedBatchId(batchId)
+    setNewStudent((prev) => ({ ...prev, batchId }))
+    setExistingStudentAssignment((prev) => ({ ...prev, batchId }))
+  }
+
   // Sync selectedBatchId with URL param changes
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const bId = params.get('batch_id');
       if (bId) {
-        setSelectedBatchId(bId);
+        selectBatch(bId);
       }
     }
   }, [window.location.search]);
@@ -156,20 +162,6 @@ const ManageStudentsTab = () => {
   useEffect(() => {
     setPage(1)
   }, [debouncedSearchTerm])
-
-  useEffect(() => {
-    if (!selectedBatchId && managedBatches.length > 0) {
-      setSelectedBatchId(String(managedBatches[0].id))
-      setNewStudent((prev) => ({
-        ...prev,
-        batchId: String(managedBatches[0].id),
-      }))
-      setExistingStudentAssignment((prev) => ({
-        ...prev,
-        batchId: String(managedBatches[0].id),
-      }))
-    }
-  }, [managedBatches, selectedBatchId])
 
   // Reset to page 1 when debounced search term or batch changes
   useEffect(() => {
@@ -206,25 +198,16 @@ const ManageStudentsTab = () => {
       const response = await apiFetch(`/batch-admin/students/?${params.toString()}`)
       if (response.ok) {
         const data = await response.json()
-        setStudents((data.students || []).map(normalizeStudentRecord))
-        setPage(data.page || pageNumber)
-        setTotalPages(data.total_pages || 1)
-        setTotalCount(data.total_count || 0)
         setManagedBatches(data.batches || [])
-        if (data.selected_batch_id) {
-          const normalizedBatchId = String(data.selected_batch_id)
-          if (lastFetchedRef.current) {
-            lastFetchedRef.current.batchId = normalizedBatchId
-          }
-          setSelectedBatchId((prev) => prev || normalizedBatchId)
-          setNewStudent((prev) => ({
-            ...prev,
-            batchId: prev.batchId || normalizedBatchId,
-          }))
-          setExistingStudentAssignment((prev) => ({
-            ...prev,
-            batchId: prev.batchId || normalizedBatchId,
-          }))
+        if (effectiveBatchId) {
+          setStudents((data.students || []).map(normalizeStudentRecord))
+          setPage(data.page || pageNumber)
+          setTotalPages(data.total_pages || 1)
+          setTotalCount(data.total_count || 0)
+        } else {
+          setStudents([])
+          setTotalPages(1)
+          setTotalCount(0)
         }
       } else {
         toast.error('Failed to load students')
@@ -490,14 +473,10 @@ const ManageStudentsTab = () => {
           {managedBatches.length > 0 && (
             <Select
               value={selectedBatchId}
-              onValueChange={(value) => {
-                setSelectedBatchId(value)
-                setNewStudent((prev) => ({ ...prev, batchId: value }))
-                setExistingStudentAssignment((prev) => ({ ...prev, batchId: value }))
-              }}
+              onValueChange={selectBatch}
             >
               <SelectTrigger className="w-full sm:w-[220px]">
-                <SelectValue placeholder="Select batch" />
+                <SelectValue placeholder="Choose a batch" />
               </SelectTrigger>
               <SelectContent>
                 {managedBatches.map((batch) => (
@@ -654,6 +633,20 @@ const ManageStudentsTab = () => {
         </DialogContent>
       </Dialog>
 
+      {!selectedBatchId ? (
+        <Card>
+          <CardContent className="py-14 px-6 flex flex-col items-center justify-center text-center">
+            <div className="p-4 rounded-2xl mb-4 bg-primary/10">
+              <GraduationCap className="w-8 h-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground mb-1">Choose a Batch</h3>
+            <p className="text-sm text-muted-foreground max-w-md">
+              Select a batch from the dropdown above to view and manage its students.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
       {/* Search */}
       <Card>
         <CardContent className="p-4">
@@ -800,6 +793,8 @@ const ManageStudentsTab = () => {
           </CardFooter>
         )}
       </Card>
+        </>
+      )}
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}
       <ConfirmationDialog
@@ -817,18 +812,18 @@ const ManageStudentsTab = () => {
         open={viewDialog.isOpen}
         onOpenChange={(open) => setViewDialog((prev) => ({ ...prev, isOpen: open }))}
       >
-        <DialogContent className="sm:max-w-3xl h-[90vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
+        <DialogContent className="max-w-3xl w-[95vw] max-h-[90vh] p-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
+          <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 text-left space-y-0">
+            <div className="flex items-center gap-3.5">
               {viewDialog.student?.image ? (
                 <img
                   src={viewDialog.student.image}
                   alt={getDisplayName(viewDialog.student!)}
-                  className="w-12 h-12 rounded-full object-cover"
+                  className="w-11 h-11 rounded-full object-cover flex-shrink-0 border border-slate-200 dark:border-slate-700"
                 />
               ) : (
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold text-lg">
+                <div className="w-11 h-11 bg-gradient-to-br from-primary to-purple-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <span className="text-white font-bold text-base">
                     {(
                       viewDialog.student?.name ||
                       viewDialog.student?.username ||
@@ -839,65 +834,69 @@ const ManageStudentsTab = () => {
                   </span>
                 </div>
               )}
-              <div>
-                <div className="flex items-center gap-2">
-                  {viewDialog.student ? getDisplayName(viewDialog.student) : 'Student Profile'}
-                  <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    {viewDialog.student ? getDisplayName(viewDialog.student) : 'Student Profile'}
+                  </DialogTitle>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-primary dark:text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-100/50 dark:border-purple-800/30">
                     Student
-                  </Badge>
+                  </span>
                 </div>
-                <p className="text-sm text-muted-foreground font-normal">
-                  {viewDialog.student?.email}
-                </p>
+                {viewDialog.student?.email && (
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {viewDialog.student.email}
+                  </p>
+                )}
+                <DialogDescription className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                  Complete student profile and academic information
+                </DialogDescription>
               </div>
-            </DialogTitle>
-            <DialogDescription>Complete student profile and academic information</DialogDescription>
+            </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto pr-4">
+          <div className="flex-1 overflow-y-auto px-6 py-5">
             {viewLoading ? (
               <div className="flex justify-center items-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
               </div>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* Performance Stats */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <Award className="h-4 w-4" />
+                <div className="space-y-2.5">
+                  <h3 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Award className="h-3.5 w-3.5 text-primary" />
                     Performance Overview
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                      <p className="text-xs text-muted-foreground">Total Interviews</p>
-                      <p className="text-2xl font-bold">{viewDialog.student?.interviewCount ?? 0}</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Interviews</p>
+                      <p className="text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-1">{viewDialog.student?.interviewCount ?? 0}</p>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                      <p className="text-xs text-muted-foreground">Average Score</p>
-                      <p className="text-2xl font-bold">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Average Score</p>
+                      <p className="text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-1">
                         {viewDialog.student?.averageScore != null
                           ? `${Math.round(viewDialog.student.averageScore)}%`
                           : 'N/A'}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                      <p className="text-xs text-muted-foreground">Member Since</p>
-                      <p className="font-medium">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Member Since</p>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1.5">
                         {viewDialog.student?.createdAt
                           ? new Date(viewDialog.student.createdAt).toLocaleDateString()
                           : 'N/A'}
                       </p>
                     </div>
                     {viewDialog.student?.batch && (
-                      <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
-                        <p className="text-xs text-muted-foreground">Batch</p>
-                        <p className="font-medium">{getBatchName(viewDialog.student)}</p>
+                      <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Batch</p>
+                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1.5 truncate">{getBatchName(viewDialog.student)}</p>
                       </div>
                     )}
                   </div>
                 </div>
-
-                <Separator />
 
                 {/* Summary */}
                 {viewDialog.student?.summary && (
@@ -1043,17 +1042,20 @@ const ManageStudentsTab = () => {
   (!Array.isArray(viewDialog.student?.skills) || viewDialog.student.skills.length === 0) &&
   (!Array.isArray(viewDialog.student?.projects) || viewDialog.student.projects.length === 0) &&
   (!Array.isArray(viewDialog.student?.certifications) || viewDialog.student.certifications.length === 0) && (
-    <div className="text-center py-8 text-muted-foreground">
-      <User className="h-12 w-12 mx-auto mb-3 opacity-20" />
-      <p>This student hasn't completed their profile yet.</p>
+    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-center py-8 px-4 text-slate-400 dark:text-slate-500">
+      <User className="h-9 w-9 mx-auto mb-2 opacity-40" />
+      <p className="text-xs font-medium">This student hasn't completed their profile yet.</p>
     </div>
 )}
               </div>
             )}
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setViewDialog({ isOpen: false, student: null })}>
+          <DialogFooter className="flex-shrink-0 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+            <Button
+              onClick={() => setViewDialog({ isOpen: false, student: null })}
+              className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm"
+            >
               Close
             </Button>
           </DialogFooter>
