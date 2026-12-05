@@ -651,7 +651,7 @@ export default function CompanyJobApplications() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Job Applications</h2>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Job Applications</h2>
           <p className="text-gray-500 text-sm mt-0.5">All applicants across your job postings</p>
         </div>
       </div>

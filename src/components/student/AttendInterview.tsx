@@ -580,7 +580,7 @@ const AttendInterview = () => {
       {/* Header Panel */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.01)]">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Attend Interview</h1>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Attend Interview</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Select an assigned assessment or enroll in public ones.</p>
         </div>
         <div className="relative w-full sm:w-auto sm:min-w-64">

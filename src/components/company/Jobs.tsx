@@ -884,7 +884,7 @@ export default function CompanyJobs() {
               <div className="p-2.5 bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 rounded-xl">
                 <Briefcase className="w-5 h-5 text-[#6C3EF4]" />
               </div>
-              <h2 className="text-2xl sm:text-[1.7rem] font-extrabold text-slate-900 dark:text-white tracking-tight">Jobs & Applications</h2>
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">Jobs & Applications</h2>
             </div>
             <p className="text-slate-500 dark:text-slate-400 text-sm ml-[52px]">Manage your open positions and track candidates.</p>
           </div>

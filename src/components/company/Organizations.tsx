@@ -134,7 +134,7 @@ export default function CompanyOrganizations() {
   return (
     <div className="w-full space-y-6">
       <div className="bg-white p-6 rounded-xl border border-[#E5E7EB] shadow-sm">
-        <h2 className="text-2xl font-bold text-[#1F2937] tracking-tight">Organizations</h2>
+        <h2 className="text-2xl font-bold text-foreground tracking-tight">Organizations</h2>
         <p className="text-[#6B7280] text-sm mt-1">Manage organization access for your company.</p>
       </div>
 
