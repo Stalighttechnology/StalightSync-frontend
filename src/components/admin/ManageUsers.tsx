@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Trash2, User, Mail, Calendar, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search, Pencil } from 'lucide-react'
+import { Trash2, User, Shield, Eye, Briefcase, GraduationCap, Award, Loader2, Search, Pencil } from 'lucide-react'
+import { AdminPagination } from '@/components/common/AdminPagination'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/AuthContext'
 import ConfirmationDialog from '@/components/ui/confirmation-dialog'
@@ -384,7 +385,7 @@ const ManageUsersTab = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
         <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading users…</p>
       </div>
     )
@@ -393,27 +394,27 @@ const ManageUsersTab = () => {
   return (
     <div className="space-y-6">
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-        <CardHeader className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/80">
-          <div className="flex items-center justify-between mb-4">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border bg-muted/30">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
-                <User className="w-5 h-5 text-[#9333ea]" />
+              <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
+                <User className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h1 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-base font-black text-foreground tracking-tight">
                   Manage Users
                 </h1>
-                <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                <p className="text-xs text-muted-foreground font-medium">
                   {totalUsers ?? users.length} users total
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <Button
                 variant="outline"
                 size="sm"
                 className="gap-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300
-                  hover:border-[#9333ea] hover:text-[#9333ea] transition-colors"
+                  hover:border-primary hover:text-primary transition-colors"
                 onClick={handleSyncCampusData}
                 disabled={isSyncing}
               >
@@ -434,176 +435,144 @@ const ManageUsersTab = () => {
             </div>
           </div>
           <div className="relative">
-            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${searching ? 'text-[#9333ea] animate-pulse' : 'text-slate-400'}`} />
+            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${searching ? 'text-primary animate-pulse' : 'text-slate-400'}`} />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by username, first name, or last name…"
-              className="pl-9 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+              className="pl-9 border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary/20"
               disabled={loading}
             />
             {searching && (
               <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                <div className="h-4 w-4 border-2 border-[#9333ea] border-t-transparent rounded-full animate-spin"></div>
+                <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
             )}
           </div>
         </CardHeader>
         <CardContent>
           {users.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">
-              {search ? 'No users found matching your search.' : 'No users found.'}
-            </p>
+            <div className="flex flex-col items-center justify-center py-16 px-4 rounded-lg border-2 border-dashed border-border bg-muted/20">
+              <div className="p-4 rounded-full mb-3 bg-primary/10">
+                <Search className="w-8 h-8 text-primary/60" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground mb-1">No Users Found</h3>
+              <p className="text-sm text-muted-foreground text-center max-w-sm">
+                {search ? 'No users found matching your search.' : 'No users found.'}
+              </p>
+            </div>
           ) : (
-            <div className="relative">
+            <div className="relative overflow-x-auto">
               {searching && (
                 <div className="absolute inset-0 bg-background/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <div className="h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    <Loader2 className="h-4 w-4 text-primary animate-spin" />
                     <span>Searching...</span>
                   </div>
                 </div>
               )}
-              <div className={`space-y-4 ${searching ? 'opacity-50' : ''}`}>
-                {users.map((user) => {
-                  const roleInfo = getRoleDisplay(user.role)
-                  const displayName = getDisplayName(user)
+              <table className={`w-full text-left border-collapse ${searching ? 'opacity-50' : ''}`}>
+                <thead className="border-b border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="py-3 px-4">Full Name</th>
+                    <th className="py-3 px-4">Email</th>
+                    <th className="py-3 px-4">Role</th>
+                    <th className="py-3 px-4">Batch</th>
+                    <th className="py-3 px-4">Joined</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => {
+                    const roleInfo = getRoleDisplay(user.role)
+                    const displayName = getDisplayName(user)
+                    const joined = user.createdAt || user.created_at || user.date_joined
 
-                  return (
-                    <div
-                      key={user.id}
-                      className="flex items-center justify-between p-4 border rounded-lg hover:border-blue-300 transition-colors"
-                    >
-                      <div className="flex items-center gap-4 flex-1">
-                        {user.image ? (
-                          <img
-                            src={user.image}
-                            alt={displayName}
-                            className="w-12 h-12 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                            <span className="text-white font-semibold text-lg">
-                              {displayName.charAt(0).toUpperCase()}
-                            </span>
+                    return (
+                      <tr
+                        key={user.id}
+                        className="border-b border-border hover:bg-accent/50 transition-colors"
+                      >
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            {user.image ? (
+                              <img
+                                src={user.image}
+                                alt={displayName}
+                                className="w-9 h-9 rounded-full object-cover shrink-0"
+                              />
+                            ) : (
+                              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
+                                {displayName.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <span className="font-medium text-sm text-foreground">{displayName}</span>
                           </div>
-                        )}
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium text-lg">{displayName}</p>
-                            <Badge className={roleInfo.color}>
-                              <Shield className="h-3 w-3 mr-1" />
-                              {roleInfo.label}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {user.email}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <Badge className={roleInfo.color}>
+                            <Shield className="h-3 w-3 mr-1" />
+                            {roleInfo.label}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {user.batch ? (
+                            <Badge variant="secondary" className="text-xs">
+                              {user.batch.name}
                             </Badge>
-                          </div>
-                          <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
-                            <Mail className="h-3 w-3" />
-                            {user.email}
-                          </div>
-                          <div className="flex items-center gap-4 mt-2">
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                              <Calendar className="h-3 w-3" />
-                              Joined {(user.createdAt || user.created_at || user.date_joined) 
-                                ? new Date((user.createdAt || user.created_at || user.date_joined) as string | Date).toLocaleDateString() 
-                                : 'N/A'}
-                            </div>
-                            {user.batch && (
-                              <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs">
-                                {user.batch.name}
-                              </Badge>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">—</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap text-sm text-muted-foreground">
+                          {joined ? new Date(joined as string | Date).toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button variant="ghost" size="icon" onClick={() => handleViewUser(user)} title="View Profile">
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleEditUser(user)} title="Edit User">
+                              <Pencil className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                            {user.role !== 'admin' && user.role !== 'principal' && user.role !== 'org_admin' && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleDeleteUser(user.id, displayName)}
+                                disabled={deleting === user.id}
+                                title="Delete User"
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
                             )}
                           </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleViewUser(user)}>
-                          <Eye className="h-4 w-4 mr-1" />
-                          View Profile
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => handleEditUser(user)}>
-                          <Pencil className="h-4 w-4 mr-1" />
-                          Edit
-                        </Button>
-                        {user.role !== 'admin' && user.role !== 'principal' && user.role !== 'org_admin' && (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleDeleteUser(user.id, displayName)}
-                            disabled={deleting === user.id}
-                          >
-                            <Trash2 className="h-4 w-4 mr-1" />
-                            {deleting === user.id ? 'Deleting…' : 'Delete'}
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
+          )}
+
+          {!loading && users.length > 0 && (
+            <AdminPagination
+              pagination={{
+                page,
+                pageSize: 10,
+                totalPages,
+                totalItems: totalUsers || users.length,
+              }}
+              onPageChange={handlePageChange}
+            />
           )}
         </CardContent>
       </Card>
-
-      {/* Pagination controls with indexed page numbers */}
-      {!loading && users.length > 0 && (
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Page <span className="font-semibold">{page}</span> of <span className="font-semibold">{totalPages}</span>
-              {totalUsers ? ` — ${totalUsers} users total` : ''}
-              {search && ` matching "${search}"`}
-            </p>
-          </div>
-          <div className="flex gap-2 items-center">
-            <Button 
-              onClick={() => handlePageChange(page - 1)} 
-              disabled={page <= 1}
-              variant="outline"
-              size="sm"
-            >
-              Previous
-            </Button>
-            
-            {/* Page number buttons with intelligent indexing */}
-            <div className="flex gap-1">
-              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                let pageNum
-                if (totalPages <= 5) {
-                  pageNum = i + 1
-                } else if (page <= 3) {
-                  pageNum = i + 1
-                } else if (page >= totalPages - 2) {
-                  pageNum = totalPages - 4 + i
-                } else {
-                  pageNum = page - 2 + i
-                }
-                
-                return (
-                  <Button
-                    key={pageNum}
-                    variant={pageNum === page ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => handlePageChange(pageNum)}
-                    className="w-8 h-8 p-0 text-xs"
-                  >
-                    {pageNum}
-                  </Button>
-                )
-              })}
-            </div>
-            
-            <Button 
-              onClick={() => handlePageChange(page + 1)} 
-              disabled={page >= totalPages}
-              variant="outline"
-              size="sm"
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────── */}
       <ConfirmationDialog
@@ -1004,7 +973,7 @@ const ManageUsersTab = () => {
               <Button type="button" variant="outline" onClick={() => setEditDialog({ isOpen: false, user: null })} disabled={isEditing}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isEditing} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white">
+              <Button type="submit" disabled={isEditing} className="bg-primary hover:bg-primary/90 text-white">
                 {isEditing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                 Save Changes
               </Button>

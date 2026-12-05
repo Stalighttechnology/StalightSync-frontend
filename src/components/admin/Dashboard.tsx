@@ -9,8 +9,10 @@ import {
 } from 'recharts'
 import {
   Users, TrendingUp, UserCheck, ShieldAlert,
-  ShieldCheck, GraduationCap, LayoutDashboard, ChevronLeft, ChevronRight,
+  ShieldCheck, GraduationCap, LayoutDashboard,
 } from 'lucide-react'
+import { AdminPagination } from '@/components/common/AdminPagination'
+import DashboardCard from '@/components/common/DashboardCard'
 import { apiFetch } from '@/lib/api'
 
 /* ─────────────────────────── Types ─────────────────────────── */
@@ -25,72 +27,6 @@ interface Batch {
 /* ─────────────────────── Stat Card ─────────────────────────── */
 type CardTheme = 'blue' | 'indigo' | 'orange' | 'amber' | 'green' | 'emerald' | 'purple' | 'violet' | 'rose'
 
-const themeClasses: Record<CardTheme, { bg: string, border: string, text: string, iconBg: string, iconColor: string }> = {
-  blue: {
-    bg: "bg-blue-50/40 dark:bg-blue-950/10",
-    border: "border-blue-100 dark:border-blue-900/30",
-    text: "text-blue-600 dark:text-blue-400",
-    iconBg: "bg-blue-100/60 dark:bg-blue-900/30",
-    iconColor: "text-blue-600 dark:text-blue-400"
-  },
-  indigo: {
-    bg: "bg-indigo-50/40 dark:bg-indigo-950/10",
-    border: "border-indigo-100 dark:border-indigo-900/30",
-    text: "text-indigo-600 dark:text-indigo-400",
-    iconBg: "bg-indigo-100/60 dark:bg-indigo-900/30",
-    iconColor: "text-indigo-600 dark:text-indigo-400"
-  },
-  orange: {
-    bg: "bg-orange-50/40 dark:bg-orange-950/10",
-    border: "border-orange-100 dark:border-orange-900/30",
-    text: "text-orange-600 dark:text-orange-400",
-    iconBg: "bg-orange-100/60 dark:bg-orange-900/30",
-    iconColor: "text-orange-600 dark:text-orange-400"
-  },
-  amber: {
-    bg: "bg-amber-50/40 dark:bg-amber-950/10",
-    border: "border-amber-100 dark:border-amber-900/30",
-    text: "text-amber-600 dark:text-amber-400",
-    iconBg: "bg-amber-100/60 dark:bg-amber-900/30",
-    iconColor: "text-amber-600 dark:text-amber-400"
-  },
-  green: {
-    bg: "bg-green-50/40 dark:bg-green-950/10",
-    border: "border-green-100 dark:border-green-900/30",
-    text: "text-green-600 dark:text-green-400",
-    iconBg: "bg-green-100/60 dark:bg-green-900/30",
-    iconColor: "text-green-600 dark:text-green-400"
-  },
-  emerald: {
-    bg: "bg-emerald-50/40 dark:bg-emerald-950/10",
-    border: "border-emerald-100 dark:border-emerald-900/30",
-    text: "text-emerald-600 dark:text-emerald-400",
-    iconBg: "bg-emerald-100/60 dark:bg-emerald-900/30",
-    iconColor: "text-emerald-600 dark:text-emerald-400"
-  },
-  purple: {
-    bg: "bg-purple-50/40 dark:bg-purple-950/10",
-    border: "border-purple-100 dark:border-purple-900/30",
-    text: "text-purple-600 dark:text-purple-400",
-    iconBg: "bg-purple-100/60 dark:bg-purple-900/30",
-    iconColor: "text-purple-600 dark:text-purple-400"
-  },
-  violet: {
-    bg: "bg-violet-50/40 dark:bg-violet-950/10",
-    border: "border-violet-100 dark:border-violet-900/30",
-    text: "text-violet-600 dark:text-violet-400",
-    iconBg: "bg-violet-100/60 dark:bg-violet-900/30",
-    iconColor: "text-violet-600 dark:text-violet-400"
-  },
-  rose: {
-    bg: "bg-rose-50/40 dark:bg-rose-950/10",
-    border: "border-rose-100 dark:border-rose-900/30",
-    text: "text-rose-600 dark:text-rose-400",
-    iconBg: "bg-rose-100/60 dark:bg-rose-900/30",
-    iconColor: "text-rose-600 dark:text-rose-400"
-  }
-}
-
 interface StatCardProps {
   label: string
   value: React.ReactNode
@@ -100,36 +36,15 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({
-  label, value, subtext, icon, theme = 'blue',
-}) => {
-  const cfg = themeClasses[theme] || themeClasses.blue;
-  return (
-    <div
-      className={`relative rounded-2xl border ${cfg.bg} ${cfg.border}
-        shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group backdrop-blur-md`}
-    >
-      <div className="p-5 pl-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-              {label}
-            </p>
-            <div className={`text-3xl font-black ${cfg.text} tracking-tight leading-none`}>
-              {value}
-            </div>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-3.5 font-medium">
-              {subtext}
-            </p>
-          </div>
-
-          <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${cfg.iconBg}`}>
-            <span className="flex items-center justify-center w-4 h-4" style={{ color: "currentColor" }}>{icon}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
+  label, value, subtext, icon,
+}) => (
+  <DashboardCard
+    title={label}
+    value={value}
+    description={subtext}
+    icon={icon}
+  />
+)
 
 /* ─────────────────────── Batch Card ─────────────────────────── */
 const BatchCard: React.FC<{ batch: Batch }> = ({ batch }) => {
@@ -210,7 +125,7 @@ const CustomBarTooltip = ({ active, payload, label }: any) => {
       <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700
         rounded-xl shadow-xl px-4 py-3">
         <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">{label}</p>
-        <p className="text-lg font-black text-[#9333ea]">
+        <p className="text-lg font-black text-primary">
           {payload[0].value}
           <span className="text-xs font-medium text-slate-400 ml-1">students</span>
         </p>
@@ -302,7 +217,7 @@ const AdminDashboardTab = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-10 h-10 rounded-full border-4 border-[#9333ea] border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
         <p className="text-sm font-semibold text-slate-400 animate-pulse">Loading dashboard…</p>
       </div>
     )
@@ -310,21 +225,6 @@ const AdminDashboardTab = () => {
 
   return (
     <div className="w-full space-y-6 pb-10">
-
-      {/* ── Page Title ── */}
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-purple-500/10 dark:bg-purple-500/20 flex items-center justify-center border border-purple-500/20">
-          <LayoutDashboard className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
-            Admin Dashboard
-          </h1>
-          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-            Platform overview &amp; batch insights
-          </p>
-        </div>
-      </div>
 
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -429,8 +329,8 @@ const AdminDashboardTab = () => {
                 >
                   <defs>
                     <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#9333ea" />
-                      <stop offset="100%" stopColor="#7e22ce" />
+                      <stop offset="0%" stopColor="hsl(var(--primary))" />
+                      <stop offset="100%" stopColor="hsl(var(--primary) / 0.75)" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.15)" />
@@ -540,44 +440,15 @@ const AdminDashboardTab = () => {
                 ))}
               </div>
               {batches.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60">
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Showing <span className="font-bold text-slate-800 dark:text-white">{Math.min((batchPage - 1) * batchPageSize + 1, batches.length)}</span> to <span className="font-bold text-slate-800 dark:text-white">{Math.min(batchPage * batchPageSize, batches.length)}</span> of <span className="font-bold text-slate-800 dark:text-white">{batches.length}</span> batches
-                  </p>
-                  {Math.ceil(batches.length / batchPageSize) > 1 && (
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setBatchPage(p => Math.max(1, p - 1))}
-                        disabled={batchPage === 1}
-                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300"
-                      >
-                        <ChevronLeft className="w-4 h-4 mr-1" /> Previous
-                      </Button>
-                      {Array.from({ length: Math.ceil(batches.length / batchPageSize) }, (_, i) => i + 1).map(n => (
-                        <Button
-                          key={n}
-                          variant={n === batchPage ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setBatchPage(n)}
-                          className={`w-8 h-8 p-0 rounded-lg text-xs font-bold ${n === batchPage ? "bg-[#9333ea] text-white hover:bg-[#7e22ce] border-transparent" : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"}`}
-                        >
-                          {n}
-                        </Button>
-                      ))}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setBatchPage(p => Math.min(Math.ceil(batches.length / batchPageSize), p + 1))}
-                        disabled={batchPage === Math.ceil(batches.length / batchPageSize)}
-                        className="h-8 px-2.5 rounded-lg border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300"
-                      >
-                        Next <ChevronRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                <AdminPagination
+                  pagination={{
+                    page: batchPage,
+                    pageSize: batchPageSize,
+                    totalPages: Math.ceil(batches.length / batchPageSize) || 1,
+                    totalItems: batches.length,
+                  }}
+                  onPageChange={(p) => setBatchPage(p)}
+                />
               )}
             </>
           )}

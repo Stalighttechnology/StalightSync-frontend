@@ -282,8 +282,8 @@ export default function CompanyProcess() {
       {/* ── Page Header ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#9333ea]/10 dark:bg-[#9333ea]/20 flex items-center justify-center">
-            <Building2 className="w-5 h-5 text-[#9333ea]" />
+          <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -300,9 +300,9 @@ export default function CompanyProcess() {
           onClick={handleRefresh}
           disabled={loading}
           className="flex items-center gap-2 border-slate-200 dark:border-slate-700
-            text-slate-600 dark:text-slate-300 hover:border-[#9333ea] hover:text-[#9333ea] transition-colors"
+            text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#9333ea]" : ""}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-primary" : ""}`} />
           Refresh
         </Button>
       </div>
@@ -353,7 +353,7 @@ export default function CompanyProcess() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search student or company…"
-            className="pl-9 border-slate-200 dark:border-slate-700 focus:border-[#9333ea] focus:ring-[#9333ea]/20"
+            className="pl-9 border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-primary/20"
           />
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
@@ -388,7 +388,7 @@ export default function CompanyProcess() {
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-white">
               Job Applications
               {statusFilter !== "all" && (
-                <span className="ml-2 text-xs font-semibold text-[#9333ea] capitalize">— {statusFilter}</span>
+                <span className="ml-2 text-xs font-semibold text-primary capitalize">— {statusFilter}</span>
               )}
               {companyFilter !== "all" && (
                 <span className="ml-2 text-xs font-semibold text-slate-400">· {companyFilter}</span>
@@ -396,7 +396,7 @@ export default function CompanyProcess() {
             </CardTitle>
             {totalApplications !== null && (
               <span className="text-[10px] font-extrabold tracking-widest px-3 py-1.5
-                bg-[#9333ea]/10 dark:bg-[#9333ea]/20 text-[#9333ea] rounded-full border border-[#9333ea]/20">
+                bg-primary/10 dark:bg-primary/20 text-primary rounded-full border border-primary/20">
                 {totalApplications} Total
               </span>
             )}
