@@ -251,7 +251,7 @@ const AssignInterviewTab = () => {
 
   // --- Main Render ---
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-10">
+    <div className="w-full space-y-6 pb-10">
 
       {/* --- Main Configuration Card --- */}
       <Card className="shadow-sm border-slate-200 dark:border-slate-800">

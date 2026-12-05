@@ -163,7 +163,7 @@ export default function CompanyProfile() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto w-full space-y-6 px-4 py-6">
+    <div className="w-full space-y-6">
       {/* Profile Header */}
       <div className="flex justify-between items-start gap-6">
         <div className="flex items-start gap-6 flex-1">
