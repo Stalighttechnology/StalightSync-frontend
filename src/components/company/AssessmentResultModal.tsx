@@ -349,8 +349,6 @@ export function AssessmentResultModal({
 }) {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<DetailsData | null>(null)
-  const [codingPage, setCodingPage] = useState(0)
-  const [aptitudePage, setAptitudePage] = useState(0)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)
 
@@ -407,8 +405,6 @@ export function AssessmentResultModal({
     if (open && result) {
       setLoading(true)
       setData(null)
-      setCodingPage(0)
-      setAptitudePage(0)
       setErrorMsg(null)
 
       if (!result.student_id || !result.interview_id) {
@@ -607,121 +603,119 @@ export function AssessmentResultModal({
         </div>
       )
 
-    const q = data.questions[aptitudePage]
-    const total = data.questions.length
-
     return (
-      <div className="w-full">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
-          {/* Question Header */}
-          <div className="flex items-center justify-between p-6 pb-2">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-9 h-9 rounded-full bg-[#6d28d9] text-white text-[15px] font-bold shrink-0">
-                {aptitudePage + 1}
+      <div className="w-full space-y-4">
+        {data.questions.map((q, qIdx) => (
+          <div key={q.id || qIdx} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+            {/* Question Header */}
+            <div className="flex items-center justify-between p-6 pb-2">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center justify-center w-9 h-9 rounded-full bg-[#6d28d9] text-white text-[15px] font-bold shrink-0">
+                  {qIdx + 1}
+                </div>
+                <p className="text-[17px] font-bold text-gray-900 dark:text-gray-100">
+                  {q.question}
+                </p>
               </div>
-              <p className="text-[17px] font-bold text-gray-900 dark:text-gray-100">
-                {q.question}
-              </p>
-            </div>
-            <div className="shrink-0 ml-4">
-              {(() => {
-                const pos = data?.marking_scheme?.positive_marks ?? 1
-                const neg = data?.marking_scheme?.negative_marks ?? 0
-                const unans = data?.marking_scheme?.unanswered_marks ?? 0
-                const awarded =
-                  q.marks_awarded !== undefined
-                    ? q.marks_awarded
-                    : q.result === 'correct'
-                      ? pos
-                      : q.result === 'wrong'
-                        ? (neg > 0 ? -neg : 0)
-                        : unans
-                const formatted = awarded > 0 ? `+${awarded}` : `${awarded}`
-                const badgeStyle =
-                  awarded > 0
-                    ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
-                    : awarded < 0
-                      ? 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                return (
-                  <span className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-bold ${badgeStyle}`}>
-                    {formatted} Marks
-                  </span>
-                )
-              })()}
-            </div>
-          </div>
-
-          {/* Options Section */}
-          {q.options && q.options.length > 0 && (
-            <div className="p-6 pt-4">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-4">Options</h4>
-              <div className="flex flex-col gap-3">
-                {q.options.map((opt, idx) => {
-                  const label = String.fromCharCode(65 + idx)
-                  const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt)))
-                  const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt)))
-                  
-                  let borderClass = 'border-gray-200 dark:border-gray-800'
-                  let bgClass = 'bg-white dark:bg-gray-900'
-                  
-                  // In the screenshot, the selected correct option is highlighted in purple
-                  if (isSelected) {
-                    borderClass = 'border-[#e9d5ff] dark:border-purple-600'
-                    bgClass = 'bg-[#faf5ff] dark:bg-purple-900/20'
-                  }
-
+              <div className="shrink-0 ml-4">
+                {(() => {
+                  const pos = data?.marking_scheme?.positive_marks ?? 1
+                  const neg = data?.marking_scheme?.negative_marks ?? 0
+                  const unans = data?.marking_scheme?.unanswered_marks ?? 0
+                  const awarded =
+                    q.marks_awarded !== undefined
+                      ? q.marks_awarded
+                      : q.result === 'correct'
+                        ? pos
+                        : q.result === 'wrong'
+                          ? (neg > 0 ? -neg : 0)
+                          : unans
+                  const formatted = awarded > 0 ? `+${awarded}` : `${awarded}`
+                  const badgeStyle =
+                    awarded > 0
+                      ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+                      : awarded < 0
+                        ? 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   return (
-                    <div key={idx} className={`flex items-center px-4 py-3.5 rounded-xl border ${borderClass} ${bgClass} transition-colors`}>
-                      <div className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 mr-4 ${isSelected ? 'border-[5px] border-[#6d28d9]' : 'border-2 border-gray-200 dark:border-gray-600'}`} />
-                      <span className={`w-8 font-bold ${isCorrect ? 'text-[#10b981]' : 'text-gray-400 dark:text-gray-500'}`}>
-                        {label}
-                      </span>
-                      <span className="text-[15px] text-gray-900 dark:text-gray-100 flex-1 font-medium">
-                        {opt}
-                      </span>
-                    </div>
+                    <span className={`inline-flex px-3 py-1.5 rounded-lg text-xs font-bold ${badgeStyle}`}>
+                      {formatted} Marks
+                    </span>
                   )
-                })}
+                })()}
               </div>
+            </div>
 
-              {/* Feedback Banner */}
-              {q.result !== 'unanswered' && (
-                <div className={`mt-6 p-4 rounded-xl flex items-center gap-3 ${q.result === 'correct' ? 'bg-[#ecfdf5] dark:bg-emerald-900/20' : 'bg-[#fef2f2] dark:bg-red-900/20'}`}>
-                  {q.result === 'correct' ? (
-                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#10b981] shrink-0">
-                       <CheckCircle2 className="w-4 h-4 text-white" strokeWidth={3} />
-                     </div>
-                  ) : (
-                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#ef4444] shrink-0">
-                       <XCircle className="w-4 h-4 text-white" strokeWidth={3} />
-                     </div>
-                  )}
-                  <span className={`font-bold text-[15px] ${q.result === 'correct' ? 'text-[#059669] dark:text-emerald-400' : 'text-[#dc2626] dark:text-red-400'}`}>
-                    {q.result === 'correct' ? 'Correct! Well done.' : 'Incorrect!'}
+            {/* Options Section */}
+            {q.options && q.options.length > 0 && (
+              <div className="p-6 pt-4">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-4">Options</h4>
+                <div className="flex flex-col gap-3">
+                  {q.options.map((opt, idx) => {
+                    const label = String.fromCharCode(65 + idx)
+                    const isSelected = q.selected_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.selected_option_text)) : (q.selected_option_label ? (q.selected_option_label === label) : (q.candidate_answer === opt || normalizeAnswer(q.candidate_answer) === normalizeAnswer(opt)))
+                    const isCorrect = q.correct_option_text ? (normalizeAnswer(opt) === normalizeAnswer(q.correct_option_text)) : (q.correct_option_label ? (q.correct_option_label === label) : (q.correct_answer === opt || normalizeAnswer(q.correct_answer) === normalizeAnswer(opt)))
+                    
+                    let borderClass = 'border-gray-200 dark:border-gray-800'
+                    let bgClass = 'bg-white dark:bg-gray-900'
+                    
+                    if (isSelected) {
+                      borderClass = 'border-[#e9d5ff] dark:border-purple-600'
+                      bgClass = 'bg-[#faf5ff] dark:bg-purple-900/20'
+                    }
+
+                    return (
+                      <div key={idx} className={`flex items-center px-4 py-3.5 rounded-xl border ${borderClass} ${bgClass} transition-colors`}>
+                        <div className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 mr-4 ${isSelected ? 'border-[5px] border-[#6d28d9]' : 'border-2 border-gray-200 dark:border-gray-600'}`} />
+                        <span className={`w-8 font-bold ${isCorrect ? 'text-[#10b981]' : 'text-gray-400 dark:text-gray-500'}`}>
+                          {label}
+                        </span>
+                        <span className="text-[15px] text-gray-900 dark:text-gray-100 flex-1 font-medium">
+                          {opt}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                {/* Feedback Banner */}
+                {q.result !== 'unanswered' && (
+                  <div className={`mt-6 p-4 rounded-xl flex items-center gap-3 ${q.result === 'correct' ? 'bg-[#ecfdf5] dark:bg-emerald-900/20' : 'bg-[#fef2f2] dark:bg-red-900/20'}`}>
+                    {q.result === 'correct' ? (
+                       <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#10b981] shrink-0">
+                         <CheckCircle2 className="w-4 h-4 text-white" strokeWidth={3} />
+                       </div>
+                    ) : (
+                       <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#ef4444] shrink-0">
+                         <XCircle className="w-4 h-4 text-white" strokeWidth={3} />
+                       </div>
+                    )}
+                    <span className={`font-bold text-[15px] ${q.result === 'correct' ? 'text-[#059669] dark:text-emerald-400' : 'text-[#dc2626] dark:text-red-400'}`}>
+                      {q.result === 'correct' ? 'Correct! Well done.' : 'Incorrect!'}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(!q.options || q.options.length === 0) && (
+              <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+                  <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Selected Answer</span>
+                  <span className={`text-base font-medium ${q.result === 'correct' ? 'text-[#10b981]' : q.result === 'wrong' ? 'text-[#ef4444]' : 'text-gray-900 dark:text-white'}`}>
+                    {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
                   </span>
                 </div>
-              )}
-            </div>
-          )}
-
-          {(!q.options || q.options.length === 0) && (
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
-                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Selected Answer</span>
-                <span className={`text-base font-medium ${q.result === 'correct' ? 'text-[#10b981]' : q.result === 'wrong' ? 'text-[#ef4444]' : 'text-gray-900 dark:text-white'}`}>
-                  {q.selected_option_text ? q.selected_option_text : getOptionText(q.options, q.candidate_answer)}
-                </span>
+                <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+                  <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Correct Answer</span>
+                  <span className="text-base font-medium text-gray-900 dark:text-white">
+                    {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
+                  </span>
+                </div>
               </div>
-              <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
-                <span className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Correct Answer</span>
-                <span className="text-base font-medium text-gray-900 dark:text-white">
-                  {q.correct_option_text ? q.correct_option_text : getOptionText(q.options, q.correct_answer)}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ))}
       </div>
     )
   }
@@ -740,38 +734,46 @@ export function AssessmentResultModal({
         </div>
       )
 
-    const q = data.coding_questions[codingPage]
     const total = data.coding_questions.length
 
     return (
-      <div className="space-y-3 w-full">
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-          {q.problem_title || `Problem ${codingPage + 1} of ${total}`}
-        </h3>
-        <div className="mb-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Problem Statement</h4>
-          <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">{q.problem_statement}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-6 mb-4 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-600 dark:text-gray-400">Language:</span>
-            <Badge variant="outline" className="bg-violet-50 text-violet-700 border-violet-200">{q.language_used || '—'}</Badge>
+      <div className="space-y-4 w-full">
+        {data.coding_questions.map((q, qIdx) => (
+          <div key={q.id || qIdx} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold shrink-0">
+                {qIdx + 1}
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                {q.problem_title || `Problem ${qIdx + 1} of ${total}`}
+              </h3>
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Problem Statement</h4>
+              <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">{q.problem_statement}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-6 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-600 dark:text-gray-400">Language:</span>
+                <Badge variant="outline" className="bg-violet-50 text-violet-700 border-violet-200">{q.language_used || '—'}</Badge>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-600 dark:text-gray-400">Execution Result:</span>
+                <span className={`font-medium ${q.execution_result?.toLowerCase().includes('success') ? 'text-emerald-600' : 'text-amber-600'}`}>{q.execution_result || '—'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-600 dark:text-gray-400">Passed Test Cases:</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">{q.test_cases_passed || '—'}</span>
+              </div>
+            </div>
+            <div className="w-full">
+              <h4 className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">Submitted Code</h4>
+              <pre className="bg-slate-950 text-slate-50 p-4 rounded-lg text-sm font-mono max-h-[40vh] overflow-auto w-full border border-gray-800 shadow-inner">
+                <code>{q.candidate_code || 'No submission available'}</code>
+              </pre>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-600 dark:text-gray-400">Execution Result:</span>
-            <span className={`font-medium ${q.execution_result?.toLowerCase().includes('success') ? 'text-emerald-600' : 'text-amber-600'}`}>{q.execution_result || '—'}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-600 dark:text-gray-400">Passed Test Cases:</span>
-            <span className="font-medium text-gray-900 dark:text-gray-100">{q.test_cases_passed || '—'}</span>
-          </div>
-        </div>
-        <div className="w-full">
-          <h4 className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">Submitted Code</h4>
-          <pre className="bg-slate-950 text-slate-50 p-4 rounded-lg text-sm font-mono max-h-[40vh] overflow-auto w-full border border-gray-800 shadow-inner">
-            <code>{q.candidate_code || 'No submission available'}</code>
-          </pre>
-        </div>
+        ))}
       </div>
     )
   }
@@ -802,8 +804,6 @@ export function AssessmentResultModal({
   }
 
   const totalQuestions = isCoding ? (data?.coding_questions?.length || 0) : (data?.questions?.length || 0)
-  const currentPage = isCoding ? codingPage : aptitudePage
-  const setPage = isCoding ? setCodingPage : setAptitudePage
 
   const scoreVal = data?.score != null ? data.score : result?.score || 0
   const scoreColor =
@@ -838,48 +838,35 @@ export function AssessmentResultModal({
             </div>
 
             {/* Score Summary */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <div className={`flex items-center justify-center w-12 h-12 rounded-full border-2 bg-white dark:bg-slate-900 shadow-sm ${totalQuestions === 0 ? 'border-slate-200 dark:border-slate-700' : scoreVal >= 75 ? 'border-emerald-500' : scoreVal >= 40 ? 'border-amber-500' : 'border-red-500'}`}>
-                <span className={`text-sm font-extrabold tracking-tight ${totalQuestions === 0 ? 'text-slate-400' : scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
-                  {totalQuestions === 0 ? '—' : scoreVal != null ? `${scoreVal}%` : '—'}
+            {!loading && totalQuestions > 0 ? (
+              <div className={`flex items-center gap-3 px-3.5 py-2 rounded-xl border flex-shrink-0 ${scoreVal >= 75 ? 'bg-emerald-50/70 border-emerald-200/80 dark:bg-emerald-950/20 dark:border-emerald-800/40' : scoreVal >= 40 ? 'bg-amber-50/70 border-amber-200/80 dark:bg-amber-950/20 dark:border-amber-800/40' : 'bg-red-50/70 border-red-200/80 dark:bg-red-950/20 dark:border-red-800/40'}`}>
+                <span className={`text-lg font-extrabold tracking-tight leading-none ${scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {scoreVal != null ? `${scoreVal}%` : '—'}
                 </span>
-              </div>
-              <div className="flex flex-col">
-                <span className={`text-sm font-bold leading-tight ${totalQuestions === 0 ? 'text-slate-400' : scoreVal >= 75 ? 'text-emerald-600 dark:text-emerald-400' : scoreVal >= 40 ? 'text-amber-600' : 'text-red-600'}`}>
-                  Score {totalQuestions > 0 && scoreVal === 100 ? '🏆' : ''}
-                </span>
-                {!isCoding && data?.raw_score != null && data?.max_score != null && (
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {data.raw_score} / {data.max_score} Marks
+                <div className="h-6 w-px bg-slate-200 dark:bg-slate-700" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-tight">
+                    Score
                   </span>
-                )}
+                  {!isCoding && data?.raw_score != null && data?.max_score != null && (
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight mt-0.5">
+                      {data.raw_score} / {data.max_score} Marks
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
+            ) : !loading ? (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700 flex-shrink-0">
+                Not Submitted
+              </span>
+            ) : null}
           </div>
 
-          {totalQuestions > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
-              <span className="text-[11px] font-bold text-primary uppercase tracking-wider whitespace-nowrap">
-                Question {currentPage + 1} of {totalQuestions}
-              </span>
-              <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
-                  style={{ width: `${((currentPage + 1) / totalQuestions) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 bg-white dark:bg-slate-900">
           <div className="w-full space-y-5">
-            {errorMsg && (
-              <div className="p-4 text-red-600 bg-red-50 rounded-xl dark:bg-red-900/20 dark:text-red-400 text-sm">
-                {errorMsg}
-              </div>
-            )}
-            {!errorMsg && loading ? (
+            {loading ? (
               <div className="flex flex-col items-center justify-center py-16 text-slate-500">
                 <Loader2 className="h-7 w-7 animate-spin text-primary mb-3" />
                 <p className="text-xs font-medium">Loading detailed results...</p>
@@ -926,7 +913,19 @@ export function AssessmentResultModal({
                     )}
                   </div>
                 )}
-                {isCoding ? renderCoding() : renderAptitude()}
+                {errorMsg ? (
+                  <div className="flex flex-col items-center justify-center py-10 px-4 text-center rounded-xl border border-dashed border-red-200 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20">
+                    <div className="w-11 h-11 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-3 shadow-sm border border-red-200 dark:border-red-900/40">
+                      <AlertCircle className="w-5 h-5 text-red-500" />
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">{errorMsg}</h3>
+                    <p className="text-slate-500 dark:text-slate-400 max-w-md text-xs">
+                      Assessment submission details could not be retrieved for this candidate.
+                    </p>
+                  </div>
+                ) : (
+                  isCoding ? renderCoding() : renderAptitude()
+                )}
               </div>
             )}
           </div>
@@ -962,32 +961,11 @@ export function AssessmentResultModal({
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
-            {totalQuestions > 0 && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => setPage(p => Math.max(0, p - 1))}
-                  disabled={currentPage === 0}
-                  className="rounded-xl h-9 px-3.5 text-xs font-bold"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
-                </Button>
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
-                  {currentPage + 1} / {totalQuestions}
-                </span>
-                <Button
-                  variant="outline"
-                  onClick={() => setPage(p => Math.min(totalQuestions - 1, p + 1))}
-                  disabled={currentPage === totalQuestions - 1}
-                  className="rounded-xl h-9 px-3.5 text-xs font-bold"
-                >
-                  Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </>
-            )}
             <Button
+              type="button"
+              variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm"
+              className="rounded-xl text-xs font-bold px-5 h-9"
             >
               Close
             </Button>
