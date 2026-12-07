@@ -323,9 +323,9 @@ function InterviewDialog({
             <Button
               type="submit"
               disabled={sending}
-              className="flex-1 h-11 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white rounded-lg gap-2 transition-all font-semibold shadow-sm"
+              className="flex-1 h-11 rounded-lg gap-2 font-semibold shadow-sm"
             >
-              {sending ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Send className="w-4 h-4 text-white" />}
+              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Send Details
             </Button>
           </div>
@@ -490,7 +490,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
             window.dispatchEvent(new CustomEvent("closeOtherDropdowns", { detail: { id: dropdownId.current } }));
           }
         }}
-        className="h-11 w-full sm:w-auto min-w-[160px] max-w-[200px] flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-2 text-sm text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] transition-all text-left font-medium shadow-sm"
+        className="h-10 w-full sm:w-auto min-w-[170px] max-w-[220px] flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] transition-all text-left font-medium shadow-sm"
       >
         <span className="truncate mr-2">
           {value === "all" ? "All Organizations" : selectedOrg?.name || "Unknown Organization"}
@@ -499,7 +499,7 @@ function OrganizationFilterDropdown({ organizations, value, onChange }: { organi
       </button>
 
       {open && (
-        <div className="absolute z-10 mt-2 w-[280px] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden">
+        <div className="absolute z-50 mt-2 w-[280px] rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
           <div className="p-2 border-b border-gray-100 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -911,9 +911,9 @@ export default function CompanyJobs() {
       </div>
 
       {/* Filters Panel */}
-      <Card>
+      <Card className="overflow-visible">
         <CardContent className="p-4">
-        <div className="flex flex-col xl:flex-row gap-3.5">
+        <div className="flex flex-col xl:flex-row xl:items-center gap-3">
           {/* Search - full width always */}
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
@@ -921,12 +921,12 @@ export default function CompanyJobs() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by job title or skill..."
-              className="pl-10 h-11 w-full bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm"
+              className="pl-10 h-10 w-full bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-[#6C3EF4]/20 focus-visible:border-[#6C3EF4] shadow-sm"
             />
           </div>
 
           {/* Filter controls - 3 cols on tablet, inline on xl */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 xl:flex xl:flex-row gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 xl:flex xl:flex-row xl:items-center gap-3">
             <div className="w-full xl:w-auto">
               <OrganizationFilterDropdown
                 organizations={approvedOrganizations}
@@ -937,7 +937,7 @@ export default function CompanyJobs() {
 
             <div className="w-full xl:w-auto">
               <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
-                <SelectTrigger className="h-11 w-full xl:w-[155px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm font-medium">
+                <SelectTrigger className="!h-10 w-full xl:w-[155px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm font-medium">
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -952,7 +952,7 @@ export default function CompanyJobs() {
 
             <div className="w-full xl:w-auto">
               <Select value={typeFilter} onValueChange={(val) => { setTypeFilter(val); setCurrentPage(1); }}>
-                <SelectTrigger className="h-11 w-full xl:w-[155px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm font-medium">
+                <SelectTrigger className="!h-10 w-full xl:w-[155px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6C3EF4]/20 focus:border-[#6C3EF4] shadow-sm font-medium">
                   <SelectValue placeholder="All Types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1412,7 +1412,7 @@ export default function CompanyJobs() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={creatingJob} className="flex-1 h-12 bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white rounded-lg gap-2 transition-all shadow-sm font-bold text-base">
+              <Button type="submit" disabled={creatingJob} className="flex-1 h-12 rounded-lg gap-2 shadow-sm font-bold text-base">
                 {creatingJob ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                 {repostJobId ? "Repost Job" : "Create Posting"}
               </Button>
