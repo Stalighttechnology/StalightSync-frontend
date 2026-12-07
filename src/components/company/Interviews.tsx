@@ -9,20 +9,23 @@ import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Calendar, Clock, MapPin, MessageSquare,
   Users, Send, CheckCircle2, Star, Mail, Search, Building2, ChevronDown,
-  Award, X, Info, CheckCircle, XCircle, AlertCircle, CalendarDays, DollarSign
+  Award, X, Info, CheckCircle, XCircle, AlertCircle, CalendarDays, DollarSign, FilterX, Loader2
 } from "lucide-react";
 import { AdminPagination } from "@/components/common/AdminPagination";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import Swal from "sweetalert2";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
+import { DateTimePicker, DatePicker } from "@/components/ui/date-time-picker";
 
 interface Application {
   id: number;
@@ -172,6 +175,11 @@ export default function CompanyInterviews() {
   const [loading, setLoading] = useState(true);
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [selectedOfferApp, setSelectedOfferApp] = useState<Application | null>(null);
+  const [offerApp, setOfferApp] = useState<Application | null>(null);
+  const [offerForm, setOfferForm] = useState({ offer_ctc: "", offer_location: "", offer_joining_date: "", offer_expiry_date: "" });
+  const [offerFile, setOfferFile] = useState<File | null>(null);
+  const [sendingOffer, setSendingOffer] = useState(false);
+  const [confirmOfferOpen, setConfirmOfferOpen] = useState(false);
   const [extendingExpiry, setExtendingExpiry] = useState(false);
   const [newExpiryDate, setNewExpiryDate] = useState("");
   const [form, setForm] = useState<InterviewForm>(EMPTY_FORM);
@@ -184,12 +192,16 @@ export default function CompanyInterviews() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-  useEffect(() => {
-    API.get("/company/applications/")
+  const fetchApplications = () => {
+    return API.get("/company/applications/")
       .then((res) => {
         const all: Application[] = res.data.applications || [];
         setApplications(all.filter((a) => a.status !== "applied"));
-      })
+      });
+  };
+
+  useEffect(() => {
+    fetchApplications()
       .catch(() => toast.error("Failed to load applications"))
       .finally(() => setLoading(false));
   }, []);
@@ -246,6 +258,45 @@ export default function CompanyInterviews() {
       setApplications((prev) => prev.map((a) => a.id === id ? { ...a, status: status as any } : a));
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Failed to update status");
+    }
+  };
+
+  const sendOffer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!offerApp) return;
+
+    if (!offerForm.offer_ctc || !offerForm.offer_location || !offerForm.offer_joining_date || !offerForm.offer_expiry_date) {
+      toast.error("Please fill all required offer fields.");
+      return;
+    }
+
+    setConfirmOfferOpen(true);
+  };
+
+  const executeSendOffer = async () => {
+    if (!offerApp) return;
+    setSendingOffer(true);
+    try {
+      const formData = new FormData();
+      formData.append("offer_ctc", offerForm.offer_ctc);
+      formData.append("offer_location", offerForm.offer_location);
+      formData.append("offer_joining_date", offerForm.offer_joining_date);
+      formData.append("offer_expiry_date", offerForm.offer_expiry_date);
+      if (offerFile) {
+        formData.append("offer_letter", offerFile);
+      }
+
+      await API.post(`/company/job-applications/${offerApp.id}/offer/`, formData);
+      toast.success("Offer released successfully!");
+      await fetchApplications();
+      setConfirmOfferOpen(false);
+      setOfferApp(null);
+      setOfferForm({ offer_ctc: "", offer_location: "", offer_joining_date: "", offer_expiry_date: "" });
+      setOfferFile(null);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Failed to release offer");
+    } finally {
+      setSendingOffer(false);
     }
   };
 
@@ -326,67 +377,94 @@ export default function CompanyInterviews() {
     <div className="w-full space-y-6">
 
       {/* Global Header */}
-      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-foreground tracking-tight">Schedule Interviews</h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-600 dark:text-gray-300">
             Send interview details to shortlisted and selected candidates
           </p>
         </div>
         {applications.length > 0 && (
-          <span className="bg-primary/10 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <Badge variant="outline" className="text-xs font-semibold px-3 py-1.5 rounded-full w-fit">
             {applications.length} eligible candidate{applications.length !== 1 ? "s" : ""}
-          </span>
+          </Badge>
         )}
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-5 rounded-xl border border-gray-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
-        <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by name or email..."
-            className="pl-9 h-10 rounded-xl border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-sm dark:bg-slate-900 dark:border-slate-700"
-          />
-        </div>
-        {uniqueJobs.length > 0 && (
-          <SearchableFilterDropdown
-            items={uniqueJobs}
-            value={jobFilter}
-            onChange={setJobFilter}
-            placeholder="All Jobs"
-            searchPlaceholder="Search jobs..."
-            align="right"
-          />
-        )}
-        {uniqueOrgs.length > 0 && (
-          <SearchableFilterDropdown
-            items={uniqueOrgs}
-            value={orgFilter}
-            onChange={setOrgFilter}
-            placeholder="All Organizations"
-            searchPlaceholder="Search organizations..."
-          />
-        )}
-        <div className="w-full">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-10 w-full px-3 py-2 rounded-xl border-gray-200 bg-white text-gray-700 font-medium hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all text-sm dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="shortlisted">Shortlisted</SelectItem>
-              <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
-              <SelectItem value="selected">Selected</SelectItem>
-              <SelectItem value="offer">Offer Status</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-              <SelectItem value="auto_closed">Auto Closed</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Card className="overflow-visible">
+        <CardContent className="p-4">
+          <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name or email..."
+                className="pl-10 h-10 w-full rounded-xl text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 xl:flex xl:flex-row xl:items-center gap-3 shrink-0">
+              {uniqueJobs.length > 0 && (
+                <div className="w-full xl:w-[175px]">
+                  <SearchableFilterDropdown
+                    items={uniqueJobs}
+                    value={jobFilter}
+                    onChange={setJobFilter}
+                    placeholder="All Jobs"
+                    searchPlaceholder="Search jobs..."
+                    align="right"
+                  />
+                </div>
+              )}
+              {uniqueOrgs.length > 0 && (
+                <div className="w-full xl:w-[180px]">
+                  <SearchableFilterDropdown
+                    items={uniqueOrgs}
+                    value={orgFilter}
+                    onChange={setOrgFilter}
+                    placeholder="All Organizations"
+                    searchPlaceholder="Search organizations..."
+                  />
+                </div>
+              )}
+              <div className="w-full xl:w-[165px]">
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="!h-10 w-full px-3 rounded-xl text-sm font-medium">
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                    <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
+                    <SelectItem value="selected">Selected</SelectItem>
+                    <SelectItem value="offer">Offer Status</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                    <SelectItem value="auto_closed">Auto Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {(searchQuery || jobFilter !== "all" || orgFilter !== "all" || statusFilter !== "all") && (
+              <Button
+                size="sm"
+                className="h-10 gap-1.5 rounded-xl px-4 font-semibold text-xs shrink-0 shadow-sm w-full xl:w-auto"
+                onClick={() => {
+                  setSearchQuery("");
+                  setJobFilter("all");
+                  setOrgFilter("all");
+                  setStatusFilter("all");
+                  setPage(1);
+                }}
+              >
+                <FilterX className="w-3.5 h-3.5" /> Clear Filters
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Candidate List */}
       {loading ? (
@@ -407,18 +485,19 @@ export default function CompanyInterviews() {
           <p className="text-sm font-semibold text-foreground">No candidates matched your search</p>
         </div>
       ) : (
-        <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-800 dark:border-slate-700">
-          <CardHeader className="pb-3 border-b border-gray-100 px-5 dark:border-slate-700">
-            <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2 dark:text-white">
-              <Calendar className="w-4 h-4 text-violet-500" />
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+            <CardTitle className="text-base font-bold flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-primary" />
               Candidate Schedule
             </CardTitle>
+            <Badge variant="outline" className="text-xs font-semibold rounded-full">
+              {filteredApps.length} results
+            </Badge>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-gray-50 dark:divide-slate-700">
+            <div className="divide-y divide-border">
               {paginatedApps.map((app) => {
-                const hasInterview = !!app.interview_date;
-                const isShortlisted = app.status === "shortlisted";
                 const student = (app as any).student;
                 const studentName = app.student_name || student?.student_name || "Unknown Student";
                 const orgName = student?.organization_name;
@@ -426,42 +505,47 @@ export default function CompanyInterviews() {
                 return (
                   <div
                     key={app.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors duration-150 gap-4"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors gap-4"
                   >
                     {/* Left */}
-                    <div className="flex items-center gap-4 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0 border border-violet-200 shadow-sm dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800">
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
                         {studentName.slice(0, 2).toUpperCase()}
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-gray-900 text-[15px] dark:text-white truncate tracking-tight">{studentName}</p>
-                        <div className="text-xs text-gray-500 flex items-center gap-2.5 mt-1 flex-wrap">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="font-bold text-foreground text-sm truncate">{studentName}</p>
+                        <div className="text-xs text-muted-foreground flex items-center gap-x-2 gap-y-0.5 flex-wrap">
                           {app.job_title && (
-                            <span className="font-medium px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md dark:bg-slate-800 dark:text-slate-300">{app.job_title}</span>
+                            <span className="font-medium text-foreground/80">{app.job_title}</span>
                           )}
                           {app.job_title && orgName && (
-                            <span className="text-gray-300 dark:text-gray-600">•</span>
+                            <span className="text-border">•</span>
                           )}
                           {orgName && (
-                            <span className="flex items-center gap-1.5 font-medium">
-                              <Building2 className="w-3.5 h-3.5 text-violet-500" />
-                              <span className="truncate max-w-[150px]">{orgName}</span>
+                            <span className="flex items-center gap-1">
+                              <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span className="truncate max-w-[180px]">{orgName}</span>
                             </span>
                           )}
                         </div>
+                        {app.status === "auto_closed" && app.auto_closed_reason && (
+                          <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                            Reason: {app.auto_closed_reason}
+                          </p>
+                        )}
                       </div>
                     </div>
 
                     {/* Right */}
-                    <div className="flex flex-wrap items-center sm:justify-end gap-2.5 flex-shrink-0">
+                    <div className="flex flex-wrap items-center sm:justify-end gap-2 flex-shrink-0">
                       {app.status === "shortlisted" && (
                         <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-primary/10 text-violet-700 border-violet-200">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-purple-50 text-primary border-purple-200 dark:bg-purple-950/30 dark:border-purple-800/40">
                             Shortlisted
                           </span>
                           <Button
                             size="sm"
-                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
+                            className="h-8 px-3 rounded-lg font-semibold shadow-sm text-xs flex items-center gap-1.5"
                             onClick={() => openScheduleModal(app)}
                           >
                             <Calendar className="w-3.5 h-3.5" />
@@ -472,7 +556,7 @@ export default function CompanyInterviews() {
 
                       {app.status === "interview_scheduled" && (
                         <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-blue-50 text-blue-700 border-blue-200">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/40">
                             Interview Scheduled
                           </span>
                           <DropdownMenu>
@@ -480,12 +564,12 @@ export default function CompanyInterviews() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-9 text-xs px-3 rounded-lg border-gray-200 text-primary hover:bg-primary/10 hover:border-primary/30 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 flex items-center gap-1.5 font-semibold"
+                                className="h-8 text-xs px-3 rounded-lg flex items-center gap-1.5 font-semibold"
                               >
                                 Manage <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg border-gray-200 dark:border-slate-700">
+                            <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg">
                               <DropdownMenuItem onClick={() => openScheduleModal(app)} className="cursor-pointer">
                                 Reschedule Interview
                               </DropdownMenuItem>
@@ -502,14 +586,18 @@ export default function CompanyInterviews() {
 
                       {app.status === "selected" && (
                         <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200 flex items-center gap-1">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40 flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" />
                             Selected
                           </span>
                           <Button
                             size="sm"
-                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
-                            onClick={() => updateStatus(app.id, "offer_released")}
+                            className="h-8 px-3 rounded-lg font-semibold shadow-sm text-xs flex items-center gap-1.5"
+                            onClick={() => {
+                              setOfferApp(app);
+                              setOfferForm({ offer_ctc: "", offer_location: "", offer_joining_date: "", offer_expiry_date: "" });
+                              setOfferFile(null);
+                            }}
                           >
                             <Send className="w-3.5 h-3.5" />
                             Release Offer
@@ -519,13 +607,13 @@ export default function CompanyInterviews() {
 
                       {app.status === "offer_released" && (
                         <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-blue-50 text-blue-700 border-blue-200">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/40">
                             Offer Released
                           </span>
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-9 text-xs px-4 rounded-lg border-gray-200 text-primary hover:bg-primary/10 hover:border-primary/30 hover:text-violet-700 dark:border-slate-700 dark:text-violet-400 dark:hover:bg-violet-900/30 dark:hover:border-violet-800 transition-all duration-200 font-semibold"
+                            className="h-8 text-xs px-3 rounded-lg font-semibold"
                             onClick={() => setSelectedOfferApp(app)}
                           >
                             View Offer
@@ -534,51 +622,33 @@ export default function CompanyInterviews() {
                       )}
 
                       {app.status === "offer_accepted" && (
-                        <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40">
                           Offer Accepted
                         </span>
                       )}
 
                       {app.status === "offer_declined" && (
-                        <>
-                          <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-red-50 text-red-600 border-red-200">
-                            Offer Declined
-                          </span>
-                          <Button
-                            size="sm"
-                            className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground border-0 transition-all duration-200 font-semibold shadow-sm text-xs flex items-center gap-1.5"
-                            onClick={() => updateStatus(app.id, "offer_released")}
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                            Release New Offer
-                          </Button>
-                        </>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-red-50 text-red-600 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/40">
+                          Offer Declined
+                        </span>
                       )}
 
                       {app.status === "rejected" && (
-                        <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider border bg-red-50 text-red-600 border-red-200">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-red-50 text-red-600 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/40">
                           Rejected
                         </span>
                       )}
 
                       {app.status === "auto_closed" && (
-                        <div className="flex flex-col items-end gap-1">
-                          <span className="text-xs px-2.5 py-1 rounded-md font-medium border bg-amber-50 text-amber-700 border-amber-200">
-                            Auto Closed
-                          </span>
-                          {app.auto_closed_reason && (
-                            <span className="text-[11px] text-gray-500 max-w-[200px] truncate" title={app.auto_closed_reason}>
-                              Reason: {app.auto_closed_reason}
-                            </span>
-                          )}
-                        </div>
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800/40">
+                          Auto Closed
+                        </span>
                       )}
                     </div>
                   </div>
                 );
               })}
             </div>
-
           </CardContent>
           {filteredApps.length > 0 && (
             <CardFooter className="p-0">
@@ -602,84 +672,72 @@ export default function CompanyInterviews() {
         onOpenChange={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
       >
         {selectedApp && (
-          <DialogContent className="max-w-md rounded-2xl border border-border shadow-xl p-0 bg-card">
-            <div className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] p-5 rounded-t-2xl">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-white">
-                  <Calendar className="w-5 h-5" />
-                  {selectedApp.interview_date ? "Reschedule Interview" : "Schedule Interview"}
-                </DialogTitle>
-                <DialogDescription className="text-violet-200 text-sm mt-0.5">
-                  For {selectedApp.student_name || (selectedApp as any).student?.student_name || "Unknown Student"} · {selectedApp.student_email || (selectedApp as any).student?.email || (selectedApp as any).student?.student_email || ""}
-                </DialogDescription>
-              </DialogHeader>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                    <Calendar className="w-3 h-3" /> Date *
-                  </label>
-                  <Input
-                    type="date"
-                    value={form.date}
-                    min={new Date().toISOString().split("T")[0]}
-                    onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
-                    required
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                  />
+          <DialogContent className="sm:max-w-lg w-[95vw] p-0 flex flex-col overflow-visible rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+            <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 text-left space-y-0 rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-primary flex-shrink-0">
+                  <Calendar className="w-4 h-4" />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> Time *
-                  </label>
-                  <Input
-                    type="time"
-                    value={form.time}
-                    min={
-                      form.date === new Date().toISOString().split("T")[0]
-                        ? new Date(Date.now() + 60000).toTimeString().slice(0, 5)
-                        : undefined
-                    }
-                    onChange={(e) => setForm((p) => ({ ...p, time: e.target.value }))}
-                    required
-                    className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                  />
+                <div>
+                  <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    {selectedApp.interview_date ? "Reschedule Interview" : "Schedule Interview"}
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                    For {selectedApp.student_name || (selectedApp as any).student?.student_name || "Unknown Student"} · {selectedApp.student_email || (selectedApp as any).student?.email || (selectedApp as any).student?.student_email || ""}
+                  </DialogDescription>
                 </div>
               </div>
+            </DialogHeader>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                  <MapPin className="w-3 h-3" /> Location / Mode *
-                </label>
-                <Input
-                  value={form.location}
-                  onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
-                  placeholder="e.g. Google Meet / Office Floor 3"
-                  required
-                  className="h-10 rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                />
+            <form onSubmit={handleSubmit} className="flex flex-col">
+              <div className="px-6 py-5 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <Calendar className="w-3 h-3" /> Date &amp; Time *
+                  </label>
+                  <DateTimePicker
+                    min={new Date().toISOString().slice(0, 16)}
+                    value={form.date && form.time ? `${form.date}T${form.time}` : form.date ? `${form.date}T09:00` : ""}
+                    onChange={(val) => {
+                      const [datePart, timePart] = val.split("T");
+                      setForm((p) => ({ ...p, date: datePart || "", time: timePart || "" }));
+                    }}
+                    placeholder="Select interview date & time"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <MapPin className="w-3 h-3" /> Location / Mode *
+                  </label>
+                  <Input
+                    value={form.location}
+                    onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
+                    placeholder="e.g. Google Meet / Office Floor 3"
+                    required
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                    <MessageSquare className="w-3 h-3" /> Message (optional)
+                  </label>
+                  <Textarea
+                    value={form.message}
+                    onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                    placeholder="Additional instructions for the candidate…"
+                    rows={3}
+                    className="resize-none rounded-xl"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                  <MessageSquare className="w-3 h-3" /> Message (optional)
-                </label>
-                <Textarea
-                  value={form.message}
-                  onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                  placeholder="Additional instructions for the candidate…"
-                  rows={3}
-                  className="resize-none rounded-xl border-gray-200 focus:ring-2 focus:ring-violet-300 focus:border-violet-400"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-1">
+              <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end gap-2.5 rounded-b-2xl">
                 <Button
                   type="button"
                   variant="outline"
-                  className="flex-1 h-10 rounded-xl border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200"
+                  className="rounded-xl text-xs font-bold px-4 h-9"
                   onClick={() => { setSelectedApp(null); setForm(EMPTY_FORM); }}
                 >
                   Cancel
@@ -687,11 +745,11 @@ export default function CompanyInterviews() {
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.02] hover:shadow-md text-white rounded-xl gap-2 transition-all duration-200"
+                  className="rounded-xl text-xs font-bold px-5 h-9 gap-1.5 shadow-sm"
                 >
                   {submitting
-                    ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    : <Send className="w-4 h-4" />
+                    ? <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    : <Send className="w-3.5 h-3.5" />
                   }
                   Send Details
                 </Button>
@@ -707,20 +765,22 @@ export default function CompanyInterviews() {
         onOpenChange={() => { setSelectedOfferApp(null); setNewExpiryDate(""); }}
       >
         {selectedOfferApp && (
-          <DialogContent className="max-w-2xl rounded-2xl border border-border shadow-xl p-0 overflow-hidden bg-card">
-            <div className="bg-gradient-to-r from-violet-600 to-indigo-600 p-6 text-white">
-              <DialogHeader>
-                <div className="flex justify-between items-center">
-                  <DialogTitle className="flex items-center gap-2 text-xl font-bold text-white">
-                    <Award className="w-6 h-6 text-yellow-300 animate-pulse" />
+          <DialogContent className="sm:max-w-2xl w-[95vw] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-0 overflow-visible bg-white dark:bg-slate-900">
+            <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 text-left space-y-0 rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-primary flex-shrink-0">
+                  <Award className="w-4 h-4" />
+                </div>
+                <div>
+                  <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
                     Offer Letter Details
                   </DialogTitle>
+                  <DialogDescription className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                    Manage and view offer details for {selectedOfferApp.student_name || (selectedOfferApp as any).student?.student_name || "Candidate"}
+                  </DialogDescription>
                 </div>
-                <DialogDescription className="text-violet-100 text-sm mt-1">
-                  Manage and view offer details for {selectedOfferApp.student_name || (selectedOfferApp as any).student?.student_name || "Candidate"}
-                </DialogDescription>
-              </DialogHeader>
-            </div>
+              </div>
+            </DialogHeader>
 
             <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
               {/* Candidate Info Card */}
@@ -933,12 +993,11 @@ export default function CompanyInterviews() {
                   <div className="flex flex-col sm:flex-row gap-3 items-end bg-slate-50 dark:bg-slate-900/40 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
                     <div className="flex-1 space-y-1.5">
                       <label className="text-[11px] font-bold text-slate-500 uppercase">Extend Expiry Date</label>
-                      <Input
-                        type="date"
+                      <DatePicker
                         value={newExpiryDate}
                         min={new Date().toISOString().split("T")[0]}
-                        onChange={(e) => setNewExpiryDate(e.target.value)}
-                        className="h-10 rounded-xl bg-white dark:bg-slate-900"
+                        onChange={(val) => setNewExpiryDate(val)}
+                        placeholder="Select new expiry date"
                       />
                     </div>
                     <Button
@@ -963,7 +1022,7 @@ export default function CompanyInterviews() {
               )}
             </div>
 
-            <div className="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-end rounded-b-2xl">
               <Button
                 variant="outline"
                 className="h-9 px-4 rounded-lg font-semibold text-xs"
@@ -975,6 +1034,121 @@ export default function CompanyInterviews() {
           </DialogContent>
         )}
       </Dialog>
+
+      {/* Release Offer Dialog */}
+      {offerApp && (
+        <Dialog open onOpenChange={() => { setOfferApp(null); setOfferFile(null); }}>
+          <DialogContent className="sm:max-w-lg w-[95vw] p-0 flex flex-col overflow-visible rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+            <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 text-left space-y-0 rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-primary flex-shrink-0">
+                  <Award className="w-4 h-4" />
+                </div>
+                <div>
+                  <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Release Offer
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                    For {offerApp.student_name || (offerApp as any).student?.student_name || "Candidate"}
+                  </DialogDescription>
+                </div>
+              </div>
+            </DialogHeader>
+            <form onSubmit={sendOffer} className="flex flex-col">
+              <div className="px-6 py-5 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CTC *</Label>
+                    <Input
+                      required
+                      placeholder="e.g. 12 LPA"
+                      value={offerForm.offer_ctc}
+                      onChange={(e) => setOfferForm((p) => ({ ...p, offer_ctc: e.target.value }))}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Location *</Label>
+                    <Input
+                      required
+                      placeholder="e.g. Bangalore"
+                      value={offerForm.offer_location}
+                      onChange={(e) => setOfferForm((p) => ({ ...p, offer_location: e.target.value }))}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Joining Date *</Label>
+                    <DatePicker
+                      min={offerForm.offer_expiry_date || new Date().toISOString().split("T")[0]}
+                      value={offerForm.offer_joining_date}
+                      onChange={(val) => setOfferForm((p) => ({ ...p, offer_joining_date: val }))}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Offer Expires *</Label>
+                    <DatePicker
+                      min={new Date().toISOString().split("T")[0]}
+                      value={offerForm.offer_expiry_date}
+                      onChange={(val) => {
+                        setOfferForm((p) => {
+                          const updates: Partial<typeof offerForm> = { offer_expiry_date: val };
+                          if (p.offer_joining_date && new Date(p.offer_joining_date) < new Date(val)) {
+                            updates.offer_joining_date = "";
+                          }
+                          return { ...p, ...updates };
+                        });
+                      }}
+                      alignRight={true}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Offer Letter (PDF/Image)</Label>
+                  <Input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={(e) => setOfferFile(e.target.files?.[0] || null)}
+                    className="h-10 rounded-xl file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-primary hover:file:bg-purple-100"
+                  />
+                </div>
+              </div>
+              <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end gap-2.5 rounded-b-2xl">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-xl text-xs font-bold px-4 h-9"
+                  onClick={() => { setOfferApp(null); setOfferFile(null); }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={sendingOffer}
+                  className="rounded-xl text-xs font-bold px-5 h-9 gap-1.5 shadow-sm"
+                >
+                  {sendingOffer ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Award className="w-3.5 h-3.5" />}
+                  Release Offer
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Release Offer Confirmation Dialog */}
+      <ConfirmationDialog
+        isOpen={confirmOfferOpen}
+        onClose={() => setConfirmOfferOpen(false)}
+        onConfirm={executeSendOffer}
+        title="Confirm Release Offer"
+        description={`Are you sure you want to release this offer (${offerForm.offer_ctc} at ${offerForm.offer_location}) to "${offerApp?.student_name || (offerApp as any)?.student?.student_name || "this candidate"}"?`}
+        confirmText="Release Offer"
+        variant="info"
+        isLoading={sendingOffer}
+      />
     </div>
   );
 }

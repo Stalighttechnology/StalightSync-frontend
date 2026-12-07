@@ -24,6 +24,7 @@ import { normalizeResult, formatDate } from '../shared/assessment-helpers'
 import { exportAssessmentPDF } from '../shared/assessment-export'
 import { toast } from 'sonner'
 import { AssessmentResultModal } from './AssessmentResultModal'
+import ConfirmationDialog from '@/components/ui/confirmation-dialog'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                                */
@@ -155,7 +156,9 @@ const CompanyAssessmentResults = () => {
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [shortlistingId, setShortlistingId] = useState<string | null>(null)
+  const [confirmSingleResult, setConfirmSingleResult] = useState<AssessmentResult | null>(null)
   const [isBulkShortlisting, setIsBulkShortlisting] = useState(false)
+  const [confirmBulkOpen, setConfirmBulkOpen] = useState(false)
   const [viewResultId, setViewResultId] = useState<string | null>(null)
 
   const debouncedSearch = useDebounce(searchInput.trim().toLowerCase(), 300)
@@ -270,6 +273,7 @@ const CompanyAssessmentResults = () => {
       })
       if (!res.ok) throw new Error('Failed')
       toast.success('Candidate shortlisted successfully.')
+      setConfirmSingleResult(null)
       fetchResults(page)
     } catch {
       toast.error('Failed to shortlist candidate.')
@@ -299,6 +303,7 @@ const CompanyAssessmentResults = () => {
       })
       if (!res.ok) throw new Error('Failed')
       toast.success(`${items.length} candidate(s) shortlisted successfully.`)
+      setConfirmBulkOpen(false)
       setSelectedIds(new Set())
       fetchResults(page)
     } catch {
@@ -410,9 +415,9 @@ const CompanyAssessmentResults = () => {
             <div className="flex items-center gap-2 shrink-0">
               {selectedIds.size > 0 && (
                 <Button
-                  onClick={shortlistBulk}
+                  onClick={() => setConfirmBulkOpen(true)}
                   disabled={isBulkShortlisting}
-                  className="h-9 gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm shadow-sm"
+                  className="h-9 gap-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-sm shadow-sm"
                 >
                   {isBulkShortlisting
                     ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -487,9 +492,9 @@ const CompanyAssessmentResults = () => {
                           ) : (
                             <Button
                               size="sm"
-                              onClick={() => shortlistOne(result.id)}
+                              onClick={() => setConfirmSingleResult(result)}
                               disabled={shortlistingId === result.id}
-                              className="h-8 gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-xs whitespace-nowrap shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
+                              className="h-8 gap-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs whitespace-nowrap shadow-sm transition-colors"
                             >
                               {shortlistingId === result.id
                                 ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -530,8 +535,33 @@ const CompanyAssessmentResults = () => {
         result={results.find(r => r.id === viewResultId) || null}
         open={!!viewResultId}
         onOpenChange={(open) => !open && setViewResultId(null)}
-        onShortlist={shortlistOne}
+        onShortlist={(id) => {
+          const target = results.find(r => r.id === id) || null
+          if (target) setConfirmSingleResult(target)
+        }}
         isShortlisting={!!shortlistingId && shortlistingId === viewResultId}
+      />
+
+      <ConfirmationDialog
+        isOpen={!!confirmSingleResult}
+        onClose={() => setConfirmSingleResult(null)}
+        onConfirm={() => confirmSingleResult && shortlistOne(confirmSingleResult.id)}
+        title="Confirm Shortlist"
+        description={`Are you sure you want to shortlist "${confirmSingleResult?.student_name || 'this candidate'}"${confirmSingleResult?.job_name ? ` for ${confirmSingleResult.job_name}` : ''}?`}
+        confirmText="Shortlist"
+        variant="info"
+        isLoading={!!shortlistingId}
+      />
+
+      <ConfirmationDialog
+        isOpen={confirmBulkOpen}
+        onClose={() => setConfirmBulkOpen(false)}
+        onConfirm={shortlistBulk}
+        title="Confirm Bulk Shortlist"
+        description={`Are you sure you want to shortlist ${selectedIds.size} selected candidate${selectedIds.size === 1 ? '' : 's'}?`}
+        confirmText={`Shortlist (${selectedIds.size})`}
+        variant="info"
+        isLoading={isBulkShortlisting}
       />
     </div>
   )

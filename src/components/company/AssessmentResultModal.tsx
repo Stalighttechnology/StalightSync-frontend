@@ -948,8 +948,7 @@ export function AssessmentResultModal({
               <Button
                 onClick={() => onShortlist?.(result.id)}
                 disabled={isShortlisting}
-                variant="outline"
-                className="rounded-xl h-9 px-4 text-xs text-emerald-600 border-emerald-500 font-bold hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                className="rounded-xl h-9 px-4 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-sm"
               >
                 {isShortlisting ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />}
                 Shortlist
