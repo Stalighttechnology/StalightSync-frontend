@@ -650,10 +650,10 @@ export default function CompanyJobApplications() {
     <div className="w-full space-y-6">
 
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-foreground tracking-tight">Job Applications</h2>
-          <p className="text-gray-500 text-sm mt-0.5">All applicants across your job postings</p>
+          <p className="text-gray-600 dark:text-gray-300">All applicants across your job postings</p>
         </div>
       </div>
 
@@ -682,91 +682,97 @@ export default function CompanyJobApplications() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 bg-white border border-gray-200 shadow-sm p-4 sm:p-5 rounded-2xl items-end">
-        <div className="lg:col-span-2 xl:col-span-2 relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            placeholder="Search applicants..."
-            className="pl-10 h-10 w-full bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
-          />
-        </div>
-        <div className="w-full">
-          <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
-            <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="applied">Applied</SelectItem>
-                <SelectItem value="shortlisted">Shortlisted</SelectItem>
-                <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
-                <SelectItem value="selected">Selected</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-                <SelectItem value="offer">Offers</SelectItem>
-                <SelectItem value="auto_closed">Auto Closed</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="w-full">
-          <JobFilterDropdown 
-            jobs={jobs} 
-            value={jobFilter} 
-            onChange={(val) => { setJobFilter(val); setCurrentPage(1); }} 
-          />
-        </div>
+      <Card className="overflow-visible">
+        <CardContent className="p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-center">
+            <div className="lg:col-span-2 xl:col-span-2 relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                placeholder="Search applicants..."
+                className="pl-10 h-10 w-full rounded-xl text-sm"
+              />
+            </div>
+            <div className="w-full">
+              <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}>
+                <SelectTrigger className="!h-10 w-full rounded-xl px-3 text-xs sm:text-sm font-medium">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="applied">Applied</SelectItem>
+                    <SelectItem value="shortlisted">Shortlisted</SelectItem>
+                    <SelectItem value="interview_scheduled">Interview Scheduled</SelectItem>
+                    <SelectItem value="selected">Selected</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                    <SelectItem value="offer">Offers</SelectItem>
+                    <SelectItem value="auto_closed">Auto Closed</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="w-full">
+              <JobFilterDropdown 
+                jobs={jobs} 
+                value={jobFilter} 
+                onChange={(val) => { setJobFilter(val); setCurrentPage(1); }} 
+              />
+            </div>
 
-        <div className="w-full">
-          <OrganizationFilterDropdown
-            organizations={uniqueOrganizations}
-            value={orgFilter}
-            onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
-            alignRight={true}
-          />
-        </div>
+            <div className="w-full">
+              <OrganizationFilterDropdown
+                organizations={uniqueOrganizations}
+                value={orgFilter}
+                onChange={(val) => { setOrgFilter(val); setCurrentPage(1); }}
+                alignRight={true}
+              />
+            </div>
 
-        <div className="w-full flex items-center gap-3">
-          <div className="flex-1 min-w-0">
-            <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
-              <SelectTrigger className="h-10 w-full rounded-xl border border-gray-200 bg-white px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-700 focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all font-medium">
-                <SelectValue placeholder="Sort By" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="newest">Newest First</SelectItem>
-                  <SelectItem value="oldest">Oldest First</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <div className="w-full flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <Select value={sortBy} onValueChange={(val) => { setSortBy(val); setCurrentPage(1); }}>
+                  <SelectTrigger className="!h-10 w-full rounded-xl px-3 text-xs sm:text-sm font-medium">
+                    <SelectValue placeholder="Sort By" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="oldest">Oldest First</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
+                <Button
+                  variant="outline"
+                  title="Clear all filters"
+                  className="h-10 w-10 p-0 shrink-0 rounded-xl"
+                  onClick={() => { setSearch(""); setStatusFilter("all"); setJobFilter("all"); setOrgFilter("all"); setSortBy("newest"); setCurrentPage(1); }}
+                >
+                  <FilterX className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
           </div>
-          
-          {(search || statusFilter !== "all" || jobFilter !== "all" || orgFilter !== "all" || sortBy !== "newest") && (
-            <Button
-              variant="outline"
-              title="Clear all filters"
-              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-all shadow-sm"
-              onClick={() => { setSearch(""); setStatusFilter("all"); setJobFilter("all"); setOrgFilter("all"); setSortBy("newest"); setCurrentPage(1); }}
-            >
-              <FilterX className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Applicants List */}
-      <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <CardHeader className="pb-3 border-b border-gray-100 px-5">
-          <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
-            <Users className="w-4 h-4 text-violet-500" />
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+          <CardTitle className="text-base font-bold flex items-center gap-2">
+            <Users className="w-4 h-4 text-primary" />
             Applicants
-            {filtered.length > 0 && (
-              <span className="ml-auto text-xs font-medium text-gray-400">{filtered.length} results</span>
-            )}
           </CardTitle>
+          {filtered.length > 0 && (
+            <Badge variant="outline" className="text-xs font-semibold rounded-full">
+              {filtered.length} results
+            </Badge>
+          )}
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -781,8 +787,7 @@ export default function CompanyJobApplications() {
               </div>
             </div>
           ) : (
-            <>
-              <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-border">
               {[...filtered].sort((a, b) => {
                 const dateA = new Date(a.applied_at || 0).getTime();
                 const dateB = new Date(b.applied_at || 0).getTime();
@@ -797,55 +802,57 @@ export default function CompanyJobApplications() {
                 return (
                   <div
                     key={app.id}
-                    className="px-5 py-4 hover:bg-gray-50 transition-colors duration-150"
+                    className="px-5 py-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       {/* Left */}
-                      <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
+                      <div className="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
                         {nested?.profile_picture_url ? (
-                          <img src={nested.profile_picture_url} alt={studentName} className="w-9 h-9 rounded-xl object-cover flex-shrink-0 shadow-sm border border-gray-100" />
+                          <img src={nested.profile_picture_url} alt={studentName} className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-border" />
                         ) : (
-                          <div className="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <span className="text-sm font-semibold text-white">
-                              {studentName[0]?.toUpperCase() || "?"}
-                            </span>
+                          <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm">
+                            {studentName[0]?.toUpperCase() || "?"}
                           </div>
                         )}
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-gray-900 text-sm">{studentName}</p>
-                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                            <Building2 className="w-3 h-3 text-gray-400" />
-                            <span className="truncate">{organizationName}</span>
-                          </p>
-                          <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                            <Calendar className="w-3 h-3 text-gray-400" /> Applied on {new Date(app.applied_at || 0).toLocaleDateString()}
-                          </p>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <p className="font-bold text-foreground text-sm truncate">{studentName}</p>
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1 truncate">
+                              <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span className="truncate">{organizationName}</span>
+                            </span>
+                            <span className="text-border">•</span>
+                            <span className="flex items-center gap-1 whitespace-nowrap">
+                              <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
+                              Applied on {new Date(app.applied_at || 0).toLocaleDateString()}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
                       {/* Right */}
-                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
-                        <div className="flex flex-col items-start sm:items-end gap-0.5 sm:mr-2">
-                          <span className={`text-xs px-2.5 py-1 rounded-md font-medium ${cfg.cls}`}>{cfg.label}</span>
-                        </div>
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end shrink-0">
+                        <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${cfg.cls}`}>
+                          {cfg.label}
+                        </span>
 
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 text-xs gap-1 rounded-lg border-gray-200 hover:bg-violet-50 hover:text-violet-700 hover:border-violet-300 transition-all duration-200"
+                          className="h-8 text-xs gap-1.5 rounded-lg font-semibold px-3"
                           onClick={() => handleViewProfile(app)}
                         >
-                          <Eye className="w-3 h-3" /> View Profile
+                          <Eye className="w-3.5 h-3.5 text-primary" /> View Profile
                         </Button>
 
                         {app.status === "applied" && (
                           <Button
                             size="sm"
-                            className="bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] hover:scale-[1.03] hover:shadow-sm text-white h-7 text-xs gap-1 rounded-lg transition-all duration-200"
+                            className="h-8 text-xs gap-1.5 rounded-lg font-semibold px-3 shadow-sm"
                             disabled={isUpd}
                             onClick={() => updateStatus(app.id, "shortlisted")}
                           >
-                            <Star className="w-3 h-3" /> Shortlist
+                            <Star className="w-3.5 h-3.5" /> Shortlist
                           </Button>
                         )}
 
@@ -853,7 +860,7 @@ export default function CompanyJobApplications() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs gap-1 rounded-lg border-blue-500 text-blue-600 hover:bg-blue-50 hover:scale-[1.03] transition-all duration-200"
+                            className="h-8 text-xs gap-1.5 rounded-lg border-blue-200 dark:border-blue-900/40 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 font-semibold px-3"
                             onClick={() => {
                               setInterviewApp(app);
                               setInterviewForm({
@@ -864,7 +871,7 @@ export default function CompanyJobApplications() {
                               });
                             }}
                           >
-                            <Calendar className="w-3 h-3" /> Schedule Interview
+                            <Calendar className="w-3.5 h-3.5" /> Schedule Interview
                           </Button>
                         )}
 
@@ -872,18 +879,18 @@ export default function CompanyJobApplications() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs gap-1 rounded-lg border-emerald-500 text-emerald-600 hover:bg-emerald-50 hover:scale-[1.03] transition-all duration-200"
+                            className="h-8 text-xs gap-1.5 rounded-lg border-emerald-200 dark:border-emerald-900/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 font-semibold px-3"
                             disabled={isUpd}
                             onClick={() => updateStatus(app.id, "selected")}
                           >
-                            <CheckCircle2 className="w-3 h-3" /> Select
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Select
                           </Button>
                         )}
 
                         {app.status === "selected" && (
                           <Button
                             size="sm"
-                            className="bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:scale-[1.03] hover:shadow-sm text-white h-7 text-xs gap-1 rounded-lg transition-all duration-200"
+                            className="h-8 text-xs gap-1.5 rounded-lg font-semibold px-3 shadow-sm"
                             disabled={isUpd}
                             onClick={() => {
                               setOfferApp(app);
@@ -891,7 +898,7 @@ export default function CompanyJobApplications() {
                               setOfferFile(null);
                             }}
                           >
-                            <Award className="w-3 h-3" /> Release Offer
+                            <Award className="w-3.5 h-3.5" /> Release Offer
                           </Button>
                         )}
                       </div>
@@ -900,8 +907,6 @@ export default function CompanyJobApplications() {
                 );
               })}
             </div>
-            
-            </>
           )}
         </CardContent>
         {filtered.length > 0 && (
