@@ -12,6 +12,8 @@ import { toast } from 'sonner'
 import { apiFetch } from '@/lib/api'
 import { Briefcase, Building2, Send, Users, FileText, CheckCircle2, UserCheck, Calendar, Loader2, ArrowRight, Search, ChevronDown, CheckSquare } from 'lucide-react'
 import CandidateSelectionModal from './CandidateSelectionModal'
+import ConfirmationDialog from '@/components/ui/confirmation-dialog'
+import { AdminPagination } from '@/components/common/AdminPagination'
 
 interface Interview {
   id: number;
@@ -164,7 +166,7 @@ const CompanyAssignInterview = () => {
     }
   }, [selectedInterview, selectedOrg])
 
-  const handleSubmitRequest = async () => {
+  const handleSubmitRequest = () => {
     if (!selectedInterview) return toast.error('Please choose an interview')
     if (!selectedOrg) return toast.error('Please choose an organization')
     if (!selectedJobRole) return toast.error('Please choose a job role')
@@ -186,6 +188,12 @@ const CompanyAssignInterview = () => {
       }
     }
 
+    setConfirmSubmitOpen(true)
+  }
+
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false)
+
+  const executeSubmitRequest = async () => {
     setSubmitting(true)
     try {
       const res = await apiFetch('/company/interview-request/', {
@@ -210,6 +218,7 @@ const CompanyAssignInterview = () => {
 
       if (res.ok) {
         toast.success(data.message || 'Interview assignment request submitted.')
+        setConfirmSubmitOpen(false)
         setSelectedInterview('')
         setSelectedOrg('')
         setSelectedJobRole('')
@@ -238,13 +247,13 @@ const CompanyAssignInterview = () => {
   }
 
   return (
-    <div className="xl:h-[calc(100vh-112px)] flex flex-col font-sans xl:overflow-hidden">
-      <div className="w-full px-6 flex flex-col xl:h-full gap-5">
+    <div className="xl:h-[calc(100vh-112px)] flex flex-col xl:overflow-hidden">
+      <div className="w-full flex flex-col xl:h-full gap-6">
 
         {/* Header Section */}
-        <div className="flex-shrink-0 flex flex-col gap-1 pb-2">
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">Interview Assignments</h1>
-          <p className="text-sm text-slate-500">
+        <div className="flex-shrink-0 flex flex-col gap-0.5">
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Interview Assignments</h2>
+          <p className="text-gray-600 dark:text-gray-300">
             Bridge your candidate pools with active interview cycles effortlessly.
           </p>
         </div>
@@ -422,7 +431,7 @@ const CompanyAssignInterview = () => {
                   <Button
                     onClick={handleSubmitRequest}
                     disabled={submitting}
-                    className="w-full h-10 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 font-semibold rounded-lg text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {submitting ? (
                       <>
@@ -614,33 +623,16 @@ const CompanyAssignInterview = () => {
                   </div>
                   
                   {filteredRequests.length > 0 && (
-                    <div className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between bg-white shrink-0 gap-4 mt-auto">
-                      <span className="text-sm text-slate-500 font-medium">
-                        Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredRequests.length)} of {filteredRequests.length} requests
-                      </span>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={currentPage === 1}
-                          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                          className="font-medium shadow-sm"
-                        >
-                          Previous
-                        </Button>
-                        <div className="flex items-center px-4 text-sm font-semibold text-slate-700 bg-slate-50/50 border border-slate-200 rounded-md">
-                          Page {currentPage} of {Math.ceil(filteredRequests.length / itemsPerPage) || 1}
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={currentPage >= Math.ceil(filteredRequests.length / itemsPerPage)}
-                          onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredRequests.length / itemsPerPage), p + 1))}
-                          className="font-medium shadow-sm"
-                        >
-                          Next
-                        </Button>
-                      </div>
+                    <div className="mt-auto shrink-0">
+                      <AdminPagination
+                        pagination={{
+                          page: currentPage,
+                          pageSize: itemsPerPage,
+                          totalPages: Math.ceil(filteredRequests.length / itemsPerPage) || 1,
+                          totalItems: filteredRequests.length,
+                        }}
+                        onPageChange={(p) => setCurrentPage(p)}
+                      />
                     </div>
                   )}
                   {requests.length > 0 && filteredRequests.length === 0 && (
@@ -664,6 +656,17 @@ const CompanyAssignInterview = () => {
         orgId={selectedOrg ? parseInt(selectedOrg) : null}
         selectedCandidateIds={selectedCandidateIds}
         onSelectionChange={setSelectedCandidateIds}
+      />
+
+      <ConfirmationDialog
+        isOpen={confirmSubmitOpen}
+        onClose={() => setConfirmSubmitOpen(false)}
+        onConfirm={executeSubmitRequest}
+        title="Confirm Assignment Request"
+        description={`Are you sure you want to submit this interview assignment request for "${interviews.find(i => i.id.toString() === selectedInterview)?.title || 'the selected interview'}" to "${organizations.find(o => o.id.toString() === selectedOrg)?.name || 'the selected organization'}"?`}
+        confirmText="Submit Request"
+        variant="info"
+        isLoading={submitting}
       />
     </div>
   )
