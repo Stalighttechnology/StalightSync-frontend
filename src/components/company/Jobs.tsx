@@ -1080,7 +1080,7 @@ export default function CompanyJobs() {
                           variant="outline"
                           size="sm"
                           className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
-                          onClick={() => navigate(`/company/jobs/${job.id}/pipeline`)}
+                          onClick={() => navigate("/company/job-applications")}
                         >
                           <Users className="w-3.5 h-3.5 text-primary" /> Applicants
                         </Button>

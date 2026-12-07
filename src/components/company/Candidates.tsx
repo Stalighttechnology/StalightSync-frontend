@@ -4,17 +4,19 @@
 import { useEffect, useState, useRef } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { API } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Users, Search, GraduationCap,
   Code2, BookOpen, Award, Briefcase,
-  ChevronDown, ChevronUp, Target, Eye, Building2, Calendar, FilterX, FileText, X
+  ChevronDown, ChevronUp, Target, Eye, Building2, Calendar, FilterX, FileText
 } from "lucide-react";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose
+  Dialog, DialogContent, DialogHeader, DialogTitle
 } from "@/components/ui/dialog";
 
 interface Candidate {
@@ -193,24 +195,24 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border border-border shadow-xl p-0 bg-card [&>button.absolute]:hidden">
-        <div className="p-6 border-b border-gray-100 bg-white z-50 shrink-0 sticky top-0 pointer-events-auto flex items-start justify-between">
-          <DialogHeader className="flex-1">
-            <DialogTitle className="flex items-center gap-4 text-gray-900 pr-4">
-              <div className="w-14 h-14 bg-gradient-to-br from-violet-400 to-purple-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                <span className="text-xl font-bold text-white">
+      <DialogContent className="sm:max-w-2xl w-[95vw] max-h-[88vh] flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-0 bg-white dark:bg-slate-900">
+        <div className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <DialogHeader className="text-left space-y-0">
+            <DialogTitle className="flex items-center gap-3.5 text-slate-900 dark:text-white">
+              <div className="w-11 h-11 bg-primary/10 text-primary rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="text-base font-bold">
                   {candidate.student_name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)}
                 </span>
               </div>
-              <div>
-                <p className="font-extrabold text-2xl tracking-tight">{candidate.student_name}</p>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mt-1 font-medium">
+              <div className="min-w-0">
+                <p className="font-extrabold text-lg tracking-tight leading-tight truncate">{candidate.student_name}</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
                   {candidate.roll_number && (
-                    <span className="text-gray-700 bg-gray-200 px-2 py-0.5 rounded-md">{candidate.roll_number}</span>
+                    <span className="text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md font-semibold">{candidate.roll_number}</span>
                   )}
                   {candidate.organization_name && (
                     <>
-                      {candidate.roll_number && <span className="text-gray-300">•</span>}
+                      {candidate.roll_number && <span className="text-slate-300 dark:text-slate-700">•</span>}
                       <span className="flex items-center gap-1 text-primary">
                         <Building2 className="w-3.5 h-3.5" />
                         {candidate.organization_name}
@@ -219,7 +221,7 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
                   )}
                   {candidate.batch_name && (
                     <>
-                      <span className="text-gray-300">•</span>
+                      <span className="text-slate-300 dark:text-slate-700">•</span>
                       <span className="flex items-center gap-1">
                         <GraduationCap className="w-3.5 h-3.5" />
                         {candidate.batch_name}
@@ -230,34 +232,51 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
               </div>
             </DialogTitle>
           </DialogHeader>
-
-          <DialogClose className="rounded-md p-2 bg-gray-50 opacity-70 transition-all hover:bg-gray-200 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0">
-            <X className="h-5 w-5 text-gray-600" />
-            <span className="sr-only">Close</span>
-          </DialogClose>
         </div>
 
-        <div className="p-7 space-y-7 overflow-y-auto">
-          {/* Applications */}
-          {applications.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2 mb-3">
-                <Briefcase className="w-4 h-4 text-violet-500" /> Applications With Your Company
+        <div className="flex-1 px-6 py-5 space-y-5 overflow-y-auto">
+          {/* Candidate Contact & Academic Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Email</p>
+              <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 break-words">
+                {candidate.student_email || 'N/A'}
               </p>
-              <div className="space-y-3">
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Organization</p>
+              <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 truncate">
+                {candidate.organization_name || 'N/A'}
+              </p>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Batch</p>
+              <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 truncate">
+                {candidate.batch_name || 'N/A'}
+              </p>
+            </div>
+          </div>
+
+          {/* Applications */}
+          <div className="space-y-2.5">
+            <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5 text-primary" /> Applications With Your Company
+            </p>
+            {applications.length > 0 ? (
+              <div className="space-y-2">
                 {applications.map(app => (
-                  <div key={app.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-100 bg-gray-50">
-                    <span className="font-semibold text-gray-900 text-sm">{app.title}</span>
+                  <div key={app.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">{app.title}</span>
                     <span
-                      className={`text-xs px-2.5 py-1 rounded-md font-bold border ${app.application_status === 'applied' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          app.application_status === 'shortlisted' ? 'bg-primary/10 text-violet-700 border-violet-200' :
+                      className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${app.application_status === 'applied' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                          app.application_status === 'shortlisted' ? 'bg-purple-50 text-primary border-purple-200' :
                             app.application_status === 'interview_scheduled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                               app.application_status === 'selected' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                 app.application_status === 'rejected' ? 'bg-red-50 text-red-600 border-red-200' :
                                   app.application_status === 'offer_released' ? 'bg-cyan-50 text-cyan-700 border-cyan-200' :
                                     app.application_status === 'offer_accepted' ? 'bg-green-50 text-green-700 border-green-200' :
                                       app.application_status === 'offer_declined' ? 'bg-orange-50 text-orange-700 border-orange-200' :
-                                        'bg-gray-100 text-gray-600 border-gray-200'
+                                        'bg-slate-100 text-slate-600 border-slate-200'
                         }`}
                     >
                       {app.application_status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
@@ -265,29 +284,49 @@ function ViewCandidateModal({ candidate, jobs, onClose }: { candidate: Candidate
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          <div className="h-px bg-gray-100" />
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 px-4 py-3 text-xs text-slate-400 dark:text-slate-500">
+                No applications submitted to your company yet.
+              </div>
+            )}
+          </div>
 
           {/* Professional Details */}
-          {[
-            { label: "Professional Summary", value: candidate.student_summary, icon: BookOpen },
-            { label: "Education", value: candidate.student_education, icon: GraduationCap },
-            { label: "Work Experience", value: candidate.student_work_experience, icon: Briefcase },
-            { label: "Projects", value: candidate.student_projects, icon: Code2 },
-            { label: "Certifications", value: candidate.student_certifications, icon: Award }
-          ].filter(s => s.value).map(({ label, value, icon: Icon }) => (
-            <div key={label}>
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2 mb-3">
-                <Icon className="w-4 h-4 text-violet-500" /> {label}
-              </p>
-              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line bg-gray-50 p-4 rounded-lg border border-gray-100">
-                {value}
-              </p>
-            </div>
-          ))}
+          {(() => {
+            const detailSections = [
+              { label: "Professional Summary", value: candidate.student_summary, icon: BookOpen },
+              { label: "Education", value: candidate.student_education, icon: GraduationCap },
+              { label: "Work Experience", value: candidate.student_work_experience, icon: Briefcase },
+              { label: "Projects", value: candidate.student_projects, icon: Code2 },
+              { label: "Certifications", value: candidate.student_certifications, icon: Award }
+            ].filter(s => s.value);
 
+            if (detailSections.length === 0) {
+              return (
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-center py-6 px-4 text-slate-400 dark:text-slate-500">
+                  <p className="text-xs font-medium">This candidate hasn&apos;t added professional details yet.</p>
+                </div>
+              );
+            }
+
+            return detailSections.map(({ label, value, icon: Icon }) => (
+              <div key={label} className="space-y-2">
+                <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Icon className="w-3.5 h-3.5 text-primary" /> {label}
+                </p>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                  {value}
+                </p>
+              </div>
+            ));
+          })()}
+
+        </div>
+
+        <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end flex-shrink-0">
+          <Button onClick={onClose} className="rounded-xl text-xs font-bold px-5 h-9 shadow-sm">
+            Close
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -299,39 +338,38 @@ function CandidateRow({ candidate, onView }: { candidate: Candidate; onView: () 
   const appliedCount = Object.values(candidate.job_applications || {}).filter(status => status !== 'not_applied').length;
 
   return (
-    <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors duration-150 border-b border-gray-100 last:border-0">
-      <div className="flex items-center gap-4 flex-1">
-        <div className="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-          <span className="text-sm font-semibold text-white">{initials}</span>
+    <div className="flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors gap-4">
+      <div className="flex items-center gap-3.5 flex-1 min-w-0">
+        <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm">
+          {initials}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="font-bold text-gray-900 text-sm">{candidate.student_name}</p>
-          </div>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <p className="font-bold text-foreground text-sm truncate">{candidate.student_name}</p>
 
-          <div className="flex items-center gap-3 text-xs text-gray-500 mt-1 flex-wrap">
+          <div className="flex items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground flex-wrap">
             {candidate.organization_name && (
-              <span className="flex items-center gap-1 font-medium">
-                <Building2 className="w-3.5 h-3.5 text-violet-400" />
+              <span className="flex items-center gap-1">
+                <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
                 {candidate.organization_name}
               </span>
             )}
-            <span className="flex items-center gap-1 font-medium text-emerald-600">
-              <FileText className="w-3.5 h-3.5 text-emerald-500" />
+            {candidate.organization_name && <span className="text-border">•</span>}
+            <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+              <FileText className="w-3.5 h-3.5" />
               {appliedCount} Application{appliedCount !== 1 ? 's' : ''}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 flex-shrink-0">
+      <div className="flex items-center gap-2 flex-shrink-0">
         <Button
           variant="outline"
           size="sm"
-          className="gap-2 border-gray-200 text-gray-600 hover:text-primary hover:bg-primary/10 hover:border-primary/30 font-semibold transition-all"
+          className="h-8 text-xs gap-1.5 rounded-lg font-semibold px-3"
           onClick={onView}
         >
-          <Eye className="w-4 h-4" /> View
+          <Eye className="w-3.5 h-3.5 text-primary" /> View
         </Button>
       </div>
     </div>
@@ -416,68 +454,69 @@ export default function CompanyCandidates() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-foreground tracking-tight">Assigned Candidates</h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-600 dark:text-gray-300">
             Manage candidates across your company job postings
           </p>
         </div>
         {candidates.length > 0 && (
-          <span className="bg-primary/10 text-violet-700 border border-violet-200 text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <Badge variant="outline" className="text-xs font-semibold px-3 py-1.5 rounded-full w-fit">
             {candidates.length} Candidate{candidates.length !== 1 ? "s" : ""}
-          </span>
+          </Badge>
         )}
       </div>
 
       {/* Unified Search & Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-gray-200 shadow-sm p-4 sm:p-5 rounded-2xl items-end">
-        <div className="lg:col-span-2">
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, email, or USN..."
-              className="pl-10 h-10 w-full bg-white border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
-            />
-          </div>
-        </div>
+      <Card className="overflow-visible">
+        <CardContent className="p-4">
+          <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+            <div className="flex-1 min-w-0 relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by name, email, or USN..."
+                className="pl-10 h-10 w-full rounded-xl text-sm"
+              />
+            </div>
 
-        {uniqueJobTitles.length > 0 && (
-          <div className="w-full">
-            <StringFilterDropdown
-              options={uniqueJobTitles}
-              value={selectedJobTitle}
-              onChange={(val) => setSelectedJobTitle(val)}
-              placeholder="All Job Titles"
-            />
-          </div>
-        )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-row xl:items-center gap-3 shrink-0">
+              {uniqueJobTitles.length > 0 && (
+                <div className="w-full xl:w-[200px]">
+                  <StringFilterDropdown
+                    options={uniqueJobTitles}
+                    value={selectedJobTitle}
+                    onChange={(val) => setSelectedJobTitle(val)}
+                    placeholder="All Job Titles"
+                  />
+                </div>
+              )}
 
-        <div className="w-full flex items-center gap-3">
-          <div className="flex-1 min-w-0">
-            <StringFilterDropdown
-              options={uniqueOrganizations}
-              value={orgFilter}
-              onChange={(val) => setOrgFilter(val)}
-              placeholder="All Organizations"
-              alignRight={true}
-            />
-          </div>
+              <div className="w-full xl:w-[200px]">
+                <StringFilterDropdown
+                  options={uniqueOrganizations}
+                  value={orgFilter}
+                  onChange={(val) => setOrgFilter(val)}
+                  placeholder="All Organizations"
+                  alignRight={true}
+                />
+              </div>
+            </div>
 
-          {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
-            <Button
-              variant="outline"
-              title="Clear all filters"
-              className="h-10 w-10 p-0 shrink-0 rounded-xl border border-gray-200 text-gray-500 hover:bg-primary/10 hover:text-violet-700 hover:border-primary/30 transition-all shadow-sm"
-              onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
-            >
-              <FilterX className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-      </div>
+            {(search || selectedJobTitle !== "all" || orgFilter !== "all") && (
+              <Button
+                size="sm"
+                className="h-10 gap-1.5 rounded-xl px-4 font-semibold text-xs shrink-0 shadow-sm w-full xl:w-auto"
+                onClick={() => { setSearch(""); setSelectedJobTitle("all"); setOrgFilter("all"); setCurrentPage(1); }}
+              >
+                <FilterX className="w-3.5 h-3.5" /> Clear Filters
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Batch Application Summary */}
       {selectedJobTitle !== "all" && jobBatchStudents && Object.keys(jobBatchStudents).length > 0 && (
@@ -607,15 +646,17 @@ export default function CompanyCandidates() {
       )}
 
       {/* Candidates List */}
-      <Card className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <CardHeader className="pb-3 border-b border-gray-100 px-5">
-          <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
-            <Users className="w-4 h-4 text-violet-500" />
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+          <CardTitle className="text-base font-bold flex items-center gap-2">
+            <Users className="w-4 h-4 text-primary" />
             Candidate List
-            {filtered.length > 0 && (
-              <span className="ml-auto text-xs font-medium text-gray-500">{filtered.length} results</span>
-            )}
           </CardTitle>
+          {filtered.length > 0 && (
+            <Badge variant="outline" className="text-xs font-semibold rounded-full">
+              {filtered.length} results
+            </Badge>
+          )}
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -628,93 +669,26 @@ export default function CompanyCandidates() {
               </div>
             </div>
           ) : (
-            <>
-              <div className="divide-y divide-gray-50">
-                {filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((c) => (
-                  <CandidateRow key={c.id} candidate={c} onView={() => setViewCandidate(c)} />
-                ))}
-              </div>
-
-              {/* Pagination controls */}
-              {Math.ceil(filtered.length / itemsPerPage) > 1 && (
-                <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100 bg-gray-50/50">
-                  <div className="flex-1 flex justify-between sm:hidden">
-                    <Button
-                      onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                      disabled={currentPage === 1}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filtered.length / itemsPerPage)))}
-                      disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Next
-                    </Button>
-                  </div>
-                  <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm text-gray-700">
-                        Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{" "}
-                        <span className="font-medium">
-                          {Math.min(currentPage * itemsPerPage, filtered.length)}
-                        </span>{" "}
-                        of <span className="font-medium">{filtered.length}</span> results
-                      </p>
-                    </div>
-                    <div>
-                      <nav className="relative z-0 inline-flex items-center gap-2" aria-label="Pagination">
-                        <Button
-                          onClick={() => setCurrentPage(1)}
-                          disabled={currentPage === 1}
-                          variant="outline"
-                          className="px-3 py-2"
-                          size="sm"
-                        >
-                          First
-                        </Button>
-                        <Button
-                          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                          disabled={currentPage === 1}
-                          variant="outline"
-                          className="px-3 py-2"
-                          size="sm"
-                        >
-                          Previous
-                        </Button>
-                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 shadow-sm">
-                          Page {currentPage} of {Math.ceil(filtered.length / itemsPerPage)}
-                        </span>
-                        <Button
-                          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(filtered.length / itemsPerPage)))}
-                          disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
-                          variant="outline"
-                          className="px-3 py-2"
-                          size="sm"
-                        >
-                          Next
-                        </Button>
-                        <Button
-                          onClick={() => setCurrentPage(Math.ceil(filtered.length / itemsPerPage))}
-                          disabled={currentPage === Math.ceil(filtered.length / itemsPerPage)}
-                          variant="outline"
-                          className="px-3 py-2"
-                          size="sm"
-                        >
-                          Last
-                        </Button>
-                      </nav>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
+            <div className="divide-y divide-border">
+              {filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((c) => (
+                <CandidateRow key={c.id} candidate={c} onView={() => setViewCandidate(c)} />
+              ))}
+            </div>
           )}
         </CardContent>
+        {filtered.length > 0 && (
+          <CardFooter className="p-0">
+            <AdminPagination
+              pagination={{
+                page: currentPage,
+                pageSize: itemsPerPage,
+                totalPages: Math.ceil(filtered.length / itemsPerPage) || 1,
+                totalItems: filtered.length,
+              }}
+              onPageChange={(p) => setCurrentPage(p)}
+            />
+          </CardFooter>
+        )}
       </Card>
 
       {viewCandidate && (
