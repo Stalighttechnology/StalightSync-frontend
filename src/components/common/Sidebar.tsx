@@ -89,7 +89,12 @@ export const Sidebar = ({ role, callBack }: SidebarProps) => {
     }
   }, []);
 
+  const isJobPipelineRoute = /^\/company\/jobs\/[^/]+\/pipeline(\/|$)/.test(location.pathname);
+
   const isActive = (path: string) => {
+    if (isJobPipelineRoute) {
+      return path === '/company/job-applications';
+    }
     if (path.includes('?')) {
       const [url, search] = path.split('?');
       return location.pathname === url && location.search.includes(search);

@@ -550,24 +550,36 @@ export default function CompanyProfile() {
               </Button>
             </>
           ) : (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setIsEditing(true)}
-              className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
-            >
-              <Edit2 className="w-4 h-4" />
-              Edit Profile
-            </Button>
+            <>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setIsEditing(true)}
+                className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold"
+              >
+                <Edit2 className="w-4 h-4" />
+                Edit Profile
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsPasswordModalOpen(true)}
+                className="gap-1.5 rounded-xl font-semibold"
+              >
+                <KeyRound className="w-4 h-4" />
+                Password
+              </Button>
+            </>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start relative">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* ── Left Column: Company Summary ── */}
-        <div className="xl:col-span-3 xl:sticky xl:top-6">
-          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-            <CardContent className="p-6 flex flex-col items-center text-center">
+        <div className="xl:col-span-3 w-full">
+          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden xl:min-h-[462px] flex flex-col">
+            <CardContent className="p-6 flex-1 flex flex-col items-center justify-center text-center">
               <div className="relative mb-4 group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                 <div className="w-24 h-24 rounded-full ring-2 ring-border overflow-hidden bg-primary/10 flex items-center justify-center relative transition-all duration-200 group-hover:ring-primary">
                   {formData.logo_url ? (
@@ -605,7 +617,7 @@ export default function CompanyProfile() {
 
               <Badge
                 variant="outline"
-                className={`mt-3 text-xs font-medium ${
+                className={`mt-2 text-xs font-medium ${
                   data?.is_verified
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
                     : 'bg-muted text-muted-foreground border-border'
@@ -613,40 +625,58 @@ export default function CompanyProfile() {
               >
                 {data?.is_verified ? 'Verified Account' : 'Unverified'}
               </Badge>
+
+              <div className="w-full mt-5 pt-5 border-t border-border space-y-3 text-left">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Email
+                  </p>
+                  <p className="text-sm font-medium text-foreground break-words mt-0.5">
+                    {formData.contact_email || formData.contact_person_email || 'Not set'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Mobile
+                  </p>
+                  <p className="text-sm font-medium text-foreground mt-0.5">
+                    {formData.contact_phone || formData.phone || formData.contact_person_phone || 'Not set'}
+                  </p>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
 
         {/* ── Right Column: Profile Form ── */}
-        <div className="xl:col-span-9 space-y-6">
+        <div className="xl:col-span-9 flex flex-col space-y-6 w-full">
           {/* Profile Tabs */}
-          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-700 overflow-x-auto no-scrollbar">
-            {tabItems.map(tab => (
-              <button
-                key={tab}
-                onClick={() => setActiveSubTab(tab)}
-                className={`whitespace-nowrap px-4 py-2.5 text-xs font-extrabold uppercase tracking-widest transition-colors relative ${activeSubTab === tab
-                  ? 'text-primary'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-                  }`}
-              >
-                {tab}
-                {activeSubTab === tab && (
-                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full" />
-                )}
-              </button>
-            ))}
+          <div className="border-b border-border overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 pb-2">
+              {tabItems.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveSubTab(tab)}
+                  className={`flex-shrink-0 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${activeSubTab === tab
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Form Content */}
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="w-full space-y-6">
 
             {/* Details Tab */}
             {activeSubTab === 'Details' && (
               <div className="space-y-6">
                 
                 {/* Company Information */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                   <SectionHeading icon={Building2} title="Company Information" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
@@ -703,7 +733,7 @@ export default function CompanyProfile() {
                 </div>
 
                 {/* About Company */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                   <SectionHeading icon={User} title="About Company" />
                   <div className="space-y-1">
                     <ProfileField
@@ -719,7 +749,7 @@ export default function CompanyProfile() {
                 </div>
 
                 {/* Headquarters & Address */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                   <SectionHeading icon={MapPin} title="Headquarters & Address" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
@@ -766,7 +796,7 @@ export default function CompanyProfile() {
                 </div>
 
                 {/* Primary Contact */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                   <SectionHeading icon={User} title="Primary Contact" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                     <ProfileField
@@ -809,7 +839,7 @@ export default function CompanyProfile() {
 
             {/* AI Interview Integration Tab */}
             {activeSubTab === 'AI Interview Integration' && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+              <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
                     <Bot className="w-5 h-5" />
@@ -921,7 +951,7 @@ export default function CompanyProfile() {
 
             {/* Security Tab */}
             {activeSubTab === 'Security' && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm p-5">
+              <div className="rounded-xl border border-border bg-card shadow-sm p-5">
                 <div className="flex items-center justify-between mb-4">
                   <SectionHeading icon={KeyRound} title="Change Password" />
                   <button

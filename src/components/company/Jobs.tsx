@@ -20,6 +20,7 @@ import {
   Award, GraduationCap, Download, Loader2, Plus, Target, FilterX, Activity, Copy, Building2, Archive,
   Pencil, Play, Pause, Clock } from "lucide-react";
 import { AdminPagination } from "@/components/common/AdminPagination";
+import DashboardCard from "@/components/common/DashboardCard";
 import { toast } from "sonner";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
@@ -875,56 +876,43 @@ export default function CompanyJobs() {
   return (
     <div className="w-full space-y-6">
 
-      {/* Header Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#6C3EF4]/[0.07] via-white to-purple-50/60 dark:from-[#6C3EF4]/[0.15] dark:via-slate-900 dark:to-slate-900/90 p-6 sm:p-8 rounded-2xl border border-purple-100/60 dark:border-purple-500/20 shadow-sm">
-        <div className="absolute -top-20 -right-20 w-56 h-56 bg-[#6C3EF4]/[0.06] dark:bg-[#6C3EF4]/[0.08] rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-purple-400/[0.05] dark:bg-purple-400/[0.06] rounded-full blur-2xl pointer-events-none" />
-        <div className="relative flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-1.5">
-              <div className="p-2.5 bg-[#6C3EF4]/10 dark:bg-[#6C3EF4]/20 rounded-xl">
-                <Briefcase className="w-5 h-5 text-[#6C3EF4]" />
-              </div>
-              <h2 className="text-2xl font-bold text-foreground tracking-tight">Jobs & Applications</h2>
-            </div>
-            <p className="text-slate-500 dark:text-slate-400 text-sm ml-[52px]">Manage your open positions and track candidates.</p>
-          </div>
-          <Button
-            className="bg-[#6C3EF4] hover:bg-[#5A32D6] text-white hover:text-white px-6 py-2.5 rounded-xl gap-2 transition-all font-semibold shadow-md hover:shadow-lg w-full md:w-auto"
-            onClick={() => { setRepostJobId(null); setEditJobId(null); setOriginalOrgIds([]); resetJobForm(); setShowCreateJob(true); }}
-          >
-            <Plus className="w-4 h-4 text-white" /> Post New Job
-          </Button>
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">Jobs & Applications</h2>
+          <p className="text-gray-600 dark:text-gray-300">Manage your open positions and track candidates.</p>
         </div>
+        <Button
+          className="flex items-center gap-2 w-full sm:w-auto justify-center"
+          onClick={() => { setRepostJobId(null); setEditJobId(null); setOriginalOrgIds([]); resetJobForm(); setShowCreateJob(true); }}
+        >
+          <Plus className="w-4 h-4" /> Post New Job
+        </Button>
       </div>
 
-      {/* --- STATS DASHBOARD --- */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
         {[
-          { label: "Total Jobs", value: stats.totalJobs, icon: Briefcase, color: "text-[#6C3EF4]", bg: "bg-gradient-to-br from-[#6C3EF4]/10 to-purple-100/60 dark:from-[#6C3EF4]/25 dark:to-purple-900/30", border: "border-purple-200/60 dark:border-purple-500/20", glow: "shadow-purple-100/50 dark:shadow-purple-900/20" },
-          { label: "Active Jobs", value: stats.activeJobs, icon: Activity, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-gradient-to-br from-emerald-50 to-emerald-100/60 dark:from-emerald-500/20 dark:to-emerald-900/20", border: "border-emerald-200/60 dark:border-emerald-500/20", glow: "shadow-emerald-100/50 dark:shadow-emerald-900/20" },
-          { label: "Paused Jobs", value: stats.pausedJobs, icon: Calendar, color: "text-amber-600 dark:text-amber-400", bg: "bg-gradient-to-br from-amber-50 to-amber-100/60 dark:from-amber-500/20 dark:to-amber-900/20", border: "border-amber-200/60 dark:border-amber-500/20", glow: "shadow-amber-100/50 dark:shadow-amber-900/20" },
-          { label: "Applications", value: stats.applications, icon: Users, color: "text-blue-600 dark:text-blue-400", bg: "bg-gradient-to-br from-blue-50 to-blue-100/60 dark:from-blue-500/20 dark:to-blue-900/20", border: "border-blue-200/60 dark:border-blue-500/20", glow: "shadow-blue-100/50 dark:shadow-blue-900/20" },
-          { label: "Offers Accepted", value: stats.offersAccepted, icon: CheckCircle2, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-gradient-to-br from-emerald-50 to-teal-100/60 dark:from-emerald-500/20 dark:to-teal-900/20", border: "border-emerald-200/60 dark:border-emerald-500/20", glow: "shadow-emerald-100/50 dark:shadow-emerald-900/20" },
-          { label: "Offers Declined", value: stats.offersDeclined, icon: XCircle, color: "text-rose-600 dark:text-rose-400", bg: "bg-gradient-to-br from-rose-50 to-rose-100/60 dark:from-rose-500/20 dark:to-rose-900/20", border: "border-rose-200/60 dark:border-rose-500/20", glow: "shadow-rose-100/50 dark:shadow-rose-900/20" },
-        ].map(({ label, value, icon: Icon, color, bg, border, glow }) => (
-          <div key={label} className={`relative overflow-hidden bg-white dark:bg-slate-900/80 rounded-2xl border ${border} shadow-sm ${glow} p-4 sm:p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group`}>
-            {/* Decorative gradient background */}
-            <div className={`absolute inset-0 ${bg} opacity-40 group-hover:opacity-60 transition-opacity duration-300`} />
-            <div className="relative">
-              <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${bg} flex items-center justify-center mb-3 shadow-sm`}>
-                <Icon className={`w-5 h-5 sm:w-[22px] sm:h-[22px] ${color}`} />
-              </div>
-              <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1 truncate">{label}</p>
-              <h3 className="text-2xl sm:text-[1.75rem] font-black text-slate-900 dark:text-white tracking-tight leading-none">{value}</h3>
-            </div>
-          </div>
+          { title: "Total Jobs", value: stats.totalJobs, icon: Briefcase, description: "All postings" },
+          { title: "Active Jobs", value: stats.activeJobs, icon: Activity, description: "Currently open" },
+          { title: "Paused Jobs", value: stats.pausedJobs, icon: Calendar, description: "Temporarily paused" },
+          { title: "Applications", value: stats.applications, icon: Users, description: "Total received" },
+          { title: "Offers Accepted", value: stats.offersAccepted, icon: CheckCircle2, description: "Accepted offers" },
+          { title: "Offers Declined", value: stats.offersDeclined, icon: XCircle, description: "Declined offers" },
+        ].map(({ title, value, icon: Icon, description }) => (
+          <DashboardCard
+            key={title}
+            title={title}
+            value={value}
+            description={description}
+            icon={<Icon className="w-4 h-4" />}
+          />
         ))}
       </div>
-      {/* ---------------------------------------- */}
 
       {/* Filters Panel */}
-      <div className="bg-white dark:bg-slate-900/70 p-4 sm:p-5 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm">
+      <Card>
+        <CardContent className="p-4">
         <div className="flex flex-col xl:flex-row gap-3.5">
           {/* Search - full width always */}
           <div className="relative flex-1 min-w-0">
@@ -992,19 +980,25 @@ export default function CompanyJobs() {
             </Button>
           </div>
         )}
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Job Listings Wrapper */}
-      <Card className="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm overflow-hidden">
-        <CardHeader className="pb-4 pt-5 border-b border-slate-200/70 dark:border-slate-800 px-5 sm:px-6 bg-slate-50/60 dark:bg-slate-800/30 flex flex-row items-center justify-between gap-3">
-          <CardTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            {showArchive ? "Archived Postings" : "Current Postings"}
-          </CardTitle>
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border flex flex-row items-center justify-between py-4 space-y-0">
+          <div className="flex items-center gap-2.5">
+            <CardTitle className="text-base sm:text-lg font-bold">
+              {showArchive ? "Archived Postings" : "Current Postings"}
+            </CardTitle>
+            <Badge variant="outline" className="text-xs font-semibold rounded-full">
+              {filtered.length} total
+            </Badge>
+          </div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => { setShowArchive(!showArchive); setCurrentPage(1); }}
-            className="text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 h-9 gap-2 shadow-none rounded-xl shrink-0"
+            className="h-9 gap-2 rounded-xl shrink-0"
           >
             <Archive className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{showArchive ? "View Current Postings" : "View Archive"}</span>
@@ -1025,193 +1019,178 @@ export default function CompanyJobs() {
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
+            <div className="divide-y divide-border">
               {filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((job) => {
-                const skills = job.required_skills.split(",").map((s) => s.trim()).filter(Boolean);
-                const jobApps = applications.filter((a) => a.job === job.id);
-                const jobOrgs = (job.organization_ids || [])
-                  .map(id => approvedOrganizations.find(o => o.id === id)?.name || `Org ${id}`);
-
                 const statusColors: Record<string, string> = {
                   active: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30",
                   paused: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30",
-                  applications_closed: "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/30",
+                  applications_closed: "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30",
                   completed: "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30",
-                  archived: "bg-slate-100 dark:bg-slate-800 text-slate-650 dark:text-slate-400 border-slate-300 dark:border-slate-600",
+                  archived: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600",
                 };
-                const defaultColor = "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700";
-
-                const leftAccentColors: Record<string, string> = {
-                  active: "from-emerald-450 to-emerald-500",
-                  paused: "from-amber-400 to-amber-500",
-                  applications_closed: "from-red-400 to-rose-500",
-                  completed: "from-blue-400 to-indigo-500",
-                  archived: "from-slate-400 to-slate-500",
-                };
+                const defaultColor = "bg-muted text-muted-foreground border-border";
 
                 return (
-                  <div key={job.id} className="transition-all duration-200 relative overflow-hidden pl-1 border-b border-slate-200/70 dark:border-slate-800 last:border-none">
-                    {/* Left Accent Color bar */}
-                    <div className={`absolute left-0 top-0 bottom-0 w-[4.5px] bg-gradient-to-b ${leftAccentColors[job.status] || "from-slate-300 to-slate-400"}`}></div>
+                  <div
+                    key={job.id}
+                    className="p-5 sm:p-6 hover:bg-muted/30 transition-colors"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                      {/* LEFT: Job Info & Metrics */}
+                      <div className="flex-1 min-w-0 space-y-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border whitespace-nowrap ${statusColors[job.status] || defaultColor}`}>
+                            {job.status.replace("_", " ")}
+                          </span>
+                          <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">
+                            {job.title}
+                          </h3>
+                        </div>
 
-                    <div className="p-5 sm:p-6 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-all duration-300">
-                      {/* Flex wrapper for left info & right buttons */}
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                        
-                        {/* LEFT: Job Info & Metrics */}
-                        <div className="flex-1 min-w-0">
-                          {/* Status Badge */}
-                          <div className="mb-2.5">
-                            <span className={`text-[9px] px-2.5 py-0.5 rounded-md font-black uppercase tracking-wider border whitespace-nowrap ${statusColors[job.status] || defaultColor}`}>
-                              {job.status.replace("_", " ")}
-                            </span>
-                          </div>
+                        {/* Subtitle Metadata */}
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground font-medium">
+                          <span className="flex items-center gap-1.5 font-semibold text-foreground">
+                            <Building2 className="w-3.5 h-3.5 text-primary" />
+                            {job.company_name || "Klabo Pvt. Ltd."}
+                          </span>
+                          <span className="text-border">•</span>
+                          <span className="flex items-center gap-1.5">
+                            <Briefcase className="w-3.5 h-3.5 text-muted-foreground" />
+                            {JOB_TYPE_LABELS[job.job_type] || job.job_type}
+                          </span>
+                          <span className="text-border">•</span>
+                          <span className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
+                            {job.location}
+                          </span>
+                        </div>
 
-                          {/* Title */}
-                          <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug truncate mb-2">{job.title}</h3>
-
-                          {/* Subtitle Metadata */}
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">
-                            <span className="flex items-center gap-1 font-bold text-slate-800 dark:text-slate-200">
-                              <Building2 className="w-3.5 h-3.5 text-purple-600" />
-                              {job.company_name || "Klabo Pvt. Ltd."}
-                            </span>
-                            <span className="text-slate-300 dark:text-zinc-700">•</span>
-                            <span className="flex items-center gap-1">
-                              <Briefcase className="w-3.5 h-3.5 text-blue-550 animate-pulse" />
-                              {JOB_TYPE_LABELS[job.job_type] || job.job_type}
-                            </span>
-                            <span className="text-slate-300 dark:text-zinc-700">•</span>
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5 text-rose-500" />
-                              {job.location}
-                            </span>
-                          </div>
-
-                          {/* Pipeline Metrics Cards */}
-                          <div className="flex flex-wrap items-center gap-3.5 mb-4">
-                            {[
-                              { label: "Applications", value: job.applicant_count || 0, icon: Briefcase, bg: "bg-blue-50/50 border-blue-100 text-blue-700 dark:bg-blue-950/20 dark:border-blue-900/30 dark:text-blue-450" },
-                              { label: "Shortlisted", value: job.shortlisted_count || 0, icon: Users, bg: "bg-amber-50/50 border-amber-100 text-amber-705 dark:bg-amber-950/20 dark:border-amber-900/30 dark:text-amber-400" },
-                              { label: "Selected", value: job.selected_count || 0, icon: CheckCircle2, bg: "bg-emerald-50/50 border-emerald-100 text-emerald-700 dark:bg-emerald-950/20 dark:border-emerald-900/30 dark:text-emerald-450" },
-                            ].map(({ label, value: v, icon: Icon, bg }) => (
-                              <div key={label} className={`border rounded-xl p-3 min-w-[125px] flex flex-col justify-between ${bg} shadow-2xs`}>
-                                <div className="flex items-center gap-1.5 mb-1">
-                                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="text-[10px] uppercase font-black tracking-wider opacity-85">{label}</span>
-                                </div>
-                                <p className="text-xl font-black leading-none">{v}</p>
+                        {/* Pipeline Metrics Cards */}
+                        <div className="grid grid-cols-3 gap-2.5 max-w-md">
+                          {[
+                            { label: "Applications", value: job.applicant_count || 0, icon: Briefcase, bg: "bg-blue-50/50 border-blue-200/60 text-blue-700 dark:bg-blue-950/20 dark:border-blue-900/30 dark:text-blue-400" },
+                            { label: "Shortlisted", value: job.shortlisted_count || 0, icon: Users, bg: "bg-amber-50/50 border-amber-200/60 text-amber-700 dark:bg-amber-950/20 dark:border-amber-900/30 dark:text-amber-400" },
+                            { label: "Selected", value: job.selected_count || 0, icon: CheckCircle2, bg: "bg-emerald-50/50 border-emerald-200/60 text-emerald-700 dark:bg-emerald-950/20 dark:border-emerald-900/30 dark:text-emerald-400" },
+                          ].map(({ label, value: v, icon: Icon, bg }) => (
+                            <div key={label} className={`border rounded-xl p-2.5 flex flex-col justify-between ${bg}`}>
+                              <div className="flex items-center gap-1.5 mb-1">
+                                <Icon className="w-3.5 h-3.5 shrink-0" />
+                                <span className="text-[10px] uppercase font-bold tracking-wider truncate">{label}</span>
                               </div>
-                            ))}
-                          </div>
-
-                          {/* Footer Meta Dates */}
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-450 dark:text-slate-500 font-semibold mt-1">
-                            {job.deadline && (
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-3.5 h-3.5 text-rose-500" />
-                                <span>Deadline: <span className="text-slate-705 dark:text-slate-300">{new Date(job.deadline).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
-                              </span>
-                            )}
-                            {job.created_at && (
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                                <span>Created: <span className="text-slate-705 dark:text-slate-300">{new Date(job.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
-                              </span>
-                            )}
-                            {job.created_at && (
-                              <span className="flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-emerald-500" />
-                                <span>Updated: <span className="text-slate-705 dark:text-slate-300">{new Date(job.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
-                              </span>
-                            )}
-                          </div>
+                              <p className="text-lg font-extrabold leading-none">{v}</p>
+                            </div>
+                          ))}
                         </div>
 
-                        {/* RIGHT: Action Buttons Grid */}
-                        <div className="flex flex-col gap-2.5 shrink-0 w-full lg:w-auto pt-2 lg:pt-0">
-                          {/* Row 1 */}
-                          <div className="flex flex-wrap items-center gap-2">
+                        {/* Footer Meta Dates */}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground font-medium">
+                          {job.deadline && (
+                            <span className="flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-rose-500" />
+                              <span>Deadline: <span className="font-semibold text-foreground">{new Date(job.deadline).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
+                            </span>
+                          )}
+                          {job.created_at && (
+                            <span className="flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-blue-500" />
+                              <span>Created: <span className="font-semibold text-foreground">{new Date(job.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
+                            </span>
+                          )}
+                          {job.created_at && (
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-emerald-500" />
+                              <span>Updated: <span className="font-semibold text-foreground">{new Date(job.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* RIGHT: Action Buttons */}
+                      <div className="flex flex-col lg:items-end gap-2 shrink-0 w-full lg:w-auto">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
+                            onClick={() => setViewJobDetails(job)}
+                          >
+                            <Eye className="w-3.5 h-3.5 text-primary" /> View
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
+                            onClick={() => navigate(`/company/jobs/${job.id}/pipeline`)}
+                          >
+                            <Users className="w-3.5 h-3.5 text-primary" /> Applicants
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
+                            onClick={() => handleEditClick(job)}
+                          >
+                            <Pencil className="w-3.5 h-3.5 text-primary" /> Edit
+                          </Button>
+
+                          {job.status === "active" && (
                             <Button
                               variant="outline"
-                              className="h-9 gap-1.5 border-slate-205 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-all px-4 rounded-xl text-xs"
-                              onClick={() => setViewJobDetails(job)}
+                              size="sm"
+                              className="h-8 gap-1.5 border-amber-200 dark:border-amber-900/40 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 font-semibold px-3 rounded-lg text-xs"
+                              onClick={() => handleJobAction(job, 'pause')}
                             >
-                              <Eye className="w-3.5 h-3.5 text-purple-650" /> View
+                              <Pause className="w-3.5 h-3.5" /> Pause
                             </Button>
-                            
+                          )}
+                          {job.status === "paused" && (
                             <Button
                               variant="outline"
-                              className="h-9 gap-1.5 border-slate-205 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-all px-4 rounded-xl text-xs"
-                              onClick={() => navigate(`/company/jobs/${job.id}/pipeline`)}
+                              size="sm"
+                              className="h-8 gap-1.5 border-emerald-200 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 font-semibold px-3 rounded-lg text-xs"
+                              onClick={() => handleJobAction(job, 'resume')}
                             >
-                              <Users className="w-3.5 h-3.5 text-purple-650" /> Applicants
+                              <Play className="w-3.5 h-3.5" /> Resume
                             </Button>
-
-                            <Button
-                              variant="outline"
-                              className="h-9 gap-1.5 border-slate-205 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-all px-4 rounded-xl text-xs"
-                              onClick={() => handleEditClick(job)}
-                            >
-                              <Pencil className="w-3.5 h-3.5 text-purple-650" /> Edit
-                            </Button>
-
-                            {/* Pause / Resume */}
-                            {job.status === "active" && (
-                              <Button 
-                                variant="outline" 
-                                className="h-9 gap-1.5 border-amber-205 dark:border-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 font-bold transition-all px-4 rounded-xl text-xs" 
-                                onClick={() => handleJobAction(job, 'pause')}
-                              >
-                                <Pause className="w-3.5 h-3.5 text-amber-600" /> Pause
-                              </Button>
-                            )}
-                            {job.status === "paused" && (
-                              <Button 
-                                variant="outline" 
-                                className="h-9 gap-1.5 border-emerald-250 dark:border-emerald-900/30 text-emerald-705 dark:text-emerald-450 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 font-bold transition-all px-4 rounded-xl text-xs" 
-                                onClick={() => handleJobAction(job, 'resume')}
-                              >
-                                <Play className="w-3.5 h-3.5 text-emerald-600" /> Resume
-                              </Button>
-                            )}
-                          </div>
-
-                          {/* Row 2 */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            {job.status !== "archived" && (
-                              <Button
-                                variant="outline"
-                                className="h-9 gap-1.5 border-slate-205 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-all px-4 rounded-xl text-xs"
-                                onClick={() => handleRepostClick(job)}
-                              >
-                                <Building2 className="w-3.5 h-3.5 text-purple-655" /> Organizations
-                              </Button>
-                            )}
-
-                            {/* Close Application / Archive */}
-                            {["active", "paused"].includes(job.status) && (
-                              <Button 
-                                variant="outline" 
-                                className="h-9 gap-1.5 border-rose-250 dark:border-rose-900/30 text-rose-700 dark:text-rose-455 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-bold transition-all px-4 rounded-xl text-xs" 
-                                onClick={() => handleJobAction(job, 'close_applications')}
-                              >
-                                <XCircle className="w-3.5 h-3.5 text-rose-600" /> Close Application
-                              </Button>
-                            )}
-
-                            {["closed", "applications_closed", "completed"].includes(job.status) && (
-                              <Button 
-                                variant="outline" 
-                                className="h-9 gap-1.5 border-slate-205 dark:border-slate-800 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold transition-all px-4 rounded-xl text-xs" 
-                                onClick={() => handleJobAction(job, 'archive')}
-                              >
-                                <Archive className="w-3.5 h-3.5 text-slate-500" /> Archive
-                              </Button>
-                            )}
-                          </div>
+                          )}
                         </div>
 
+                        <div className="flex flex-wrap items-center gap-2">
+                          {job.status !== "archived" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
+                              onClick={() => handleRepostClick(job)}
+                            >
+                              <Building2 className="w-3.5 h-3.5 text-primary" /> Organizations
+                            </Button>
+                          )}
+
+                          {["active", "paused"].includes(job.status) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1.5 border-rose-200 dark:border-rose-900/40 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-semibold px-3 rounded-lg text-xs"
+                              onClick={() => handleJobAction(job, 'close_applications')}
+                            >
+                              <XCircle className="w-3.5 h-3.5" /> Close Application
+                            </Button>
+                          )}
+
+                          {["closed", "applications_closed", "completed"].includes(job.status) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1.5 font-semibold px-3 rounded-lg text-xs"
+                              onClick={() => handleJobAction(job, 'archive')}
+                            >
+                              <Archive className="w-3.5 h-3.5 text-muted-foreground" /> Archive
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
