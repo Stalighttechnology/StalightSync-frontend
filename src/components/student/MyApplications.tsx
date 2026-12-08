@@ -6,6 +6,7 @@ import { API } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { AdminPagination } from "@/components/common/AdminPagination";
 import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
 import DashboardCard from "@/components/common/DashboardCard";
@@ -13,9 +14,9 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
 import {
-  Briefcase, Building2, MapPin, DollarSign, Calendar, Clock, CheckCircle2,
+  Briefcase, Building2, MapPin, IndianRupee, Calendar, Clock, CheckCircle2,
   Star, XCircle, Send, MessageSquare, TrendingUp, Target, Award, AlertCircle,
-  ChevronRight
+  ChevronRight, Search, FilterX
 } from "lucide-react";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
@@ -209,6 +210,7 @@ export default function StudentMyApplications() {
   const [selectedInterviewApp, setSelectedInterviewApp] = useState<Application | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const itemsPerPage = 10;
 
   const fetchApps = () => {
@@ -234,7 +236,7 @@ export default function StudentMyApplications() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter]);
+  }, [activeFilter, searchQuery]);
 
   const handleOfferResponse = (appId: number, action: "accept-offer" | "decline-offer") => {
     API.post(`/student/job-applications/${appId}/${action}/`)
@@ -267,6 +269,11 @@ export default function StudentMyApplications() {
   const filterOptions = ["All", "Applied", "Shortlisted", "Scheduled", "Selected", "Offers", "Rejected"];
 
   const filteredApps = apps.filter(app => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = !q ||
+      (app.job_title || "").toLowerCase().includes(q) ||
+      (app.company_name || "").toLowerCase().includes(q);
+    if (!matchesSearch) return false;
     if (activeFilter === "All") return true;
     if (activeFilter === "Applied") return app.status === "applied";
     if (activeFilter === "Shortlisted") return app.status === "shortlisted";
@@ -281,14 +288,12 @@ export default function StudentMyApplications() {
   const currentApps = filteredApps.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <div className="w-full min-h-screen bg-[#F9FAFB] dark:bg-gray-950 font-sans antialiased pb-16">
-      <div className="w-full space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
-        
+    <div className="w-full space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-foreground tracking-tight">My Applications</h2>
-            <p className="text-sm font-medium text-[#6B7280] dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               Track and manage the status of your job applications.
             </p>
           </div>
@@ -313,15 +318,24 @@ export default function StudentMyApplications() {
         </div>
 
         {/* Applications List */}
-        <div className="space-y-4 pt-4 animate-in fade-in slide-in-from-bottom-7 duration-700">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h3 className="text-lg font-bold text-[#1F2937] dark:text-white">Application History</h3>
-            <div className="flex items-center gap-2">
+        <div className="space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <h3 className="text-base font-bold text-foreground">Application History</h3>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg justify-end">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search role or company..."
+                  className="pl-10 h-10 rounded-xl text-sm"
+                />
+              </div>
               <Select value={activeFilter} onValueChange={setActiveFilter}>
-                <SelectTrigger className="w-[180px] bg-white dark:bg-gray-900 border-[#E5E7EB] dark:border-gray-800 focus:ring-primary">
+                <SelectTrigger className="w-full sm:w-[160px] h-10 rounded-xl text-xs font-semibold">
                   <SelectValue placeholder="Filter Status" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="rounded-xl">
                   {filterOptions.map((filter) => (
                     <SelectItem key={filter} value={filter}>
                       {filter}
@@ -329,6 +343,19 @@ export default function StudentMyApplications() {
                   ))}
                 </SelectContent>
               </Select>
+              {(searchQuery || activeFilter !== "All") && (
+                <Button
+                  size="sm"
+                  className="h-10 gap-1.5 rounded-xl px-4 font-semibold text-xs shrink-0 shadow-sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setActiveFilter("All");
+                    setCurrentPage(1);
+                  }}
+                >
+                  <FilterX className="w-3.5 h-3.5" /> Clear Filters
+                </Button>
+              )}
             </div>
           </div>
           
@@ -393,9 +420,9 @@ export default function StudentMyApplications() {
                               )}
                               {app.job_package && (
                                 <>
-                                  <span className="w-1 h-1 rounded-full bg-[#D1D5DB] dark:bg-gray-600 flex-shrink-0"></span>
-                                  <span className="flex items-center gap-1.5">
-                                    <DollarSign className="w-3.5 h-3.5 text-primary dark:text-[#a855f7]" />
+                                  <span className="w-1 h-1 rounded-full bg-border flex-shrink-0"></span>
+                                  <span className="flex items-center gap-1">
+                                    <IndianRupee className="w-3.5 h-3.5 text-primary" />
                                     {app.job_package}
                                   </span>
                                 </>
@@ -453,15 +480,15 @@ export default function StudentMyApplications() {
                               </Badge>
                             )}
                           </div>
-                          {app.status !== "rejected" && (
-                            <div className="w-full pb-2">
+                          {app.status !== "rejected" && app.status !== "auto_closed" && (
+                            <div className="w-full pb-6">
                               <StatusTimeline status={app.status} />
                             </div>
                           )}
                           {app.interview_date && ["applied", "shortlisted"].includes(app.status) && (
                             <Button
                               size="sm"
-                              className="h-8 text-xs gap-1.5 rounded-lg bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white hover:scale-[1.03] hover:shadow-sm transition-all duration-200"
+                              className="h-8 text-xs gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
                               onClick={() => setSelectedInterviewApp(app)}
                             >
                               <Calendar className="w-3.5 h-3.5" />
@@ -640,17 +667,15 @@ export default function StudentMyApplications() {
                 );
               })}
 
-              {totalPages > 1 && (
-                <AdminPagination
-                  pagination={{
-                    page: currentPage,
-                    pageSize: 10,
-                    totalPages,
-                    totalItems: totalPages * 10,
-                  }}
-                  onPageChange={(p) => setCurrentPage(p)}
-                />
-              )}
+              <AdminPagination
+                pagination={{
+                  page: currentPage,
+                  pageSize: itemsPerPage,
+                  totalPages: Math.max(1, totalPages),
+                  totalItems: filteredApps.length,
+                }}
+                onPageChange={(p) => setCurrentPage(p)}
+              />
             </div>
           )}
         </div>
@@ -712,7 +737,7 @@ export default function StudentMyApplications() {
                 <div className="pt-2">
                   <Button
                     type="button"
-                    className="w-full h-10 bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-white rounded-xl font-semibold hover:opacity-90 transition-all duration-200"
+                    className="w-full h-10 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-all duration-200"
                     onClick={() => setSelectedInterviewApp(null)}
                   >
                     Close
@@ -722,7 +747,6 @@ export default function StudentMyApplications() {
             </DialogContent>
           )}
         </Dialog>
-      </div>
     </div>
   );
 }
