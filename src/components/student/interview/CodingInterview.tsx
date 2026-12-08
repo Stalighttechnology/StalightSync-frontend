@@ -796,30 +796,32 @@ export default function CodingInterviewPage({ interviewId: providedInterviewId }
 
   if (showCompletion && completionResults) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-purple-50/40 dark:from-[#0a0a12] dark:via-slate-950 dark:to-purple-950/10 p-4">
-        <div className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-300">
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-center">
-            {/* Gradient top bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
-
-            <div className="p-10 flex flex-col items-center gap-4">
-              {/* Icon */}
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/20 text-white">
-                <CheckCircle className="h-9 w-9 text-white" />
-              </div>
-
-              {/* Message */}
-              <div className="space-y-1.5">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Assessment Submitted Successfully
-                </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs">
-                  Thank you for completing the assessment. Your responses have been recorded.
-                </p>
+      <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full rounded-2xl shadow-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden text-center p-8 animate-in fade-in zoom-in-95 duration-200">
+          <CardContent className="space-y-5 p-0">
+            <div className="flex justify-center">
+              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center border border-emerald-200/70 dark:border-emerald-800/40">
+                <CheckCircle className="w-9 h-9 text-emerald-600 dark:text-emerald-400" />
               </div>
             </div>
-          </div>
-        </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Assessment Submitted!
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                Thank you for completing the assessment. Your responses have been recorded and sent for evaluation.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+              <Button
+                onClick={() => navigate(interviewHistoryRoute)}
+                className="w-full h-10 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+              >
+                View Interview History
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }

@@ -501,44 +501,48 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
   if (submitted && score !== null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-purple-50/40 dark:from-[#0a0a12] dark:via-slate-950 dark:to-purple-950/10 p-4">
-        <div className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-300">
-          <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-center">
-            {/* Gradient top bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#9333ea] via-purple-500 to-pink-500" />
-
-            <div className="p-10 flex flex-col items-center gap-4">
-              {/* Icon */}
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/20 text-white">
-                <CheckCircle className="h-9 w-9 text-white" />
-              </div>
-
-              {/* Message */}
-              <div className="space-y-1.5">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Assessment Submitted Successfully
-                </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs">
-                  Thank you for completing the assessment. Your responses have been recorded.
-                </p>
+      <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full rounded-2xl shadow-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden text-center p-8 animate-in fade-in zoom-in-95 duration-200">
+          <CardContent className="space-y-5 p-0">
+            <div className="flex justify-center">
+              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center border border-emerald-200/70 dark:border-emerald-800/40">
+                <CheckCircle className="w-9 h-9 text-emerald-600 dark:text-emerald-400" />
               </div>
             </div>
-          </div>
-        </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Assessment Submitted!
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                Thank you for completing the assessment. Your responses have been recorded and sent for evaluation.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+              <Button
+                onClick={() => navigate(interviewHistoryRoute)}
+                className="w-full h-10 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+              >
+                View Interview History
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 dark:from-slate-950 dark:to-slate-900">
-      <div className="mx-auto max-w-4xl px-4">
+    <div className="min-h-screen bg-slate-50/70 py-6 sm:py-8 dark:bg-slate-950">
+      <div className="mx-auto max-w-4xl px-4 space-y-5">
         {/* Header with Timer */}
-        <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div className="flex flex-col gap-4 p-5 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5 flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Aptitude Assessment</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  Aptitude Assessment
+                </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   <span className="text-emerald-600 dark:text-emerald-400">+{posMarksDisplay}</span>
                   <span>/</span>
@@ -551,30 +555,72 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                   </span>
                 </span>
               </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                 Question {current + 1} of {questions.length}
               </h1>
-              <div className="flex items-center gap-2">
-                <Progress value={progress} className="h-2 w-48" />
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{Math.round(progress)}%</span>
+            </div>
+
+            <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 self-start sm:self-auto shrink-0">
+              <Clock className="h-4 w-4 text-slate-400 shrink-0" />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">
+                  Time Remaining
+                </p>
+                <p className={`text-2xl font-extrabold tabular-nums leading-tight mt-0.5 ${timeColor}`}>
+                  {formatTime(timeLeft)}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Clock className="h-5 w-5 text-slate-400" />
-              <div className="text-right">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Time Remaining</p>
-                <p className={`text-3xl font-bold tabular-nums ${timeColor}`}>{formatTime(timeLeft)}</p>
-              </div>
+          </div>
+
+          {/* Full-width Progress + Question Navigator */}
+          <div className="px-5 sm:px-6 pb-4 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/40">
+            <div className="flex items-center gap-3 pt-3">
+              <Progress value={progress} className="h-2 flex-1" />
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                {Math.round(progress)}%
+              </span>
             </div>
+            {questions.length > 1 && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {questions.map((item, idx) => {
+                  const isCurrent = idx === current;
+                  const isAnswered = Boolean(answers[getQuestionKey(item, idx)]);
+                  return (
+                    <button
+                      key={getQuestionKey(item, idx)}
+                      type="button"
+                      onClick={() => setCurrent(idx)}
+                      className={`h-7 min-w-[28px] px-2 rounded-lg text-xs font-bold transition-all ${
+                        isCurrent
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : isAnswered
+                            ? 'bg-primary/15 text-primary border border-primary/30 hover:bg-primary/20'
+                            : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Question Card */}
-        <Card className="mb-6 border-slate-200 shadow-lg dark:border-slate-700">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-lg leading-relaxed text-slate-900 dark:text-slate-100">{q.question}</CardTitle>
+        <Card className="rounded-2xl border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold shrink-0 mt-0.5">
+                {current + 1}
+              </div>
+              <CardTitle className="text-base sm:text-lg font-bold leading-relaxed text-slate-900 dark:text-slate-100 break-words">
+                {q.question}
+              </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-6 bg-white dark:bg-slate-900">
             <div className="space-y-3">
               {(() => {
                 let opts: { key: string; text: string }[] = [];
@@ -599,12 +645,12 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                 return opts.map((optObj, idx) => {
                   const isSelected = answers[getQuestionKey(q, current)] === optObj.key;
                   return (
-                    <label 
-                      key={optObj.key || idx} 
-                      className={`flex cursor-pointer items-start gap-4 rounded-xl border-2 p-4 transition-all hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-700 dark:hover:bg-blue-950/20 ${
-                        isSelected 
-                          ? 'border-blue-500 bg-blue-50 dark:border-blue-600 dark:bg-blue-950/30' 
-                          : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                    <label
+                      key={optObj.key || idx}
+                      className={`flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3.5 transition-all ${
+                        isSelected
+                          ? 'border-primary bg-primary/5 dark:bg-primary/10 shadow-xs'
+                          : 'border-slate-200 bg-white hover:border-primary/40 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       <input
@@ -613,13 +659,20 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
                         value={optObj.key}
                         checked={isSelected}
                         onChange={() => selectOption(getQuestionKey(q, current), optObj.key)}
-                        className="mt-1 h-4 w-4 flex-shrink-0 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                        className="sr-only"
                       />
-                      <div className="flex-1">
-                        <span className={`text-sm font-medium ${isSelected ? 'text-blue-900 dark:text-blue-100' : 'text-slate-900 dark:text-slate-100'}`}>
-                          <span className="font-semibold">{optObj.key}.</span> {optObj.text}
-                        </span>
-                      </div>
+                      <span
+                        className={`flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        }`}
+                      >
+                        {optObj.key}
+                      </span>
+                      <span className={`text-sm font-medium flex-1 ${isSelected ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-700 dark:text-slate-300'}`}>
+                        {optObj.text}
+                      </span>
                     </label>
                   );
                 });
@@ -643,34 +696,31 @@ export default function AptitudeInterviewPage({ interviewId: providedInterviewId
 
         {/* Navigation */}
         <div className="flex items-center justify-between gap-4">
-          <Button 
-            onClick={prev} 
-            disabled={current === 0} 
+          <Button
+            onClick={prev}
+            disabled={current === 0}
             variant="outline"
-            size="lg"
-            className="border-slate-200 dark:border-slate-700"
+            className="h-10 px-5 rounded-xl font-semibold text-xs border-slate-200 dark:border-slate-700"
           >
-            <ChevronLeft className="mr-2 h-4 w-4" />
+            <ChevronLeft className="mr-1.5 h-4 w-4" />
             Previous
           </Button>
-          
+
           {current < questions.length - 1 ? (
-            <Button 
-              onClick={next} 
-              size="lg"
-              className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg hover:from-blue-700 hover:to-blue-800"
+            <Button
+              onClick={next}
+              className="h-10 px-6 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
             >
               Next
-              <ChevronRight className="ml-2 h-4 w-4" />
+              <ChevronRight className="ml-1.5 h-4 w-4" />
             </Button>
           ) : (
-            <Button 
-              onClick={() => submit()} 
-              size="lg"
-              className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white shadow-lg hover:from-emerald-700 hover:to-emerald-800"
+            <Button
+              onClick={() => submit()}
+              className="h-10 px-6 rounded-xl font-semibold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
             >
               Submit Assessment
-              <CheckCircle className="ml-2 h-4 w-4" />
+              <CheckCircle className="ml-1.5 h-4 w-4" />
             </Button>
           )}
         </div>
