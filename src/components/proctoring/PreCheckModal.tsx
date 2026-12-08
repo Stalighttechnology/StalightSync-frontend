@@ -8,8 +8,16 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Video, Mic, ShieldCheck, AlertCircle, X, ArrowRight, CheckCircle2
+  Video, Mic, ShieldCheck, AlertCircle, ArrowRight, CheckCircle2
 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface PreCheckModalProps {
   interviewId: string;
@@ -171,165 +179,154 @@ export const PreCheckModal: React.FC<PreCheckModalProps> = ({
   ].filter(Boolean) as { num: number; text: React.ReactNode }[];
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-[200] bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200"
-        onClick={onClose}
-      />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-lg w-[95vw] max-h-[90vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+        {/* Header */}
+        <DialogHeader className="flex-shrink-0 pl-6 pr-14 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 text-left space-y-0">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-primary/10 text-primary flex-shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                {proctoringEnabled ? "Secure Pre-Check" : "Ready to Start?"}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                {interviewName}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
 
-      {/* Modal Panel */}
-      <div className="fixed inset-0 z-[201] flex items-center justify-center p-2 sm:p-6">
+        {/* Body */}
         <div
-          className="w-full max-w-md max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-4 duration-200"
-          onClick={(e) => e.stopPropagation()}
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto px-6 py-5 space-y-5"
         >
-          {/* Header */}
-          <div className="flex items-start justify-between px-4 py-4 sm:px-6 sm:pt-6 sm:pb-4 border-b border-slate-100 dark:border-slate-800/60">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-500/10">
-                <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
-                  {proctoringEnabled ? "Secure Pre-Check" : "Ready to Start?"}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate max-w-[200px] sm:max-w-[240px]">
-                  {interviewName}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              aria-label="Close"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            {proctoringEnabled
+              ? "Complete the system pre-check to begin your secure proctored interview session."
+              : "Read the guidelines below to begin your interview session."}
+          </p>
 
-          {/* Body */}
-          <div 
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-5 sm:space-y-6 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
-          >
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              {proctoringEnabled 
-                ? "Complete the system pre-check to begin your secure proctored interview session." 
-                : "Read the guidelines below to begin your interview session."}
-            </p>
-
-            {/* System Requirements */}
-            {proctoringEnabled && (
-              <div className="space-y-3">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  System Requirements
-                </h3>
-                <div className="flex flex-col gap-2.5">
-                  <PermissionCard icon={Video} label="Camera" state={camPerm} />
-                  <PermissionCard icon={Mic} label="Microphone" state={micPerm} />
-                </div>
-              </div>
-            )}
-
-            {/* Strict Rules */}
-            <div className="space-y-3">
+          {/* System Requirements */}
+          {proctoringEnabled && (
+            <div className="space-y-2.5">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Interview Rules & Guidelines
+                System Requirements
               </h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li className="flex items-start gap-2.5">
-                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>Quiet environment.</strong> No background noise, speaking to others, or external voices.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>No tab switching.</strong> Stay focused on the interview screen. Navigating away is strictly prohibited.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                  <span className="leading-relaxed"><strong>No external devices.</strong> Using mobile phones, tablets, or other screens is not allowed.</span>
-                </li>
-                {proctoringEnabled && (
-                  <li className="flex items-start gap-2.5">
-                    <AlertCircle className="h-4.5 w-4.5 mt-0.5 text-indigo-500 flex-shrink-0" />
-                    <span className="leading-relaxed"><strong>Continuous visibility.</strong> Keep your camera and microphone enabled, with your face visible in the frame.</span>
-                  </li>
-                )}
-              </ul>
+              <div className="flex flex-col gap-2.5">
+                <PermissionCard icon={Video} label="Camera" state={camPerm} />
+                <PermissionCard icon={Mic} label="Microphone" state={micPerm} />
+              </div>
             </div>
+          )}
 
-            {/* Instructions */}
-            <div className="space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Instructions
-              </h3>
-              <ul className="space-y-2.5">
-                {steps.map(({ num, text }) => (
-                  <li key={num} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    <span className="flex h-5 w-5 sm:h-6 sm:w-6 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium">
-                      {num}
-                    </span>
-                    <span className="pt-0.5 leading-relaxed">{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Error / Warnings */}
-            {proctoringEnabled && error && (
-              <div className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/10 p-3 sm:p-4">
-                <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-red-800 dark:text-red-200">{error}</p>
-              </div>
-            )}
-
-            {proctoringEnabled && (camPerm === 'denied' || micPerm === 'denied') && !isChecking && !error && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
-                  <span className="font-semibold">Permission denied.</span> Please open your browser settings, allow camera and microphone access, then try again.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Footer buttons */}
-          <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3">
-            {proctoringEnabled && !hasReadGuidelines && (
-              <div className="text-[11px] sm:text-xs text-indigo-600 dark:text-indigo-400 font-semibold text-center bg-indigo-50 dark:bg-indigo-900/20 py-2 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
-                Please scroll down to read all guidelines and enable permissions.
-              </div>
-            )}
-            <div className="flex flex-col sm:flex-row gap-2">
+          {/* Strict Rules */}
+          <div className="space-y-2.5">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Interview Rules &amp; Guidelines
+            </h3>
+            <ul className="space-y-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <li className="flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                <span className="leading-relaxed"><strong className="text-slate-900 dark:text-slate-100">Quiet environment.</strong> No background noise, speaking to others, or external voices.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                <span className="leading-relaxed"><strong className="text-slate-900 dark:text-slate-100">No tab switching.</strong> Stay focused on the interview screen. Navigating away is strictly prohibited.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                <span className="leading-relaxed"><strong className="text-slate-900 dark:text-slate-100">No external devices.</strong> Using mobile phones, tablets, or other screens is not allowed.</span>
+              </li>
               {proctoringEnabled && (
-                <button
-                  onClick={handleAllowPermissions}
-                  disabled={isChecking || bothGranted || !hasReadGuidelines}
-                  className="w-full sm:flex-1 flex items-center justify-center h-10 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {isChecking ? 'Checking...' : bothGranted ? 'Permissions Granted' : 'Allow Permissions'}
-                </button>
+                <li className="flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                  <span className="leading-relaxed"><strong className="text-slate-900 dark:text-slate-100">Continuous visibility.</strong> Keep your camera and microphone enabled, with your face visible in the frame.</span>
+                </li>
               )}
-              <button
-                onClick={handleStartInterview}
-                disabled={!bothGranted || isChecking}
-                className="w-full sm:flex-1 flex items-center justify-center gap-2 h-10 rounded-xl bg-indigo-600 text-xs sm:text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50 disabled:bg-indigo-600 disabled:cursor-not-allowed transition-colors shadow-sm"
-              >
-                Start Interview
-                {bothGranted && <ArrowRight className="h-4 w-4" />}
-              </button>
-            </div>
+            </ul>
           </div>
 
-          <div className="px-4 pb-3 sm:px-6 sm:pb-4 bg-slate-50/50 dark:bg-slate-900/50">
-            <p className="text-center text-[10px] sm:text-xs text-slate-400 dark:text-slate-500">
-              {proctoringEnabled ? "Your session is monitored for interview integrity only." : "Your responses will be recorded for evaluation."}
-            </p>
+          {/* Instructions */}
+          <div className="space-y-2.5">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Instructions
+            </h3>
+            <ul className="space-y-2.5">
+              {steps.map(({ num, text }) => (
+                <li key={num} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-bold mt-0.5">
+                    {num}
+                  </span>
+                  <span className="leading-relaxed">{text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          {/* Error / Warnings */}
+          {proctoringEnabled && error && (
+            <div className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/10 p-3 sm:p-4">
+              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+              <p className="text-xs sm:text-sm text-red-800 dark:text-red-200">{error}</p>
+            </div>
+          )}
+
+          {proctoringEnabled && (camPerm === 'denied' || micPerm === 'denied') && !isChecking && !error && (
+            <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 p-3 sm:p-4">
+              <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+                <span className="font-semibold">Permission denied.</span> Please open your browser settings, allow camera and microphone access, then try again.
+              </p>
+            </div>
+          )}
         </div>
-      </div>
-    </>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col gap-3">
+          {proctoringEnabled && !hasReadGuidelines && (
+            <div className="text-[11px] sm:text-xs text-primary font-semibold text-center bg-primary/5 py-2 rounded-lg border border-primary/15">
+              Please scroll down to read all guidelines and enable permissions.
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row items-center gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="w-full sm:w-auto rounded-xl text-xs font-bold px-4 h-10"
+            >
+              Cancel
+            </Button>
+            {proctoringEnabled && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleAllowPermissions}
+                disabled={isChecking || bothGranted || !hasReadGuidelines}
+                className="w-full sm:flex-1 rounded-xl text-xs font-bold h-10"
+              >
+                {isChecking ? 'Checking...' : bothGranted ? 'Permissions Granted' : 'Allow Permissions'}
+              </Button>
+            )}
+            <Button
+              type="button"
+              onClick={handleStartInterview}
+              disabled={!bothGranted || isChecking}
+              className="w-full sm:flex-1 rounded-xl text-xs font-bold h-10 gap-2 shadow-sm"
+            >
+              Start Interview
+              {bothGranted && <ArrowRight className="h-4 w-4" />}
+            </Button>
+          </div>
+          <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
+            {proctoringEnabled ? "Your session is monitored for interview integrity only." : "Your responses will be recorded for evaluation."}
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

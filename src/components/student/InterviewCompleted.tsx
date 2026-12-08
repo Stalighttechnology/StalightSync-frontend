@@ -1,13 +1,15 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { CheckCircle2, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { clearStoredAuth } from '@/lib/api'
 
 export default function InterviewCompleted() {
-  const handleLogout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('user_data')
+  const [signingOut, setSigningOut] = useState(false)
+
+  const handleLogout = async () => {
+    setSigningOut(true)
+    await clearStoredAuth()
     window.location.href = '/login'
   }
 
@@ -26,11 +28,12 @@ export default function InterviewCompleted() {
           </p>
           <Button 
             onClick={handleLogout} 
+            disabled={signingOut}
             variant="outline" 
             className="w-full gap-2 rounded-xl h-10 border-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <LogOut className="w-4 h-4" />
-            Finish & Sign Out
+            {signingOut ? 'Signing Out...' : 'Finish & Sign Out'}
           </Button>
         </CardContent>
       </Card>
