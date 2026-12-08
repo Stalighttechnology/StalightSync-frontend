@@ -449,7 +449,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
       case "processing":
         return <span className="flex items-center text-amber-500"><Loader2 className="w-4 h-4 mr-1 animate-spin" /> Processing</span>;
       case "speaking":
-        return <span className="flex items-center text-blue-500"><PlayCircle className="w-4 h-4 mr-1 animate-pulse" /> AI Speaking</span>;
+        return <span className="flex items-center text-primary"><PlayCircle className="w-4 h-4 mr-1.5 animate-pulse" /> AI Speaking</span>;
       case "blocked":
         return <span className="flex items-center text-red-500"><MicOff className="w-4 h-4 mr-1" /> Mic Blocked</span>;
       default:
@@ -518,7 +518,7 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
 
   return (
     <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 p-4 md:p-8 flex flex-col items-center justify-center">
-      <div className={`w-full space-y-6 ${!isStarted ? "max-w-xl" : "max-w-4xl"}`}>
+      <div className={`w-full space-y-6 ${!isStarted ? "max-w-xl" : "max-w-5xl"}`}>
         
         {/* Header */}
         <div className="flex items-center justify-between gap-4">
@@ -599,14 +599,17 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[70vh]">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-[74vh] min-h-[540px]">
             
             {/* Transcript Area */}
-            <Card className="md:col-span-2 flex flex-col border-0 shadow-lg h-full overflow-hidden">
-              <CardHeader className="bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 py-4">
-                <CardTitle className="text-lg">Conversation Transcript</CardTitle>
+            <Card className="lg:col-span-3 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm h-full overflow-hidden">
+              <CardHeader className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 py-4 px-5 flex flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-white">Conversation Transcript</CardTitle>
+                <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                  {transcript.length} message{transcript.length !== 1 ? "s" : ""}
+                </span>
               </CardHeader>
-              <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-900/50">
+              <CardContent className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50 dark:bg-slate-950/30">
                 {transcript.map((msg, idx) => (
                   <div key={idx} className={`flex ${msg.speaker === "User" ? "justify-end" : "justify-start"}`}>
                     <div className={`flex max-w-[80%] ${msg.speaker === "User" ? "flex-row-reverse" : "flex-row"}`}>
@@ -630,43 +633,58 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                 ))}
                 <div ref={transcriptEndRef} />
               </CardContent>
-              <CardFooter className="bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 p-4">
-                <div className="flex w-full flex-col space-y-3">
+              <CardFooter className="bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-4">
+                <div className="flex w-full flex-col space-y-2.5">
                   {!allCompleted ? (
                     <>
-                      <div className="flex items-center space-x-2 justify-center w-full">
+                      <div className="flex items-center justify-center w-full">
                         <Button
                           type="button"
                           variant="outline"
                           size="icon"
-                          className={`shrink-0 rounded-full w-14 h-14 shadow-md transition-all duration-300 ${micStatus === 'listening' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100 hover:text-red-600 scale-110' : 'bg-slate-100 text-slate-500 border-transparent hover:bg-slate-200 hover:text-slate-700'}`}
+                          className={`shrink-0 rounded-full w-13 h-13 shadow-sm transition-all duration-200 ${
+                            micStatus === 'listening'
+                              ? 'bg-red-500 text-white border-red-500 hover:bg-red-600 hover:text-white scale-105 shadow-md shadow-red-500/20'
+                              : 'bg-primary/10 text-primary border-primary/25 hover:bg-primary hover:text-primary-foreground'
+                          }`}
                           onClick={handleMicToggle}
                           title={micStatus === 'listening' ? "Stop Speaking & Submit" : "Start Speaking"}
                           disabled={allCompleted || micStatus === "processing"}
                         >
-                          {micStatus === 'listening' ? <Mic className="w-6 h-6 animate-pulse" /> : <MicOff className="w-6 h-6" />}
+                          {micStatus === 'listening' ? <Mic className="w-5 h-5 animate-pulse" /> : <Mic className="w-5 h-5" />}
                         </Button>
                       </div>
                       
-                      <div className="text-center min-h-[20px]">
-                        {micStatus === 'listening' && (inputText + " " + interimText).trim().length > 0 && (
+                      <div className="text-center min-h-[18px]">
+                        {micStatus === 'listening' && (inputText + " " + interimText).trim().length > 0 ? (
                            <p className="text-xs font-medium text-slate-500 italic">
                              Heard: "{(inputText + " " + interimText).trim().length > 80 ? (inputText + " " + interimText).trim().substring(0, 80) + '...' : (inputText + " " + interimText).trim()}"
                            </p>
-                        )}
-                        {micStatus === 'listening' && (inputText + " " + interimText).trim().length === 0 && (
-                          <p className="text-xs font-medium text-emerald-600 animate-pulse">
-                            Listening to your answer... Stop speaking to auto-submit.
+                        ) : micStatus === 'listening' ? (
+                          <p className="text-xs font-semibold text-emerald-600 animate-pulse">
+                            Listening... Click microphone again when finished.
+                          </p>
+                        ) : micStatus === 'speaking' ? (
+                          <p className="text-xs font-medium text-primary">
+                            AI is speaking... Click microphone to interrupt or reply.
+                          </p>
+                        ) : micStatus === 'processing' ? (
+                          <p className="text-xs font-medium text-amber-600">
+                            Processing your response...
+                          </p>
+                        ) : (
+                          <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                            Click the microphone to start speaking
                           </p>
                         )}
                       </div>
                     </>
                   ) : (
-                    <div className="flex flex-col items-center justify-center p-4">
-                      <div className="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full mb-4 font-medium flex items-center">
-                        <Check className="w-5 h-5 mr-2" /> All Questions Completed
+                    <div className="flex flex-col items-center justify-center p-2">
+                      <div className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-1.5 rounded-full mb-3 text-xs font-bold flex items-center">
+                        <Check className="w-4 h-4 mr-1.5" /> All Questions Completed
                       </div>
-                      <Button onClick={() => handleEndInterview(true)} className="bg-[#9333ea] hover:bg-[#7e22ce] text-white px-8 py-2.5 rounded-xl">
+                      <Button onClick={() => handleEndInterview(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 h-10 rounded-xl font-semibold text-xs shadow-sm">
                         Submit Interview
                       </Button>
                     </div>
@@ -676,31 +694,35 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
             </Card>
             
             {/* AI Question Area */}
-            <Card className="flex flex-col border-0 shadow-lg h-full overflow-hidden bg-gradient-to-br from-[#9333ea]/5 to-blue-500/5 dark:from-[#9333ea]/10 dark:to-blue-500/10">
-              <CardHeader className="border-b border-slate-200/50 dark:border-slate-700/50 py-4 flex flex-row items-center justify-between">
-                <CardTitle className="text-lg flex items-center">
-                  <Bot className="w-5 h-5 mr-2 text-[#9333ea]" /> Current Question
+            <Card className="lg:col-span-2 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm h-full overflow-hidden bg-gradient-to-b from-primary/[0.03] to-white dark:from-primary/[0.06] dark:to-slate-900">
+              <CardHeader className="border-b border-slate-100 dark:border-slate-800 py-4 px-5 flex flex-row items-center justify-between gap-2 space-y-0 bg-white/80 dark:bg-slate-900/80">
+                <CardTitle className="text-base font-bold flex items-center gap-2 whitespace-nowrap text-slate-900 dark:text-white">
+                  <Bot className="w-4 h-4 text-primary shrink-0" /> Current Question
                 </CardTitle>
                 {totalQuestions > 0 && (
-                  <div className="px-3 py-1 bg-white/50 dark:bg-slate-800/50 rounded-full text-xs font-semibold text-[#9333ea]">
+                  <span className="px-2.5 py-1 bg-primary/10 text-primary rounded-full text-[11px] font-bold whitespace-nowrap shrink-0">
                     Question {Math.max(1, Math.min(transcript.filter((t: any) => t.type === 'question').length, totalQuestions))} of {totalQuestions}
-                  </div>
+                  </span>
                 )}
               </CardHeader>
-              <CardContent className="flex-1 flex items-center justify-center p-6 text-center">
-                <div className="space-y-4">
-                  {micStatus === "speaking" && (
-                    <div className="flex justify-center mb-6">
-                      <div className="flex items-center justify-center space-x-1 h-12">
-                        <div className="w-1.5 h-4 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_0ms]"></div>
-                        <div className="w-1.5 h-8 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_200ms]"></div>
-                        <div className="w-1.5 h-12 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_400ms]"></div>
-                        <div className="w-1.5 h-6 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_600ms]"></div>
-                        <div className="w-1.5 h-4 bg-[#9333ea] rounded-full animate-[bounce_1s_infinite_800ms]"></div>
+              <CardContent className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div className="space-y-5 max-w-sm">
+                  {micStatus === "speaking" ? (
+                    <div className="flex justify-center">
+                      <div className="flex items-center justify-center space-x-1.5 h-10">
+                        <div className="w-1.5 h-4 bg-primary rounded-full animate-[bounce_1s_infinite_0ms]"></div>
+                        <div className="w-1.5 h-7 bg-primary rounded-full animate-[bounce_1s_infinite_200ms]"></div>
+                        <div className="w-1.5 h-10 bg-primary rounded-full animate-[bounce_1s_infinite_400ms]"></div>
+                        <div className="w-1.5 h-6 bg-primary rounded-full animate-[bounce_1s_infinite_600ms]"></div>
+                        <div className="w-1.5 h-4 bg-primary rounded-full animate-[bounce_1s_infinite_800ms]"></div>
                       </div>
                     </div>
+                  ) : (
+                    <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                      <Bot className="w-5 h-5" />
+                    </div>
                   )}
-                  <p className="text-xl font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                  <p className="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
                     {currentQuestion}
                   </p>
                 </div>
