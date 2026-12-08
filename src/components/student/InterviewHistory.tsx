@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { TableRowsSkeleton } from "@/components/common/PageSkeletons";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQuery } from "@tanstack/react-query";
@@ -385,31 +386,15 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 px-6 py-4 border-t border-slate-200/60 dark:border-slate-800/80 bg-slate-50/30 dark:bg-slate-900/20">
-            <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-                className="rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-850 px-3 h-8"
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-                className="rounded-xl border-slate-200 dark:border-slate-800 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-850 px-3 h-8"
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <AdminPagination
+            pagination={{
+              page: table.getState().pagination.pageIndex + 1,
+              pageSize: table.getState().pagination.pageSize,
+              totalPages: Math.max(1, table.getPageCount()),
+              totalItems: table.getFilteredRowModel().rows.length,
+            }}
+            onPageChange={(newPage) => table.setPageIndex(newPage - 1)}
+          />
         </>
       )}
 
@@ -447,25 +432,25 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
         if (isVoiceSelected) return null;
         return (
           <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-            <DialogContent className="max-w-3xl max-h-[85vh] bg-card border border-border rounded-2xl shadow-xl p-0 overflow-hidden flex flex-col">
+            <DialogContent className="sm:max-w-3xl w-[95vw] max-h-[88vh] bg-card border border-border rounded-2xl shadow-2xl p-0 overflow-hidden flex flex-col">
               <ScrollArea className="flex-1 overflow-y-auto p-6">
               {selectedInterview && (
                 <>
-                  <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-5">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                  <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-5 pr-10 text-left space-y-0">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       {/* Left: Company Logo and Name Details */}
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-4 min-w-0">
                         {/* Logo container */}
-                        <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 border-2 border-indigo-50 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-md transition-all duration-300 hover:scale-105">
+                        <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                           {selectedInterview.companyLogo ? (
                             <img
                               src={selectedInterview.companyLogo}
                               alt={selectedInterview.companyName || "Company"}
-                              className="w-full h-full object-contain p-2"
+                              className="w-full h-full object-contain p-1.5"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-tr from-[#6366f1] via-[#8b5cf6] to-[#ec4899] text-white flex flex-col items-center justify-center p-1">
-                              <Building2 className="w-6 h-6 text-white/90 drop-shadow-sm" />
+                            <div className="w-full h-full bg-gradient-to-tr from-primary via-purple-500 to-indigo-500 text-white flex flex-col items-center justify-center p-1">
+                              <Building2 className="w-5 h-5 text-white/90" />
                               <span className="text-[9px] font-extrabold tracking-wider uppercase opacity-90 mt-0.5">
                                 {(selectedInterview.companyName || "CO").substring(0, 3).toUpperCase()}
                               </span>
@@ -474,39 +459,31 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                         </div>
 
                         {/* Company and Assignment details */}
-                        <div className="space-y-1">
+                        <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
                               {selectedInterview.companyName || "Self-Initiated Practice"}
                             </h2>
                             {selectedInterview.role && (
-                              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30 rounded-md">
+                              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-primary/10 text-primary border border-primary/20 rounded-md whitespace-nowrap">
                                 {selectedInterview.role}
                               </span>
                             )}
                           </div>
 
-                          <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            {/* Title of the test/interview */}
+                          <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span className="font-semibold text-slate-700 dark:text-slate-300">
                               {selectedInterview.name}
                             </span>
 
-                            <span className="opacity-40">•</span>
-
-                            {/* HR Recruiter Info (muted, not highlighted as much) */}
                             {selectedInterview.assignedByName && (
-                              <>
-                                <span className="text-slate-400 dark:text-slate-500">
-                                  Assigned by {selectedInterview.assignedByName} (HR Recruiter)
-                                </span>
-                                <span className="opacity-40">•</span>
-                              </>
+                              <span className="text-slate-400 dark:text-slate-500">
+                                · Assigned by {selectedInterview.assignedByName} (HR Recruiter)
+                              </span>
                             )}
 
-                            {/* Completed Date */}
-                            <span className="text-slate-400 dark:text-slate-505">
-                              Completed on {new Date(selectedInterview.createdAt).toLocaleDateString("en-US", {
+                            <span className="text-slate-400 dark:text-slate-500">
+                              · Completed on {new Date(selectedInterview.createdAt).toLocaleDateString("en-US", {
                                 year: 'numeric',
                                 month: 'short',
                                 day: 'numeric',
@@ -519,15 +496,15 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                       </div>
 
                       {/* Right: Difficulty & Type badges */}
-                      <div className="flex items-center gap-2.5 self-start md:self-center">
-                        <span className="px-3 py-1.5 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-150 dark:border-slate-800 rounded-xl">
+                      <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+                        <span className="px-3 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full whitespace-nowrap">
                           {selectedInterview.interviewType}
                         </span>
-                        <span className={`px-3 py-1.5 text-xs font-bold rounded-xl border inline-flex items-center justify-center ${selectedInterview.difficultyLevel === "Easy"
-                            ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-450 border-emerald-100 dark:border-emerald-900/30"
+                        <span className={`px-3 py-1 text-xs font-bold rounded-full border whitespace-nowrap inline-flex items-center justify-center ${selectedInterview.difficultyLevel === "Easy"
+                            ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/30"
                             : selectedInterview.difficultyLevel === "Medium"
-                              ? "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30"
-                              : "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-455 border-rose-100 dark:border-rose-900/30"
+                              ? "bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900/30"
+                              : "bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900/30"
                           }`}>
                           {selectedInterview.difficultyLevel}
                         </span>
@@ -663,20 +640,12 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                       { label: "Looking Away", count: v.lookingAwayAlerts, icon: NavigationOff },
                                       { label: "Mobile Phone", count: v.mobilePhoneAlerts, icon: Smartphone },
                                       { label: "Additional Person", count: v.additionalPersonAlerts, icon: UserPlus },
-                                    ].filter(c => typeof c.count === 'number' && c.count > 0).map((c, idx) => {
-                                      const Icon = c.icon;
-                                      return (
-                                        <div key={idx} className="border border-slate-150 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/20 p-3 rounded-xl flex items-center gap-2.5">
-                                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
-                                            <Icon className="w-4 h-4" />
-                                          </div>
-                                          <div className="min-w-0">
-                                            <p className="text-[10px] text-slate-450 dark:text-slate-500 font-bold uppercase tracking-wider truncate">{c.label}</p>
-                                            <p className="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">{c.count}</p>
-                                          </div>
+                                    ].filter(c => typeof c.count === 'number' && c.count > 0).map((c, idx) => (
+                                        <div key={idx} className="border border-slate-200/70 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider truncate">{c.label}</p>
+                                          <p className="text-sm font-extrabold text-rose-600 dark:text-rose-400 tabular-nums shrink-0">{c.count}</p>
                                         </div>
-                                      );
-                                    })}
+                                      ))}
                                   </div>
                                 </div>
                               )}
@@ -703,8 +672,6 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                               );
                             }
 
-                            const isPaginatedRound = selectedInterview.interviewType?.toLowerCase().includes("coding") || selectedInterview.interviewType?.toLowerCase().includes("aptitude");
-                            
                             const renderQuestion = (q: any, index: number) => {
                                   const title = q.title || q.question || `Question ${index + 1}`;
                                   const description = q.description || q.question || "";
@@ -792,7 +759,7 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                                                   badge = <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-450 ml-auto shrink-0 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Correct Choice</span>;
                                                 } else {
                                                   borderClass = "border-rose-200 dark:border-rose-900 bg-rose-50/20 dark:bg-rose-950/10 text-rose-900 dark:text-rose-300 font-bold";
-                                                  badge = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-450 ml-auto shrink-0 flex items-center gap-1">❌ Your Selection</span>;
+                                                  badge = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 ml-auto shrink-0">Your Selection</span>;
                                                 }
                                               } else if (isCorrect && q.correctAnswer) {
                                                 borderClass = "border-emerald-150 dark:border-emerald-950 bg-emerald-50/10 dark:bg-emerald-950/5 text-emerald-850 dark:text-emerald-400 font-semibold";
@@ -832,37 +799,8 @@ function InterviewHistoryTable({ globalFilterValue, query }: { globalFilterValue
                             };
 
                             return (
-                              <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
-                                {isPaginatedRound ? (
-                                  <>
-                                    {qs[currentPage] && renderQuestion(qs[currentPage], currentPage)}
-                                    <div className="px-1 py-2 flex justify-between items-center w-full mt-2 border-t border-slate-100 dark:border-slate-800">
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
-                                        disabled={currentPage === 0}
-                                        className="rounded-full w-8 h-8 text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                                      >
-                                        <ChevronLeft className="w-5 h-5" />
-                                      </Button>
-                                      <span className="text-sm font-medium text-slate-600 dark:text-slate-400 tracking-wide">
-                                        Question {currentPage + 1} of {qs.length}
-                                      </span>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => setCurrentPage(p => Math.min(qs.length - 1, p + 1))}
-                                        disabled={currentPage === qs.length - 1}
-                                        className="rounded-full w-8 h-8 text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                                      >
-                                        <ChevronRight className="w-5 h-5" />
-                                      </Button>
-                                    </div>
-                                  </>
-                                ) : (
-                                  qs.map((q: any, index: number) => renderQuestion(q, index))
-                                )}
+                              <div className="space-y-4">
+                                {qs.map((q: any, index: number) => renderQuestion(q, index))}
                               </div>
                             );
                           })()}
