@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   User, Briefcase, Code, Award, GraduationCap,
   Lock, Edit3, Sparkles, Save, Camera, Loader2,
@@ -62,6 +63,7 @@ const CompleteProfile = () => {
   const [interviewPerformancePct, setInterviewPerformancePct] = useState<number | null>(null);
   const [passwords, setPasswords] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" });
   const [changingPassword, setChangingPassword] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [batchDetails, setBatchDetails] = useState<any>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -294,6 +296,7 @@ const CompleteProfile = () => {
       if (response.ok) {
         toast.success("Password changed successfully");
         setPasswords({ oldPassword: "", newPassword: "", confirmPassword: "" });
+        setIsPasswordModalOpen(false);
       } else {
         const errorData = await response.json();
         toast.error(errorData.error || "Failed to change password");
@@ -409,37 +412,48 @@ const CompleteProfile = () => {
   const progressPercentage = Math.round((filledFieldsCount / 12) * 100);
 
   return (
-    <div className="w-full p-4 md:p-8 space-y-8 animate-in fade-in duration-700">
-      {/* Header Panel */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 md:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] dark:shadow-none flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-l-4 border-l-purple-600">
-        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-purple-400/10 rounded-full blur-[80px] pointer-events-none z-0"></div>
-        <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Professional Profile</h1>
-          <p className="text-purple-100/90 text-sm font-medium">Manage your identity, academic details, and track your career growth.</p>
+    <div className="w-full p-4 md:p-6 space-y-6 animate-in fade-in duration-300">
+      {/* Shared profile header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Profile Information</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage your personal, academic, and professional information.</p>
         </div>
-        <Button
-          onClick={() => setIsEditing(!isEditing)}
-          className="relative z-10 bg-white hover:bg-purple-50 text-[#7c3aed] dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white rounded-xl px-6 py-2.5 font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border-none cursor-pointer"
-        >
-          {isEditing ? "Cancel Edit" : "Edit Profile"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsPasswordModalOpen(true)}
+            className="gap-1.5 rounded-xl font-semibold"
+          >
+            <Lock className="w-4 h-4" />
+            Password
+          </Button>
+          <Button
+            onClick={() => setIsEditing(!isEditing)}
+            className="gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold cursor-pointer"
+          >
+            <Edit3 className="w-4 h-4" />
+            {isEditing ? "Cancel" : "Edit Profile"}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Column: Avatar, Academics & Account Info */}
-        <div className="space-y-8 xl:sticky xl:top-4">
+        <div className="xl:col-span-3 space-y-6 xl:sticky xl:top-4">
 
           {/* Avatar Card */}
-          <Card className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md dark:shadow-none overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-lg">
-            <div className="h-28 bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600" />
-            <div className="px-6 pb-6 text-center relative">
+          <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+            <div className="p-6 text-center">
 
               {/* Photo Ring */}
-              <div className="relative -mt-16 mb-4 inline-block group">
-                <div className="w-32 h-32 rounded-full ring-4 ring-white dark:ring-slate-900 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xl relative transition-all duration-300 group-hover:ring-[#7c3aed] dark:group-hover:ring-[#a855f7]">
+              <div className="relative mb-4 inline-block group">
+                <div className="w-24 h-24 rounded-full ring-2 ring-border overflow-hidden bg-primary/10 flex items-center justify-center shadow-sm relative transition-all duration-200 group-hover:ring-primary">
                   {uploadingPhoto ? (
                     <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-white z-10 backdrop-blur-xs">
-                      <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+                      <Loader2 className="w-7 h-7 animate-spin text-primary" />
                     </div>
                   ) : null}
                   {getProfilePictureUrl() && !imageError ? (
@@ -450,7 +464,7 @@ const CompleteProfile = () => {
                       onError={() => setImageError(true)}
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-tr from-violet-650 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold tracking-wider transition-transform duration-300 group-hover:scale-110">
+                    <div className="w-full h-full bg-primary/10 flex items-center justify-center text-primary text-2xl font-bold tracking-wider">
                       {getInitials()}
                     </div>
                   )}
@@ -478,17 +492,17 @@ const CompleteProfile = () => {
               </div>
 
               {/* Basic Info Display */}
-              <h2 className="text-xl font-extrabold text-slate-900 dark:text-white leading-tight">
+              <h2 className="text-lg font-bold text-foreground leading-tight">
                 {userData?.first_name ? `${userData.first_name} ${userData.last_name || ""}`.trim() : userData?.username || "Student"}
               </h2>
-              <div className="flex items-center justify-center gap-1.5 mt-1.5 text-slate-500 dark:text-slate-400 text-xs font-semibold">
-                <Mail className="w-3.5 h-3.5 text-[#7c3aed] shrink-0" />
+              <div className="flex items-center justify-center gap-1.5 mt-1.5 text-muted-foreground text-xs font-medium">
+                <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="truncate max-w-[200px]">{userData?.email || "Not Provided"}</span>
               </div>
 
               {/* Dynamic Academic Details (Sidebar) */}
-              <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-left space-y-4">
-                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Academic & Contact</h3>
+              <div className="mt-5 pt-5 border-t border-border text-left space-y-4">
+                <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Academic & Contact</h3>
 
                 {isEditing ? (
                   /* Editable Academic Inputs */
@@ -623,52 +637,10 @@ const CompleteProfile = () => {
             </div>
           </Card>
 
-          {/* Account Security Change Password */}
-          <Card className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/85 bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
-            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#7c3aed] shrink-0" />
-              <span>Account Security</span>
-            </h3>
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              <div className="space-y-3.5">
-                <Input
-                  type="password"
-                  placeholder="Old Password"
-                  value={passwords.oldPassword}
-                  onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })}
-                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
-                  required
-                />
-                <Input
-                  type="password"
-                  placeholder="New Password"
-                  value={passwords.newPassword}
-                  onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
-                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
-                  required
-                />
-                <Input
-                  type="password"
-                  placeholder="Confirm Password"
-                  value={passwords.confirmPassword}
-                  onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
-                  className="h-10 rounded-xl border-slate-250 dark:border-slate-800 focus-visible:ring-[#7c3aed] focus-visible:border-[#7c3aed]"
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={changingPassword}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-10 font-bold text-xs transition-all duration-200 active:scale-[0.98] border-none cursor-pointer"
-              >
-                {changingPassword ? "Updating..." : "Update Password"}
-              </Button>
-            </form>
-          </Card>
         </div>
 
         {/* Right Column: Profile details & structured content */}
-        <div className="xl:col-span-2 space-y-8">
+        <div className="xl:col-span-9 space-y-6">
 
           {/* Profile Form Content */}
           <form onSubmit={handleSubmit} className="space-y-8">
@@ -677,9 +649,9 @@ const CompleteProfile = () => {
             <div className="space-y-6">
 
               {/* Professional Summary */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <User className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Professional Summary</CardTitle>
@@ -703,9 +675,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Technical Skills */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <Award className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Technical Skills</CardTitle>
@@ -744,9 +716,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Work Experience */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <Briefcase className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Work Experience</CardTitle>
@@ -777,9 +749,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Projects */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <Code className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Key Projects</CardTitle>
@@ -817,9 +789,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Education */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Education History</CardTitle>
@@ -850,9 +822,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Certifications */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <Award className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Certifications & Accreditations</CardTitle>
@@ -883,9 +855,9 @@ const CompleteProfile = () => {
               </Card>
 
               {/* Resume / CV Document Card */}
-              <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md hover:border-purple-250 dark:hover:border-purple-900/50">
+              <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                 <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                  <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
                     <FileText className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">Resume / CV Document</CardTitle>
@@ -986,9 +958,9 @@ const CompleteProfile = () => {
 
               {/* Batch Details Section */}
               {batchDetails && (
-                <Card className="shadow-sm border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 transition-all duration-300 hover:shadow-md">
+                <Card className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
                   <CardHeader className="pb-3 flex flex-row items-center gap-3">
-                    <div className="p-2 bg-purple-50 dark:bg-purple-950/50 rounded-xl text-[#7c3aed] dark:text-purple-400">
+                    <div className="p-2 bg-primary/10 rounded-lg text-primary">
                       <GraduationCap className="w-5 h-5" />
                     </div>
                     <CardTitle className="text-md font-extrabold text-slate-900 dark:text-white">{batchDetails.name || "Batch details"}</CardTitle>
@@ -1028,7 +1000,7 @@ const CompleteProfile = () => {
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-10 py-5 font-bold shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all duration-200"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-8 py-5 font-semibold shadow-sm"
                 >
                   <Save className="w-4 h-4 mr-2" /> Save Profile
                 </Button>
@@ -1037,6 +1009,32 @@ const CompleteProfile = () => {
           </form>
         </div>
       </div>
+
+      <Dialog open={isPasswordModalOpen} onOpenChange={setIsPasswordModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Change Password</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="old-password">Current Password</Label>
+              <Input id="old-password" type="password" value={passwords.oldPassword} onChange={e => setPasswords({ ...passwords, oldPassword: e.target.value })} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-password">New Password</Label>
+              <Input id="new-password" type="password" value={passwords.newPassword} onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirm-password">Confirm New Password</Label>
+              <Input id="confirm-password" type="password" value={passwords.confirmPassword} onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })} required />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsPasswordModalOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={changingPassword}>{changingPassword ? "Updating..." : "Update Password"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
