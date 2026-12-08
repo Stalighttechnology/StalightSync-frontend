@@ -434,7 +434,7 @@ export default function CodingProblemPage() {
             <h1 className="text-3xl font-extrabold tracking-tight mt-1 text-slate-900 dark:text-white">{problem.title}</h1>
           </div>
           <Link to={`/learn-practice/${topic}`}>
-            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-slate-50 !text-slate-700 !border-slate-200 hover:!border-purple-500 hover:!text-purple-600 dark:!bg-slate-900 dark:!text-slate-300 dark:!border-slate-800 dark:hover:!bg-slate-800 dark:hover:!text-white transition-all duration-200 rounded-xl px-5 py-2.5 font-semibold shadow-sm">
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all duration-200 rounded-xl px-5 py-2.5 font-semibold shadow-sm">
               ← Back to {formattedTopicName}
             </Button>
           </Link>

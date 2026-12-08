@@ -1125,8 +1125,9 @@ export default function SqlSectionPage() {
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
               <Button
                 type="button"
+                variant="outline"
                 size="sm"
-                className="!bg-blue-50 !text-blue-700 !border !border-blue-200 hover:!bg-blue-100 text-xs"
+                className="cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all duration-200 rounded-xl font-semibold text-xs shadow-sm"
                 onClick={() => navigate(`/learn-practice/sql/${sectionId}`)}
               >
                 ← Back to Problems
@@ -1389,7 +1390,7 @@ export default function SqlSectionPage() {
           </div>
 
           <Link to="/learn-practice/sql">
-            <Button variant="outline" className="!bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700">
+            <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all duration-200 rounded-xl px-5 py-2.5 font-semibold shadow-sm">
               ← Back to SQL
             </Button>
           </Link>

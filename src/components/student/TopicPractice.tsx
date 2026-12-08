@@ -168,7 +168,7 @@ export default function TopicPracticePage() {
 
               <div>
                 <Link to={backHref}>
-                  <Button variant="outline" size="sm" className="w-full sm:w-auto font-medium hover:bg-slate-50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 transition-all duration-200 shadow-sm gap-2">
+                  <Button variant="outline" size="sm" className="w-full sm:w-auto cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all duration-200 rounded-xl px-4 py-2 font-semibold shadow-sm gap-2">
                     <ArrowLeft className="w-4 h-4" />
                     {backText}
                   </Button>

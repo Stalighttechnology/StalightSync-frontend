@@ -331,7 +331,7 @@ const SqlProblemPage = () => {
                 </span>
             )}
             <Link to={`/learn-practice/${topic}`}>
-                <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-blue-50 !text-gray-900 !border-gray-300 dark:!bg-gray-800 dark:!text-white dark:!border-gray-600 dark:hover:!bg-gray-700">Back to {formattedTopicName}</Button>
+                <Button variant="outline" className="cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all duration-200 rounded-xl px-5 py-2.5 font-semibold shadow-sm">Back to {formattedTopicName}</Button>
             </Link>
         </div>
       </div>

@@ -181,7 +181,7 @@ const SqlPracticePage = () => {
           <Link to="/learn-practice">
             <Button 
               variant="outline" 
-              className="rounded-xl h-9 px-4 bg-white dark:bg-zinc-900 border-[#E5E7EB] dark:border-zinc-800 text-[#6B7280] dark:text-gray-305 hover:bg-[#F9FAFB] dark:hover:bg-zinc-800 hover:text-[#1F2937] dark:hover:text-white transition-all text-xs font-bold flex items-center gap-1.5 shadow-2xs"
+              className="rounded-xl h-9 px-4 cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" /> Back to Menu
             </Button>

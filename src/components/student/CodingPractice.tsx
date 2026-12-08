@@ -114,9 +114,9 @@ const CodingPracticePage = () => {
           <Link to="/learn-practice">
             <Button 
               variant="outline" 
-              className="rounded-xl px-5 py-2.5 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group"
+              className="rounded-xl px-5 py-2.5 cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all shadow-sm font-semibold group"
             >
-              <ChevronLeft className="w-4 h-4 mr-1.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
+              <ChevronLeft className="w-4 h-4 mr-1.5" />
               Back to Menu
             </Button>
           </Link>

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Code2, Database, Mic, ArrowRight } from "lucide-react";
+import { Code2, Database, Mic, ArrowRight, Sparkles, CheckCircle2, Layers } from "lucide-react";
 import { apiFetch, fetchCurrentUserProblemSubmissionsCached as fetchCurrentUserProblemSubmissions } from "@/lib/api";
 import { problemsData } from "@/lib/problems-data";
 import { sqlSections } from "@/lib/sql-data";
@@ -12,6 +12,8 @@ import { sqlSections } from "@/lib/sql-data";
 const LearnPractice = () => {
   const [codingProgress, setCodingProgress] = useState(0)
   const [sqlProgress, setSqlProgress] = useState(0)
+  const [codingStats, setCodingStats] = useState({ solved: 0, total: 0 })
+  const [sqlStats, setSqlStats] = useState({ solved: 0, total: 0 })
 
   useEffect(() => {
     const fetchProgress = async () => {
@@ -120,6 +122,8 @@ const LearnPractice = () => {
         console.log('LearnPractice: codingSolved', codingSolved, 'totalCodingProblems', totalCodingProblems)
         console.log('LearnPractice: sqlSolved', sqlSolved, 'totalSqlProblems', totalSqlProblems)
 
+        setCodingStats({ solved: codingSolved, total: totalCodingProblems })
+        setSqlStats({ solved: sqlSolved, total: totalSqlProblems })
         setCodingProgress(totalCodingProblems > 0 ? Math.round((codingSolved / totalCodingProblems) * 100) : 0)
         setSqlProgress(totalSqlProblems > 0 ? Math.round((sqlSolved / totalSqlProblems) * 100) : 0)
       } catch (error) {
@@ -142,40 +146,49 @@ const LearnPractice = () => {
     }
   }, [])
 
+  const totalSolved = codingStats.solved + sqlStats.solved;
+  const totalProblems = codingStats.total + sqlStats.total;
+  const overallProgress = totalProblems > 0 ? Math.round((totalSolved / totalProblems) * 100) : 0;
+
   return (
-    <div className="w-full py-2 space-y-8 animate-in fade-in duration-700 px-4 sm:px-6 lg:px-8">
-      {/* Header section with modern title and stats summary */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 dark:border-slate-800/60 pb-6">
-        <div className="space-y-1.5">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Learn & Practice
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 max-w-2xl text-sm md:text-base leading-relaxed">
+    <div className="w-full space-y-6 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">
+            Learn &amp; Practice
+          </h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Enhance your technical capabilities through structured, interactive practice environments.
           </p>
         </div>
+        {totalProblems > 0 && (
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-primary/5 border border-primary/15 self-start sm:self-auto">
+            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+            <span className="text-xs font-semibold text-foreground">
+              {totalSolved} <span className="text-muted-foreground font-medium">/ {totalProblems} problems solved</span>
+            </span>
+            <span className="text-xs font-extrabold text-primary pl-1 border-l border-primary/20">
+              {overallProgress}%
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Grid containing cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-        
+      {/* Practice Tracks Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Coding Practice Card */}
-        <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-orange-500/40 dark:hover:border-orange-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(249,115,22,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(249,115,22,0.08)]">
-          {/* Subtle gradient light indicator top */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
-          <div className="p-6 lg:p-8 flex flex-col h-full">
-            {/* Header / Icon */}
-            <div className="flex items-start justify-between mb-6">
-              <div className="w-14 h-14 bg-orange-50 dark:bg-orange-950/20 text-orange-500 dark:text-orange-400 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-orange-100 dark:group-hover:bg-orange-950/30 transition-all duration-500 shadow-sm">
-                <Code2 className="w-7 h-7" />
+        <Card className="group relative rounded-2xl border-border/80 bg-card shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/40 transition-all duration-300 flex flex-col h-full overflow-hidden">
+          <CardContent className="p-6 flex flex-col h-full">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100/70 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200/70 dark:border-amber-800/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-300">
+                <Code2 className="w-6 h-6" />
               </div>
-              
-              <div className="flex flex-wrap gap-1.5 justify-end max-w-[60%]">
+              <div className="flex flex-wrap gap-1.5 justify-end">
                 {['Algorithms', 'DS', 'Interview'].map(tag => (
-                  <span 
-                    key={tag} 
-                    className="px-2 py-0.5 text-[10px] font-semibold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/20 border border-orange-100/50 dark:border-orange-900/30 rounded-full tracking-wide"
+                  <span
+                    key={tag}
+                    className="px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 rounded-full"
                   >
                     {tag}
                   </span>
@@ -183,61 +196,65 @@ const LearnPractice = () => {
               </div>
             </div>
 
-            {/* Title & Description */}
-            <div className="mb-6">
-              <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-orange-500 transition-colors duration-300">
-                Coding Practice
-              </h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <div className="mb-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                  Coding Practice
+                </h3>
+                <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <Layers className="w-3 h-3" /> 14 Topics
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Build strong problem-solving skills through topic-wise coding challenges. Master data structures and algorithms.
               </p>
             </div>
 
-            {/* Progress Segment */}
-            <div className="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800/60 mb-6">
-              <div className="flex justify-between items-end mb-2.5">
-                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="mt-auto pt-4 border-t border-border/60 mb-5 min-h-[64px] flex flex-col justify-between">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                   Progress
                 </span>
-                <span className="text-lg font-extrabold text-slate-800 dark:text-slate-200">
-                  {codingProgress}%
-                </span>
+                <div className="flex items-baseline gap-2">
+                  {codingStats.total > 0 && (
+                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                      {codingStats.solved}/{codingStats.total} solved
+                    </span>
+                  )}
+                  <span className="text-base font-extrabold text-foreground tabular-nums">
+                    {codingProgress}%
+                  </span>
+                </div>
               </div>
-              <div className="w-full bg-slate-100 dark:bg-slate-800/60 rounded-full h-2 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(249,115,22,0.3)]" 
-                  style={{ width: `${codingProgress}%` }} 
+              <div className="w-full bg-muted rounded-full h-2 overflow-hidden mt-2">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-700"
+                  style={{ width: `${codingProgress}%` }}
                 />
               </div>
             </div>
 
-            {/* CTA Button */}
             <Link to="/learn-practice/coding" className="w-full">
-              <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl h-11 shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <Button className="w-full h-10 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center justify-center gap-2 group/btn">
                 Continue Coding
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
             </Link>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* SQL Practice Card */}
-        <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-blue-500/40 dark:hover:border-blue-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(37,99,235,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(37,99,235,0.08)]">
-          {/* Subtle gradient light indicator top */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-400 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
-          <div className="p-6 lg:p-8 flex flex-col h-full">
-            {/* Header / Icon */}
-            <div className="flex items-start justify-between mb-6">
-              <div className="w-14 h-14 bg-blue-50 dark:bg-blue-950/20 text-blue-500 dark:text-blue-400 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-100 dark:group-hover:bg-blue-950/30 transition-all duration-500 shadow-sm">
-                <Database className="w-7 h-7" />
+        <Card className="group relative rounded-2xl border-border/80 bg-card shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/40 transition-all duration-300 flex flex-col h-full overflow-hidden">
+          <CardContent className="p-6 flex flex-col h-full">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-100/70 dark:from-sky-950/40 dark:to-blue-950/30 border border-sky-200/70 dark:border-sky-800/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-300">
+                <Database className="w-6 h-6" />
               </div>
-              
-              <div className="flex flex-wrap gap-1.5 justify-end max-w-[60%]">
+              <div className="flex flex-wrap gap-1.5 justify-end">
                 {['Querying', 'Optimization', 'Data'].map(tag => (
-                  <span 
-                    key={tag} 
-                    className="px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20 border border-blue-100/50 dark:border-blue-900/30 rounded-full tracking-wide"
+                  <span
+                    key={tag}
+                    className="px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/60 dark:border-sky-800/40 rounded-full"
                   >
                     {tag}
                   </span>
@@ -245,61 +262,65 @@ const LearnPractice = () => {
               </div>
             </div>
 
-            {/* Title & Description */}
-            <div className="mb-6">
-              <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-500 transition-colors duration-300">
-                SQL Practice
-              </h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <div className="mb-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                  SQL Practice
+                </h3>
+                <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <Layers className="w-3 h-3" /> {sqlSections.length} Sections
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Practice SQL on real database tables. Learn querying patterns, optimizations, and data retrieval strategies.
               </p>
             </div>
 
-            {/* Progress Segment */}
-            <div className="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800/60 mb-6">
-              <div className="flex justify-between items-end mb-2.5">
-                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="mt-auto pt-4 border-t border-border/60 mb-5 min-h-[64px] flex flex-col justify-between">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                   Progress
                 </span>
-                <span className="text-lg font-extrabold text-slate-800 dark:text-slate-200">
-                  {sqlProgress}%
-                </span>
+                <div className="flex items-baseline gap-2">
+                  {sqlStats.total > 0 && (
+                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                      {sqlStats.solved}/{sqlStats.total} solved
+                    </span>
+                  )}
+                  <span className="text-base font-extrabold text-foreground tabular-nums">
+                    {sqlProgress}%
+                  </span>
+                </div>
               </div>
-              <div className="w-full bg-slate-100 dark:bg-slate-800/60 rounded-full h-2 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(37,99,235,0.3)]" 
-                  style={{ width: `${sqlProgress}%` }} 
+              <div className="w-full bg-muted rounded-full h-2 overflow-hidden mt-2">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-700"
+                  style={{ width: `${sqlProgress}%` }}
                 />
               </div>
             </div>
 
-            {/* CTA Button */}
             <Link to="/learn-practice/sql" className="w-full">
-              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl h-11 shadow-md shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <Button className="w-full h-10 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center justify-center gap-2 group/btn">
                 Continue SQL
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
             </Link>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Mock Interview Card */}
-        <div className="group relative bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 rounded-3xl overflow-hidden flex flex-col h-full hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-500 hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.15)] dark:hover:shadow-[0_12px_30px_-10px_rgba(16,185,129,0.08)] md:col-span-2 xl:col-span-1">
-          {/* Subtle gradient light indicator top */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
-          <div className="p-6 lg:p-8 flex flex-col h-full">
-            {/* Header / Icon */}
-            <div className="flex items-start justify-between mb-6">
-              <div className="w-14 h-14 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 dark:text-emerald-400 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950/30 transition-all duration-500 shadow-sm">
-                <Mic className="w-7 h-7" />
+        <Card className="group relative rounded-2xl border-border/80 bg-card shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/40 transition-all duration-300 flex flex-col h-full overflow-hidden md:col-span-2 xl:col-span-1">
+          <CardContent className="p-6 flex flex-col h-full">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/70 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/70 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-300">
+                <Mic className="w-6 h-6" />
               </div>
-              
-              <div className="flex flex-wrap gap-1.5 justify-end max-w-[60%]">
+              <div className="flex flex-wrap gap-1.5 justify-end">
                 {['Timed', 'Voice', 'AI-Powered'].map(tag => (
-                  <span 
-                    key={tag} 
-                    className="px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100/50 dark:border-emerald-900/30 rounded-full tracking-wide"
+                  <span
+                    key={tag}
+                    className="px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 rounded-full"
                   >
                     {tag}
                   </span>
@@ -307,44 +328,43 @@ const LearnPractice = () => {
               </div>
             </div>
 
-            {/* Title & Description */}
-            <div className="mb-6">
-              <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-500 transition-colors duration-300">
-                Mock Interview
-              </h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <div className="mb-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                  Mock Interview
+                </h3>
+                <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-emerald-500" /> AI Coach
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Take realistic, timed AI-powered voice interviews. Get comprehensive feedback and performance analytics.
               </p>
             </div>
 
-            {/* Status Segment */}
-            <div className="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800/60 mb-6">
-              <div className="flex justify-between items-end mb-2.5">
-                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                  Status
+            <div className="mt-auto pt-4 border-t border-border/60 mb-5 min-h-[64px] flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                  Environment Status
                 </span>
-                <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Ready
                 </span>
               </div>
-              <div className="w-full bg-slate-100 dark:bg-slate-800/60 rounded-full h-2 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full w-full opacity-60" 
-                />
-              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Instant voice simulation with detailed post-session scoring
+              </p>
             </div>
 
-            {/* CTA Button */}
             <Link to="/learn-practice/mock-interview" className="w-full">
-              <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl h-11 shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+              <Button className="w-full h-10 rounded-xl font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm flex items-center justify-center gap-2 group/btn">
                 Start Mock Session
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
             </Link>
-          </div>
-        </div>
-
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
