@@ -15,6 +15,7 @@ import { getCurrentUser, apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import Loader from "@/components/ui/loader";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
+import { AdminPagination } from "@/components/common/AdminPagination";
 import { PreCheckModal } from "@/components/proctoring/PreCheckModal";
 
 export type MockInterviewType = {
@@ -490,12 +491,16 @@ function MockInterviewTable({ globalFilterValue, query }: { globalFilterValue: s
             )}
           </div>
 
-          <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</span>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} className="rounded-xl border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold">Previous</Button>
-              <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} className="rounded-xl border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-bold">Next</Button>
-            </div>
+          <div className="mt-4 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 overflow-hidden rounded-b-3xl">
+            <AdminPagination
+              pagination={{
+                page: table.getState().pagination.pageIndex + 1,
+                pageSize: table.getState().pagination.pageSize,
+                totalPages: Math.max(1, table.getPageCount()),
+                totalItems: table.getFilteredRowModel().rows.length,
+              }}
+              onPageChange={(newPage) => table.setPageIndex(newPage - 1)}
+            />
           </div>
         </>
       )}

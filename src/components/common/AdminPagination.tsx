@@ -13,7 +13,7 @@ interface AdminPaginationProps {
 }
 
 export const AdminPagination = ({ pagination, onPageChange }: AdminPaginationProps) => {
-  if (!pagination) return null;
+  if (!pagination || pagination.totalItems === 0) return null;
 
   const startItem =
     pagination.totalItems === 0
@@ -32,33 +32,35 @@ export const AdminPagination = ({ pagination, onPageChange }: AdminPaginationPro
         <span className="font-semibold text-foreground">{pagination.totalItems}</span> records
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button
-          onClick={() => onPageChange?.(Math.max(1, pagination.page - 1))}
-          disabled={pagination.page <= 1}
-          size="sm"
-          className="shadow-sm"
-        >
-          Previous
-        </Button>
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => onPageChange?.(Math.max(1, pagination.page - 1))}
+            disabled={pagination.page <= 1}
+            size="sm"
+            className="shadow-sm"
+          >
+            Previous
+          </Button>
 
-        <div className="flex items-center justify-center min-w-[2.5rem]">
-          <span className="text-sm font-semibold text-foreground">
-            {pagination.page}
-          </span>
+          <div className="flex items-center justify-center min-w-[2.5rem]">
+            <span className="text-sm font-semibold text-foreground">
+              {pagination.page}
+            </span>
+          </div>
+
+          <Button
+            onClick={() =>
+              onPageChange?.(Math.min(pagination.totalPages, pagination.page + 1))
+            }
+            disabled={pagination.page >= pagination.totalPages}
+            size="sm"
+            className="shadow-sm"
+          >
+            Next
+          </Button>
         </div>
-
-        <Button
-          onClick={() =>
-            onPageChange?.(Math.min(pagination.totalPages, pagination.page + 1))
-          }
-          disabled={pagination.page >= pagination.totalPages}
-          size="sm"
-          className="shadow-sm"
-        >
-          Next
-        </Button>
-      </div>
+      )}
     </div>
   );
 };
