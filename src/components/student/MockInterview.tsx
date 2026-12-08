@@ -8,6 +8,9 @@ import { ArrowLeft, Clock, BarChart, Settings, FileText, CheckCircle, XCircle, L
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { AdminPagination } from '@/components/common/AdminPagination'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
@@ -196,43 +199,62 @@ export default function MockInterviewPage() {
   }
 
   const renderStatusBadge = (status: string) => {
-    if (status === 'completed') return <Badge className="bg-emerald-500 hover:bg-emerald-600">Completed</Badge>
-    if (status === 'processing') return <Badge className="bg-blue-500 hover:bg-blue-600">Processing...</Badge>
-    if (status === 'failed') return <Badge variant="destructive">Failed</Badge>
-    return <Badge variant="outline" className="capitalize">{status}</Badge>
+    if (status === 'completed') {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40">
+          Completed
+        </span>
+      )
+    }
+    if (status === 'processing') {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-primary/10 text-primary border-primary/20">
+          Processing...
+        </span>
+      )
+    }
+    if (status === 'failed') {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/40">
+          Failed
+        </span>
+      )
+    }
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-muted text-muted-foreground border-border capitalize">
+        {status}
+      </span>
+    )
   }
 
   return (
     <div className="w-full space-y-6">
-      {/* Header Controls */}
-      <div className="flex justify-end mb-4">
-        <Button
-          variant="outline"
-          onClick={() => navigate(-1)}
-          className="gap-1.5 rounded-xl px-5 py-2 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm hover:shadow-md font-semibold group flex items-center justify-center w-full sm:w-auto"
-        >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
-          Back
-        </Button>
-      </div>
-
-      {/* Main Header Card */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative flex flex-col gap-2 sm:gap-3">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">
             Mock Interview
-          </h1>
-          <p className="text-slate-500 text-sm sm:text-base font-medium">
+          </h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Practice and improve your interviewing skills with AI.
           </p>
         </div>
 
-        <div className="relative shrink-0 w-full lg:w-auto">
-          <Button onClick={openKeyModal} className="gap-2 bg-white rounded-xl border border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 shadow-sm transition-all font-bold px-6 py-3 w-full lg:w-auto">
-            <Key className="w-4 h-4 text-amber-500" /> Manage API Key
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Button
+            variant="outline"
+            onClick={openKeyModal}
+            className="gap-2 rounded-xl border-amber-200 bg-amber-50/50 text-amber-700 hover:bg-amber-50 hover:border-amber-300 dark:bg-amber-950/20 dark:border-amber-800/40 dark:text-amber-300 font-semibold h-9 px-4 text-xs"
+          >
+            <Key className="w-3.5 h-3.5 text-amber-500" /> Manage API Key
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate(-1)}
+            className="gap-1.5 rounded-xl h-9 px-4 text-xs cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all font-semibold shadow-sm"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back
           </Button>
         </div>
       </div>
@@ -240,81 +262,81 @@ export default function MockInterviewPage() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
         {/* Setup Form */}
-        <Card className="xl:col-span-1 shadow-md border-slate-200/60 rounded-2xl overflow-hidden h-fit">
-          <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Settings className="w-5 h-5 text-[#9333ea]" /> Interview Setup
+        <Card className="xl:col-span-1 shadow-sm border-border/80 rounded-2xl overflow-hidden h-fit">
+          <CardHeader className="bg-muted/30 border-b border-border/60 py-4 px-5">
+            <CardTitle className="text-base font-bold flex items-center gap-2">
+              <Settings className="w-4 h-4 text-primary" /> Interview Setup
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-5 space-y-5">
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Role Applied For</label>
-              <input
+          <CardContent className="p-5 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">Role Applied For</Label>
+              <Input
                 type="text"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="e.g. Frontend Developer"
-                className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none"
+                className="h-10 rounded-xl"
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Skills / Topics (comma separated)</label>
-              <input
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">Skills / Topics (comma separated)</Label>
+              <Input
                 type="text"
                 value={skills}
                 onChange={(e) => setSkills(e.target.value)}
                 placeholder="e.g. React, Python, System Design"
-                className="w-full px-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] shadow-sm text-sm transition-all outline-none"
+                className="h-10 rounded-xl"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Difficulty</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-foreground">Difficulty</Label>
                 <div className="relative">
                   <select
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value)}
-                    className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                    className="w-full pl-3.5 pr-9 bg-background border border-input focus:ring-2 focus:ring-primary/20 focus:border-primary rounded-xl h-10 text-sm outline-none appearance-none cursor-pointer"
                   >
                     <option value="" disabled>Select difficulty</option>
                     {difficulties.map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Questions</label>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-foreground">Questions</Label>
                 <div className="relative">
                   <select
                     value={noOfQuestions ? String(noOfQuestions) : ""}
                     onChange={(e) => setNoOfQuestions(parseInt(e.target.value))}
-                    className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                    className="w-full pl-3.5 pr-9 bg-background border border-input focus:ring-2 focus:ring-primary/20 focus:border-primary rounded-xl h-10 text-sm outline-none appearance-none cursor-pointer"
                   >
                     <option value="" disabled>Select number</option>
                     {questionCounts.map(c => <option key={c} value={String(c)}>{c} Questions</option>)}
                   </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Generation Mode</label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">Generation Mode</Label>
               <div className="relative">
                 <select
                   value={generationMode}
                   onChange={(e) => setGenerationMode(e.target.value)}
-                  className="w-full pl-4 pr-10 bg-white border border-slate-200 focus:ring-2 focus:ring-[#9333ea]/20 focus:border-[#9333ea] rounded-xl h-11 text-sm shadow-sm outline-none appearance-none cursor-pointer"
+                  className="w-full pl-3.5 pr-9 bg-background border border-input focus:ring-2 focus:ring-primary/20 focus:border-primary rounded-xl h-10 text-sm outline-none appearance-none cursor-pointer"
                 >
                   <option value="" disabled>Select mode</option>
                   <option value="standard">Standard (Pre-generated)</option>
                   <option value="dynamic">Dynamic AI (Adapts to answers)</option>
                 </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               </div>
-              <p className="text-xs text-slate-500 mt-1.5 font-medium">
+              <p className="text-[11px] text-muted-foreground leading-relaxed pt-0.5">
                 Dynamic AI requires evaluating your answer before generating the next question.
               </p>
             </div>
@@ -322,9 +344,9 @@ export default function MockInterviewPage() {
             <Button
               onClick={handleStart}
               disabled={isStarting || !role || !skills || !noOfQuestions}
-              className="w-full h-12 mt-2 bg-[#9333ea] hover:bg-[#7e22ce] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all"
+              className="w-full h-10 mt-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl shadow-sm transition-all"
             >
-              {isStarting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
+              {isStarting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               {isStarting ? 'Preparing Interview...' : 'Start Mock Interview'}
             </Button>
           </CardContent>
@@ -332,95 +354,93 @@ export default function MockInterviewPage() {
 
         {/* History Table */}
         <div className="xl:col-span-2">
-          <Card className="shadow-md border-slate-200/60 rounded-2xl h-full">
-            <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-500" /> Past Mock Interviews
+          <Card className="shadow-sm border-border/80 rounded-2xl h-full flex flex-col overflow-hidden">
+            <CardHeader className="bg-muted/30 border-b border-border/60 py-4 px-5">
+              <CardTitle className="text-base font-bold flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" /> Past Mock Interviews
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="p-0 flex-1 flex flex-col">
               {isLoadingHistory ? (
                 <div className="p-12 flex justify-center">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                  <Loader2 className="w-7 h-7 animate-spin text-primary" />
                 </div>
               ) : history.length === 0 ? (
-                <div className="p-12 text-center text-slate-500">
-                  <FileText className="w-12 h-12 mx-auto text-slate-300 mb-4" />
-                  <p>No mock interviews yet. Start one to see your history!</p>
+                <div className="p-12 text-center text-muted-foreground flex-1 flex flex-col items-center justify-center">
+                  <FileText className="w-10 h-10 mx-auto opacity-30 mb-3" />
+                  <p className="text-sm font-semibold text-foreground">No mock interviews yet</p>
+                  <p className="text-xs mt-1">Start a session on the left to see your history here.</p>
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto flex-1">
                     <table className="w-full text-sm text-left">
-                      <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                      <thead className="bg-muted/40 text-muted-foreground text-[11px] font-bold uppercase tracking-wider border-b border-border">
                         <tr>
-                          <th className="px-6 py-4">Interview</th>
-                          <th className="px-6 py-4">Date</th>
-                          <th className="px-6 py-4 text-center">Score</th>
-                          <th className="px-6 py-4 text-center">Status</th>
-                          <th className="px-6 py-4 text-right">Action</th>
+                          <th className="px-5 py-3.5">Interview</th>
+                          <th className="px-5 py-3.5">Date</th>
+                          <th className="px-5 py-3.5 text-center">Score</th>
+                          <th className="px-5 py-3.5 text-center">Status</th>
+                          <th className="px-5 py-3.5 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
-                        {history.slice((historyPage - 1) * historyPerPage, historyPage * historyPerPage).map((item) => (
-                          <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="px-6 py-4">
-                              <div className="font-semibold text-slate-900">{item.name}</div>
-                              <div className="text-xs text-slate-500 mt-1">{item.questions_count} Questions</div>
-                            </td>
-                            <td className="px-6 py-4 text-slate-500">
-                              {new Date(item.created_at).toLocaleDateString()}
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              {item.score !== null ? (
-                                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                                  {Number(item.score).toFixed(1).replace(/\.0$/, '')}%
-                                </span>
-                              ) : (
-                                <span className="text-slate-400">--</span>
-                              )}
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              {renderStatusBadge(item.evaluation_status)}
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                                onClick={() => handleViewReport(item.id)}
-                              >
-                                View Report
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
+                      <tbody className="divide-y divide-border bg-card">
+                        {history.slice((historyPage - 1) * historyPerPage, historyPage * historyPerPage).map((item) => {
+                          const scoreNum = item.score !== null ? Number(item.score) : null;
+                          const scoreCls =
+                            scoreNum === null
+                              ? ''
+                              : scoreNum >= 75
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40'
+                                : scoreNum >= 50
+                                  ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800/40'
+                                  : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800/40';
+                          return (
+                            <tr key={item.id} className="hover:bg-muted/40 transition-colors">
+                              <td className="px-5 py-3.5">
+                                <div className="font-semibold text-foreground text-sm">{item.name}</div>
+                                <div className="text-xs text-muted-foreground mt-0.5">{item.questions_count} Questions</div>
+                              </td>
+                              <td className="px-5 py-3.5 text-muted-foreground text-xs whitespace-nowrap">
+                                {new Date(item.created_at).toLocaleDateString()}
+                              </td>
+                              <td className="px-5 py-3.5 text-center">
+                                {scoreNum !== null ? (
+                                  <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${scoreCls}`}>
+                                    {scoreNum.toFixed(1).replace(/\.0$/, '')}%
+                                  </span>
+                                ) : (
+                                  <span className="text-muted-foreground text-xs">—</span>
+                                )}
+                              </td>
+                              <td className="px-5 py-3.5 text-center">
+                                {renderStatusBadge(item.evaluation_status)}
+                              </td>
+                              <td className="px-5 py-3.5 text-right">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-8 rounded-lg text-xs font-semibold"
+                                  onClick={() => handleViewReport(item.id)}
+                                >
+                                  View Report
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
-                  {totalHistoryPages > 1 && (
-                    <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setHistoryPage(p => Math.max(1, p - 1))}
-                        disabled={historyPage === 1}
-                      >
-                        Previous
-                      </Button>
-                      <span className="text-sm text-slate-500 font-medium">
-                        Page {historyPage} of {totalHistoryPages}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setHistoryPage(p => Math.min(totalHistoryPages, p + 1))}
-                        disabled={historyPage === totalHistoryPages}
-                      >
-                        Next
-                      </Button>
-                    </div>
-                  )}
+                  <AdminPagination
+                    pagination={{
+                      page: historyPage,
+                      pageSize: historyPerPage,
+                      totalPages: totalHistoryPages,
+                      totalItems: history.length,
+                    }}
+                    onPageChange={setHistoryPage}
+                  />
                 </>
               )}
             </CardContent>

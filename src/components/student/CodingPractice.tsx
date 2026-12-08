@@ -107,43 +107,29 @@ const CodingPracticePage = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-[#FFFFFF] font-sans selection:bg-[#9333ea]/20 py-12">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        
-        <div className="flex justify-end mb-4">
-          <Link to="/learn-practice">
-            <Button 
-              variant="outline" 
-              className="rounded-xl px-5 py-2.5 cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all shadow-sm font-semibold group"
-            >
-              <ChevronLeft className="w-4 h-4 mr-1.5" />
-              Back to Menu
-            </Button>
-          </Link>
-        </div>
-
+    <div className="w-full space-y-6">
         {/* ================= HEADER ================= */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 md:p-10 border border-purple-100/60 shadow-sm mb-8 md:mb-12 flex flex-col lg:flex-row gap-6 md:gap-8 items-start lg:items-center justify-between">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#9333ea]/[0.05] via-white to-purple-50/40 rounded-2xl p-6 sm:p-8 border border-purple-100/60 shadow-sm flex flex-col lg:flex-row gap-6 md:gap-8 items-start lg:items-stretch justify-between">
           <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#9333ea]/[0.04] rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-400/[0.04] rounded-full blur-2xl pointer-events-none" />
           
-          <div className="relative flex-1 w-full space-y-5 md:space-y-7">
-            <div className="flex flex-col gap-3">
+          <div className="relative flex-1 w-full space-y-5">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-[#9333ea]/10 rounded-xl">
                   <Code2 className="w-6 h-6 text-[#9333ea]" />
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                   Coding Practice
                 </h1>
               </div>
-              <p className="text-slate-500 text-base font-medium ml-[52px]">
+              <p className="text-slate-500 text-sm sm:text-base font-medium ml-[52px]">
                 Master algorithms and data structures through structured practice.
               </p>
             </div>
 
             {/* Main Progress Bar inside Header */}
-            <div className="max-w-2xl bg-white/80 backdrop-blur-sm p-6 rounded-xl border border-white shadow-sm ml-0 sm:ml-[52px]">
+            <div className="max-w-2xl bg-white/80 backdrop-blur-sm p-5 rounded-xl border border-white shadow-sm ml-0 sm:ml-[52px]">
               <div className="flex justify-between items-center mb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-[#9333ea]" />
@@ -155,7 +141,7 @@ const CodingPracticePage = () => {
                   {overallProgress}%
                 </span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden shadow-inner">
+              <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner">
                 <div
                   className="h-full bg-gradient-to-r from-purple-500 to-[#9333ea] rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(147,51,234,0.3)]"
                   style={{ width: `${overallProgress}%` }}
@@ -164,18 +150,30 @@ const CodingPracticePage = () => {
             </div>
           </div>
 
-          {/* Stats Grid */}
-          <div className="flex gap-6 sm:gap-8 bg-white/80 backdrop-blur-sm border border-white shadow-sm rounded-2xl p-6 ml-0 lg:ml-auto">
-            <div className="flex flex-col items-center justify-center min-w-[70px]">
-              <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalSolved}</p>
-              <p className="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-widest mt-1">Solved</p>
-            </div>
-            
-            <div className="w-px bg-slate-200" />
-            
-            <div className="flex flex-col items-center justify-center min-w-[70px]">
-              <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalProblems}</p>
-              <p className="text-[10px] sm:text-xs font-bold text-[#9333ea] uppercase tracking-widest mt-1">Total</p>
+          {/* Right Column: Back Button + Stats Grid */}
+          <div className="relative flex flex-col items-start lg:items-end justify-between gap-4 shrink-0">
+            <Link to="/learn-practice">
+              <Button 
+                variant="outline" 
+                className="rounded-xl px-4 h-9 text-xs cursor-pointer !bg-white hover:!bg-primary/5 !text-primary !border-primary dark:!bg-slate-900 dark:hover:!bg-primary/10 transition-all shadow-sm font-semibold group"
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Back to Menu
+              </Button>
+            </Link>
+
+            <div className="flex gap-6 sm:gap-8 bg-white/80 backdrop-blur-sm border border-white shadow-sm rounded-2xl p-5">
+              <div className="flex flex-col items-center justify-center min-w-[70px]">
+                <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalSolved}</p>
+                <p className="text-[10px] sm:text-xs font-bold text-emerald-600 uppercase tracking-widest mt-1">Solved</p>
+              </div>
+              
+              <div className="w-px bg-slate-200" />
+              
+              <div className="flex flex-col items-center justify-center min-w-[70px]">
+                <p className="text-3xl sm:text-4xl font-black text-slate-900">{totalProblems}</p>
+                <p className="text-[10px] sm:text-xs font-bold text-[#9333ea] uppercase tracking-widest mt-1">Total</p>
+              </div>
             </div>
           </div>
         </div>
@@ -245,7 +243,6 @@ const CodingPracticePage = () => {
 
         </div>
       </div>
-    </div>
   )
 }
 
