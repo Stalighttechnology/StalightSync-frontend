@@ -517,18 +517,27 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
   }, [proctoring, sessionId, navigate]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-4 md:p-8 flex flex-col items-center">
-      <div className="w-full max-w-4xl space-y-6">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 p-4 md:p-8 flex flex-col items-center justify-center">
+      <div className={`w-full space-y-6 ${!isStarted ? "max-w-xl" : "max-w-4xl"}`}>
         
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Live AI Voice Interview</h1>
-          <div className="flex items-center space-x-4">
-            <div className="px-3 py-1 bg-white dark:bg-slate-800 rounded-full shadow-sm text-sm font-medium flex items-center">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Live AI Voice Interview
+            </h1>
+            {!isStarted && (
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                AI-powered voice simulation and evaluation
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-full shadow-2xs text-xs font-semibold flex items-center">
               {renderMicStatus()}
             </div>
             {isStarted && (
-              <Button variant="destructive" size="sm" onClick={() => handleEndInterview(false)} disabled={isEnding}>
+              <Button variant="destructive" size="sm" onClick={() => handleEndInterview(false)} disabled={isEnding} className="rounded-xl">
                 {isEnding ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <StopCircle className="w-4 h-4 mr-2" />}
                 End Interview
               </Button>
@@ -537,26 +546,55 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-4 rounded-xl flex items-center">
-            <AlertCircle className="w-5 h-5 mr-2" />
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400 p-4 rounded-xl flex items-center text-sm">
+            <AlertCircle className="w-5 h-5 mr-2.5 shrink-0" />
             {error}
           </div>
         )}
 
         {!isStarted ? (
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Ready to Begin?</CardTitle>
+          <Card className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+            <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Mic className="w-5 h-5" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-bold text-slate-900 dark:text-white">
+                    Ready to Begin?
+                  </CardTitle>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Ensure your audio setup is ready before starting the session.
+                  </p>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-slate-600 dark:text-slate-400">
-                Please ensure your microphone is connected and working. 
-                For this initial test phase, you can type your answers manually or speak into the microphone.
+            <CardContent className="p-6 space-y-4">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Please ensure your microphone is connected and working. You can speak naturally into your microphone or type your answers manually during the session.
               </p>
+              <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                  <span>Find a quiet place so your voice is captured clearly.</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                  <span>Click the microphone button to start and stop speaking.</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                  <span>Your responses are transcribed and evaluated in real time.</span>
+                </div>
+              </div>
             </CardContent>
-            <CardFooter>
-              <Button onClick={handleStartInterview} className="w-full bg-[#9333ea] hover:bg-[#7e22ce] text-white">
-                <PlayCircle className="w-5 h-5 mr-2" /> Start Interview
+            <CardFooter className="px-6 py-4 bg-slate-50/70 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800">
+              <Button
+                onClick={handleStartInterview}
+                className="w-full h-11 rounded-xl font-semibold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+              >
+                <PlayCircle className="w-4 h-4 mr-2" />
+                Start Interview
               </Button>
             </CardFooter>
           </Card>
@@ -573,17 +611,17 @@ export default function LiveVoiceInterview({ isMock = false }: LiveVoiceIntervie
                   <div key={idx} className={`flex ${msg.speaker === "User" ? "justify-end" : "justify-start"}`}>
                     <div className={`flex max-w-[80%] ${msg.speaker === "User" ? "flex-row-reverse" : "flex-row"}`}>
                       <div className={`flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center ${
-                        msg.speaker === "User" ? "bg-blue-100 text-blue-600 ml-3" : "bg-purple-100 text-purple-600 mr-3"
+                        msg.speaker === "User" ? "bg-primary/10 text-primary ml-3" : "bg-purple-100 text-purple-600 mr-3"
                       }`}>
                         {msg.speaker === "User" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                       </div>
                       <div className={`p-3 rounded-2xl ${
                         msg.speaker === "User" 
-                          ? "bg-blue-600 text-white rounded-tr-none" 
+                          ? "bg-primary text-primary-foreground rounded-tr-none" 
                           : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-tl-none"
                       }`}>
                         <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.message}</p>
-                        <p className={`text-[10px] mt-1 ${msg.speaker === "User" ? "text-blue-200 text-right" : "text-slate-400"}`}>
+                        <p className={`text-[10px] mt-1 ${msg.speaker === "User" ? "text-primary-foreground/75 text-right" : "text-slate-400"}`}>
                           {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
